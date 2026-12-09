@@ -122,6 +122,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .ab i{position:relative}.ab s{position:absolute;left:0;top:0;bottom:0;background:rgba(240,160,50,.7);text-decoration:none}.ab u{position:relative}
 .mx{font-style:normal;font-weight:900;color:#e0932a;font-size:11px}
 .trows{display:flex;flex-direction:column;gap:8px;margin-top:10px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
+.mbox,.card{position:relative}.cx{position:absolute;right:4px;top:4px;z-index:2}.mbox:has(>.cx)>h2:first-of-type,.card:has(.cx) .nm{padding-right:40px}
 .pcard{border:0;background:none;padding:0;cursor:pointer;display:block}
 .row:has(>.pcard),.row:has(>canvas[data-staff]){grid-template-columns:60px minmax(0,1fr) auto}.row .pcard canvas,.row>canvas[data-staff]{width:60px;height:60px}.row:has(>canvas[data-dish]){grid-template-columns:64px minmax(0,1fr) auto}.row>canvas[data-dish]{width:64px;height:64px}
 .pg{display:inline-block;font-size:11px;font-weight:900;color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px;line-height:17px}
@@ -792,9 +793,12 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
+const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
- $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide?'':`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
+ // a "Cancel" choice becomes the close cross in the top-right corner
+ const isX=b=>b.t===T('取消','Cancel'),xi=btns.findIndex(isX);
+ $('#mbox').innerHTML=(xi>=0?`<button class="x cx" data-m="${xi}" aria-label="${T('關閉','Close')}">${XSVG}</button>`:'')+deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide||isX(b)?'':`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
  $('#mbox').querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f();if(!$('#modal').classList.contains('on')&&mq.length){const [h,bs]=mq.shift();modal(h,bs)}};
@@ -1750,13 +1754,13 @@ function render(){
  $('#shopname').textContent=shopN()+' ✎';
  const R=T('轉向','Rotate'),X=T('取消','Cancel'),need=s=>`<span class="unl">🔒 ${T(`店舖升級至「${s.n}」後解鎖`,`Unlocks when your shop becomes "${s.e}"`)}</span>`;
  let card='';
- if(doorMove)card+=`<div class="card"><div class="nm">${T('移動門口','Move the door')}</div><div class="ds">${T('點擊最前一行或最右一列沒有傢俬的地板，客人會由新門口出入。','Tap an empty tile in the front row or the right-hand column. Guests will come and go through the new door.')}</div><div class="acts">${btn('doorX',X,null,'','ghost')}</div></div>`;
+ if(doorMove)card+=`<div class="card"><div class="nm">${T('移動門口','Move the door')}</div><div class="ds">${T('點擊最前一行或最右一列沒有傢俬的地板，客人會由新門口出入。','Tap an empty tile in the front row or the right-hand column. Guests will come and go through the new door.')}</div><div class="acts"><button class="x cx" data-act="doorX" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
- if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('點擊地板選擇新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
+ if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('點擊地板選擇新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}<button class="x cx" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=(d.seats||d.fac)&&!canReach(sel.x,sel.y);
   card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${T('這件傢俬被四周的傢俬（紅色標示）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture marked in red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜小費 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
- if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('點擊淺綠色的格子放置。','Tap a light green square to place it.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
+ if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('點擊淺綠色的格子放置。','Tap a light green square to place it.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}<button class="x cx" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」${SH().n}（${sz}）`,`${shopN()} · ${SH().e} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${DS(SH())}</div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -1899,7 +1903,8 @@ const TUT=[
  {t:()=>['買一個座墊。','Buy a floor cushion.'],lb:['座墊','Cushion'],sel:['[data-act="place"][data-k="pstool"]','[data-act="bcat"][data-k="seat"]',TT('build')],ok:()=>placing==='pstool'||seatN()>2},
  {t:()=>['點擊店內淺綠色的格子，把座墊放下。','Tap a light green square in the shop to put it down.'],ok:()=>seatN()>2},
  {t:()=>['員工可以上課，提升能力。','Staff can take courses to improve.'],lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.tutTr},
- {t:()=>['培訓甚麼能力，就會提升甚麼能力，每次隨機 +1 至 +10，上完課不用休息。每項能力都有看不見的極限，培訓到再也沒有進步時會顯示「Max」。現在看看就可以，有錢時再報讀。','A course raises the ability it trains by a random +1 to +10, with no rest needed. Every ability has a hidden limit: when training stops helping it shows "Max". Just have a look for now, and sign up when you have money.'],lb:['培訓','Train'],sel:['[data-act="trainM"]',TT('staff')],ok:()=>S.tutTr},
+ {t:()=>['每位員工都有五項能力：廚藝影響壽司質素，服務令客人更滿意，速度決定做事快慢，清潔保持店舖乾淨，管理達 60 可以升為店長，替你帶來更多收入。數值越高，員工就做得越好。這些能力可以透過培訓提升，培訓甚麼就提升甚麼。','Every staff member has five abilities: Cooking for sushi quality, Service for happier guests, Speed for working faster, Cleaning for a tidy shop, and Management, which at 60 lets them become manager and earn you more. The higher the number, the better they work. Training raises these abilities: each course raises the one it trains.'],btn:['明白','Got it']},
+ {t:()=>['每次培訓會隨機提升 +1 至 +10，上完課不用休息。每項能力都有看不見的極限，培訓到再也沒有進步時會顯示「Max」。現在看看就可以，有錢時再報讀。','Each course adds a random +1 to +10, with no rest needed. Every ability has a hidden limit: when training stops helping it shows "Max". Just have a look for now, and sign up when you have money.'],lb:['培訓','Train'],sel:['[data-act="trainM"]',TT('staff')],ok:()=>S.tutTr},
  {t:()=>['我已經把所有東西都傳授給你了，是時候讓你好好發揮。不明白的話，可以看「設定」裏的「遊戲方式」。我們有緣再見！','I have taught you everything I know. Now it is your turn to shine. If you get stuck, see "How to play" in Settings. Until we meet again!'],btn:['謝謝師傅！','Thank you, Master!'],end:1}];
 // the old master comes back to show you how to hire your first staff member
 const MAIN_N=TUT.length;
