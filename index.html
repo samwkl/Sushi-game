@@ -303,9 +303,12 @@ const seats=()=>S.items.filter(i=>ITEM[i.k].seats).flatMap(i=>seatDefs(i).map((d
 const busy=it=>!!ITEM[it.k].seats&&Object.keys(occ).some(id=>id.split(':')[0]==it.id);
 const expect=()=>35+Math.sqrt(S.fame)*1.6;
 
-function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').textContent=m}
+// every mention of money, fame, research points, trend or gold plates gets the same icon as the top bar
+function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,IC.star+'人氣').replace(/研究點/g,IC.bulb+'研究點').replace(/熱度/g,IC.flame+'熱度').replace(/金盤/g,IC.plate+'金盤');
+ return s.replace(/\b(fame)\b/gi,IC.star+'$1').replace(/\b(research (?:points?|pts))\b/gi,IC.bulb+'$1').replace(/\b(trend)\b/gi,IC.flame+'$1').replace(/\b(gold plates?)\b/gi,IC.plate+'$1')}
+function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 function modal(html,btns=[{t:T('好','OK')}]){
- $('#mbox').innerHTML=html+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-m="${i}">${b.t}</button>`).join('')+'</div>';
+ $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-m="${i}">${b.t}</button>`).join('')+'</div>';
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f()};
 }
@@ -370,7 +373,7 @@ function newsEvent(){const sh=NM(SH()),opts=[['📰',T('飲食雜誌報道','Mag
 const toastQ=[];let toastOn=false;
 function toast(icon,title,text,fx){toastQ.push({icon,title,text,fx});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
 function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
- el.innerHTML=`<div class="ti">${t.icon}</div><div class="tb"><div class="tt">${t.title}</div><div class="tx">${t.text}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
+ el.innerHTML=`<div class="ti">${t.icon}</div><div class="tb"><div class="tt">${deco(t.title)}</div><div class="tx">${deco(t.text)}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
  el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},4500)}
 function newDay(){
  S.day++;S.dayRev=0;
@@ -879,7 +882,7 @@ function render(){
  if(tab==='res'){
   h+=`<div class="ds">${T('每服務一位客人 +1 研究點，非常滿意再 +1。','Each guest served gives +1 research point, +1 more if they are very happy.')}</div>`;
   for(const r of RES){const done=has(r.k),ok=!r.req||has(r.req),rq=r.req&&RES.find(x=>x.k===r.req);
-   h+=`<div class="row ${ok||done?'':'lock'}"><canvas width="96" height="96" ${r.k.startsWith('d_')?`data-dish="${r.k.slice(2)}"`:r.k.startsWith('i_')?`data-item="${r.k.slice(2)}"`:''}></canvas><div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}${!ok?T(`｜要先研究「${rq.n}」`,` · research "${rq.e}" first`):''}</div></div>${done?`<span class="done">${T('完成','Done')}</span>`:ok?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${r.c}">${r.c} ${T('點','pts')}</button>`:''}</div>`}
+   h+=`<div class="row ${ok||done?'':'lock'}"><canvas width="96" height="96" ${r.k.startsWith('d_')?`data-dish="${r.k.slice(2)}"`:r.k.startsWith('i_')?`data-item="${r.k.slice(2)}"`:''}></canvas><div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}${!ok?T(`｜要先研究「${rq.n}」`,` · research "${rq.e}" first`):''}</div></div>${done?`<span class="done">${T('完成','Done')}</span>`:ok?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${r.c}">${IC.bulb}${r.c}</button>`:''}</div>`}
  }
  if(tab==='goal'){
   const rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(S.year-1)*((S.month-1)*MDAYS+S.day)/120})).concat({n:T('你間舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
@@ -894,7 +897,7 @@ function render(){
   <p>${T(`今次經營累積收入 ¥${fmt(S.runEarned)}，開分店可以得到 <b>${gain}</b> 隻金盤。${can?'':`（要累積收入 ¥${fmt(3e5)} 先可以開）`}`,`You have earned ¥${fmt(S.runEarned)} this run. A branch now gives <b>${gain}</b> gold plates.${can?'':` (You need ¥${fmt(3e5)} earned to open one.)`}`)}</p>
   <button class="btn" data-act="fr" ${can?'':'disabled'}>${T(`開連鎖分店（+${gain} 金盤）`,`Open branch (+${gain} gold plates)`)}</button>`;
  }
- $('#pane').innerHTML=h;$('#placeBar').innerHTML=card;$('#placeBar').classList.toggle('on',!!card);paintIcons();refresh();
+ $('#pane').innerHTML=deco(h);$('#placeBar').innerHTML=deco(card);$('#placeBar').classList.toggle('on',!!card);paintIcons();refresh();
 }
 function refresh(){
  document.querySelectorAll('#pane [data-cost],#placeBar [data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
@@ -902,16 +905,16 @@ function refresh(){
 }
 // small status icons: coin = money, star = fame, bulb = research points, gold plate = franchise plates
 const IC={
- coin:'<svg class="ic" viewBox="0 0 20 20" aria-label="錢"><circle cx="10" cy="10" r="8.2" fill="#f2c14e" stroke="#8a5a14" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#c9902a" stroke-width="1.2"/><path d="M7.4 6.6 10 10l2.6-3.4M10 10v4M7.8 10.6h4.4M7.8 12.6h4.4" stroke="#7a4a0c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
- star:'<svg class="ic" viewBox="0 0 20 20" aria-label="人氣"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8 4.9 17.5l1-5.7-4.1-4 5.7-.8z" fill="#ffcf4a" stroke="#a8740c" stroke-width="1.3" stroke-linejoin="round"/></svg>',
- bulb:'<svg class="ic" viewBox="0 0 20 20" aria-label="研究點"><path d="M10 1.6a6 6 0 0 0-3.6 10.8V14.6h7.2v-2.2A6 6 0 0 0 10 1.6z" fill="#fff3a6" stroke="#8a6a14" stroke-width="1.4"/><path d="M8.2 9.5 10 11.5l1.8-2" stroke="#c99a1a" stroke-width="1.2" fill="none"/><rect x="7" y="15.2" width="6" height="3" rx="1.2" fill="#a8b0b8" stroke="#5a636b" stroke-width="1"/></svg>',
- flame:'<svg class="ic" viewBox="0 0 20 20" aria-label="熱度"><path d="M10 1.5c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.3 2.6-5.6.2 1.8.9 2.8 1.9 3.3-.2-3.3.4-5.8 1-8.2z" fill="#ff8a3c" stroke="#a8400c" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1.3 1.4 2.6 2.4 2.6 4.2a2.6 2.6 0 0 1-5.2 0c0-1.5 1.3-2.6 2.6-4.2z" fill="#ffd34a"/></svg>',
- plate:'<svg class="ic" viewBox="0 0 20 20" aria-label="金盤"><ellipse cx="10" cy="11" rx="8.6" ry="5.6" fill="#e9b44c" stroke="#8a5a14" stroke-width="1.4"/><ellipse cx="10" cy="10.2" rx="5" ry="3" fill="#f8d985"/></svg>'};
+ coin:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="#f2c14e" stroke="#8a5a14" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#c9902a" stroke-width="1.2"/><path d="M7.4 6.6 10 10l2.6-3.4M10 10v4M7.8 10.6h4.4M7.8 12.6h4.4" stroke="#7a4a0c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
+ star:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8 4.9 17.5l1-5.7-4.1-4 5.7-.8z" fill="#ffcf4a" stroke="#a8740c" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+ bulb:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6a6 6 0 0 0-3.6 10.8V14.6h7.2v-2.2A6 6 0 0 0 10 1.6z" fill="#fff3a6" stroke="#8a6a14" stroke-width="1.4"/><path d="M8.2 9.5 10 11.5l1.8-2" stroke="#c99a1a" stroke-width="1.2" fill="none"/><rect x="7" y="15.2" width="6" height="3" rx="1.2" fill="#a8b0b8" stroke="#5a636b" stroke-width="1"/></svg>',
+ flame:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.3 2.6-5.6.2 1.8.9 2.8 1.9 3.3-.2-3.3.4-5.8 1-8.2z" fill="#ff8a3c" stroke="#a8400c" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1.3 1.4 2.6 2.4 2.6 4.2a2.6 2.6 0 0 1-5.2 0c0-1.5 1.3-2.6 2.6-4.2z" fill="#ffd34a"/></svg>',
+ plate:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="11" rx="8.6" ry="5.6" fill="#e9b44c" stroke="#8a5a14" stroke-width="1.4"/><ellipse cx="10" cy="10.2" rx="5" ry="3" fill="#f8d985"/></svg>'};
 function hud(){
- $('#hMoney').innerHTML=IC.coin+'¥'+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
- $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').textContent=T('今日 ¥','Today ¥')+fmt(S.dayRev||0);
+ $('#hMoney').innerHTML=IC.coin+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
+ $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').innerHTML=T('今日 ','Today ')+IC.coin+fmt(S.dayRev||0);
  $('#hDate').textContent=dateT();
- $('#ev').textContent=S.ev?evT(S.ev):(S.speed?'':T('暫停中','Paused'));
+ $('#ev').innerHTML=S.ev?deco(evT(S.ev)):(S.speed?'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
 }
 const nextRot=(k,r)=>(r+1)%(ROTATES[k]||1);
