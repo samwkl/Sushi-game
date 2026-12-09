@@ -79,6 +79,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
 #mbox h3{margin:10px 0 2px}
+#mbox .acts .btn{white-space:normal;text-align:left}
 .ti{font-size:28px;line-height:1;flex:none}.tt{font-weight:900;font-size:15px}.tx{font-size:14px}.tf{display:flex;gap:12px;margin-top:2px;font-weight:900;font-size:13px}.tf span{display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -206,10 +207,10 @@ const ITEM={
  toilet:{n:'洗手間',cost:3000,ms:1,fac:'toilet',d:'第二間店起必須設置。每 20 人使用後會變髒，需要清潔員清潔'},
  sink:{n:'洗手盆',cost:1500,ms:1,fac:'sink',d:'部分客人如廁後需要洗手，不會變髒'},
  part:{n:'間隔牆',cost:400,ms:1,tab:'deco',d:'用來圍起洗手間，客人會更舒適'},
- wclock:{n:'掛鐘',cost:400,ap:2,ms:0,wall:1,tab:'deco',d:'掛在左面牆上'},
- wpaint:{n:'富士山掛畫',cost:1200,ap:4,ms:1,wall:1,tab:'deco',d:'掛在左面牆上'},
- wscroll:{n:'書法掛軸',cost:3500,ap:7,ms:2,wall:1,tab:'deco',d:'掛在左面牆上'},
- wfan:{n:'金扇',cost:9000,ap:11,ms:3,wall:1,tab:'deco',d:'掛在左面牆上'},
+ wclock:{n:'掛鐘',cost:400,ap:2,ms:0,wall:1,tab:'deco',d:'掛在牆上'},
+ wpaint:{n:'富士山掛畫',cost:1200,ap:4,ms:1,wall:1,tab:'deco',d:'掛在牆上'},
+ wscroll:{n:'書法掛軸',cost:3500,ap:7,ms:2,wall:1,tab:'deco',d:'掛在牆上'},
+ wfan:{n:'金扇',cost:9000,ap:11,ms:3,wall:1,tab:'deco',d:'掛在牆上'},
 };
 const BASE_ITEMS=['pstool','stool','crate','lantern','toilet','sink','part','wclock','wpaint','wscroll','wfan'];
 const FLOORS={concrete:{n:'水泥地',cost:0,ap:0,ms:0},wood:{n:'木地板',cost:1500,ap:3,ms:1},tatami:{n:'榻榻米',cost:6000,ap:8,ms:1},stone:{n:'石板地',cost:15000,ap:14,ms:2},ebony:{n:'黑檀木',cost:40000,ap:26,ms:3}};
@@ -280,7 +281,7 @@ const EN_TXT={
 SHOP.forEach((s,i)=>{s.e=EN_TXT.shop[i][0];s.de=EN_TXT.shop[i][1]});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
 Object.assign(EN_TXT.item,{toilet:['Toilet','Required from your second shop. Gets dirty after 20 uses and needs a cleaner'],sink:['Hand Sink','Some guests wash their hands after the toilet. Never gets dirty'],part:['Partition Wall','Wall off the toilet so guests feel comfortable'],
- wclock:['Wall Clock','Hangs on the left wall'],wpaint:['Mt Fuji Painting','Hangs on the left wall'],wscroll:['Calligraphy Scroll','Hangs on the left wall'],wfan:['Golden Fan','Hangs on the left wall']});
+ wclock:['Wall Clock','Hangs on a wall'],wpaint:['Mt Fuji Painting','Hangs on a wall'],wscroll:['Calligraphy Scroll','Hangs on a wall'],wfan:['Golden Fan','Hangs on a wall']});
 for(const k in ITEM){ITEM[k].e=EN_TXT.item[k][0];ITEM[k].de=EN_TXT.item[k][1]}
 for(const k in FLOORS)FLOORS[k].e=EN_TXT.floor[k];
 for(const k in WALLS)WALLS[k].e=EN_TXT.wall[k];
@@ -463,7 +464,9 @@ const EMO_RE=new RegExp(Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,
 const emo=s=>String(s).replace(EMO_RE,m=>m==='\uFE0F'?'':SVGI(EMO[m]));
 const decoAp=()=>FLOORS[S.floor].ap+WALLS[S.wall].ap+SH().ap;
 const decorAp=i=>(ITEM[i.k].ap||0)*(1+.5*(i.l-1));
-const near=it=>S.items.filter(o=>o!==it&&!ITEM[o.k].seats&&Math.abs(o.x-it.x)<=1&&Math.abs(o.y-it.y)<=1);
+// right-wall decor (y=0) counts as standing at the first dining row
+const effP=o=>ITEM[o.k].wall&&o.y===0?{x:o.x,y:2}:o;
+const near=it=>S.items.filter(o=>{if(o===it||ITEM[o.k].seats)return false;const e=effP(o);return Math.abs(e.x-it.x)<=1&&Math.abs(e.y-it.y)<=1});
 const seatAp=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+decoAp()/6;
 const seatTip=it=>near(it).reduce((a,o)=>a+(ITEM[o.k].tip||0)*(1+.2*(o.l-1)),0);
 const totalAp=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats?0:decorAp(i)),0)+decoAp();
@@ -485,7 +488,7 @@ function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)
 const mq=[];
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
- $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
+ $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f();if(!$('#modal').classList.contains('on')&&mq.length){const [h,bs]=mq.shift();modal(h,bs)}};
 }
@@ -541,7 +544,7 @@ const REG=[];{let si=0;RJOB.forEach((line,st)=>line.split(';').forEach(e=>{const
  if(u==='s'){const x=STARN[si++];n=x[0];ne=x[1];g=x[2]}else{n=s[0]+(g?'小姐':'先生');ne=(g?'Ms ':'Mr ')+s[1]}
  const fp=FAVP[st];REG.push({id:i,st,zh,en,u,hat,g,n,ne,fav:fp[(i*7)%fp.length]})}))}
 const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
-const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>r.st>=2?8:6;
+const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>4+(r.id*5)%5+(r.st>=2?2:0);
 const favName=r=>NM(DISH.find(d=>d.k===r.fav));
 function regLook(r){const h=k=>Math.floor(hash(r.id*3.7+k,k*1.3+r.id*.9)*1000),L={body:BODY[h(1)%BODY.length],pants:PANTS[h(2)%PANTS.length],hair:HAIR[h(3)%HAIR.length],hs:r.g?[1,4,2][h(4)%3]:[0,3,2][h(4)%3],skin:SKIN[h(5)%4],eye:EYES[h(6)%6],skirt:r.g&&h(7)%2===0,glasses:h(8)%6===0};
  if(r.hat)L.hat={t:r.hat[0],c:r.hat.slice(1)||'#333'};
@@ -567,15 +570,35 @@ function regArrive(c,r){c.reg=r.id;c.look=regLook(r);const st=regSt(r);
  else if(st.u)toast('⭐',T('熟客光臨','A regular is here'),T(`${r.n}（${r.zh}）來了，最愛「${favName(r)}」。`,`${r.ne} (${r.en}) is here. Favourite: ${favName(r)}.`),'')}
 function unlockReg(r,why,extra){const st=regSt(r);if(st.u)return;st.u=1;st.why=why;st.x=extra||'';st.seen=1;boost(5,5);
  celebrate(why==='c'?'💖':'👤',T('新熟客！','A new regular!'),T(`${r.n}（${r.zh}）成為了你的熟客！最愛：「${favName(r)}」。熟客身上會發光，光顧時付款更多。`,`${r.ne} (${r.en}) is now a regular! Favourite: ${favName(r)}. Regulars glow and pay more.`),[regWhy(r,st)])}
-function regWhy(r,st){return{v:T(`來店 ${needV(r)} 次，喜歡上這間店`,`Visited ${needV(r)} times and fell for the shop`),m:T('你接受了雜誌採訪，對方經常回來光顧','You accepted the magazine interview, so they keep coming back'),s:T(`你接受了包場，與${r.n}建立了交情`,`You accepted the buy-out and became friends with ${r.ne}`),c:T(`暗戀員工「${st.x}」，所以經常前來`,`Has a crush on your staff member ${st.x}, so keeps coming`)}[st.why||r.u]}
+function regWhy(r,st){return{v:T('經常光顧，你的貼心回應打動了對方','Visited often, and your kind reply won them over'),m:T('你接受了雜誌採訪，對方經常回來光顧','You accepted the magazine interview, so they keep coming back'),s:T(`你接受了包場，與${r.n}建立了交情`,`You accepted the buy-out and became friends with ${r.ne}`),c:T(`暗戀員工「${st.x}」，所以經常前來`,`Has a crush on your staff member ${st.x}, so keeps coming`)}[st.why||r.u]}
 function regPaid(c,amt){const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(c.star){toast('⭐',T('包場結帳','Buy-out bill'),T(`${r.n}結帳 ¥${fmt(amt)}，十分滿意！`,`${r.ne} paid ¥${fmt(amt)} and loved it!`),'');unlockReg(r,'s');return}
  if(st.u){if(c.dish.k===r.fav)floats.push({x:c.x+.2,y:c.y-.2,z:c.seat.z+16,txt:'♥',col:'#ffd65a',t:1.2});return}
- if(r.u==='v'&&st.v>=needV(r))unlockReg(r,'v');
+ if(r.u==='v'&&st.v>=(st.next||needV(r))&&!storyOn)regStory(r);
  else if(r.u==='c'){const cand=S.staff.filter(s=>!s.owner);if(cand.length&&Math.random()<.4)unlockReg(r,'c',sName(pick(cand)))}}
+// a small story after a few visits: the kind answer turns the guest into a regular
+const STORIES=[
+ ['{n}今天神情疲憊，說剛完成一整晚的工作。你會怎樣做？','{n} looks exhausted after working all night. What do you do?',[['送上一杯熱茶，請對方慢慢享用','Bring a hot tea and tell them to take their time'],['催促對方快點點餐','Hurry them to order'],['向對方推銷最貴的套餐','Push the most expensive set']]],
+ ['{n}說今天是自己的生日，但沒有人記得。你會怎樣做？','{n} says today is their birthday, but nobody remembered. What do you do?',[['送上一件小甜品，祝對方生日快樂','Bring a small dessert and wish them happy birthday'],['說「是嗎？」然後繼續工作','Say "Really?" and get back to work'],['提醒對方生日不設折扣','Remind them there is no birthday discount']]],
+ ['下雨天，{n}全身濕透地走進店內。你會怎樣做？','On a rainy day, {n} walks in soaked. What do you do?',[['遞上毛巾，安排對方坐在溫暖的位置','Hand them a towel and seat them somewhere warm'],['請對方在門外滴乾才進來','Ask them to drip dry outside first'],['當作沒有看見','Pretend not to notice']]],
+ ['{n}想試新口味，但不知道該點甚麼。你會怎樣做？','{n} wants to try something new but cannot decide. What do you do?',[['細心介紹今日最新鮮的魚','Introduce today\'s freshest fish'],['隨便推介一款賣不出去的壽司','Recommend whatever is not selling'],['叫對方自己看餐牌','Tell them to read the menu']]],
+ ['{n}不小心打翻了醬油，非常尷尬。你會怎樣做？','{n} knocks over the soy sauce and is embarrassed. What do you do?',[['笑說沒關係，立即幫忙清理','Smile, say it is fine and help clean up'],['大聲提醒其他客人小心','Loudly warn the other guests'],['要求對方賠償','Ask them to pay for it']]],
+ ['{n}一邊用餐，一邊說起工作上的煩惱。你會怎樣做？','{n} talks about worries at work while eating. What do you do?',[['耐心聆聽，並鼓勵對方','Listen patiently and encourage them'],['打斷對方，談論自己的事','Interrupt and talk about yourself'],['轉身招呼其他客人，不予理會','Turn away to serve others']]],
+ ['{n}帶着年幼的孩子前來，孩子吵着要吃東西。你會怎樣做？','{n} brings a small child who is hungry and fussing. What do you do?',[['先為孩子做一件小巧的玉子壽司','Make the child a little tamago sushi first'],['請對方下次不要帶孩子來','Ask them not to bring the child next time'],['讓孩子自己慢慢等','Let the child wait']]],
+ ['{n}說上次的壽司米飯有點硬。你會怎樣做？','{n} says the rice was a little hard last time. What do you do?',[['誠懇道謝，並請廚師改善','Thank them sincerely and ask the chef to improve'],['堅持米飯沒有問題','Insist the rice was fine'],['說其他客人都沒有投訴','Say nobody else complained']]],
+ ['快打烊了，{n}才匆匆趕到。你會怎樣做？','Just before closing, {n} rushes in. What do you do?',[['微笑招待，為對方準備最後一份壽司','Welcome them and make one last plate'],['告訴對方已經打烊','Tell them you are closed'],['催對方十分鐘內吃完','Tell them to finish in ten minutes']]],
+ ['{n}說想向心儀的人表白，問你有甚麼建議。你會怎樣做？','{n} wants to confess to someone special and asks for advice. What do you do?',[['建議帶對方來店裏，你會準備特別的壽司','Suggest bringing them here; you will prepare something special'],['叫對方放棄','Tell them to give up'],['取笑對方','Laugh at them']]],
+ ['{n}忘記帶錢包，十分不好意思。你會怎樣做？','{n} forgot their wallet and is embarrassed. What do you do?',[['說下次再付也可以','Say they can pay next time'],['要求對方留下手機作抵押','Ask them to leave their phone as a deposit'],['大聲告訴其他客人','Announce it to the other guests']]],
+ ['{n}說最近當{j}的工作很忙，好久沒有好好吃一頓飯。你會怎樣做？','{n} says work as a {j} has been so busy they have not had a proper meal for ages. What do you do?',[['為對方配一份營養均衡的套餐','Put together a balanced set for them'],['只給對方最便宜的青瓜卷','Serve only the cheapest cucumber roll'],['說忙是對方自己的問題','Say being busy is their own problem']]],
+];
+let storyOn=false;
+function regStory(r){const st=regSt(r);st.next=st.v+2+r.id%3;storyOn=true;const s=STORIES[(r.id+(st.tries||0)*5)%STORIES.length];st.tries=(st.tries||0)+1;
+ const fill=x=>x.replace(/\{n\}/g,T(r.n,r.ne)).replace(/\{j\}/g,T(r.zh,r.en.toLowerCase())),opts=s[2].map((o,i)=>({o,ok:i===0})).sort(()=>Math.random()-.5);
+ modal(`<div class="cele">${emo('👤')}</div><h2 style="text-align:center">${T(r.n+'的小故事','A moment with '+r.ne)}</h2><p class="ds" style="text-align:center">${regJob(r)}</p><p>${fill(T(s[0],s[1]))}</p>`,
+  opts.map(x=>({ghost:1,t:T(x.o[0],x.o[1]),fn:()=>{storyOn=false;if(x.ok)unlockReg(r,'v');else toast('👤',T('有點失望','A little disappointed'),T(`${r.n}似乎有點失望……`,`${r.ne} looks a little disappointed…`),'');save()}})))}
 function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
  let h=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('成為熟客的方法各有不同：經常光顧、接受雜誌採訪、接受明星包場，或暗戀你的員工。','Guests become regulars in different ways: visiting often, an accepted magazine interview, a celebrity buy-out, or a crush on your staff.')}</div><div class="acts">${btn('codexX',T('排名及成就','Ranking and achievements'),null,'','ghost')}</div></div>`;
- const hint={v:r=>T(`來店 ${regSt(r).v||0}/${needV(r)} 次`,`Visits ${regSt(r).v||0}/${needV(r)}`),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('似乎對某位員工有好感……','Seems to like one of your staff…')};
+ const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('似乎對某位員工有好感……','Seems to like one of your staff…')};
  for(let s=0;s<5;s++){const L=REG.filter(r=>r.st===s);h+=`<h3>${NM(SHOP[s])}（${L.filter(r=>regSt(r).u).length}/${L.length}）</h3>`;
   if(S.shop<s){h+=`<div class="ds">${T(`店舖升級至「${SHOP[s].n}」後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear once your shop reaches "${SHOP[s].e}".`)}</div>`;continue}
   h+='<div class="codex">';for(const r of L){const st=regSt(r),k=st.u?'u':st.seen?'s':'l';
@@ -631,6 +654,7 @@ function afterMeal(c){
   const t=ts.sort((a,b)=>(a.uses||0)-(b.uses||0))[0];if(occ[c.seat.id]===c)delete occ[c.seat.id];c.looIt=t;c.st='toLoo';c.path=route(c.x,c.y,t.x+.5,t.y+.5);return}
  leave(c)}
 function addTrash(x,y){S.trash=S.trash||[];if(S.trash.length>=15)return;const tx=clamp(x+(Math.random()-.5)*.8,.2,COLS()-.2),ty=clamp(y+(Math.random()-.5)*.8,2.2,ROWS()-.2);S.trash.push({id:S.nid++,x:tx,y:ty,k:Math.floor(Math.random()*5)})}
+function pickTrash(t){S.trash=S.trash.filter(o=>o!==t);S.money+=8;floats.push({x:t.x,y:t.y,z:4,txt:'+8',col:'#8ee07a',t:1.2,coin:1});save()}
 const cleanPct=()=>Math.max(0,100-(S.trash||[]).length*7);
 function leave(c,angry){
  const di=doorIn();c.st='out';c.gone=true;if(occ[c.seat.id]===c)delete occ[c.seat.id];if(Math.random()<.25)addTrash(c.x,c.y);c.path=route(c.x,c.y,di.x,di.y).concat(doorOut());
@@ -775,7 +799,7 @@ function step(dt){
  }
  // cleaners wander the dining room with a mop; the shop slowly gets cleaner
  for(const a of cleaners){const sp=1.4*(1+ab(a.s,'speed')*.006),taken=j=>cleaners.some(o=>o!==a&&o.job&&o.job.o===j);
-  if(a.work>0){a.work-=dt;if(a.work<=0&&a.job){if(a.job.t==='loo')a.job.o.uses=0;else{const o=a.job.o;S.trash=S.trash.filter(t=>t!==o);S.money+=8;floats.push({x:o.x,y:o.y,z:4,txt:'+8',col:'#8ee07a',t:1.2,coin:1})}grow(a.s,'clean',.4);a.job=null}continue}
+  if(a.work>0){a.work-=dt;if(a.work<=0&&a.job){if(a.job.t==='loo')a.job.o.uses=0;else{const o=a.job.o;if(S.trash.includes(o)){S.trash=S.trash.filter(t=>t!==o);S.money+=8;floats.push({x:o.x,y:o.y,z:4,txt:'+8',col:'#8ee07a',t:1.2,coin:1})}}grow(a.s,'clean',.4);a.job=null}continue}
   if(a.job&&(a.job.t==='trash'?!S.trash.includes(a.job.o):!S.items.includes(a.job.o)))a.job=null;
   if(!a.job){const dl=facs('toilet').find(t=>(t.uses||0)>=20&&!taken(t));
    if(dl){a.job={t:'loo',o:dl};a.path=route(a.x,a.y,dl.x+.5,dl.y+.5)}
@@ -956,7 +980,7 @@ function itemParts(g,it,tm){
  const {k,x,y}=it,r=rot(it),ax=r%2,l=Math.min(5,it.l||1),c=P(x+.5,y+.5),b=x+y+1,out=[];
  const add=(d,f)=>out.push({d,f});
  const pad=TIER.pad[l-1],wood=TIER.wood[l-1],tbw=TIER.table[l-1],pl=TIER.plastic[l-1];
- if(ITEM[k].wall){const Wp=(t,z)=>{const p=P(x,y+t);return[p.x,p.y-z]};
+ if(ITEM[k].wall){const RW=y===0,Wp=(t,z)=>{const p=RW?P(x+t,y):P(x,y+t);return[p.x,p.y-z]};
   add(x+y+.15,()=>{
    if(k==='wclock'){const m=Wp(.5,52);ell(g,m[0],m[1],9,10,'#5b3a1e',1);ell(g,m[0],m[1],7,8,'#fffdf5');line(g,[[m[0],m[1]],[m[0],m[1]-6]],'#222',1.6);line(g,[[m[0],m[1]],[m[0]+4,m[1]+1]],'#222',1.6);const a=tm*1.5;line(g,[[m[0],m[1]],[m[0]+Math.sin(a)*6,m[1]-Math.cos(a)*7]],'#c62828',.8)}
    else if(k==='wpaint'){poly(g,[Wp(.1,28),Wp(.9,28),Wp(.9,64),Wp(.1,64)],'#5b3a1e',1);poly(g,[Wp(.17,32),Wp(.83,32),Wp(.83,60),Wp(.17,60)],'#cfe3ef');poly(g,[Wp(.2,33),Wp(.5,53),Wp(.8,33)],'#5d7f9a');poly(g,[Wp(.42,47),Wp(.5,53),Wp(.58,47)],'#fff');const s=Wp(.7,55);ell(g,s[0],s[1],3,3,'#d62828')}
@@ -964,7 +988,7 @@ function itemParts(g,it,tm){
     line(g,[Wp(.44,58),Wp(.52,52)],'#222',2);line(g,[Wp(.56,55),Wp(.47,44)],'#222',2);line(g,[Wp(.44,40),Wp(.57,33)],'#222',2);poly(g,[Wp(.3,20),Wp(.7,20),Wp(.7,17),Wp(.3,17)],'#3a2416',1)}
    else if(k==='wfan'){const o=Wp(.5,30),arc=[];for(let a=-1.2;a<=1.21;a+=.2)arc.push(Wp(.5+.42*Math.sin(a),30+30*Math.cos(a)));poly(g,[o,...arc],'#e3b34a',1.2);arc.forEach((p,i)=>i%2||line(g,[o,p],'#9a6a1a',1));const s=Wp(.5,47);ell(g,s[0],s[1],4,4,'#c62828')}
   });
-  if(l>=5)add(x+y+.2,()=>sparkle(g,P(x+.1,y+.5),tm,x*3+y));return out}
+  if(l>=5)add(x+y+.2,()=>sparkle(g,RW?P(x+.5,y+.1):P(x+.1,y+.5),tm,x*3+y));return out}
  if(l>1&&!ITEM[k].seats)add(b-.6,()=>decoMat(g,it,l));
  if(l>=5)add(b+.03,()=>sparkle(g,c,tm,x*3+y));
  const shadow=(rx=22,ry=10)=>ell(g,c.x,c.y,rx,ry,'rgba(0,0,0,.16)');
@@ -1190,7 +1214,7 @@ function draw(){
 
  const sel2=moving||sel;
  // 3x3 area that a decoration affects
- {const ak=placing||(moving&&moving.k)||(sel&&sel.k),at=(placing||moving)?hover:sel;if(ak&&ITEM[ak].ap&&at){const a=P(at.x-1,at.y-1),b2=P(at.x+2,at.y-1),c2=P(at.x+2,at.y+2),d2=P(at.x-1,at.y+2);
+ {const ak=placing||(moving&&moving.k)||(sel&&sel.k),a0=(placing||moving)?(ak&&ITEM[ak].wall?wallHover:hover):sel,at=a0&&ak&&ITEM[ak].wall?effP({k:ak,x:a0.x,y:a0.y}):a0;if(ak&&ITEM[ak].ap&&at){const a=P(at.x-1,at.y-1),b2=P(at.x+2,at.y-1),c2=P(at.x+2,at.y+2),d2=P(at.x-1,at.y+2);
   poly(g,[[a.x,a.y],[b2.x,b2.y],[c2.x,c2.y],[d2.x,d2.y]],'rgba(255,224,138,.14)');g.setLineDash([5,4]);g.strokeStyle='rgba(255,224,138,.8)';g.lineWidth=1.5;g.stroke();g.setLineDash([])}}
  // food scraps on the floor: dropped sashimi, shiso leaf, chopsticks, rice, lemon slice
  if(S.trash)for(const t of S.trash){const p=P(t.x,t.y),k=t.k%5;ell(g,p.x,p.y+1,5,2,'rgba(0,0,0,.16)');
@@ -1203,7 +1227,11 @@ function draw(){
  if(doorMove||doorSel){const D=DOOR();tilePath(g,D.x,D.y,.04);g.setLineDash([6,4]);g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
  if(sel2){tilePath(g,sel2.x,sel2.y,.04);g.setLineDash([6,4]);g.lineDashOffset=-clock*20;g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
  const parts=kitchenParts(g);
- if((placing||moving)&&hover){const ok=canPlace(hover.x,hover.y,moving);if(inRoom(hover.x,hover.y)){tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
+ const wkP=(placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall);
+ if(wkP&&wallHover){const h=wallHover,ok=canPlace(h.x,h.y,moving),RW=h.y===0,q=t=>RW?P(h.x+t,0):P(0,h.y+t),a=q(0),b=q(1);
+  poly(g,[[a.x,a.y-8],[b.x,b.y-8],[b.x,b.y-88],[a.x,a.y-88]],ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)');
+  if(ok)itemParts(g,{k:placing||moving.k,x:h.x,y:h.y,l:1,r:1},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
+ else if(!wkP&&(placing||moving)&&hover){const ok=canPlace(hover.x,hover.y,moving);if(inRoom(hover.x,hover.y)){tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
   if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,r:placing?placeRot:rot(moving)},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
  const tags=z>1.7;
@@ -1264,7 +1292,7 @@ function cookOverlay(g,a){
 const TBL={table:14,booth:15};
 function nameTag(g,x,y,t){g.font='700 6px "Noto Sans HK",sans-serif';const w=g.measureText(t).width+6;rr(g,x-w/2,y-6,w,9,4.5,'rgba(20,25,30,.75)');g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+.8)}
 const inRoom=(x,y)=>y>=2&&y<ROWS()&&x>=0&&x<COLS();
-function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;if(key&&ITEM[key].wall){const w=wallAt(x,y);return x===0&&y>=2&&y<ROWS()&&(!w||w===mv)}
+function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=2&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
  const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)}
 
 // ================= UI =================
@@ -1317,7 +1345,7 @@ function render(){
   h+=`<div class="ds">${T('更換地板和牆身可提升整間店的氣氛。店舖升級後會解鎖更高級的裝修。','New floors and walls add mood to the whole shop. Upgrading the shop unlocks fancier styles.')}</div><h3>${T('地板','Floors')}</h3>`;
   const list=(set,own,cur,a)=>{let s='';for(const k in set){const f=set[k],ok=S.shop>=f.ms;s+=`<div class="row ${ok?'':'lock'}">${icon(a==='F'?'floor':'wall',k)}<div><div class="nm">${NM(f)}</div><div class="ds">${ok?T('氣氛 +','Mood +')+f.ap:need(SHOP[f.ms])}</div></div>${cur===k?`<span class="done">${T('使用中','In use')}</span>`:own[k]?btn('use'+a,T('使用','Use'),null,`data-k="${k}"`,'alt'):ok?btn('buy'+a,'¥'+fmt(f.cost),f.cost,`data-k="${k}"`):''}</div>`}return s};
   h+=list(FLOORS,S.ownF,S.floor,'F')+`<h3>${T('牆身','Walls')}</h3>`+list(WALLS,S.ownW,S.wall,'W');
-  h+=`<h3>${T('牆上裝飾及間隔','Wall decor and partitions')}</h3><div class="ds">${T('掛在左面牆上的裝飾，會為附近 3×3 範圍內的座位增加氣氛。放置時會顯示影響範圍。','Wall decor hangs on the left wall and adds mood to seats within its 3×3 area. The area shows while you place it.')}</div>`;
+  h+=`<h3>${T('牆上裝飾及間隔','Wall decor and partitions')}</h3><div class="ds">${T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.')}</div>`;
   for(const k in ITEM){const d=ITEM[k];if(d.tab!=='deco')continue;const ok=itemOk(k);
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)+(d.ap?T('｜3×3 氣氛 +',' · 3×3 mood +')+d.ap:'')}</div>${ok?'':need(SHOP[d.ms])}</div>${ok?btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`):''}</div>`}
  }
@@ -1493,7 +1521,12 @@ $('#playBtn').onclick=()=>{S.speed=S.speed?0:1;hud()};
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
 const local=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
-const tileAt=(mx,my)=>{const w=toWorld(mx,my),rx=w.x-OX,ry=w.y-OY;return{x:Math.floor((rx/HW+ry/HH)/2),y:Math.floor((ry/HH-rx/HW)/2)}};
+const tileAt=(mx,my)=>{const w=toWorld(mx,my),rx=w.x-OX,ry=w.y-OY,fx=(rx/HW+ry/HH)/2,fy=(ry/HH-rx/HW)/2;return{x:Math.floor(fx),y:Math.floor(fy),fx,fy}};
+// which wall spot is under the finger: left wall (x=0, rows 2+) or right wall (y=0)
+let wallHover=null;
+const wallHit=(mx,my)=>{const w=toWorld(mx,my),rx=w.x-OX,ry=w.y-OY;
+ let t=-rx/HW,z=t*HH-ry;if(t>=2&&t<ROWS()&&z>=6&&z<=WALL-2)return{x:0,y:Math.floor(t)};
+ t=rx/HW;z=t*HH-ry;if(t>=0&&t<COLS()&&z>=6&&z<=WALL-2)return{x:Math.floor(t),y:0};return null};
 const ptrs=new Map();let drag=null,pinch=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const p=local(e);ptrs.set(e.pointerId,p);
  if(ptrs.size===1)drag={sx:p.x,sy:p.y,cx:cam.x,cy:cam.y,moved:false};
@@ -1502,9 +1535,9 @@ cv.addEventListener('pointermove',e=>{const p=local(e);
  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,p);
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.z*d/pinch.d/cam.z);bgTimer=performance.now()+250;return}
  if(drag){const dx=p.x-drag.sx,dy=p.y-drag.sy;if(Math.hypot(dx,dy)>6){drag.moved=true;cv.classList.add('drag')}if(drag.moved){cam.x=drag.cx-dx/cam.z;cam.y=drag.cy-dy/cam.z;clampCam()}}
- hover=tileAt(p.x,p.y)});
+ hover=tileAt(p.x,p.y);wallHover=wallHit(p.x,p.y)});
 function endPtr(e){const p=local(e);ptrs.delete(e.pointerId);cv.classList.remove('drag');
- if(drag&&!drag.moved&&e.type==='pointerup')clickAt(tileAt(p.x,p.y));
+ if(drag&&!drag.moved&&e.type==='pointerup')clickAt(tileAt(p.x,p.y),wallHit(p.x,p.y));
  if(ptrs.size<2)pinch=null;drag=null}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!ptrs.size)hover=null});
@@ -1513,14 +1546,17 @@ $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
 $('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
-function clickAt(p){
- hover=p;
+function clickAt(p,wh){
+ hover=p;wallHover=wh||null;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);doorMove=false;doorSel=false;save();render()}return}
+ // the player can pick up food scraps by tapping them
+ if(!placing&&!moving&&p.fx!=null){const t=(S.trash||[]).find(t=>Math.hypot(t.x-p.fx,t.y-p.fy)<.45);if(t){pickTrash(t);return}}
  {const D=DOOR();if(!placing&&!moving&&p.x===D.x&&p.y===D.y&&!itemAt(p.x,p.y)){doorSel=true;sel=null;$('#sheet').classList.remove('on');render();return}}
  doorSel=false;
+ if((placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall)){if(!wh)return;p={x:wh.x,y:wh.y}}
  if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;save();render()}return}
  if(placing){const d=ITEM[placing];if(canPlace(p.x,p.y,null,placing)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});if(S.money<d.cost)placing=null;save();render()}return}
- sel=itemAt(p.x,p.y)||wallAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
+ sel=(wh&&wallAt(wh.x,wh.y))||itemAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
 }
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(placing||moving){placing=null;moving=null;render()}});
 addEventListener('keydown',e=>{
