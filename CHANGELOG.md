@@ -2,7 +2,9 @@
 
 最新版本在最上面。
 
-- **遊戲連結**（每次更新都用同一條）：https://claude.ai/artifact/AAM7fCHUuZh8kNsgLkajHT
+- **iPhone／手機玩**（俾朋友用呢條）：https://samwkl.github.io/Sushi-game/ ，用 Safari 打開，撳「分享」→「加入主畫面」
+- **claude.ai 版本**（要登入 Claude，有雲端存檔）：https://claude.ai/artifact/AAM7fCHUuZh8kNsgLkajHT
+- **GitHub 倉庫**：https://github.com/samwkl/Sushi-game
 - **最新檔案**：`index.html`
 - **舊版副本**：`versions/` 資料夾，每個檔案都可以直接打開玩
 - **claude.ai 版本編號**：如果想退返去某一版，可以講呢個編號俾 Claude
@@ -19,7 +21,7 @@
 - 可以「加入主畫面」，好似 App 咁全螢幕玩；加咗 App 圖示（`icons/`）、`manifest.webmanifest`，同埋離線支援（`sw.js`）。
 - iPhone 用 Safari 開時，歡迎畫面會提你加入主畫面。
 - 唔係喺 claude.ai 開嘅時候，存檔即刻用部機儲存，唔使再等 15 秒。
-- 已知：喺 Claude app 內置瀏覽器試唔到離線支援，要喺真 iPhone 上確認。
+- 已經放上 GitHub Pages：https://samwkl.github.io/Sushi-game/ ，離線支援喺真網站成功啟動。仲未喺真 iPhone 上試。
 
 ## v09：2026-12-09，修正雲端存檔
 - claude.ai 編號：`1796789133-2144`
