@@ -105,7 +105,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
     <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
   </header>
   <div class="tools" id="tools">
-    <div class="lt"><div class="grp" id="speed"><button class="ib" data-s="0">暫停</button><button class="ib" data-s="1">1x</button><button class="ib" data-s="2">2x</button><button class="ib" data-s="4">4x</button></div><div class="savest" id="saveSt"></div></div>
+    <div class="lt"><div class="grp" id="speed"><button class="ib" data-s="1" aria-label="開始">▶</button><button class="ib" data-s="0" aria-label="暫停">■</button></div><div class="savest" id="saveSt"></div></div>
     <div class="grp"><button class="ib" id="zin" aria-label="放大">＋</button><button class="ib" id="zout" aria-label="縮細">－</button><button class="ib" id="zfit">全景</button><button class="ib" id="zset" aria-label="設定">⚙</button></div>
   </div>
   <div class="placebar" id="placeBar"></div>
@@ -829,6 +829,7 @@ const onAct=e=>{
 $('#pane').addEventListener('click',onAct);$('#placeBar').addEventListener('click',onAct);
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const open=$('#sheet').classList.contains('on');if(open&&tab===b.dataset.t){sheet(false);return}tab=b.dataset.t;sheet(true);$('#pane').scrollTop=0});
 $('#sheetX').onclick=()=>sheet(false);
+if(S.speed>1)S.speed=1;
 document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.s;hud()});
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
