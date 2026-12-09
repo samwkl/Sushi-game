@@ -88,6 +88,11 @@
 - `pickReg()`：已解鎖熟客權重 2（舊舖 0.8）；準熟客池 = 未解鎖 v/c 型、`st<=shop`，現舖優先、次數多優先，取頭 3 個，權重 2.5（舊舖 1.5）。
 - `needV=20+(id*7)%11`；到數 `regStory()`：顯示 `REASONS[id%110]`（c 型＝暗戀員工 `st.x`）+ `STORIES` 選擇題；錯答 `st.next=v+5`。
 - `regProfile(r)`：職業、`regAge`、`regDream`（`DREAMS` 50 款）、`regReason`、最愛。已解鎖熟客付款 ×1.25。
+### 1q. 客流量、菜式上限、座墊（v36）
+
+- `flowNow()`：heat=30+0.7×trend；cap=min(100, 40+列×行×1.2)；need=max(2, ceil(座位/4))，have=廚師+侍應；pct=min(heat,cap)×(0.4+0.6×min(1,have/need))。生客率乘 pct/30。
+- `DMAX=20`，Lv10 價錢 ×2；DISH 基本價 40×1.25^i。
+- `pstool` = 座墊（1 座，z4），`stool` = 雙人座墊（2 座，z4），保留舊 key 方便舊存檔。
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。

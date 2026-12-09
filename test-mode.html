@@ -76,7 +76,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx canvas{width:60px;height:60px;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
-.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.prof .ds{text-align:left;margin:5px 0;line-height:1.45}.cx[data-act]{cursor:pointer}
+.flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.prof .ds{text-align:left;margin:5px 0;line-height:1.45}.cx[data-act]{cursor:pointer}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
 #mbox h3{margin:10px 0 2px}
@@ -178,22 +178,22 @@ const SHOP=[
 ];
 const DISH=[
  {k:'tamago',n:'玉子壽司',p:40,t:3,c:'#f6d04d'},
- {k:'kappa',n:'青瓜卷',p:55,t:3.5,c:'#6dbb5a',roll:1},
- {k:'salmon',n:'三文魚壽司',p:90,t:4,c:'#f58b5e'},
- {k:'hamachi',n:'油甘魚壽司',p:110,t:4.2,c:'#f1d2c0'},
- {k:'maguro',n:'吞拿魚壽司',p:130,t:4.5,c:'#c8323c'},
- {k:'avoroll',n:'牛油果三文魚卷',p:150,t:4.8,c:'#9ccc65',roll:1},
- {k:'ebi',n:'甜蝦壽司',p:170,t:5,c:'#f7a39a'},
- {k:'unagi',n:'鰻魚壽司',p:250,t:6,c:'#7a4a22'},
- {k:'uni',n:'海膽軍艦',p:420,t:6.5,c:'#e8a23a',gun:1},
- {k:'ikura',n:'三文魚籽軍艦',p:520,t:6.8,c:'#ff7a2f',gun:1},
- {k:'otoro',n:'大拖羅',p:700,t:7,c:'#f2a0a8'},
- {k:'dragon',n:'龍卷',p:1100,t:8,c:'#3f8f4a',roll:1},
- {k:'omakase',n:'廚師發辦',p:3000,t:12,c:'#d4af37'},
+ {k:'kappa',n:'青瓜卷',p:50,t:3.5,c:'#6dbb5a',roll:1},
+ {k:'salmon',n:'三文魚壽司',p:62,t:4,c:'#f58b5e'},
+ {k:'hamachi',n:'油甘魚壽司',p:78,t:4.2,c:'#f1d2c0'},
+ {k:'maguro',n:'吞拿魚壽司',p:98,t:4.5,c:'#c8323c'},
+ {k:'avoroll',n:'牛油果三文魚卷',p:122,t:4.8,c:'#9ccc65',roll:1},
+ {k:'ebi',n:'甜蝦壽司',p:153,t:5,c:'#f7a39a'},
+ {k:'unagi',n:'鰻魚壽司',p:191,t:6,c:'#7a4a22'},
+ {k:'uni',n:'海膽軍艦',p:238,t:6.5,c:'#e8a23a',gun:1},
+ {k:'ikura',n:'三文魚籽軍艦',p:298,t:6.8,c:'#ff7a2f',gun:1},
+ {k:'otoro',n:'大拖羅',p:373,t:7,c:'#f2a0a8'},
+ {k:'dragon',n:'龍卷',p:466,t:8,c:'#3f8f4a',roll:1},
+ {k:'omakase',n:'廚師發辦',p:582,t:12,c:'#d4af37'},
 ];
 const ITEM={
- pstool:{n:'膠櫈',cost:100,seats:1,cm:-4,ms:0,d:'最便宜的座位，坐起來不太舒適'},
- stool:{n:'吧枱凳',cost:300,seats:1,ms:0,d:'1 個座位，可以轉向'},
+ pstool:{n:'座墊',cost:100,seats:1,cm:-2,ms:0,d:'1 個座位，客人跪坐在墊上，可以轉向'},
+ stool:{n:'雙人座墊',cost:300,seats:2,ms:0,d:'2 個座位，兩張並排的座墊，可以轉向'},
  table:{n:'二人枱',cost:900,seats:2,cm:2,ms:1,d:'2 個座位，客人較舒適'},
  booth:{n:'卡位',cost:3500,seats:4,cm:5,ms:2,d:'4 個座位，滿意度高'},
  crate:{n:'木箱',cost:50,ap:1,ms:0,d:'撿回來的木箱，用作裝飾也不錯'},
@@ -268,7 +268,7 @@ function migrateSup(){S.sup=S.sup||{grocer:1};for(const k in S.dl)for(const i of
 const EN_TXT={
  shop:[['Roadside Stall','Just you: you cook and you serve.'],['Neighbourhood Shop','The builder throws in a wood floor and walls. You can hire waiters.'],['Sushi House','A proper sushi house with a sign and a stove.'],['Popular Spot','A big shop with room for fancy decor.'],['Grand Ryotei','The finest sushi house in town, with a gold-lacquer sign.']],
  dish:{tamago:'Tamago Nigiri',kappa:'Cucumber Roll',salmon:'Salmon Nigiri',maguro:'Tuna Nigiri',ebi:'Sweet Shrimp Nigiri',unagi:'Eel Nigiri',uni:'Sea Urchin Gunkan',otoro:'Otoro',dragon:'Dragon Roll',omakase:'Chef\'s Omakase',hamachi:'Kingfish Nigiri',avoroll:'Salmon Avocado Roll',ikura:'Salmon Roe Gunkan'},
- item:{pstool:['Plastic Stool','The cheapest seat. Not very comfy.'],stool:['Bar Stool','1 seat, can be turned.'],table:['Table for Two','2 seats, comfier for guests.'],booth:['Booth','4 seats, high satisfaction.'],crate:['Wooden Crate','A salvaged crate. Works as decor.'],lantern:['Red Lantern','Nearby seats + mood'],bonsai:['Bonsai','Nearby seats ++ mood'],bamboo:['Bamboo Pot','Calm bamboo'],cat:['Lucky Cat','Nearby guests pay 15% more'],screen:['Folding Screen','Can be turned'],aquarium:['Aquarium','Can be turned. Draws guests in.'],stonelamp:['Stone Lantern','A Japanese stone lamp'],koi:['Koi Pond','Koi swimming around']},
+ item:{pstool:['Floor Cushion','1 seat. Guests kneel on it. Can be turned.'],stool:['Cushions for Two','2 seats: two cushions side by side. Can be turned.'],table:['Table for Two','2 seats, comfier for guests.'],booth:['Booth','4 seats, high satisfaction.'],crate:['Wooden Crate','A salvaged crate. Works as decor.'],lantern:['Red Lantern','Nearby seats + mood'],bonsai:['Bonsai','Nearby seats ++ mood'],bamboo:['Bamboo Pot','Calm bamboo'],cat:['Lucky Cat','Nearby guests pay 15% more'],screen:['Folding Screen','Can be turned'],aquarium:['Aquarium','Can be turned. Draws guests in.'],stonelamp:['Stone Lantern','A Japanese stone lamp'],koi:['Koi Pond','Koi swimming around']},
  floor:{concrete:'Concrete',wood:'Wood Floor',tatami:'Tatami',stone:'Flagstone',ebony:'Ebony'},
  wall:{shabby:'Shabby Plaster',wood:'Wood Wall',shoji:'Shoji Lattice',indigo:'Indigo Waves',gold:'Gold Leaf'},
  res:{d_kappa:['Cucumber Roll Recipe'],flyer:['Hand Out Flyers','Guests +25%'],kit1:['Kitchen Expansion I','Chef and waiter limit +1'],kit2:['Kitchen Expansion II','Chef and waiter limit +1'],kit3:['Kitchen Expansion III','Chef and waiter limit +1'],rice:['Secret Sushi Rice','All sushi quality +5'],knife:['Master Knives','Sushi speed +20%'],sns:['Social Media Ads','Guests +40%'],ice:['Flash Freezing','Sushi speed +25%'],tv:['TV Commercials','Guests +60%'],master:['Way of the Master','All sushi quality +12']},
@@ -337,7 +337,7 @@ const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 const localTs=S&&S.v===2?S.saved||0:0;
-S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();
+S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);
 
 let cleaners=[],bars=[],cust=[],chefs=[],waiters=[],orders=[],ready=[],floats=[],occ={},logs=[];
 let regPend=false,regT=0,codex=true,doorMove=false,doorSel=false,placing=null,placeRot=1,moving=null,sel=null,hover=null,tab='build',spawnAcc=0,secAcc=0,incSec=0,critic=false,clock=0,dirty=1;
@@ -408,15 +408,20 @@ const spawnMult=()=>(1+(has('flyer')?.25:0)+(has('sns')?.4:0)+(has('tv')?.6:0))*
 const qBonus=()=>(has('rice')?5:0)+(has('master')?12:0);
 const cookMult=()=>1+(has('knife')?.2:0)+(has('ice')?.25:0);
 const incMult=()=>{const m=S.staff.find(s=>s.mgr);return(1+S.plates*.1)*(m?1.05+ab(m,'mgmt')/1500:1)};
+// customer flow %: heat (fire) sets it, the floor size caps it, and too few chefs and waiters cut it
+function flowNow(){const heat=Math.round(30+.7*(S.trend||0)),cap=Math.min(100,Math.round(40+COLS()*DEP()*1.2)),
+  need=Math.max(2,Math.ceil(seats().length/4)),have=S.staff.filter(s=>s.r==='chef'||s.r==='waiter').length,staffF=Math.min(1,have/need);
+ return{heat,cap,need,have,pct:Math.round(Math.min(heat,cap)*(.4+.6*staffF))}}
 const evMult=()=>S.ev?({festival:2,rain:.6,tv:1.4}[S.ev.k]||1):1;
-const mile=l=>[10,25,50,100,200].filter(m=>l>=m).length;
+// dishes stop at Lv20; Lv10 doubles the price
+const DMAX=20,mile=l=>l>=10?1:0;
 const price=(d,l)=>d.p*(1+.12*(l-1))*2**mile(l);
 const dishCost=(d,l)=>Math.round(d.p*6*1.17**(l-1)*(S.ev&&S.ev.k==='market'?.7:1));
 const itemCost=it=>Math.round(ITEM[it.k].cost*1.7**it.l);
 // ---- staff: five abilities (max 150), four roles, hiring through recruitment channels ----
 const ABK=['cook','serve','speed','clean','mgmt'];
 const ABN={cook:['廚藝','Cooking'],serve:['服務','Service'],speed:['速度','Speed'],clean:['清潔','Cleaning'],mgmt:['管理','Management']};
-const ROLES={chef:['廚師','Chef','🔪',['cook','speed']],waiter:['侍應','Waiter','🍽️',['serve','speed']],clean:['清潔員','Cleaner','🧹',['clean','speed']],bar:['調酒師','Bartender','🍸',['serve','cook']]};
+const ROLES={chef:['廚師','Chef','🔪',['cook','speed']],waiter:['侍應','Waiter','🍽️',['serve','speed']],clean:['清潔員','Cleaner','🧹',['clean','speed']],bar:['飲品員','Drinks staff','🍸',['serve','cook']]};
 const ab=(s,k)=>s&&s.ab?s.ab[k]||0:0;
 const absum=s=>ABK.reduce((a,k)=>a+ab(s,k),0);
 const roleMain=s=>ROLES[s.r][3].reduce((a,k)=>a+ab(s,k),0)/2;
@@ -494,7 +499,8 @@ const seatAp=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+decoAp()/6;
 const seatTip=it=>near(it).reduce((a,o)=>a+(ITEM[o.k].tip||0)*(1+.2*(o.l-1)),0);
 const totalAp=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats?0:decorAp(i)),0)+decoAp();
 function seatDefs(it){const r=rot(it)%2;
- if(it.k==='stool'||it.k==='pstool')return[{dx:.5,dy:.5,f:rot(it),z:it.k==='stool'?16:11}];
+ if(it.k==='pstool')return[{dx:.5,dy:.5,f:rot(it),z:4}];
+ if(it.k==='stool')return rot(it)%2?[{dx:.28,dy:.5,f:rot(it),z:4},{dx:.72,dy:.5,f:rot(it),z:4}]:[{dx:.5,dy:.28,f:rot(it),z:4},{dx:.5,dy:.72,f:rot(it),z:4}];
  if(it.k==='table')return r?[{dx:.5,dy:.15,f:1,z:4},{dx:.5,dy:.85,f:3,z:4}]:[{dx:.15,dy:.5,f:0,z:4},{dx:.85,dy:.5,f:2,z:4}];
  if(it.k==='booth')return r?[{dx:.2,dy:.3,f:0,z:10},{dx:.2,dy:.7,f:0,z:10},{dx:.8,dy:.3,f:2,z:10},{dx:.8,dy:.7,f:2,z:10}]:[{dx:.3,dy:.2,f:1,z:10},{dx:.7,dy:.2,f:1,z:10},{dx:.3,dy:.8,f:3,z:10},{dx:.7,dy:.8,f:3,z:10}];
  return[];
@@ -571,7 +577,7 @@ const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
 // visits needed before the story pops up: counted quietly, 20 to 30 per guest
 const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>20+(r.id*7)%11;
 // why each guest keeps coming back: one reason per guest (110 in all)
-const REASONS='這裏的三文魚是全城最新鮮的|the salmon here is the freshest in town;在別處吃不到這裏的壽司飯|they cannot find sushi rice like this anywhere else;店舖就在家附近，下班順路|the shop is right by their home, on the way back from work;暗戀店裏的主廚|they have a secret crush on the head chef;這裏的玉子燒令人想起祖母的味道|the tamago reminds them of their grandmother\'s cooking;第一次約會就是在這裏|their very first date was here;醫生叫自己多吃魚|their doctor told them to eat more fish;店裏的燈光令人放鬆|the lighting here helps them relax;喜歡坐在吧枱看師傅捏壽司|they love watching the chefs shape sushi at the counter;這裏的價錢公道，分量十足|prices are fair and portions generous;侍應總是記得自己的名字|the waiters always remember their name;在這裏想到了很多工作靈感|they get lots of ideas for work here;這裏的醬油是自家調配的|the soy sauce here is a house blend;店內播放的音樂很合心意|they love the music played in the shop;曾在這裏求婚成功|they proposed here, and the answer was yes;這裏的芥末特別香|the wasabi here is especially fragrant;想吃遍餐牌上每一款壽司|they want to try every sushi on the menu;下雨天時這裏總是特別溫暖|the shop always feels warm on rainy days;和同事打賭能連續光顧一百次|they bet a colleague they could visit a hundred times;這裏的魚生令人想起家鄉的海|the sashimi reminds them of the sea back home;店主曾在自己最困難時請吃一餐|the owner once treated them to a meal at a hard time;喜歡店門外的燈籠|they love the lanterns outside;這裏是全區最乾淨的餐廳|this is the cleanest restaurant in the area;每次心情不好，吃完壽司就會好起來|a plate of sushi always lifts their mood;正在寫一本關於壽司的書|they are writing a book about sushi;這裏的鰻魚汁甜度剛好|the eel sauce here is just sweet enough;想學習如何捏壽司|they want to learn how to make sushi;小時候父親常帶自己來吃壽司|their father often took them for sushi as a child;暗戀店裏的一位侍應|they have a crush on one of the waiters;這裏的茶總是熱騰騰的|the tea here is always piping hot;店內的招財貓很可愛|the lucky cat in the shop is so cute;這裏不用排隊太久|the queue here is never too long;吃壽司是自己每星期的小獎勵|sushi is their little weekly reward;這裏的海膽入口即化|the sea urchin here melts in the mouth;在這裏認識了現在的好朋友|they met their best friend here;健身後想吃高蛋白質的食物|they want protein after the gym;喜歡這裏安靜的角落位|they like the quiet corner seat;這裏的米飯溫度剛剛好|the rice is served at just the right temperature;店裏的掛畫令人心情平靜|the paintings on the wall calm them down;家人都愛吃這裏的外賣|their whole family loves the takeaway from here;想收集店裏每一款特別碟|they want to collect every special plate;這裏的吞拿魚肥美得令人難忘|the fatty tuna here is unforgettable;工作的地方就在附近|their workplace is just around the corner;店員的笑容令人感到溫暖|the staff smiles make them feel welcome;這裏的卷物款式很有創意|the rolls here are so creative;曾在這裏渡過一個難忘的生日|they had an unforgettable birthday here;在網上看到很多好評，親身試過後愛上了|they read great reviews online and fell in love after trying it;這裏的三文魚子顆顆飽滿|the salmon roe here is plump and bursting;喜歡和師傅聊天|they enjoy chatting with the chefs;這裏是自己減壓的秘密基地|this is their secret place to unwind;戒了甜品，改為吃壽司|they gave up desserts and eat sushi instead;店裏的碗碟很精緻|the plates and bowls here are beautiful;一個人在這裏用餐也不會尷尬|eating alone here never feels awkward;想看看店舖會發展得多大|they want to see how big the shop will grow;這裏的味噌湯很暖胃|the miso soup here warms the stomach;每次考試前都會來吃一餐求好運|they come before every exam for good luck;店主的努力令自己很感動|the owner\'s hard work moves them;這裏的魚每天都是新鮮運到|the fish arrives fresh every day;暗戀店裏的一位清潔員|they have a crush on one of the cleaners;喜歡看廚房的熱鬧情景|they enjoy watching the busy kitchen;這裏是約見客戶的好地方|it is a good place to meet clients;吃過這裏的壽司後，再也不想去連鎖店|after eating here, chain shops no longer appeal;店舖的名字很有親切感|the shop\'s name feels friendly;這裏的醋飯酸度剛好|the vinegared rice is perfectly balanced;想在這裏慶祝每一個好消息|they want to celebrate every bit of good news here;這裏的甜蝦特別甜|the sweet shrimp here is extra sweet;失戀時在這裏得到安慰|they found comfort here after a breakup;這裏的座位很舒服|the seats here are comfortable;喜歡店裏的節日佈置|they love the festive decorations;兒子說這裏的壽司最好吃|their son says the sushi here is the best;這裏的服務從不令人失望|the service never disappoints;正在研究全城的壽司店|they are reviewing every sushi shop in the city;這裏的帶子鮮甜爽口|the scallops here are sweet and tender;這裏令自己想起在日本留學的日子|it reminds them of their student days in Japan;每次經過都忍不住被香味吸引|the aroma always pulls them in when passing by;和這裏的師傅是同鄉|they come from the same hometown as the chef;這裏的青瓜卷是最佳宵夜|the cucumber roll is their favourite late-night snack;店裏的氣氛像家一樣|the atmosphere feels like home;工作很累，這裏是唯一能放鬆的地方|work is tiring and this is the only place to relax;這裏的油甘魚很有嚼勁|the yellowtail here has a lovely bite;喜歡在這裏看書|they like reading books here;這裏的師傅手藝不斷進步|the chefs keep getting better;想看看下一道新菜是甚麼|they want to see what the next new dish will be;自己的狗很喜歡店門外的位置|their dog loves the spot outside the door;這裏的龍卷外形很漂亮|the dragon roll looks stunning;年輕時曾經在壽司店打工|they worked at a sushi bar when they were young;這裏讓自己忘記煩惱|it helps them forget their worries;吃壽司能讓自己專心工作|sushi helps them focus on work;想支持本地小店|they want to support local small businesses;這裏的鮪魚刺身厚切又新鮮|the tuna sashimi is thick-cut and fresh;店主曾幫忙找回自己遺失的錢包|the owner once helped find their lost wallet;這裏是自己和伴侶的紀念地|this is a special place for them and their partner;喜歡試這裏的季節限定菜式|they love trying the seasonal specials;這裏的師傅對食材一絲不苟|the chefs are meticulous with ingredients;暗戀店裏的一位調酒師|they have a crush on one of the bartenders;每次來都會遇到有趣的客人|they always meet interesting people here;這裏的壽司讓自己重拾胃口|the sushi here brought their appetite back;覺得在這裏吃飯會帶來好運|they believe eating here brings good luck;這裏的紫菜特別香脆|the seaweed here is extra crispy;想看着這家店成為全城第一|they want to see this shop become the best in town;店內的魚缸令人看得入神|they can stare at the aquarium for ages;這裏是自己和舊同學聚會的地方|it is where they meet old classmates;店主曾為自己特別做了一份素壽司|the owner once made them a special vegetarian plate;這裏的手卷捲得剛剛好|the hand rolls are wrapped just right;想在退休前吃遍所有魚類|they want to taste every kind of fish before retiring;這裏的員工總是很有禮貌|the staff are always polite;吃過一次就念念不忘|after one visit they could not stop thinking about it;這裏的價錢比市區便宜一半|prices are half of what they pay downtown;店裏的掛鐘令自己想起舊居|the wall clock reminds them of their old home;喜歡這裏每一位員工|they like every single member of staff'.split(';').map(s=>s.split('|'));
+const REASONS='這裏的三文魚是全城最新鮮的|the salmon here is the freshest in town;在別處吃不到這裏的壽司飯|they cannot find sushi rice like this anywhere else;店舖就在家附近，下班順路|the shop is right by their home, on the way back from work;暗戀店裏的主廚|they have a secret crush on the head chef;這裏的玉子燒令人想起祖母的味道|the tamago reminds them of their grandmother\'s cooking;第一次約會就是在這裏|their very first date was here;醫生叫自己多吃魚|their doctor told them to eat more fish;店裏的燈光令人放鬆|the lighting here helps them relax;喜歡坐在吧枱看師傅捏壽司|they love watching the chefs shape sushi at the counter;這裏的價錢公道，分量十足|prices are fair and portions generous;侍應總是記得自己的名字|the waiters always remember their name;在這裏想到了很多工作靈感|they get lots of ideas for work here;這裏的醬油是自家調配的|the soy sauce here is a house blend;店內播放的音樂很合心意|they love the music played in the shop;曾在這裏求婚成功|they proposed here, and the answer was yes;這裏的芥末特別香|the wasabi here is especially fragrant;想吃遍餐牌上每一款壽司|they want to try every sushi on the menu;下雨天時這裏總是特別溫暖|the shop always feels warm on rainy days;和同事打賭能連續光顧一百次|they bet a colleague they could visit a hundred times;這裏的魚生令人想起家鄉的海|the sashimi reminds them of the sea back home;店主曾在自己最困難時請吃一餐|the owner once treated them to a meal at a hard time;喜歡店門外的燈籠|they love the lanterns outside;這裏是全區最乾淨的餐廳|this is the cleanest restaurant in the area;每次心情不好，吃完壽司就會好起來|a plate of sushi always lifts their mood;正在寫一本關於壽司的書|they are writing a book about sushi;這裏的鰻魚汁甜度剛好|the eel sauce here is just sweet enough;想學習如何捏壽司|they want to learn how to make sushi;小時候父親常帶自己來吃壽司|their father often took them for sushi as a child;暗戀店裏的一位侍應|they have a crush on one of the waiters;這裏的茶總是熱騰騰的|the tea here is always piping hot;店內的招財貓很可愛|the lucky cat in the shop is so cute;這裏不用排隊太久|the queue here is never too long;吃壽司是自己每星期的小獎勵|sushi is their little weekly reward;這裏的海膽入口即化|the sea urchin here melts in the mouth;在這裏認識了現在的好朋友|they met their best friend here;健身後想吃高蛋白質的食物|they want protein after the gym;喜歡這裏安靜的角落位|they like the quiet corner seat;這裏的米飯溫度剛剛好|the rice is served at just the right temperature;店裏的掛畫令人心情平靜|the paintings on the wall calm them down;家人都愛吃這裏的外賣|their whole family loves the takeaway from here;想收集店裏每一款特別碟|they want to collect every special plate;這裏的吞拿魚肥美得令人難忘|the fatty tuna here is unforgettable;工作的地方就在附近|their workplace is just around the corner;店員的笑容令人感到溫暖|the staff smiles make them feel welcome;這裏的卷物款式很有創意|the rolls here are so creative;曾在這裏渡過一個難忘的生日|they had an unforgettable birthday here;在網上看到很多好評，親身試過後愛上了|they read great reviews online and fell in love after trying it;這裏的三文魚子顆顆飽滿|the salmon roe here is plump and bursting;喜歡和師傅聊天|they enjoy chatting with the chefs;這裏是自己減壓的秘密基地|this is their secret place to unwind;戒了甜品，改為吃壽司|they gave up desserts and eat sushi instead;店裏的碗碟很精緻|the plates and bowls here are beautiful;一個人在這裏用餐也不會尷尬|eating alone here never feels awkward;想看看店舖會發展得多大|they want to see how big the shop will grow;這裏的味噌湯很暖胃|the miso soup here warms the stomach;每次考試前都會來吃一餐求好運|they come before every exam for good luck;店主的努力令自己很感動|the owner\'s hard work moves them;這裏的魚每天都是新鮮運到|the fish arrives fresh every day;暗戀店裏的一位清潔員|they have a crush on one of the cleaners;喜歡看廚房的熱鬧情景|they enjoy watching the busy kitchen;這裏是約見客戶的好地方|it is a good place to meet clients;吃過這裏的壽司後，再也不想去連鎖店|after eating here, chain shops no longer appeal;店舖的名字很有親切感|the shop\'s name feels friendly;這裏的醋飯酸度剛好|the vinegared rice is perfectly balanced;想在這裏慶祝每一個好消息|they want to celebrate every bit of good news here;這裏的甜蝦特別甜|the sweet shrimp here is extra sweet;失戀時在這裏得到安慰|they found comfort here after a breakup;這裏的座位很舒服|the seats here are comfortable;喜歡店裏的節日佈置|they love the festive decorations;兒子說這裏的壽司最好吃|their son says the sushi here is the best;這裏的服務從不令人失望|the service never disappoints;正在研究全城的壽司店|they are reviewing every sushi shop in the city;這裏的帶子鮮甜爽口|the scallops here are sweet and tender;這裏令自己想起在日本留學的日子|it reminds them of their student days in Japan;每次經過都忍不住被香味吸引|the aroma always pulls them in when passing by;和這裏的師傅是同鄉|they come from the same hometown as the chef;這裏的青瓜卷是最佳宵夜|the cucumber roll is their favourite late-night snack;店裏的氣氛像家一樣|the atmosphere feels like home;工作很累，這裏是唯一能放鬆的地方|work is tiring and this is the only place to relax;這裏的油甘魚很有嚼勁|the yellowtail here has a lovely bite;喜歡在這裏看書|they like reading books here;這裏的師傅手藝不斷進步|the chefs keep getting better;想看看下一道新菜是甚麼|they want to see what the next new dish will be;自己的狗很喜歡店門外的位置|their dog loves the spot outside the door;這裏的龍卷外形很漂亮|the dragon roll looks stunning;年輕時曾經在壽司店打工|they worked at a sushi bar when they were young;這裏讓自己忘記煩惱|it helps them forget their worries;吃壽司能讓自己專心工作|sushi helps them focus on work;想支持本地小店|they want to support local small businesses;這裏的鮪魚刺身厚切又新鮮|the tuna sashimi is thick-cut and fresh;店主曾幫忙找回自己遺失的錢包|the owner once helped find their lost wallet;這裏是自己和伴侶的紀念地|this is a special place for them and their partner;喜歡試這裏的季節限定菜式|they love trying the seasonal specials;這裏的師傅對食材一絲不苟|the chefs are meticulous with ingredients;暗戀店裏的一位飲品員|they have a crush on one of the drinks staff;每次來都會遇到有趣的客人|they always meet interesting people here;這裏的壽司讓自己重拾胃口|the sushi here brought their appetite back;覺得在這裏吃飯會帶來好運|they believe eating here brings good luck;這裏的紫菜特別香脆|the seaweed here is extra crispy;想看着這家店成為全城第一|they want to see this shop become the best in town;店內的魚缸令人看得入神|they can stare at the aquarium for ages;這裏是自己和舊同學聚會的地方|it is where they meet old classmates;店主曾為自己特別做了一份素壽司|the owner once made them a special vegetarian plate;這裏的手卷捲得剛剛好|the hand rolls are wrapped just right;想在退休前吃遍所有魚類|they want to taste every kind of fish before retiring;這裏的員工總是很有禮貌|the staff are always polite;吃過一次就念念不忘|after one visit they could not stop thinking about it;這裏的價錢比市區便宜一半|prices are half of what they pay downtown;店裏的掛鐘令自己想起舊居|the wall clock reminds them of their old home;喜歡這裏每一位員工|they like every single member of staff'.split(';').map(s=>s.split('|'));
 const DREAMS='開一間屬於自己的小店|open a little shop of their own;環遊世界一周|travel around the world;到日本的魚市場吃一次早餐|have breakfast at a fish market in Japan;寫一本暢銷書|write a bestselling book;買一間有海景的房子|buy a home with a sea view;學會駕駛帆船|learn to sail;讓家人過上好生活|give their family a good life;跑完一次全程馬拉松|finish a full marathon;在大舞台上表演|perform on a big stage;養一隻大狗|own a big dog;學好日語|become fluent in Japanese;成為公司的主管|become head of their company;退休後搬到鄉郊種菜|retire to the countryside and grow vegetables;拍一套自己的電影|make their own film;登上珠穆朗瑪峰|climb Mount Everest;每年帶父母去旅行一次|take their parents on a trip every year;開一間貓咪咖啡店|open a cat café;學會捏出完美的壽司|make the perfect piece of sushi;到海外工作幾年|work abroad for a few years;舉辦一次個人畫展|hold a solo art exhibition;組一支屬於自己的樂隊|start their own band;考到潛水牌照|get a diving licence;成為全城最好的{j}|become the best {j} in town;早日還清樓價|pay off the mortgage early;在星空下露營|camp under the stars;參加一次烹飪比賽|enter a cooking contest;每天都過得開心|be happy every single day;幫助更多有需要的人|help more people in need;收集一百種清酒|collect a hundred kinds of sake;學會彈鋼琴|learn the piano;擁有一間自己的書房|have a study of their own;在電視上出現一次|appear on TV once;去北極看極光|see the northern lights;和最好的朋友合開公司|start a company with their best friend;減肥十公斤|lose ten kilograms;住進一間有花園的房子|live in a house with a garden;成為受學生愛戴的老師|be a teacher students love;研發一款新產品|invent a new product;坐一次頭等艙|fly first class once;在家鄉建一間圖書館|build a library in their hometown;拿到一個國際獎項|win an international award;學會衝浪|learn to surf;和心愛的人結婚|marry the one they love;把孩子培養成才|raise their children well;擁有一架經典跑車|own a classic sports car;找到一份不用加班的工作|find a job with no overtime;在海邊開一間民宿|run a guesthouse by the sea;出版一本攝影集|publish a photo book;吃遍全城的壽司店|try every sushi shop in the city;成為一個更好的人|become a better person'.split(';').map(s=>s.split('|'));
 const regAge=r=>r.zh.includes('研究生')?24+r.id%3:r.zh.includes('學生')?19+r.id%4:r.zh.includes('退休')?62+r.id%12:/偶像|千金|模特/.test(r.zh)?20+r.id%5:24+r.st*4+(r.id*13)%22;
 const regDream=r=>{const d=DREAMS[(r.id*7)%DREAMS.length];return T(d[0].replace('{j}',r.zh),d[1].replace('{j}',r.en.toLowerCase()))};
@@ -803,7 +809,7 @@ function checkAch(){for(const a of ACH)if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=1;S.
 function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
  S.trend=Math.max(0,(S.trend||0)-dt*.2);
- const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*(1+S.trend/80);
+ const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*flowNow().pct/30;
  regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  if(S.buyout&&S.buyout.on){if(!S.buyout.done&&useSeats().some(s=>!occ[s.id])){S.buyout.done=1;spawn({star:S.buyout.reg})}}
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
@@ -1031,7 +1037,7 @@ function person(g,sx,sy,o){
 }
 
 // ---- stools get a small backrest behind the guest, so turning them shows ----
-const SEATBACK={stool:{h:15,top:16},pstool:{h:11,top:11}};
+const SEATBACK={};
 // low backrest rising from the back edge of the seat
 function seatBack(g,it){
  const s=SEATBACK[it.k],l=Math.min(5,it.l||1),r=rot(it),{x,y}=it,z=s.top,wd=it.k==='stool',
@@ -1073,13 +1079,12 @@ function itemParts(g,it,tm){
  if(l>=5)add(b+.03,()=>sparkle(g,c,tm,x*3+y));
  const shadow=(rx=22,ry=10)=>ell(g,c.x,c.y,rx,ry,'rgba(0,0,0,.16)');
  if(SEATBACK[k])add(r<2?b-.3:b+.2,()=>seatBack(g,it));
- if(k==='pstool'||k==='stool')add(b-.02,()=>{const wd=k==='stool',zt=wd?16:11,leg=wd?shade(wood,-.4):shade(pl,-.2),top=wd?wood:pl,cu=pad;shadow(15,7);
-  const Q=(ix,iy,h)=>{const q=P(x+ix,y+iy);return[q.x,q.y-h]};
-  for(const [ix,iy] of [[.3,.3],[.7,.3],[.3,.7],[.7,.7]])seg(g,[Q(ix,iy,0),Q(ix,iy,zt-3)],leg,1.9);
-  if(wd){line(g,[Q(.3,.7,5),Q(.7,.7,5)],leg,1.4);line(g,[Q(.7,.3,5),Q(.7,.7,5)],leg,1.4)}
-  box(g,x+.25,y+.25,.5,.5,zt-3,3,top,1);
-  if(wd)box(g,x+.29,y+.29,.42,.42,zt,2,cu,1);
-  const m=Q(.5,.5,zt+2);ell(g,m[0]-2,m[1]-.5,4,1.6,'rgba(255,255,255,.28)')}); else if(k==='crate')add(b,()=>{shadow(16,8);box(g,x+.22,y+.22,.56,.56,0,18,'#b08850');const A=P(x+.22,y+.78),B=P(x+.78,y+.78);for(const z of [6,12])line(g,[[A.x,A.y-z],[B.x,B.y-z]],'rgba(60,35,10,.5)',1);line(g,[[A.x,A.y-2],[B.x,B.y-16]],'rgba(60,35,10,.5)',1.4);
+ if(k==='pstool'||k==='stool')add(b-.02,()=>{// zabuton floor cushions: one, or two side by side
+  const cs=k==='pstool'?[[.5,.5,.5]]:seatDefs(it).map(s=>[s.dx,s.dy,.38]);shadow(k==='pstool'?16:20,k==='pstool'?7:9);
+  for(const [dx,dy,w] of cs.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]))){const x0=x+dx-w/2,y0=y+dy-w/2;
+   box(g,x0,y0,w,w,0,4,pad,1);const m=P(x+dx,y+dy);ell(g,m.x,m.y-4.5,2.2,1.1,shade(pad,-.35));
+   for(const [ix,iy] of [[0,0],[w,0],[0,w],[w,w]]){const q=P(x0+ix,y0+iy);ell(g,q.x,q.y-4,1.3,1,'#e8c25a')}
+   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;const a1=P(x0+w*.15,y0+w*.15),a2=P(x0+w*.85,y0+w*.15);g.beginPath();g.moveTo(a1.x,a1.y-4.2);g.lineTo(a2.x,a2.y-4.2);g.stroke()}}); else if(k==='crate')add(b,()=>{shadow(16,8);box(g,x+.22,y+.22,.56,.56,0,18,'#b08850');const A=P(x+.22,y+.78),B=P(x+.78,y+.78);for(const z of [6,12])line(g,[[A.x,A.y-z],[B.x,B.y-z]],'rgba(60,35,10,.5)',1);line(g,[[A.x,A.y-2],[B.x,B.y-16]],'rgba(60,35,10,.5)',1.4);
   const t=P(x+.5,y+.5);ell(g,t.x-4,t.y-19,3,1.5,'#7a9a4a');ell(g,t.x+3,t.y-20,2.5,1.3,'#e04545')});
  else if(k==='table'){
   const cu=ax?[[x+.3,y+.03,.4,.24],[x+.3,y+.73,.4,.24]]:[[x+.03,y+.3,.24,.4],[x+.73,y+.3,.24,.4]];
@@ -1423,6 +1428,7 @@ function render(){
    h+=`<div class="ds">${T(`下一次擴建：${x.row?'加一行':'加一列'}，店面變成 ${nc}×${nd}，租金增加 15%。`,`Next extension: one more ${x.row?'row':'column'}, floor becomes ${nc}×${nd}, rent +15%.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div>${rq.map(r=>`<div class="ds" style="color:${r.ok?'#43a95a':'#e0554a'}">${r.ok?'✓':'✗'} ${r.t}</div>`).join('')}<div class="acts">${okF?btn('ext',T('擴建 ¥','Extend ¥')+fmt(x.cost),x.cost):''}</div></div>`}
   else h+=
    (nx?`<div class="ds" style="margin-top:6px">${T(`已擴建至最大。可以搬遷到新店址「${nx.n}」：店面 ${nx.cols}×${nx.depth}，廚師 ${nx.ch}、侍應 ${nx.wt} 個位，每月租金 ¥${fmt(RENT[S.shop+1])}。`,`Fully extended. You can move to a new place, "${nx.e}": ${nx.cols}×${nx.depth} floor, ${nx.ch} chef and ${nx.wt} waiter slots, rent ¥${fmt(RENT[S.shop+1])}/month.`)}</div>${S.fame<nx.fame?`<span class="unl">🔒 ${T(`人氣達到 ${nx.fame} 後解鎖（現在 ${Math.floor(S.fame)}）`,`Unlocks at ${nx.fame} fame (now ${Math.floor(S.fame)})`)}</span>`:''}<div class="acts">${S.fame>=nx.fame?btn('shop',T('搬遷 ¥','Move ¥')+fmt(nx.cost),nx.cost):''}</div>`:`<div class="ds" style="margin-top:6px">${T('已達最高級！前往「連鎖」開設分店，建立壽司帝國。','Top level! Open branches in "Chain" to build an empire.')}</div>`)+`</div>`;
+  {const f=flowNow();h+=`<div class="card"><div class="nm">${T('客流量','Customer flow')} ${f.pct}%</div><div class="ds">${T(`熱度（火）帶來 ${f.heat}%｜店面大小上限 ${f.cap}%｜廚師及侍應 ${f.have}/${f.need} 人`,`Heat (fire) gives ${f.heat}% · floor size caps it at ${f.cap}% · chefs and waiters ${f.have}/${f.need}`)}</div><div class="ds">${T('火越多，客人越多；但店面太細或人手不足，客人就會減少。','More fire brings more guests, but a small floor or too few staff holds them back.')}</div></div>`}
   if(reachBad)h+=`<div class="card"><span class="unl">⚠️ ${T(`有 ${reachBad} 件傢俬被圍住（頭上有紅色禁止標誌），客人和員工走不進去。請移開部分傢俬，留出通道。`,`${reachBad} pieces of furniture are boxed in (red no-entry sign). Guests and staff cannot reach them. Move some furniture to open a path.`)}</span></div>`;
   h+=`<div class="ds">${T(`座位 ${seats().length}｜總氣氛 ${totalAp().toFixed(0)}｜點擊店內傢俬可升級、轉向、移位`,`Seats ${seats().length} · total mood ${totalAp().toFixed(0)} · tap furniture in the shop to upgrade, rotate or move it`)}</div>`;
   h+=`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${T('門口','Door')}</div><div class="ds">${T('門口可以移到最前一行或最右一列的任何空位，亦可旋轉到另一邊，客人會跟隨新門口出入。','Move the door anywhere along the front row or the right-hand column, or turn it to the other side. Guests follow it.')}</div></div>${btn('doorM',T('移動門口','Move door'),null,'','alt')}</div>`;
@@ -1439,14 +1445,14 @@ function render(){
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)+(d.ap?T('｜3×3 氣氛 +',' · 3×3 mood +')+d.ap:'')}</div>${ok?'':need(SHOP[d.ms])}</div>${ok?btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`):''}</div>`}
  }
  if(tab==='menu'){
-  h+=`<div class="ds">${T(`客人期望質素 ${expect().toFixed(0)}｜人氣越高，客人越挑剔。升至 Lv10、25、50、100 售價翻倍！`,`Guests expect quality ${expect().toFixed(0)} · more fame means pickier guests. Price doubles at Lv10, 25, 50 and 100!`)}</div>`;
+  h+=`<div class="ds">${T(`客人期望質素 ${expect().toFixed(0)}｜人氣越高，客人越挑剔。升至 Lv10 售價翻倍，最高 Lv20。每款新菜式都比上一款稍為值錢。`,`Guests expect quality ${expect().toFixed(0)} · more fame means pickier guests. Price doubles at Lv10; max Lv20. Each new dish is worth a little more than the one before.`)}</div>`;
   for(const d of DISH){const l=S.dl[d.k];
    if(!l){h+=`<div class="row lock">${icon('dish',d.k)}<div><div class="nm">${NM(d)}</div><div class="ds">${dishIng(d.k).map(i=>ingChip(i,1)).join('')}</div><span class="unl">🔒 ${resIngOk('d_'+d.k)?T('食材已齊，在「研究」學會即可解鎖','Ingredients ready: unlocks once learned in "Lab"'):T('集齊食材並在「研究」學會後解鎖','Unlocks once you have every ingredient and learn it in "Lab"')}</span></div><span></span></div>`;continue}
-   const c=dishCost(d,l),nm=[10,25,50,100,200].find(m=>m>l);
-   h+=`<div class="row">${icon('dish',d.k)}<div><div class="nm">${NM(d)} Lv${l}<button class="pen" data-act="rnD" data-k="${d.k}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${T(`售價 ¥${fmt(price(d,l))}｜${d.t} 秒`,`Price ¥${fmt(price(d,l))} · ${d.t}s`)}${nm?T(`｜Lv${nm} 售價 x2`,` · Lv${nm} price x2`):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${btn('dish',T('升級 ¥','Upgrade ¥')+fmt(c),c,`data-k="${d.k}"`)}</div></div>`}
+   const c=dishCost(d,l),nm=l<10?10:0;
+   h+=`<div class="row">${icon('dish',d.k)}<div><div class="nm">${NM(d)} Lv${l}<button class="pen" data-act="rnD" data-k="${d.k}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${T(`售價 ¥${fmt(price(d,l))}｜${d.t} 秒`,`Price ¥${fmt(price(d,l))} · ${d.t}s`)}${nm?T(`｜Lv${nm} 售價 x2`,` · Lv${nm} price x2`):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${l>=DMAX?`<span class="done">${T('已滿級','Max level')}</span>`:btn('dish',T('升級 ¥','Upgrade ¥')+fmt(c),c,`data-k="${d.k}"`)}</div></div>`}
  }
  if(tab==='menu'){const op=S.shop>=2,hb=bars.length>0;
-  h+=`<h3>🍸 ${T('飲品','Drinks')}</h3><div class="ds">${op?(hb?T('客人有機會加點飲品，調酒師能力越高，客人越常點，收入亦越高。','Guests may add a drink. The better your bartender, the more often they order and the more they pay.'):T('要先在「員工」聘請或調派一位調酒師，客人才會點飲品。','Hire or assign a bartender in "Staff" before guests can order drinks.')):''}</div>`;
+  h+=`<h3>🍸 ${T('飲品','Drinks')}</h3><div class="ds">${op?(hb?T('客人有機會加點飲品，飲品員能力越高，客人越常點，收入亦越高。','Guests may add a drink. The better your drinks staff, the more often they order and the more they pay.'):T('要先在「員工」聘請或調派一位飲品員，客人才會點飲品。','Hire or assign drinks staff in "Staff" before guests can order drinks.')):''}</div>`;
   for(const d of DRINK)h+=`<div class="row ${op?'':'lock'}"><div class="supic" style="font-size:22px"><span style="display:inline-block;width:14px;height:24px;border-radius:3px;background:${d.c};border:2px solid rgba(0,0,0,.4)"></span></div><div><div class="nm">${NM(d)}</div><div class="ds">${T('售價 ¥','Price ¥')}${d.p}</div>${op?'':`<span class="unl">🔒 ${T(`搬遷至「${SHOP[2].n}」後解鎖`,`Unlocks when you move to "${SHOP[2].e}"`)}</span>`}</div><span></span></div>`}
  if(tab==='mkt'){
   const mi=S.mktIdx||1,ml=mi<.9?T('便宜','cheap'):mi>1.1?T('偏貴','pricey'):T('正常','normal');
@@ -1511,7 +1517,7 @@ const IC={
  plate:'<svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="11" rx="8.6" ry="5.6" fill="#e9b44c" stroke="#8a5a14" stroke-width="1.4"/><ellipse cx="10" cy="10.2" rx="5" ry="3" fill="#f8d985"/></svg>'};
 function hud(){
  $('#hMoney').innerHTML=IC.coin+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
- $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').innerHTML=T('今日 ','Today ')+`<span class="inc">${IC.coin}+${fmt(S.dayRev||0)}</span>`;
+ $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0)+`<small class="flow">${T('客流','Flow')} ${flowNow().pct}%</small>`;$('#today').innerHTML=T('今日 ','Today ')+`<span class="inc">${IC.coin}+${fmt(S.dayRev||0)}</span>`;
  $('#hDate').textContent=dateT();
  $('#ev').innerHTML=S.ev?deco(evT(S.ev)):(S.speed?'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
@@ -1578,7 +1584,7 @@ const onAct=e=>{
  if(a==='useF')S.floor=k;
  if(a==='buyW'&&S.money>=WALLS[k].cost){S.money-=WALLS[k].cost;S.ownW[k]=1;S.wall=k;log(T(`換上新牆身：${WALLS[k].n}`,`New walls: ${WALLS[k].e}`))}
  if(a==='useW')S.wall=k;
- if(a==='dish'){const d=DISH.find(d=>d.k===k),c=dishCost(d,S.dl[k]);if(S.money>=c){S.money-=c;S.dl[k]++;if([10,25,50,100,200].includes(S.dl[k]))log(T(`${d.n} 到 Lv${S.dl[k]}，售價翻倍！`,`${d.e} hit Lv${S.dl[k]}: price doubled!`))}}
+ if(a==='dish'){const d=DISH.find(d=>d.k===k),c=dishCost(d,S.dl[k]);if(S.dl[k]<DMAX&&S.money>=c){S.money-=c;S.dl[k]++;if(S.dl[k]===10)log(T(`${d.n} 到 Lv${S.dl[k]}，售價翻倍！`,`${d.e} hit Lv${S.dl[k]}: price doubled!`))}}
  if(a==='rnD'){renameDish(k);return}
  if(a==='rnS'){renameStaff(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='train'){const s=S.staff.find(s=>s.id==b.dataset.id),c=trainCost(s);if(S.money>=c&&roleMain(s)<150){S.money-=c;const g=ROLES[s.r][3].map(k=>{const v=6+Math.floor(Math.random()*5);grow(s,k,v);return T(ABN[k][0],ABN[k][1])+' +'+v});{const v=1+Math.floor(Math.random()*3);grow(s,'mgmt',v);g.push(T('管理','Management')+' +'+v)}log(T(`${sName(s)} 完成培訓：`,`${sName(s)} finished training: `)+g.join(T('、',', ')))}}
@@ -1718,7 +1724,7 @@ function testAct(k){const closeP=()=>$('#modal').classList.remove('on');let msg=
  if(k==='day'){closeP();newDay();save();render();return}
  if(k==='month'){closeP();S.day=MDAYS;newDay();save();render();return}
  if(k==='sp1')S.speed=1;if(k==='sp5')S.speed=5;
- if(k==='reset'){closeP();S=fresh({lang:S.lang,seen:1});migrateSup();migrateStaff();resetRuntime();save();render();return}
+ if(k==='reset'){closeP();S=fresh({lang:S.lang,seen:1});migrateSup();migrateStaff();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);resetRuntime();save();render();return}
  dirty=1;save();render();toast('💡',T('測試','Test'),msg,'')}
 if(TEST){const b=document.createElement('button');b.className='ib';b.id='ztest';b.textContent=T('測試','Test');$('#zset').after(b);b.onclick=testPanel;
  document.addEventListener('click',e=>{const t=e.target.closest('[data-tst]');if(t)testAct(t.dataset.tst)});log(T('測試模式已開啟','Test mode is on'))}
@@ -1752,7 +1758,7 @@ setTimeout(async()=>{try{
  const snap=await Promise.race([doc.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){saveSt(T('⚠️ 未能讀取雲端存檔，暫時存於本機','⚠️ Could not read the cloud save. Saving on this device for now.'));return}
  if(snap.exists){const d=snap.data();let cs=null;try{cs=JSON.parse(d.json)}catch(e){}
-  if(cs&&cs.v===2&&(d.ts||0)>localTs){S=Object.assign(fresh(),{lang:'zh'},cs);migrateSup();migrateStaff();$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();offline();save();render();log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
+  if(cs&&cs.v===2&&(d.ts||0)>localTs){S=Object.assign(fresh(),{lang:'zh'},cs);migrateSup();migrateStaff();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();offline();save();render();log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
  cdoc=doc;await cloudSave();if(!cLast)saveSt('☁️ 雲端存檔已開');
 }catch(e){saveSt(T('⚠️ 雲端存檔無法使用（','⚠️ Cloud save unavailable (')+String(e&&e.message||e).slice(0,40)+T('）',')'))}},0);render();requestAnimationFrame(frame);
 }
