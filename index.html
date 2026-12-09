@@ -310,6 +310,9 @@ Object.assign(ITEM,{
 Object.assign(ITEM,{
  kcounter:{n:'廚師枱',e:'Chef Counter',cost:600,kz:1,cat:'kit',ms:0,d:'廚師站在枱後製作壽司，每張枱容納一位廚師。只可以放在廚房前排',de:'A chef makes sushi behind it; one chef per counter. Goes in the front row of the kitchen.'},
  freezer:{n:'冷凍櫃',e:'Freezer',cost:400,kz:0,cat:'kit',ms:0,d:'保存急凍海鮮。只可以放在廚房後排',de:'Keeps seafood frozen. Goes in the back row of the kitchen.'},
+ rcooker:{n:'飯煲',e:'Rice Cooker',cost:300,kz:0,cat:'kit',ms:0,d:'煮壽司飯的大飯煲。只可以放在廚房後排',de:'A big cooker for sushi rice. Goes in the back row of the kitchen.'},
+ prep:{n:'備料枱',e:'Prep Counter',cost:500,kz:0,cat:'kit',ms:0,d:'切魚備料用的工作枱。只可以放在廚房後排',de:'A work counter for prepping fish. Goes in the back row of the kitchen.'},
+ stove:{n:'爐灶',e:'Stove',cost:2500,kz:0,cat:'kit',ms:2,d:'煮湯和蒸煮用的爐灶。只可以放在廚房後排',de:'A stove for soups and steaming. Goes in the back row of the kitchen.'},
  fridge:{n:'雪櫃',e:'Fridge',cost:1200,kz:0,cat:'kit',ms:0,d:'高身雙門雪櫃。只可以放在廚房後排',de:'A tall double-door fridge. Goes in the back row of the kitchen.'},
  bcush:{n:'麻布座墊',e:'Hemp Cushion',v:'pstool',cost:130,seats:1,cm:-1,ms:0,pad:'#a8946a',d:'粗麻布座墊，可以轉向',de:'A rough hemp cushion. Can be turned.'},
  pchair:{n:'膠櫈',e:'Plastic Stool',v:'chair',cost:150,seats:1,cm:-1,ms:0,tb:'#d64545',pad:'#e85a5a',d:'街邊大排檔的紅色膠櫈',de:'The red plastic stool of every street stall.'},
@@ -323,7 +326,7 @@ const BCAT=[['kit','廚房','Kitchen'],['seat','枱凳','Seating'],['hyg','衛�
 const catOf=k=>{const d=ITEM[k];return d.cat||(d.seats?'seat':d.fac?'hyg':d.wall?'wall':BK(k)==='part'?'part':'deco')};
 const looCap=t=>ITEM[t.k].cap||20;
 let bcat='seat',rcat='dish';
-const BASE_ITEMS=['pstool','stool','crate','lantern','toilet','sink','part','wclock','kcounter','freezer','fridge'];
+const BASE_ITEMS=['pstool','stool','crate','lantern','toilet','sink','part','wclock','kcounter','freezer','fridge','rcooker','prep','stove'];
 const FLOORS={concrete:{n:'水泥地',cost:0,ap:0,ms:0},wood:{n:'木地板',cost:1500,ap:3,ms:1},tatami:{n:'榻榻米',cost:6000,ap:8,ms:1},stone:{n:'石板地',cost:15000,ap:14,ms:2},ebony:{n:'黑檀木',cost:40000,ap:26,ms:3}};
 const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:1500,ap:3,ms:1},shoji:{n:'和紙格窗',cost:5000,ap:7,ms:1},indigo:{n:'藍染青海波',cost:12000,ap:12,ms:2},gold:{n:'金箔牆',cost:50000,ap:28,ms:3}};
 const RES=[
@@ -465,7 +468,7 @@ const SKIN=['#f7d4ae','#f1c08f','#e2a97a','#c98d5e'];
 
 const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
  res:{},dl:{},nid:10,ext:0,trash:[],hist:[],newsCd:0,sup:{grocer:1},supSeen:{grocer:1,veg:1},mktIdx:1,
- items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:1,y:0,l:1,r:1}],
+ items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:1,y:0,l:1,r:1},{id:6,k:'rcooker',x:0,y:0,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
  floor:'concrete',wall:'shabby',ownF:{concrete:1},ownW:{shabby:1},
  plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},reg:keep.reg||{},life:keep.life||{served:0,earned:0},rate:0,trend:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,acc:keep.acc||0,pix:keep.pix||0,tabs:keep.tabs||{build:1,menu:1,mkt:1,res:1,staff:1},sname:'',
@@ -509,7 +512,7 @@ function rotateDoor(){const C=COLS(),R=ROWS(),D=DOOR(),cand=[];
 const PASS=k=>BK(k)==='pstool'||BK(k)==='stool';
 const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall&&!PASS(i.k));
 let blockWarnT=0,reachK='',reachS=null,reachBad=0;
-const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+const DIR8=[[1,0],[-1,0],[0,1],[0,-1]];// people walk square by square: up, down, left, right only
 // every floor tile a person can walk to from the door (cached until furniture or the door changes)
 function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall&&!PASS(i.k)).map(i=>i.x+'.'+i.y).join('|')+'#'+S.items.filter(i=>PASS(i.k)).map(i=>i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
  const free=(x,y)=>x>=0&&x<C&&y>=1&&y<R&&!blockedT(x,y),I=doorIn(D),sx=clamp(Math.floor(I.x),0,C-1),sy=clamp(Math.floor(I.y),1,R-1),seen=new Set(),q=[];
@@ -530,12 +533,14 @@ function route(fx,fy,tx,ty){
  const [ax,ay]=tile(sx,sy),[bx,by]=tile(tx,ty),key=(x,y)=>y*C+x,prev=new Map([[key(ax,ay),-1]]),q=[[ax,ay]];
 
  while(q.length){const [x,y]=q.shift();if(x===bx&&y===by)break;
-  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||nx>=C||ny<1||ny>=R||prev.has(key(nx,ny)))continue;
+  for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy;if(nx<0||nx>=C||ny<1||ny>=R||prev.has(key(nx,ny)))continue;
    if(blockedT(nx,ny)&&!(nx===bx&&ny===by))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;prev.set(key(nx,ny),key(x,y));q.push([nx,ny])}}
  if(!prev.has(key(bx,by))){if(performance.now()-blockWarnT>15000){blockWarnT=performance.now();toast('⚠️',T('通道被堵塞！','A path is blocked!'),T('老闆，傢俬把通道封住了，客人和我們都走不過去。請移開部分傢俬，留出通道。','Boss, furniture is blocking the way, so guests and staff cannot get through. Please move some to open a path.'),'')}return pre.concat({x:tx,y:ty})}
  const cells=[];for(let k=key(bx,by);k!==-1;k=prev.get(k))cells.unshift({x:k%C+.5,y:Math.floor(k/C)+.5});
- const pts=[{x:sx,y:sy},...cells.slice(1,-1),{x:tx,y:ty}],out=[];let cur=pts[0],i=0;
- while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!losOK(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j}
+ // follow the squares: turn corners at right angles, never cut across diagonally
+ const raw=[{x:sx,y:sy},...cells.slice(1,-1),{x:tx,y:ty}],pts=[raw[0]],E=(a,b)=>Math.abs(a-b)<1e-6;
+ for(let i=1;i<raw.length;i++){const a=pts[pts.length-1],b=raw[i];if(!E(a.x,b.x)&&!E(a.y,b.y))pts.push({x:b.x,y:a.y});pts.push(b)}
+ const out=[];for(let i=1;i<pts.length;i++){const q=pts[i-1],p=pts[i],n=pts[i+1];if(n&&((E(q.x,p.x)&&E(p.x,n.x))||(E(q.y,p.y)&&E(p.y,n.y))))continue;out.push(p)}
  return pre.concat(out)}
 const has=k=>!!S.res[k];
 const rot=it=>it.r??1;
@@ -634,6 +639,9 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
 function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  if(S.tut==null){S.tut=S.life.served>0?99:0;if(S.tut)S.tutEnd=-99}
  S.rp=Math.ceil(S.rp||0);
+ // v49: the kitchen equipment that used to be painted on now becomes furniture, placed once where it stood
+ if(!S.m49){S.m49=1;const C=COLS(),fr=x=>x<C-1&&!S.items.some(i=>i.x===x&&i.y===0),put=(k,x)=>{if(fr(x))S.items.push({id:S.nid++,k,x,y:0,l:1,r:1})};
+  put('rcooker',0);if(S.shop>=2)put('stove',C-3);if(S.shop>=1)for(let x=2,n=0;x<C-1&&n<2;x++)if(fr(x)){put('prep',x);n++}}
  if(!S.m48&&S.sup)for(const o in SUPOLD)if(S.sup[o])SUPOLD[o].forEach(k=>S.sup[k]=1);
  if(!S.m48){S.m48=1;
   // kitchen furniture: one chef counter per chef, a freezer and, from the second shop, a fridge
@@ -1108,8 +1116,8 @@ function step(dt){
    if(a.o){a.st='cook';a.dir=1;a.T=a.t=a.o.d.t/(cookMult()*(1+ab(a.s,'cook')*.004+ab(a.s,'speed')*.002))}}
   else if(a.st==='cook'){a.t-=dt;if(a.t<=0){a.o.x=a.x;a.o.cl=1+ab(a.s,'cook')/10;grow(a.s,'cook',.06);grow(a.s,'speed',.02);
    if(waiters.length){ready.push(a.o);a.o=null;a.st='idle'}
-   else{a.st='deliver';a.path=[{x:gap,y:.5},{x:gap,y:2.3},...route(gap,2.3,a.o.c.x+.32,a.o.c.y-.3)]}}}
-  else if(a.st==='deliver'){if(move(a,spd,dt)){serve(a.o.c,a.o,1+ab(a.s,'serve')/15);a.o=null;a.st='return';a.path=[...route(a.x,a.y,gap,2.3),{x:gap,y:.5},{x:a.hx,y:.85}]}}
+   else{a.st='deliver';a.path=[{x:gap,y:.85},{x:gap,y:2.3},...route(gap,2.3,a.o.c.x+.32,a.o.c.y-.3)]}}}
+  else if(a.st==='deliver'){if(move(a,spd,dt)){serve(a.o.c,a.o,1+ab(a.s,'serve')/15);a.o=null;a.st='return';a.path=[...route(a.x,a.y,gap,2.3),{x:gap,y:.85},{x:a.hx,y:.85}]}}
   else if(a.st==='return'){if(move(a,spd,dt)){a.st='idle';a.dir=1}}
  }
  for(const w of waiters){
@@ -1353,6 +1361,9 @@ function kitDraw(g,it){const {x,y}=it,k=BK(it.k),lv=S.shop;
   if(chefs.some(a=>Math.floor(a.hx)===x&&a.st!=='deliver'&&a.st!=='return')){const s=P(x+.75,y+.62);ell(g,s.x,s.y-(lv?25:23),3,1.5,'#7fb84a',.5);return}
   const un=DISH.filter(d=>S.dl[d.k]),d=un.length?un[Math.abs(x)%un.length]:null,q=P(x+.5,y+.3);if(d)sushi(g,q.x,q.y-(lv?29:27),d,.45);
   if(lv)boxC(g,x,y+.14,1,.3,24,11,'rgba(225,245,255,.3)','rgba(205,235,255,.38)','rgba(185,220,245,.38)',.6)}
+ else if(k==='rcooker'){box(g,x+.05,y+.04,.9,.3,0,20,'#9b7a52');const q=P(x+.5,y+.19);cyl(g,q.x,q.y,8,20,10,'#f2f2f2','#dcdcdc');ell(g,q.x,q.y-31,3,1.5,'#888')}
+ else if(k==='prep'){boxC(g,x,y+.04,1,.26,0,22,'#e8ecee','#aab2b8','#8d969c',1);const q=P(x+.5,y+.17),un=DISH.filter(d=>S.dl[d.k]);rr(g,q.x-8,q.y-26,16,6,2,'#c8a06a',.8);if(un.length)sushi(g,q.x,q.y-27,un[Math.abs(x)%un.length],.4)}
+ else if(k==='stove'){box(g,x+.05,y+.04,.9,.3,0,24,'#5a5f66');const q=P(x+.5,y+.19);cyl(g,q.x,q.y,7,24,8,'#c9c9c9','#9a9a9a');g.globalAlpha=.5;for(let i=0;i<3;i++){const t=(clock*.6+i/3)%1;ell(g,q.x+Math.sin(t*6+i)*3,q.y-34-t*22,3+t*3,3+t*3,'#fff')}g.globalAlpha=1}
  else if(k==='freezer'){box(g,x+.1,y+.06,.6,.3,0,14,'#4a7fb5');box(g,x+.12,y+.08,.56,.26,14,10,'#4a7fb5');const q=P(x+.4,y+.21);rr(g,q.x-5,q.y-26,10,2,1,'#cfe3ef',.5)}
  else if(k==='fridge'){boxC(g,x+.05,y+.04,.9,.32,0,58,'#f2f4f5','#dfe3e6','#c3c9cd',1);const q=P(x+.05,y+.36);line(g,[[q.x+6,q.y-20],[q.x+6,q.y-44]],'#888',2)}
 }
@@ -1564,16 +1575,10 @@ function buildStreet(){
  LG=null;c.box=box;c.key=cols+'x'+rows;return c}
 function buildVig(){const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const v=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);v.addColorStop(0,'rgba(10,15,5,0)');v.addColorStop(1,'rgba(10,15,5,.12)');g.fillStyle=v;g.fillRect(0,0,W,H);return c}
 function kitchenParts(g){
- const out=[],lv=S.shop,cols=COLS(),gap=cols-1,kAt=x=>S.items.some(i=>i.y===0&&i.x===x&&ITEM[i.k].kz===0);
+ // the kitchen is empty floor: every counter, fridge and cooker is furniture you place yourself
+ const out=[],lv=S.shop,cols=COLS(),gap=cols-1;
  for(let x=0;x<cols;x++){
-  out.push({d:x+.5+.17,f:()=>{
-   if(x<gap&&kAt(x))return;
-   if(lv===0){if(x===0){box(g,.05,.04,.9,.3,0,20,'#9b7a52');const q=P(.5,.19);cyl(g,q.x,q.y,8,20,10,'#f2f2f2','#dcdcdc');ell(g,q.x,q.y-31,3,1.5,'#888')}
-    else if(x===gap-1){box(g,x+.1,.06,.5,.3,0,16,'#c9a67a')}return}
-   if(x>=gap)return;
-   if(!(x===cols-3&&lv>=2)){boxC(g,x,.04,1,.26,0,22,'#e8ecee','#aab2b8','#8d969c',1);if(x%2===0){const q=P(x+.5,.17);rr(g,q.x-8,q.y-26,16,6,2,'#c8a06a',.8);sushi(g,q.x,q.y-27,DISH[(x/2)%3===0?2:3],.4)}}
-   else if(x===cols-3&&lv>=2){box(g,x+.05,.04,.9,.3,0,24,'#5a5f66');const q=P(x+.5,.19);cyl(g,q.x,q.y,7,24,8,'#c9c9c9','#9a9a9a');g.globalAlpha=.5;for(let i=0;i<3;i++){const t=(clock*.6+i/3)%1;ell(g,q.x+Math.sin(t*6+i)*3,q.y-34-t*22,3+t*3,3+t*3,'#fff')}g.globalAlpha=1}
-   }});
+
   if(x===gap){out.push({d:x+.5+1.1,f:()=>{const a=P(x,1.12),b=P(x+1,1.12);rr(g,a.x-2,a.y-56,4,56,1,'#5b3a1e',1);
     for(let i=0;i<2;i++){const t0=i/2+.03,t1=(i+1)/2-.03;poly(g,[[a.x+(b.x-a.x)*t0,a.y+(b.y-a.y)*t0-52],[a.x+(b.x-a.x)*t1,a.y+(b.y-a.y)*t1-52],[a.x+(b.x-a.x)*t1,a.y+(b.y-a.y)*t1-30],[a.x+(b.x-a.x)*t0,a.y+(b.y-a.y)*t0-30]],lv?'#e8e2d0':'#c9c2b0',1)}}});continue}
  }
