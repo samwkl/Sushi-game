@@ -64,6 +64,10 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a floating card while placing, moving or editing furniture */
 .placebar{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 8px);max-width:560px;margin:auto;padding:0 10px;display:none;z-index:4}
 .placebar.on{display:block}
+.toast{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 134px);margin:auto;width:min(92%,380px);display:flex;gap:10px;align-items:center;background:#fffaf0;color:#2a1d14;border-radius:14px;padding:10px 12px;border-left:6px solid var(--salmon);box-shadow:0 8px 22px rgba(0,0,0,.35);transform:translateY(-14px);opacity:0;pointer-events:none;transition:transform .25s ease,opacity .25s ease;z-index:5}
+.toast.on{transform:none;opacity:1}
+.ti{font-size:28px;line-height:1;flex:none}.tt{font-weight:900;font-size:15px}.tx{font-size:14px}.tf{display:flex;gap:12px;margin-top:2px;font-weight:900;font-size:13px}.tf span{display:flex;align-items:center}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 /* menu sheet */
 .sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 4px);max-width:748px;margin:auto;height:min(58%,560px);display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
@@ -102,13 +106,14 @@ tr.me td{font-weight:900;color:var(--salmon)}
   <canvas id="cv"></canvas>
   <header class="hud">
     <div class="hcard"><div class="hdate" id="hDate">第1年 1月 1日</div><div class="hrow"><span class="hshop" id="shopname"></span><span class="fame" id="hFame">人氣 0</span></div></div>
-    <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
+    <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hTrend"></span><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
   </header>
   <div class="tools" id="tools">
     <div class="lt"><div class="grp" id="speed"><button class="ib" id="playBtn" aria-label="暫停">■</button></div><div class="savest" id="saveSt"></div></div>
     <div class="grp"><button class="ib" id="zin" aria-label="放大">＋</button><button class="ib" id="zout" aria-label="縮細">－</button><button class="ib" id="zfit">全景</button><button class="ib" id="zset" aria-label="設定">⚙</button></div>
   </div>
   <div class="placebar" id="placeBar"></div>
+  <div class="toast" id="toast" role="status"></div>
   <footer class="bottom" id="bottom">
     <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
     <nav class="bar tabs" id="tabs"><button data-t="build">起舖</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">目標</button><button data-t="fr">連鎖</button></nav>
@@ -122,21 +127,23 @@ tr.me td{font-weight:900;color:var(--salmon)}
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <script>
 {
-const HW=32,HH=16,WALL=96,DAY=15,MDAYS=10,KEY='sushi-ya-v2';
+const HW=32,HH=16,WALL=96,DAY=20,MDAYS=10,KEY='sushi-ya-v2';
 let W=656,H=440;let OX=0,OY=0;
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');let DPR=2;
-const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(EN()){if(a>=1e9)return parseFloat((n/1e9).toFixed(2))+'B';if(a>=1e6)return parseFloat((n/1e6).toFixed(2))+'M';if(a>=1e4)return parseFloat((n/1e3).toFixed(a>=1e5?0:1))+'K';return n.toLocaleString('en')}if(a>=1e8)return parseFloat((n/1e8).toFixed(2))+'億';if(a>=1e4)return parseFloat((n/1e4).toFixed(a>=1e6?0:1))+'萬';return n.toLocaleString('en')};
+// up to 6 digits in full; bigger numbers drop three zeros for K, six for M
+const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(a>=1e9)return Math.floor(n/1e6).toLocaleString('en')+'M';if(a>=1e6)return Math.floor(n/1e3).toLocaleString('en')+'K';return n.toLocaleString('en')};
+const fmtOld=n=>{n=Math.floor(n);const a=Math.abs(n);if(a>=1e8)return parseFloat((n/1e8).toFixed(2))+'億';if(a>=1e4)return parseFloat((n/1e4).toFixed(a>=1e6?0:1))+'萬';return n.toLocaleString('en')};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const P=(x,y)=>({x:OX+(x-y)*HW,y:OY+(x+y)*HH});
 
 const SHOP=[
  {n:'路邊小檔',cols:4,depth:3,cost:0,fame:0,ch:1,wt:0,ap:0,d:'得你一個人，又煮又送。'},
- {n:'街坊小店',cols:6,depth:4,cost:3000,fame:30,ch:2,wt:1,ap:3,d:'裝修師傅送你木地板同木牆，可以請侍應。'},
- {n:'壽司屋',cols:8,depth:5,cost:25000,fame:200,ch:2,wt:2,ap:8,d:'正式壽司屋，有招牌同爐頭。'},
- {n:'人氣名店',cols:10,depth:6,cost:150000,fame:800,ch:3,wt:3,ap:15,d:'大店面，可以擺高級裝飾。'},
- {n:'高級料亭',cols:12,depth:6,cost:800000,fame:2500,ch:4,wt:4,ap:25,d:'全城最豪華嘅壽司店，金漆招牌。'},
+ {n:'街坊小店',cols:6,depth:4,cost:3000,fame:50,ch:2,wt:1,ap:3,d:'裝修師傅送你木地板同木牆，可以請侍應。'},
+ {n:'壽司屋',cols:8,depth:5,cost:25000,fame:350,ch:2,wt:2,ap:8,d:'正式壽司屋，有招牌同爐頭。'},
+ {n:'人氣名店',cols:10,depth:6,cost:150000,fame:1300,ch:3,wt:3,ap:15,d:'大店面，可以擺高級裝飾。'},
+ {n:'高級料亭',cols:12,depth:6,cost:800000,fame:4000,ch:4,wt:4,ap:25,d:'全城最豪華嘅壽司店，金漆招牌。'},
 ];
 const DISH=[
  {k:'tamago',n:'玉子壽司',p:40,t:3,c:'#f6d04d'},
@@ -249,7 +256,7 @@ const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,
  items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'crate',x:0,y:3,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1}],
  floor:'concrete',wall:'shabby',ownF:{concrete:1},ownW:{shabby:1},
- plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},life:keep.life||{served:0,earned:0},rate:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,pix:keep.pix||0,
+ plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},life:keep.life||{served:0,earned:0},rate:0,trend:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,pix:keep.pix||0,
  lang:keep.lang||(/^zh/i.test(navigator.language||'')?'zh':'en')});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -326,14 +333,14 @@ function move(o,spd,dt){
 function spawn(){
  const free=seats().filter(s=>!occ[s.id]);if(!free.length)return;
  const D=DOOR(),s=pick(free),c={x:D.x+.5,y:ROWS()+.8,path:[{x:D.x+.5,y:s.y},{x:s.x,y:s.y}],st:'in',seat:s,dir:3,seed:Math.random(),
-  look:{body:pick(BODY),pants:pick(PANTS),hair:pick(HAIR),hs:Math.floor(Math.random()*5),skin:pick(SKIN),skirt:Math.random()<.35},wait:0,critic};
+  look:{body:pick(BODY),pants:pick(PANTS),hair:pick(HAIR),hs:Math.floor(Math.random()*5),skin:pick(SKIN),skirt:Math.random()<.35,eye:pick(EYES)},wait:0,critic};
  if(critic){critic=false;c.critic=true;c.look={body:'#222',pants:'#222',hair:'#9a9a9a',hs:0,skin:SKIN[0],glasses:1};log(T('食評家入咗嚟！要好好招待佢。','A food critic walked in! Treat them well.'))}
  occ[s.id]=c;cust.push(c);
 }
 function leave(c,angry){
  const D=DOOR();c.st='out';c.gone=true;delete occ[c.seat.id];c.path=[{x:D.x+.5,y:c.y},{x:D.x+.5,y:ROWS()+.9}];
  orders=orders.filter(o=>o.c!==c);
- if(angry){S.fame=Math.max(0,S.fame-2);floats.push({x:c.x,y:c.y,z:c.seat.z,txt:T('等太耐！','Too slow!'),col:'#ff8f80',t:1.4});if(c.critic){S.fame=Math.max(0,S.fame-25);log(T('食評家等到嬲咗走人，人氣 -25','The critic got fed up and left. Fame -25'))}}
+ if(angry){S.fame=Math.max(0,S.fame-2);if(Math.random()<.35)review(false);floats.push({x:c.x,y:c.y,z:c.seat.z,txt:T('等太耐！','Too slow!'),col:'#ff8f80',t:1.4});if(c.critic){S.fame=Math.max(0,S.fame-25);log(T('食評家等到嬲咗走人，人氣 -25','The critic got fed up and left. Fame -25'))}}
 }
 function serve(c,o,lvl){if(!c.gone&&c.st==='wait'){c.st='eat';c.eatT=c.eatMax=4.5;c.waitDone=c.wait;c.cl=o.cl;c.wl=lvl}}
 function pay(c){
@@ -342,18 +349,37 @@ function pay(c){
  const sat=clamp(50+score-expect()-Math.max(0,c.waitDone-10)*1.5,5,100);
  const amt=price(d,l)*(1+.1*(it.l-1))*(1+seatTip(it))*incMult()*(sat>=80?1.15:1)*(1+.05*((c.wl||1)-1));
  S.dayRev=(S.dayRev||0)+amt;S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
- S.fame=Math.max(0,S.fame+(sat-45)/18);S.rp+=1+(sat>=90?1:0);
- if(c.critic){if(sat>=70){S.fame+=60;log(T('食評家大讚！人氣 +60','The critic loved it! Fame +60'))}else{S.fame=Math.max(0,S.fame-25);log(T('食評家唔太滿意……人氣 -25','The critic was not impressed… Fame -25'))}}
- floats.push({x:c.x,y:c.y,z:c.seat.z,txt:'+¥'+fmt(amt),col:'#ffe08a',t:1.3});
+ S.fame=Math.max(0,S.fame+(sat-45)/32);S.rp+=.5+(sat>=90?.5:0);
+ if(c.critic){if(sat>=70){boost(60,30);toast('🧐',T('食評家評分','Critic verdict')+' ★★★★★',T('「呢度嘅壽司值得專程嚟食！」','"Sushi worth a special trip!"'),fxTxt(60,30))}else{boost(-25,-15);toast('🧐',T('食評家評分','Critic verdict')+' ★★',T('「質素仲有進步空間……」','"Room for improvement…"'),fxTxt(-25,-15))}}
+ floats.push({x:c.x,y:c.y,z:c.seat.z,txt:'+'+fmt(amt),col:'#ffe08a',t:1.4,coin:1});
+ if(sat>=85&&Math.random()<.06)review(true,d);
  if(sat>=80)floats.push({x:c.x+.25,y:c.y-.25,z:c.seat.z+14,txt:'♥',col:'#ff7a8a',t:1});
 }
+// ---- reviews, news, TV and social media: pop-up cards that move fame and trend ----
+const fxTxt=(f,t)=>`<span>${IC.star}${f>0?'+':''}${f}</span><span>${IC.flame}${t>0?'+':''}${t}</span>`;
+function boost(f,t){S.fame=Math.max(0,S.fame+f);S.trend=clamp((S.trend||0)+t,0,100);dirty=1}
+const GOOD_REV=[['「{d}好新鮮，一定再嚟！」','"The {d} was so fresh. Coming back for sure!"'],['「師傅手勢一流！」','"The chef really knows his craft!"'],['「價錢抵食，份量又足。」','"Great value for money."'],['「坐得好舒服，環境好有氣氛。」','"Comfy seats and a lovely vibe."'],['「上菜好快，服務好好！」','"Fast and friendly service!"']];
+const BAD_REV=[['「等咗好耐都未有嘢食……」','"Waited forever and got nothing…"'],['「人太多，等到唔耐煩。」','"Too busy, I gave up waiting."']];
+function review(good,d){const r=pick(good?GOOD_REV:BAD_REV),who=sName({n:pick(NAMES)}),f=good?3:-3,t=good?5:-4;boost(f,t);
+ toast(good?'💬':'😠',(good?T('食客好評','Customer review')+' ★★★★★':T('食客差評','Customer review')+' ★'),T(r[0],r[1]).replace('{d}',d?NM(d):'')+' — '+who,fxTxt(f,t))}
+function newsEvent(){const sh=NM(SH()),opts=[['📰',T('飲食雜誌報道','Magazine feature'),T(`《食在街坊》介紹咗「${sh}」！`,`"Local Eats" featured ${sh}!`),12,15]];
+ if(S.fame>=30)opts.push(['📱',T('網紅打卡','Influencer visit'),T('有美食網紅嚟打卡，相片瘋傳！','A food influencer posted about you and it went viral!'),8,25]);
+ if(S.fame>=150)opts.push(['📺',T('電視節目推介','TV spotlight'),T('美食節目介紹你嘅招牌壽司！','A food show featured your signature sushi!'),25,30]);
+ if(S.fame>=60)opts.push(['🗞️',T('報紙專訪','Newspaper interview'),T('報紙訪問你點樣由路邊檔起家。','The paper interviewed you about your rise from a street stall.'),15,12]);
+ const o=pick(opts);boost(o[3],o[4]);toast(o[0],o[1],o[2],fxTxt(o[3],o[4]))}
+const toastQ=[];let toastOn=false;
+function toast(icon,title,text,fx){toastQ.push({icon,title,text,fx});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
+function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
+ el.innerHTML=`<div class="ti">${t.icon}</div><div class="tb"><div class="tt">${t.title}</div><div class="tx">${t.text}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
+ el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},4500)}
 function newDay(){
  S.day++;S.dayRev=0;
+ if(Math.random()<.07+(S.trend>40?.04:0))newsEvent();
  if(S.ev&&--S.ev.days<=0)S.ev=null;
  if(S.day>MDAYS){S.day=1;endMonth();S.month++;if(S.month>12){S.month=1;endYear();S.year++}}
  if(!S.ev&&Math.random()<.12){const e=pick(['festival','rain','tv','critic','market']);
   const days={festival:2,rain:1,tv:2,critic:1,market:1}[e];
-  S.ev={k:e,days,t:EN_TXT.ev[e][0]};log(evT(S.ev));if(e==='tv')S.fame+=30;if(e==='critic')critic=true}
+  S.ev={k:e,days,t:EN_TXT.ev[e][0]};log(evT(S.ev));toast({festival:'🎆',rain:'🌧️',tv:'📺',critic:'🧐',market:'🐟'}[e],T('今日消息','Today'),evT(S.ev),'');if(e==='tv')S.fame+=30;if(e==='critic')critic=true}
 }
 function endMonth(){const p=S.staff.reduce((a,s)=>a+salary(s),0);S.money-=p;log(T(`${S.month}月結數：收入 ¥${fmt(S.monthRev)}，人工 ¥${fmt(p)}`,`${EN_TXT.mon[S.month-1]} report: income ¥${fmt(S.monthRev)}, wages ¥${fmt(p)}`));S.monthRev=0}
 function endYear(){
@@ -369,7 +395,8 @@ function checkAch(){for(const a of ACH)if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=1;S.
 
 function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
- const rate=.1*(1+Math.sqrt(S.fame)/4)*(1+totalAp()/30)*spawnMult()*evMult();
+ S.trend=Math.max(0,(S.trend||0)-dt*.2);
+ const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*(1+S.trend/80);
  spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}
  for(const c of cust){
   if(c.st==='in'){if(move(c,2.2,dt)){c.st='wait';c.dish=pick(DISH.filter(d=>S.dl[d.k]));orders.push({c,d:c.dish})}}
@@ -449,6 +476,16 @@ function sushi(g,cx,cy,d,s=1){
 
 // ---- characters: 3/4 view, four directions (0:+x SE, 1:+y SW, 2:-x NW, 3:-y NE) ----
 function limb(g,x,y,ang,len,col,end){g.save();g.translate(x,y);g.rotate(ang);rr(g,-2.3,0,4.6,len,2.3,col,1);if(end)ell(g,0,len+.5,2.4,2.4,end,1);g.restore();return{x:x-len*Math.sin(ang),y:y+len*Math.cos(ang),dx:-Math.sin(ang),dy:Math.cos(ang)}}
+const EYES=['#6a4a35','#3b6aa8','#3f8f5a','#8a5a2a','#7a4aa8','#55606a'];
+// a bendy limb drawn as a rounded outlined line through the joints
+function seg(g,pts,col,w){g.lineCap='round';g.lineJoin='round';line(g,pts,OL,w+2.2);line(g,pts,col,w);g.lineCap='butt';g.lineJoin='miter'}
+// two-bone arm that reaches for a point (shoulder sx,sy to hand tx,ty), elbow bending down/out
+function ikArm(g,sx,sy,tx,ty,col,skin,l1=5.5,l2=6.2){
+ let dx=tx-sx,dy=ty-sy,d=Math.hypot(dx,dy);const m=l1+l2-.05;if(d>m){dx*=m/d;dy*=m/d;d=m}d=Math.max(d,1.5);
+ const a=Math.atan2(dy,dx),k=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),ang=a+k;
+ const ex=sx+l1*Math.cos(ang),ey=sy+l1*Math.sin(ang),hx=sx+dx,hy=sy+dy;
+ seg(g,[[sx,sy],[ex,ey],[hx,hy]],col,4.4);ell(g,hx,hy,2.4,2.4,skin,1);return{x:hx,y:hy};
+}
 // arm with an elbow: upper arm at angle a1, forearm at absolute angle a2 (0 = straight down, negative = forward)
 function arm(g,x,y,a1,a2,col,skin,l1=5,l2=5.5){
  const ex=x-l1*Math.sin(a1),ey=y+l1*Math.cos(a1);
@@ -463,21 +500,30 @@ function person(g,sx,sy,o){
  g.save();g.translate(sx,sy-(o.moving?Math.abs(p)*1.5:0)+(o.sit?9:0));if(flip)g.scale(-1,1);
  const skin=o.skin||SKIN[0],body=o.body,pants=o.pants||'#3a3a4a',hair=o.hair,sw=p*.55;
  let lift=0,mouthOpen=false;
- if(o.eat){const cy=((clock+o.eat.seed*3)*.9)%1;lift=Math.max(0,Math.sin(cy*Math.PI*2));mouthOpen=lift<.15&&Math.sin(clock*14)>0}
+ // eating cycle: reach to plate, bring a piece up, bite, chew
+ let eph=0;if(o.eat){eph=((clock+o.eat.seed*3)*.55)%1;lift=eph>.5&&eph<.9?1:0;mouthOpen=(eph>.48&&eph<.62)||(eph>.7&&Math.sin(clock*16)>0)}
  if(!o.sit){
   for(const [lx,ph] of [[-4.5,p],[1,-p]]){const off=ph*3,lf=Math.max(0,ph)*1.8;
    rr(g,lx+off*.4,-13-lf,4.6,12,2,o.skirt?skin:pants,1);ell(g,lx+2.6+off*.6,-1.4-lf,3.7,2.1,'#2a2230',1)}
- }else if(o.low){rr(g,-8,-13,17,6,3,pants,1);ell(g,front?8:-6,-9,3.5,2,'#2a2230',1);ell(g,front?3:-1,-8,3.5,2,'#2a2230',1)}
- else{const leg=o.skirt?skin:pants,far=shade(leg.startsWith('#')?leg:'#3a3a4a',-.18);
-  if(front){// side-on, legs side by side: thighs forward, shins straight down, feet flat; far leg first
-   for(const [ox,oy,cp,cl] of [[3.5,-1.5,shade(pants,-.1),far],[0,0,pants,leg]]){
-    rr(g,-3+ox,-14.5+oy,11,5,2.5,cp,1);rr(g,4+ox,-11.5+oy,4.5,10,2,cl,1);ell(g,7.4+ox,-1.6+oy,3.6,2,'#2a2230',1)}}
-  else{// from behind: two calves under the seat
-   rr(g,-4.5,-12,4.4,10,2,leg,1);rr(g,1.5,-12,4.4,10,2,leg,1);ell(g,-2.3,-1.8,3.2,1.8,'#2a2230',1);ell(g,3.7,-1.8,3.2,1.8,'#2a2230',1)}}
+ }else{const leg=o.skirt?skin:pants,far=shade(leg,-.15),shoe='#2a2230';
+  if(o.low){// kneeling on a floor cushion: thighs forward, feet tucked behind
+   for(const [ox,oy,cl] of [[2.5,-1,far],[0,0,leg]]){seg(g,[[-2+ox,-12+oy],[7+ox,-9.5+oy]],cl,5);ell(g,-6+ox,-8.5+oy,3,1.8,shoe,1)}}
+  else if(front){// on a stool, side-on: hip, knee, foot; both legs parallel, far one a little behind
+   for(const [ox,oy,cl] of [[2.6,-1.3,far],[0,0,leg]]){seg(g,[[-1+ox,-12.5+oy],[7+ox,-11+oy],[6.2+ox,-3+oy]],cl,4.6);ell(g,7.8+ox,-1.8+oy,3.4,1.9,shoe,1)}}
+  else{// from behind: knees point away, so only the calves hang down
+   for(const lx of [-2.6,3]){seg(g,[[lx,-12],[lx+.3,-3]],leg,4.4);ell(g,lx+.3,-1.8,3,1.7,shoe,1)}}}
  let backAng=front?sw:-sw;
  if(o.eat&&!o.tbl)backAng=-1.3;
  if(o.cook==null)arm(g,-5.5,-25,backAng,backAng-(o.eat&&!o.tbl?.2:.4),body,skin);
- const eatArm=()=>{const A=front?-.6-lift*1.75:2.55+lift*.35,h=arm(g,4.5,-25,A*.5,A*1.15,body,skin);const tx=h.x+h.dx*7,ty=h.y+h.dy*7;g.lineCap='round';line(g,[[h.x,h.y],[tx,ty]],'#c8743e',1.2);line(g,[[h.x+1,h.y],[tx+1.2,ty+.6]],'#c8743e',1.2);g.lineCap='butt';if(lift>.2&&front)sushi(g,tx+.5,ty,o.eat.dish,.2)};
+ const eatArm=()=>{const E=v=>v*v*(3-2*v),L=(a,b,s)=>[a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s];
+  const dp=[.45,.9],dm=[-.99,.12],R0=[8,-18],P0=[9,-21],M0=[4.5-dm[0]*7,-31.7-dm[1]*7],t=eph;let H,dv,hold=false;
+  if(t<.25){const s=E(t/.25);H=L(R0,P0,s);dv=dp}
+  else if(t<.55){const s=E((t-.25)/.3);H=L(P0,M0,s);dv=L(dp,dm,s);hold=true}
+  else if(t<.7){H=M0;dv=dm;hold=t<.6}
+  else{const s=E((t-.7)/.3);H=L(M0,R0,s);dv=L(dm,dp,s)}
+  const h=ikArm(g,4.5,-25,H[0],H[1],body,skin),tx=h.x+dv[0]*7,ty=h.y+dv[1]*7;
+  g.lineCap='round';line(g,[[h.x,h.y],[tx,ty]],'#c8743e',1.2);line(g,[[h.x+.8,h.y+.7],[tx+.8,ty+.7]],'#c8743e',1.2);g.lineCap='butt';
+  if(hold&&front)sushi(g,tx,ty,o.eat.dish,.2)};
  if(o.eat&&!front)eatArm();
  rr(g,-7.5,-27,15,16,5,body,1.2);
  if(o.skirt)poly(g,[[-8,-16],[8,-16],[10,-9],[-10,-9]],pants,1);else rr(g,-7.5,-16,15,4.5,1.5,pants,1);
@@ -488,7 +534,7 @@ function person(g,sx,sy,o){
  if(o.eat&&front&&!o.tbl){const d=o.eat.dish,left=Math.ceil((1-o.eat.p)*3);ell(g,9,-20,7.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,6+i*3.2,-21.5,d,.26)}
  if(o.carry)arm(g,4.5,-25,-.25,-1.6,body,skin,5,6.5);
  else if(o.cook!=null){}
- else if(o.eat){if(front)eatArm()}
+ else if(o.eat){}
  else{const a=front?-sw:sw;arm(g,4.5,-25,a,a-.4,body,skin)}
  const hx=1,hy=-38;
  if(o.hs===1)rr(g,-10,hy-4,17,21,6,hair,1.2);
@@ -505,10 +551,10 @@ function person(g,sx,sy,o){
   const happy=o.eat&&lift>.6;
   for(const [ex,s] of [[hx+5.2,1],[hx-.6,.75]]){
    if(happy){g.strokeStyle='#2a1d14';g.lineWidth=1.3;g.beginPath();g.arc(ex,hy+2.5,1.8*s,Math.PI*1.1,Math.PI*1.9);g.stroke()}
-   else{ell(g,ex,hy+1.5,1.9*s,2.8,'#2a1d14');ell(g,ex,hy+2.6,1.3*s,1.2,'#6a4a35');g.fillStyle='#fff';g.fillRect(ex-.9*s,hy-.3,1.2,1.2)}
+   else{const eye=o.eye||'#6a4a35';ell(g,ex,hy+1.5,1.9*s,2.8,shade(eye,-.6));ell(g,ex,hy+2.4,1.4*s,1.7,eye);g.fillStyle='#fff';g.fillRect(ex-.9*s,hy-.3,1.2,1.2)}
    line(g,[[ex-1.8*s,hy-2.6],[ex+1.8*s,hy-2.9]],'#2a1d14',1)}
   if(o.glasses){g.strokeStyle='#222';g.lineWidth=1;g.strokeRect(hx+2.6,hy-.5,5,4);g.strokeRect(hx-2.6,hy-.5,3.6,4)}
-  if(mouthOpen||(o.eat&&lift>.85))ell(g,hx+3.5,hy+6.3,1.6,1.3,'#7a3a2a');else line(g,[[hx+2.3,hy+6],[hx+4.3,hy+6.2]],'#7a3a2a',1);
+  if(mouthOpen)ell(g,hx+3.5,hy+6.3,1.6,1.3,'#7a3a2a');else line(g,[[hx+2.3,hy+6],[hx+4.3,hy+6.2]],'#7a3a2a',1);
   ell(g,hx+7.6,hy+4.6,2,1.1,'rgba(235,110,110,.5)');ell(g,hx-2.6,hy+4.6,1.6,1,'rgba(235,110,110,.4)');
   ell(g,hx-3,hy-8,4,1.4,'rgba(255,255,255,.22)');
  }else{
@@ -522,6 +568,7 @@ function person(g,sx,sy,o){
  if(o.kind==='chef'){ell(g,hx-4,hy-19,5.5,5,'#fff',1.2);ell(g,hx+4,hy-19,5.5,5,'#fff',1.2);ell(g,hx,hy-22,6,5.5,'#fff',1.2);rr(g,hx-7.5,hy-16,15,7,2,'#fff',1.2)}
  if(o.kind==='owner'){rr(g,hx-10.5,hy-7,21,4,1.5,'#e8e2d0',1);g.fillStyle='rgba(120,90,60,.4)';g.fillRect(hx-6,hy-6,3,2)}
  if(o.kind==='waiter'){rr(g,hx-10.8,hy-6.5,21.6,3.6,1.5,'#fff',1);poly(g,[[hx-10,hy-5],[hx-15,hy-8+Math.sin(clock*8)],[hx-14,hy-2]],'#fff',1)}
+ if(o.eat&&front&&!o.carry&&o.cook==null)eatArm();
  g.restore();
 }
 
@@ -529,10 +576,12 @@ function person(g,sx,sy,o){
 const SEATBACK={stool:{h:17,top:15},pstool:{h:12,top:10}};
 // low backrest rising from the back edge of the seat
 function seatBack(g,it){
- const s=SEATBACK[it.k],l=Math.min(5,it.l||1),F=[[1,0],[0,1],[-1,0],[0,-1]][rot(it)],cx=it.x+.5-F[0]*.19,cy=it.y+.5-F[1]*.19,px=F[1]*.15,py=F[0]*.15;
+ const s=SEATBACK[it.k],l=Math.min(5,it.l||1),F=[[1,0],[0,1],[-1,0],[0,-1]][rot(it)],cx=it.x+.5-F[0]*.15,cy=it.y+.5-F[1]*.15,px=F[1]*.11,py=F[0]*.11;
  const A=P(cx-px,cy-py),B=P(cx+px,cy+py),h=s.h,top=s.top;
  const post=it.k==='stool'?shade(TIER.wood[l-1],-.3):shade(TIER.plastic[l-1],-.2),pad=it.k==='stool'?TIER.pad[l-1]:TIER.plastic[l-1];
- g.lineCap='round';line(g,[[A.x,A.y-top],[A.x,A.y-top-h+4]],post,2.6);line(g,[[B.x,B.y-top],[B.x,B.y-top-h+4]],post,2.6);g.lineCap='butt';
+ // posts come straight out of the seat rim, with a small bracket where they join
+ seg(g,[[A.x,A.y-top+1],[A.x,A.y-top-h+4]],post,2.4);seg(g,[[B.x,B.y-top+1],[B.x,B.y-top-h+4]],post,2.4);
+ seg(g,[[A.x,A.y-top-3],[B.x,B.y-top-3]],post,2);
  g.beginPath();g.moveTo(A.x,A.y-top-h+8);g.quadraticCurveTo((A.x+B.x)/2,(A.y+B.y)/2-top-h+10,B.x,B.y-top-h+8);g.lineTo(B.x,B.y-top-h);g.quadraticCurveTo((A.x+B.x)/2,(A.y+B.y)/2-top-h+2,A.x,A.y-top-h);g.closePath();
  g.fillStyle=pad;g.fill();g.lineWidth=1.1;g.strokeStyle=OL;g.stroke();
 }
@@ -722,7 +771,7 @@ function draw(){
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
  const tags=z>1.7;
  for(const a of chefs){parts.push({d:a.x+a.y+.005,f:()=>{const q=P(a.x,a.y),mv=a.path.length>0,cooking=a.st==='cook';
-   person(g,q.x,q.y,{kind:a.s.owner?'owner':'chef',body:a.s.owner?'#5a6b7a':'#f7f7f7',pants:'#3a3a4a',hair:HAIR[a.s.c%6],dir:a.dir,moving:mv,ph:clock*12,cook:cooking?1-a.t/a.T:null,dish:a.o&&a.o.d,carry:a.st==='deliver'});
+   person(g,q.x,q.y,{kind:a.s.owner?'owner':'chef',body:a.s.owner?'#5a6b7a':'#f7f7f7',pants:'#3a3a4a',hair:HAIR[a.s.c%6],eye:EYES[(a.s.c+2)%6],dir:a.dir,moving:mv,ph:clock*12,cook:cooking?1-a.t/a.T:null,dish:a.o&&a.o.d,carry:a.st==='deliver'});
    if(a.st==='deliver'){const fx=(a.dir===1||a.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,a.o.d,.55)}
    if(cooking){rr(g,q.x-14,q.y-76,28,6,3,'rgba(0,0,0,.35)');rr(g,q.x-14,q.y-76,28*(1-a.t/a.T),6,3,'#6fd36a')}
    if(tags)nameTag(g,q.x,q.y-(a.s.owner?64:80)-(cooking?8:0),sName(a.s))}});
@@ -733,7 +782,7 @@ function draw(){
   const seated=c.st==='wait'||c.st==='eat';parts.push({d:c.x+c.y+.005,f:()=>{const q=P(c.x,c.y),zz=seated?c.seat.z:0;
   person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated,ph:clock*12,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null})}})}
  for(const w of waiters)parts.push({d:w.x+w.y+.005,f:()=>{const q=P(w.x,w.y),cr=w.o&&w.st==='go',mv=w.path.length>0;
-  person(g,q.x,q.y,{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:HAIR[w.s.c%6],hs:w.s.c%5===1?4:0,dir:w.dir,moving:mv,ph:clock*12,carry:cr});
+  person(g,q.x,q.y,{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:HAIR[w.s.c%6],eye:EYES[(w.s.c+4)%6],hs:w.s.c%5===1?4:0,dir:w.dir,moving:mv,ph:clock*12,carry:cr});
   if(cr){const fx=(w.dir===1||w.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,w.o.d,.55)}
   if(tags)nameTag(g,q.x,q.y-64,sName(w.s))}});
  const D=DOOR();
@@ -748,7 +797,9 @@ function draw(){
   if(c.st==='wait'){const hot=c.wait>25,x=q.x+(hot?Math.sin(clock*30)*1.2:0),y=q.y-zz-59,col=hot?'#ffd2cc':'#fff';poly(g,[[x-4,y+7],[x+4,y+7],[x,y+13]],col,1.2);rr(g,x-14,y-11,28,20,8,col,1.2);sushi(g,x,y,c.dish,.6)}}
  g.textAlign='center';g.font='900 13px "Noto Sans HK",sans-serif';g.lineJoin='round';
  for(const f of floats){g.globalAlpha=Math.min(1,f.t*2);const q=P(f.x,f.y),y=q.y-f.z-52;
-  if(f.txt==='♥')heart(g,q.x,y,f.col);else{g.lineWidth=3.5;g.strokeStyle='rgba(40,20,5,.85)';g.strokeText(f.txt,q.x,y);g.fillStyle=f.col;g.fillText(f.txt,q.x,y)}g.globalAlpha=1}
+  if(f.txt==='♥')heart(g,q.x,y,f.col);else{let x=q.x;if(f.coin){const w=g.measureText(f.txt).width,cx=x-w/2-3;x+=6;
+    ell(g,cx,y-4.5,6.5,6.5,'#f2c14e',1.4);ell(g,cx,y-4.5,4.3,4.3,'#e9a92e');g.fillStyle='#7a4a0c';g.font='900 7px sans-serif';g.fillText('¥',cx,y-2);g.font='900 13px "Noto Sans HK",sans-serif'}
+   g.lineWidth=3.5;g.strokeStyle='rgba(40,20,5,.85)';g.strokeText(f.txt,x,y);g.fillStyle=f.col;g.fillText(f.txt,x,y)}g.globalAlpha=1}
  g.setTransform(DPR,0,0,DPR,0,0);g.drawImage(vig,0,0,W,H);
 }
 function cookOverlay(g,a){
@@ -854,10 +905,11 @@ const IC={
  coin:'<svg class="ic" viewBox="0 0 20 20" aria-label="錢"><circle cx="10" cy="10" r="8.2" fill="#f2c14e" stroke="#8a5a14" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#c9902a" stroke-width="1.2"/><path d="M7.4 6.6 10 10l2.6-3.4M10 10v4M7.8 10.6h4.4M7.8 12.6h4.4" stroke="#7a4a0c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
  star:'<svg class="ic" viewBox="0 0 20 20" aria-label="人氣"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8 4.9 17.5l1-5.7-4.1-4 5.7-.8z" fill="#ffcf4a" stroke="#a8740c" stroke-width="1.3" stroke-linejoin="round"/></svg>',
  bulb:'<svg class="ic" viewBox="0 0 20 20" aria-label="研究點"><path d="M10 1.6a6 6 0 0 0-3.6 10.8V14.6h7.2v-2.2A6 6 0 0 0 10 1.6z" fill="#fff3a6" stroke="#8a6a14" stroke-width="1.4"/><path d="M8.2 9.5 10 11.5l1.8-2" stroke="#c99a1a" stroke-width="1.2" fill="none"/><rect x="7" y="15.2" width="6" height="3" rx="1.2" fill="#a8b0b8" stroke="#5a636b" stroke-width="1"/></svg>',
+ flame:'<svg class="ic" viewBox="0 0 20 20" aria-label="熱度"><path d="M10 1.5c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.8 1.6-4.3 2.6-5.6.2 1.8.9 2.8 1.9 3.3-.2-3.3.4-5.8 1-8.2z" fill="#ff8a3c" stroke="#a8400c" stroke-width="1.3" stroke-linejoin="round"/><path d="M10 10.5c1.3 1.4 2.6 2.4 2.6 4.2a2.6 2.6 0 0 1-5.2 0c0-1.5 1.3-2.6 2.6-4.2z" fill="#ffd34a"/></svg>',
  plate:'<svg class="ic" viewBox="0 0 20 20" aria-label="金盤"><ellipse cx="10" cy="11" rx="8.6" ry="5.6" fill="#e9b44c" stroke="#8a5a14" stroke-width="1.4"/><ellipse cx="10" cy="10.2" rx="5" ry="3" fill="#f8d985"/></svg>'};
 function hud(){
  $('#hMoney').innerHTML=IC.coin+'¥'+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
- $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#today').textContent=T('今日 ¥','Today ¥')+fmt(S.dayRev||0);
+ $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').textContent=T('今日 ¥','Today ¥')+fmt(S.dayRev||0);
  $('#hDate').textContent=dateT();
  $('#ev').textContent=S.ev?evT(S.ev):(S.speed?'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
