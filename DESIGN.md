@@ -61,6 +61,11 @@
 - ITEM.fac toilet/sink、part 間隔牆、wall 牆上裝飾（只可放 x=0）。客人 needLoo/wash，afterMeal() 流程；toilet.uses ≥ 20 變髒。
 - S.trash 地上垃圾；清潔員 job：髒洗手間 > 垃圾 > 巡邏。
 
+## 1l. 尋路及門口
+- route(fx,fy,tx,ty)：格子 BFS 繞過 part，再以直線拉直路徑。所有人物移動都經 route()。
+- S.doorX 門口位置（最前一行）；doorMove/doorSel 狀態。
+- 能力 ABK：cook/serve/speed/clean/mgmt；舊存檔的 bar 轉為 mgmt。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
