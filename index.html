@@ -338,17 +338,18 @@ function extInfo(i){const cur=SH(),nx=SHOP[S.shop+1],ref=nx||{cost:cur.cost*1.5,
 const rentNow=()=>Math.round(RENT[S.shop]*(1+.15*(S.ext||0)));
 const DOOR=()=>({x:clamp(S.doorX??1,0,COLS()-1),y:ROWS()-1});
 // ---- path finding: people walk around partition walls (8-way grid search + straight-line smoothing) ----
-const blockedT=(x,y)=>S.items.some(i=>i.k==='part'&&i.x===x&&i.y===y);
-function losOK(a,b){const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.12);for(let i=1;i<n;i++){const t=i/n;if(blockedT(Math.floor(a.x+(b.x-a.x)*t),Math.floor(a.y+(b.y-a.y)*t)))return false}return true}
+const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
+let blockWarnT=0;
+function losOK(a,b){const ax=Math.floor(a.x),ay=Math.floor(a.y),bx=Math.floor(b.x),by=Math.floor(b.y),d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.12);for(let i=1;i<n;i++){const t=i/n,x=Math.floor(a.x+(b.x-a.x)*t),y=Math.floor(a.y+(b.y-a.y)*t);if(!(x===ax&&y===ay)&&!(x===bx&&y===by)&&blockedT(x,y))return false}return true}
 function route(fx,fy,tx,ty){
  const C=COLS(),R=ROWS(),pre=[],tile=(x,y)=>[clamp(Math.floor(x),0,C-1),clamp(Math.floor(y),2,R-1)];
  let sx=fx,sy=fy;if(fy>=R){pre.push({x:fx,y:R-.5});sy=R-.5}else if(fy<2){pre.push({x:fx,y:2.3});sy=2.3}
  const [ax,ay]=tile(sx,sy),[bx,by]=tile(tx,ty),key=(x,y)=>y*C+x,prev=new Map([[key(ax,ay),-1]]),q=[[ax,ay]];
- if(!S.items.some(i=>i.k==='part'))return pre.concat({x:tx,y:ty});
+
  while(q.length){const [x,y]=q.shift();if(x===bx&&y===by)break;
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||nx>=C||ny<2||ny>=R||prev.has(key(nx,ny)))continue;
    if(blockedT(nx,ny)&&!(nx===bx&&ny===by))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;prev.set(key(nx,ny),key(x,y));q.push([nx,ny])}}
- if(!prev.has(key(bx,by)))return pre.concat({x:tx,y:ty});
+ if(!prev.has(key(bx,by))){if(performance.now()-blockWarnT>15000){blockWarnT=performance.now();toast('⚠️',T('通道被堵塞！','A path is blocked!'),T('傢俬把通道封住了，客人或員工無法走到目的地。請移開部分傢俬，留出通道。','Furniture is blocking the way, so guests or staff cannot reach where they need to go. Move some furniture to open a path.'),'')}return pre.concat({x:tx,y:ty})}
  const cells=[];for(let k=key(bx,by);k!==-1;k=prev.get(k))cells.unshift({x:k%C+.5,y:Math.floor(k/C)+.5});
  const pts=[{x:sx,y:sy},...cells.slice(1,-1),{x:tx,y:ty}],out=[];let cur=pts[0],i=0;
  while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!losOK(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j}
@@ -863,7 +864,8 @@ function itemParts(g,it,tm){
   add(b-.9,()=>{tilePath(g,x,y,.03);g.fillStyle='#d9ecf3';g.fill();g.save();g.clip();g.strokeStyle='rgba(80,120,140,.25)';g.lineWidth=1;for(let i=1;i<4;i++){const a=P(x+i/4,y),bb=P(x+i/4,y+1),c2=P(x,y+i/4),d=P(x+1,y+i/4);line(g,[[a.x,a.y],[bb.x,bb.y]],'rgba(80,120,140,.25)',1);line(g,[[c2.x,c2.y],[d.x,d.y]],'rgba(80,120,140,.25)',1)}g.restore()});
   const tank=()=>box(g,tx-(F[0]?.1:.24),ty-(F[1]?.1:.24),F[0]?.2:.48,F[1]?.2:.48,8,22,'#f4f6f7');
   const bowl=()=>{shadow(13,6);cyl(g,bq.x,bq.y,9,0,11,'#f4f6f7','#d5dadd',1);ell(g,bq.x,bq.y-11,6,3,dirty?'#9a8a4a':'#bcd7e6');if(dirty){ell(g,bq.x-5,bq.y-6,2.5,1.5,'#7a5a2a');for(let i=0;i<3;i++)ell(g,bq.x+Math.sin(tm*7+i*2)*9,bq.y-20+Math.cos(tm*9+i)*4,1.2,1.2,'#111')}};
-  if(F[0]+F[1]>0){add(b-.2,tank);add(b,bowl)}else{add(b-.2,bowl);add(b,tank)}}
+  if(F[0]+F[1]>0){add(b-.2,tank);add(b,bowl)}else{add(b-.2,bowl);add(b,tank)}
+  if(dirty)add(b+.5,()=>{const bx=c.x,by=c.y-58+Math.sin(tm*4)*2;ell(g,bx,by,13,13,'#fff',1.5);poly(g,[[bx-4,by+11],[bx+4,by+11],[bx,by+17]],'#fff');line(g,[[bx,by-9],[bx,by+3]],'#8a5a34',2.6);poly(g,[[bx-7,by+8],[bx+7,by+8],[bx+5,by+2],[bx-5,by+2]],'#d62828',1)})}
  else if(k==='sink')add(b,()=>{shadow(12,6);rr(g,c.x-3,c.y-22,6,22,2,'#e9eef0',1);ell(g,c.x,c.y-24,11,5.5,'#f4f6f7',1.2);ell(g,c.x,c.y-24,7,3,'#bcd7e6');rr(g,c.x-1.5,c.y-35,3,9,1,'#9aa3ab',.8);rr(g,c.x-1.5,c.y-35,7,2.5,1,'#9aa3ab',.6)});
  else if(k==='part')add(b,()=>{const hh=54,[a,bb]=ax?[P(x,y+.5),P(x+1,y+.5)]:[P(x+.5,y),P(x+.5,y+1)];
   poly(g,[[a.x,a.y],[bb.x,bb.y],[bb.x,bb.y-hh],[a.x,a.y-hh]],'#ece0c6',1.2);poly(g,[[a.x,a.y-hh],[bb.x,bb.y-hh],[bb.x,bb.y-hh+5],[a.x,a.y-hh+5]],'#5b3a1e');poly(g,[[a.x,a.y],[bb.x,bb.y],[bb.x,bb.y-6],[a.x,a.y-6]],'#8a5a34')});
