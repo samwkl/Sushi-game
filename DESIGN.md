@@ -55,6 +55,12 @@
 - S.clean 清潔度；cleaners、bars 兩種新角色；DRINK 飲品（shop≥2）。
 - 店長 s.mgr（能力總和≥400）；開分店需要店長，S.branches 記錄分紅。
 
+## 1k. 圖示、日夜、洗手間
+- EMO 表把 emoji 換成 SVG（emo()，deco() 及 toast 會自動轉換）。新文字請直接用 EMO 內有的符號。
+- nightF()：按 S.t/DAY 計日夜；streetC.lights 夜間燈光層。
+- ITEM.fac toilet/sink、part 間隔牆、wall 牆上裝飾（只可放 x=0）。客人 needLoo/wash，afterMeal() 流程；toilet.uses ≥ 20 變髒。
+- S.trash 地上垃圾；清潔員 job：髒洗手間 > 垃圾 > 巡邏。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
