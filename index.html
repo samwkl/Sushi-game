@@ -128,6 +128,14 @@ h3{margin:16px 0 4px;font-size:17px}
 .spkm{display:flex;flex-direction:column;align-items:center;gap:4px}.spkm .spk{width:88px;height:88px}.spkm b{font-size:14px}
 #mbox .bub{font-size:15px;line-height:1.6;padding:8px 11px}
 .hshop{cursor:pointer}
+.coach{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 122px);margin:auto;width:min(94%,440px);display:none;gap:10px;align-items:flex-start;background:#fffaf0;color:#2a1d14;border-radius:14px;padding:10px 12px;border:3px solid #f2a33a;box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6}
+.coach.on{display:flex}.coach .ct{flex:1;min-width:0}.coach b{display:block;font-size:13px;color:#a8601a}.coach p{margin:3px 0 0;font-size:15px;line-height:1.45}.coach .cst{font-size:12px;opacity:.6;margin-top:4px}
+.coach .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.coach .acts button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:900;background:var(--salmon);color:#fff;cursor:pointer}.coach .acts button.gh{background:#e8dcc4;color:#2a1d14}
+.coach .x{position:absolute;right:6px;top:4px;border:0;background:none;font:inherit;font-size:12px;color:#8a7a6a;cursor:pointer;text-decoration:underline}
+body.tuton .toast{top:calc(env(safe-area-inset-top) + 260px)}
+.tutgl{position:relative;animation:tutgl 1s ease-in-out infinite;outline:4px solid #f2a33a;outline-offset:2px;z-index:7}
+@keyframes tutgl{50%{outline-color:rgba(242,163,58,.25);box-shadow:0 0 0 8px rgba(242,163,58,.35)}}
+@media(prefers-reduced-motion:reduce){.tutgl{animation:none}}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.cat{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:900;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer}.cat.on{background:var(--salmon);color:#fff}
 .ab.on span{color:var(--salmon);font-weight:700}.ab.on u{background:var(--salmon)}
 .cele{font-size:52px;text-align:center;line-height:1.1}
@@ -154,6 +162,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
   </div>
   <div class="placebar" id="placeBar"></div>
   <div class="toast" id="toast" role="status"></div>
+  <div class="coach" id="coach" role="status"></div>
   <footer class="bottom" id="bottom">
     <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
     <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">營運</button><button data-t="fr">連鎖</button><button data-t="reg">熟客</button></nav>
@@ -528,6 +537,7 @@ function makeCand(ch){const [lo,hi]=CHANNEL[ch][5],r=()=>lo+Math.random()*(hi-lo
  const used=S.staff.map(s=>s.n).concat(S.cands.map(c=>c.n));return{id:S.nid++,n:pick(NAMES.filter(n=>!used.includes(n)))||'新人',c:Math.floor(Math.random()*6),ab:a,pt,ch,el:ch==='star'?1:0,l:1}}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
 function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
+ if(S.tut==null)S.tut=S.life.served>0?99:0;
  for(const s of S.staff.concat(S.cands)){if(!s.ab)continue;if(!s.pt)s.pt=s.owner?{cook:150,serve:140,speed:140,clean:120,mgmt:150}:mkPot(s.ab,20,60);ABK.forEach(k=>s.pt[k]=Math.max(s.pt[k],Math.ceil(s.ab[k]||0)))}}
 // ---- tabs open one by one as the shop grows; someone comes to tell you ----
 const TABOK={mkt:()=>S.life.served>=8||S.shop>=1,deco:()=>S.shop>=1,goal:()=>(S.hist||[]).length>=1,fr:()=>S.shop>=3||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
@@ -1676,6 +1686,7 @@ function render(){
  }
  // only rebuild when something changed, so a tap is never lost to a redraw
  const ph=deco(h),pc=deco(card);if(ph!==paneH){paneH=ph;$('#pane').innerHTML=ph;paintIcons()}if(pc!==barH){barH=pc;$('#placeBar').innerHTML=pc}$('#placeBar').classList.toggle('on',!!card);refresh();
+ if(window.tutR&&S.tut<99)tutTick();
 }
 function refresh(){
  document.querySelectorAll('#pane [data-cost],#placeBar [data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
@@ -1712,6 +1723,36 @@ const DPRE=[['招牌','Signature'],['極上','Premium'],['匠心','Artisan'],['�
 function dishSugs(d){const base=EN()?d.e:d.n,ps=[...DPRE].sort(()=>Math.random()-.5).slice(0,4);return ps.map(p=>EN()?p[1]+' '+base:p[0]+base)}
 function renameDish(k,first){const d=DISH.find(x=>x.k===k),sg=dishSugs(d);
  renameBox(first?T('為新菜式命名','Name your new dish'):T('重新命名菜式','Rename dish'),T(`原名：${d.n}。名稱會顯示在餐牌上。`,`Default name: ${d.e}. This name shows on your menu.`),first?sg[0]:NM(d),sg,v=>{S.dname=S.dname||{};if(v)S.dname[k]=v;else delete S.dname[k]},first)}
+// ---- first-time tutorial: an old sushi master walks you through the first steps, the button to tap glows ----
+const MENTOR={n:['老師傅','Old Master'],l:{kind:'chef',body:'#f7f7f7',hair:'#d8d8d8'}};
+const shOpen=t=>$('#sheet').classList.contains('on')&&tab===t;
+const seatN=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats||0),0);
+const TUT=[
+ {t:['你好，我是街口賣了四十年壽司的老師傅。第一次開店吧？讓我教你幾步，很快就會上手。','Hello, I have sold sushi on this street for forty years. First time running a shop? Let me show you a few steps. You will get it quickly.'],btn:['好，請教我','Yes, please']},
+ {t:['先點擊底部發光的「研究」分頁。','First, tap the glowing "Lab" tab at the bottom.'],sel:'#tabs [data-t="res"]',ok:()=>shOpen('res')||has('d_tamago')},
+ {t:['沒有壽司，客人是不會來的。玉子壽司不用研究點數，按發光的按鈕學會它。','Without sushi, no guest will come. Tamago Nigiri costs no research points: tap the glowing button to learn it.'],sel:'[data-act="res"][data-k="d_tamago"]',alt:'#tabs [data-t="res"]',ok:()=>has('d_tamago')},
+ {t:['學會了！現在按清單右上角的「✕」關上它，等客人上門。','Well done! Now tap the "✕" at the top right of the list to close it, and wait for guests.'],sel:'#sheetX',ok:()=>!$('#sheet').classList.contains('on')||S.life.served>0},
+ {t:['客人坐下後，你會自動做壽司並親手送上。看看第一位客人吧。','When a guest sits down, you make the sushi and serve it yourself. Watch your first guest.'],ok:()=>S.life.served>0},
+ {t:['收到錢了！座位越多，能招待的客人越多。打開「建設」。','You got paid! More seats means more guests. Open "Shop".'],sel:'#tabs [data-t="build"]',ok:()=>shOpen('build')||seatN()>2},
+ {t:['在「枱凳」分類找到「座墊」，按旁邊的價錢按鈕。','In "Seating", find "Floor Cushion" and tap the price button next to it.'],sel:'[data-act="place"][data-k="pstool"]',alt:'#tabs [data-t="build"]',ok:()=>placing==='pstool'||seatN()>2},
+ {t:['現在點擊店內的空地，把座墊放下。','Now tap an empty spot in the shop to put the cushion down.'],ok:()=>seatN()>2},
+ {t:['做得好！放夠了就按下方的「取消」結束放置。客人等不到座位就會離開，所以要不斷添置座位。最後打開「餐牌」看看。','Good work! When you have placed enough, tap Cancel at the bottom. Guests leave if there is no seat, so keep adding seats. Last, open "Menu".'],sel:'#tabs [data-t="menu"]',ok:()=>shOpen('menu')},
+ {t:['這裡可以升級壽司，每碟賣得更貴。賺到錢、累積人氣，就可以在「建設」升級店舖，之後會有更多分頁開放。往後的路，就靠你自己了！','Here you can upgrade sushi so each plate sells for more. Earn money and fame to upgrade your shop in "Shop", and more tabs will open. The rest is up to you!'],btn:['明白！','Got it!']}];
+let tutShown=-1,tutScr=-1;
+function tutEnd(){S.tut=99;save();tutTick()}
+function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
+ document.querySelectorAll('.tutgl').forEach(e=>e.classList.remove('tutgl'));document.body.classList.toggle('tuton',!!on);
+ const box=$('#coach');if(!on){if(tutShown!==-1){box.classList.remove('on');tutShown=-1}return}
+ while(S.tut<TUT.length&&TUT[S.tut].ok&&TUT[S.tut].ok()){S.tut++;save()}
+ if(S.tut>=TUT.length){S.tut=99;save();return tutTick()}
+ const st=TUT[S.tut];
+ if(tutShown!==S.tut||box.dataset.lang!==S.lang){tutShown=S.tut;box.dataset.lang=S.lang;
+  box.innerHTML=deco(`${spkCv(MENTOR.l)}<div class="ct"><b>${T(...MENTOR.n)}</b><p>${T(...st.t)}</p>${st.btn?`<div class="acts"><button data-tut="next">${T(...st.btn)}</button>${S.tut===0?`<button class="gh" data-tut="skip">${T('不用了，我自己來','No thanks, I will work it out')}</button>`:''}</div>`:''}<div class="cst">${T(`教學 ${S.tut+1}／${TUT.length}`,`Tutorial ${S.tut+1}/${TUT.length}`)}</div></div>${S.tut?`<button class="x" data-tut="skip">${T('跳過教學','Skip')}</button>`:''}`);
+  box.querySelectorAll('canvas[data-spk]').forEach(paintSpk);box.classList.add('on')}
+ const mo=$('#modal').classList.contains('on');box.style.visibility=mo?'hidden':'';
+ if(st.sel&&!mo){let e=document.querySelector(st.sel);const so=$('#sheet').classList.contains('on');if(e&&e.closest('#pane')&&!so)e=null;if(!e&&st.alt)e=document.querySelector(st.alt);if(e){e.classList.add('tutgl');if(tutScr!==S.tut&&so&&e.closest('#pane')){tutScr=S.tut;setTimeout(()=>e.isConnected&&e.scrollIntoView({block:'center',behavior:'smooth'}),300)}}}}
+$('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b.dataset.tut==='skip')tutEnd();else{S.tut++;save();if(S.tut>=TUT.length)tutEnd();else tutTick()}};
+setInterval(()=>{if(S)tutTick()},400);window.tutR=1;
 // shop name: asked for before the first day, changeable any time from the top-left name or the Shop tab
 const SNAME=[['鮨・一番','Sushi Ichiban'],['海風壽司','Sea Breeze Sushi'],['匠心鮨屋','Artisan Sushi'],['小町壽司','Komachi Sushi'],['金波鮨','Golden Wave'],['晨曦壽司','Daybreak Sushi'],['雪見鮨','Snow View Sushi'],['福來壽司','Lucky Sushi']];
 function renameShop(first){const sg=[...SNAME].sort(()=>Math.random()-.5).slice(0,4).map(x=>T(...x));
@@ -1835,7 +1876,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
+$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('重看教學','Replay tutorial'),fn:()=>{S.tut=0;tutShown=-1;save();tutTick()}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
 function clickAt(p,wh){
  hover=p;wallHover=wh||null;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);doorMove=false;doorSel=false;save();render()}return}
@@ -1884,8 +1925,8 @@ const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standa
 if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 migrate2();applyTabs();fitView();resetRuntime();applyLang();
 // first-time welcome, with a button to switch language straight away
-const welcome=()=>modal(T(`<h2>歡迎來到鮨屋人生！</h2><p>你只有 ¥800 和一間殘舊的路邊小攤，需要親自製作壽司，再親自送給客人。</p><p><b>第一步：到「研究」學習製作玉子壽司，客人才會光顧。</b>生意好起來後，會陸續有人上門找你合作。</p><p>1. 賺錢添置更多座位，累積人氣和資金以升級店舖。<br>2. 升級至「街坊小店」便可聘聘請侍應。<br>3. 一路升級至「高級料亭」，再開設連鎖分店，建立壽司帝國！</p><p class="ds">點擊底部的「建設」「餐牌」「研究」等分頁開啟清單，更多分頁會隨著店舖成長陸續開放。使用滑鼠滾輪或雙指放大，可以看到廚師切魚、客人品嚐壽司。</p>${iosTip()}`,
- `<h2>Welcome to Sushi Life!</h2><p>You have ¥800 and a shabby roadside stall. You make the sushi and serve it yourself.</p><p><b>First step: learn Tamago Nigiri in "Lab" so guests start coming.</b> As business picks up, people will start coming to you with offers.</p><p>1. Earn money, add seats, and build fame to upgrade your shop.<br>2. At "Neighbourhood Shop" you can hire waiters.<br>3. Grow into a "Grand Ryotei", then open branches and build a sushi empire!</p><p class="ds">Tap the tabs at the bottom (Shop, Menu, Lab…) to open their lists. More tabs open as your shop grows. Pinch or scroll to zoom in and watch chefs slice fish and guests eat.</p>${iosTip()}`),
+const welcome=()=>modal(T(`<h2>歡迎來到鮨屋人生！</h2><p>你只有 ¥800 和一間殘舊的路邊小攤，需要親自製作壽司，再親自送給客人。</p><p>開業後，街口的老師傅會一步步教你。生意好起來後，亦會陸續有人上門找你合作。</p><p>1. 賺錢添置更多座位，累積人氣和資金以升級店舖。<br>2. 升級至「街坊小店」便可聘請侍應。<br>3. 一路升級至「高級料亭」，再開設連鎖分店，建立壽司帝國！</p><p class="ds">點擊底部的「建設」「餐牌」「研究」等分頁開啟清單，更多分頁會隨著店舖成長陸續開放。使用滑鼠滾輪或雙指放大，可以看到廚師切魚、客人品嚐壽司。</p>${iosTip()}`,
+ `<h2>Welcome to Sushi Life!</h2><p>You have ¥800 and a shabby roadside stall. You make the sushi and serve it yourself.</p><p>Once you open, the old master down the street will show you the first steps. As business picks up, people will start coming to you with offers.</p><p>1. Earn money, add seats, and build fame to upgrade your shop.<br>2. At "Neighbourhood Shop" you can hire waiters.<br>3. Grow into a "Grand Ryotei", then open branches and build a sushi empire!</p><p class="ds">Tap the tabs at the bottom (Shop, Menu, Lab…) to open their lists. More tabs open as your shop grows. Pinch or scroll to zoom in and watch chefs slice fish and guests eat.</p>${iosTip()}`),
  [{t:T('下一步：為店舖命名','Next: name your shop'),fn:()=>renameShop(1)},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();welcome()}}]);
 if(!S.seen){S.seen=1;welcome()}else{offline();if(!S.sname)renameShop(1)}
 log(DISH.some(d=>S.dl[d.k])?T('今天開業，加油！','Open for business. Good luck!'):T('請先到「研究」學習製作玉子壽司！','First, learn Tamago Nigiri in "Lab"!'));
