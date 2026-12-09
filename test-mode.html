@@ -421,7 +421,7 @@ const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,
  items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
  floor:'concrete',wall:'shabby',ownF:{concrete:1},ownW:{shabby:1},
- plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},reg:keep.reg||{},life:keep.life||{served:0,earned:0},rate:0,trend:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,pix:keep.pix||0,tabs:keep.tabs||{build:1,menu:1,res:1,staff:1},sname:'',
+ plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},reg:keep.reg||{},life:keep.life||{served:0,earned:0},rate:0,trend:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,pix:keep.pix||0,tabs:keep.tabs||{build:1,menu:1,mkt:1,res:1,staff:1},sname:'',
  lang:keep.lang||(/^zh/i.test(navigator.language||'')?'zh':'en')});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -1745,7 +1745,7 @@ const shOpen=t=>$('#sheet').classList.contains('on')&&tab===t;
 const seatN=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats||0),0);
 const TT=(k,t)=>`#tabs [data-t="${k}"]`;
 const TUT=[
- {t:()=>['你好，我是街口的老師傅。我教你開店，跟著箭頭點擊就可以了。','Hello, I am the old master from down the street. I will show you how to run a shop: just tap where the arrow points.'],btn:['好，請教我','Yes, please']},
+ {t:()=>['好名字！我們開始吧，跟著箭頭點擊就可以了。','A fine name! Let us begin: just tap where the arrow points.'],btn:['好，請教我','Yes, please']},
  {t:()=>['先學做壽司。','First, learn to make sushi.'],lb:['點擊「研究」','Tap "Lab"'],sel:[TT('res')],ok:()=>shOpen('res')||has('d_tamago')},
  {t:()=>['玉子壽司不用研究點數，可以馬上學。','Tamago Nigiri costs no research points. Learn it now.'],lb:['學習','Learn'],sel:['[data-act="res"][data-k="d_tamago"]','[data-act="rcat"][data-k="dish"]',TT('res')],ok:()=>has('d_tamago')},
  {t:()=>['關上清單，等客人上門。','Close the list and wait for guests.'],lb:['關閉','Close'],sel:['#sheetX'],ok:()=>!$('#sheet').classList.contains('on')||S.life.served>0},
@@ -1756,12 +1756,12 @@ const TUT=[
  {t:()=>{const c=supCost(SUP.find(s=>s.k==='veg'));return S.money<c?[`儲夠 ¥${fmt(c)}，再與菜攤婆婆合作，就有青瓜了。`,`Save up ¥${fmt(c)}, then sign with the vegetable stall for cucumbers.`]:['與菜攤婆婆合作，就有青瓜了。','Sign with the vegetable stall to get cucumbers.']},lb:['合作','Sign'],sel:['[data-act="sup"][data-k="veg"]',TT('mkt')],ok:()=>S.sup.veg},
  {t:()=>['有青瓜了，可以學做青瓜卷。','You have cucumbers. Now learn the Cucumber Roll.'],lb:['點擊「研究」','Tap "Lab"'],sel:[TT('res')],ok:()=>shOpen('res')||has('d_kappa')},
  {t:()=>S.rp<5?[`青瓜卷需要 5 研究點（現在 ${Math.floor(S.rp*10)/10}）。每招待一位客人得 0.5 點，請稍等。`,`The Cucumber Roll needs 5 research points (now ${Math.floor(S.rp*10)/10}). Each guest gives 0.5, so wait a little.`]:['研究點夠了，學習青瓜卷！','Enough points: learn the Cucumber Roll!'],lb:['學習','Learn'],sel:['[data-act="res"][data-k="d_kappa"]','[data-act="rcat"][data-k="dish"]',TT('res')],ok:()=>has('d_kappa')},
- {t:()=>['員工可以上課，提升能力。','Staff can take courses to improve.'],lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.tutTr},
- {t:()=>['每個課程提升一項能力，升幅隨機。現在看看就可以，有錢時再報讀。','Each course raises one ability by a random amount. Just have a look for now, and sign up when you have money.'],lb:['培訓','Train'],sel:['[data-act="trainM"]',TT('staff')],ok:()=>S.tutTr},
  {t:()=>['座位越多，能招待的客人越多。','More seats means more guests.'],lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')||seatN()>2},
  {t:()=>['買一個座墊。','Buy a floor cushion.'],lb:['座墊','Cushion'],sel:['[data-act="place"][data-k="pstool"]','[data-act="bcat"][data-k="seat"]',TT('build')],ok:()=>placing==='pstool'||seatN()>2},
  {t:()=>['點擊店內淺綠色的格子，把座墊放下。','Tap a light green square in the shop to put it down.'],ok:()=>seatN()>2},
- {t:()=>['做得好！想放更多就再按價錢按鈕。賺錢、累積人氣，就可以在「建設」升級店舖。不明白的話，可以看「設定」裏的「遊戲方式」。','Well done! Tap the price button again to place more. Earn money and fame to upgrade your shop in "Shop". For help, see "How to play" in Settings.'],btn:['明白！','Got it!']}];
+ {t:()=>['員工可以上課，提升能力。','Staff can take courses to improve.'],lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.tutTr},
+ {t:()=>['每個課程提升一項能力，升幅隨機。現在看看就可以，有錢時再報讀。','Each course raises one ability by a random amount. Just have a look for now, and sign up when you have money.'],lb:['培訓','Train'],sel:['[data-act="trainM"]',TT('staff')],ok:()=>S.tutTr},
+ {t:()=>['我已經把所有東西都傳授給你了，是時候讓你好好發揮。不明白的話，可以看「設定」裏的「遊戲方式」。我們有緣再見！','I have taught you everything I know. Now it is your turn to shine. If you get stuck, see "How to play" in Settings. Until we meet again!'],btn:['謝謝師傅！','Thank you, Master!']}];
 let tutShown='',tutScr=-1,tutEl=null,tutLb='';
 function tutEnd(){S.tut=99;S.tutEnd=gDay();save();tutTick()}
 function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
@@ -2026,9 +2026,11 @@ const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standa
 if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 migrate2();applyTabs();fitView();resetRuntime();applyLang();
 // first-time welcome, with a button to switch language straight away
-const welcome=()=>modal(T(`<h2>歡迎來到鮨屋人生！</h2><p>你只有 ¥800 和一間殘舊的路邊小攤，需要親自製作壽司，再親自送給客人。</p><p>開業後，街口的老師傅會一步步教你。隨時可以在「設定」→「遊戲方式」查看說明。</p><p>1. 賺錢添置更多座位，累積人氣和資金以升級店舖。<br>2. 升級至「街坊小店」便可聘請侍應。<br>3. 一路升級至「高級料亭」，再開設連鎖分店，建立壽司帝國！</p><p class="ds">點擊底部的「建設」「餐牌」「研究」等分頁開啟清單，更多分頁會隨著店舖成長陸續開放。使用滑鼠滾輪或雙指放大，可以看到廚師切魚、客人品嚐壽司。</p>${iosTip()}`,
- `<h2>Welcome to Sushi Life!</h2><p>You have ¥800 and a shabby roadside stall. You make the sushi and serve it yourself.</p><p>Once you open, the old master down the street will show you the first steps. Help is always in Settings → "How to play".</p><p>1. Earn money, add seats, and build fame to upgrade your shop.<br>2. At "Neighbourhood Shop" you can hire waiters.<br>3. Grow into a "Grand Ryotei", then open branches and build a sushi empire!</p><p class="ds">Tap the tabs at the bottom (Shop, Menu, Lab…) to open their lists. More tabs open as your shop grows. Pinch or scroll to zoom in and watch chefs slice fish and guests eat.</p>${iosTip()}`),
- [{t:T('下一步：為店舖命名','Next: name your shop'),fn:()=>renameShop(1)},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();welcome()}}]);
+// first-time story: you explain how you got here, then the old master offers to teach you
+const welcome=()=>modal(`${spkBlock({n:T('你（店主）','You (owner)'),l:staffLook(S.staff.find(s=>s.owner)||{owner:1,c:0})})}<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="bub">${T('家人湊了 ¥800 給我，再加上街角這間殘舊的壽司小攤，就是我的全部家當。<br><br>作為一個有志氣的男人，我決定要認真經營這間小店，總有一天要把它變成全城最好的壽司店！<br><br>可是……究竟應該從哪裏開始呢？','My family scraped together ¥800 for me. That, and this shabby little sushi stall on the corner, is everything I own.<br><br>I am a man with ambition. I will run this place properly, and one day it will be the best sushi shop in town!<br><br>But... where do I even start?')}</p>${iosTip()}`,
+ [{t:T('下一頁','Next'),fn:masterHello},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();welcome()}}]);
+const masterHello=()=>modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T('年輕人，看你一臉疑惑的樣子。我在這條街做了五十年壽司，就讓我來教你怎樣經營吧！<br><br>不過開店之前，先為你的店舖起一個名字。','Young man, you look rather lost. I have made sushi on this street for fifty years, so let me teach you how to run a shop!<br><br>But before you open, give your shop a name.')}</p>`,
+ [{t:T('好，為店舖命名','OK, name my shop'),fn:()=>renameShop(1)}]);
 if(!S.seen){S.seen=1;welcome()}else{offline();if(!S.sname)renameShop(1)}
 log(DISH.some(d=>S.dl[d.k])?T('今天開業，加油！','Open for business. Good luck!'):T('請先到「研究」學習製作玉子壽司！','First, learn Tamago Nigiri in "Lab"!'));
 // ---- hidden test panel (only with ?test=1) ----
