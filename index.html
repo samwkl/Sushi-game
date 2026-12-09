@@ -458,11 +458,13 @@ function rotateDoor(){const C=COLS(),R=ROWS(),D=DOOR(),cand=[];
  if(!f){toast('⚠️',T('無法旋轉門口','Cannot turn the door'),T('老闆，門口另一邊沒有空位，要先把傢俬移開才可以轉過去。','Boss, there is no free tile on the other side. We need to move some furniture first.'),'');return}
  if(D.s===0){S.doorSide=1;S.doorY=f[1]}else{S.doorSide=0;S.doorX=f[0]}doorChanged()}
 // ---- path finding: people walk around partition walls (8-way grid search + straight-line smoothing) ----
-const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
+// floor cushions lie flat, so people can step over them; everything else blocks its square
+const PASS=k=>BK(k)==='pstool'||BK(k)==='stool';
+const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall&&!PASS(i.k));
 let blockWarnT=0,reachK='',reachS=null,reachBad=0;
 const DIR8=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 // every floor tile a person can walk to from the door (cached until furniture or the door changes)
-function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall).map(i=>i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
+function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall&&!PASS(i.k)).map(i=>i.x+'.'+i.y).join('|')+'#'+S.items.filter(i=>PASS(i.k)).map(i=>i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
  const free=(x,y)=>x>=0&&x<C&&y>=2&&y<R&&!blockedT(x,y),I=doorIn(D),sx=clamp(Math.floor(I.x),0,C-1),sy=clamp(Math.floor(I.y),2,R-1),seen=new Set(),q=[];
  if(free(sx,sy)){seen.add(sy*C+sx);q.push([sx,sy])}
  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy;if(!free(nx,ny)||seen.has(ny*C+nx))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;seen.add(ny*C+nx);q.push([nx,ny])}}
@@ -1517,6 +1519,8 @@ function draw(){
   if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,r:placing?placeRot:rot(moving)},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
  // no-entry sign over furniture that nobody can walk to
+ // a selected boxed-in item: tint the furniture around it red, so you can see what is in the way
+ if(sel&&(ITEM[sel.k].seats||ITEM[sel.k].fac)&&!canReach(sel.x,sel.y))for(const [dx,dy] of DIR8){const nx=sel.x+dx,ny=sel.y+dy;if(blockedT(nx,ny))parts.push({d:1e6,f:()=>{tilePath(g,nx,ny,.04);g.fillStyle='rgba(230,50,40,.38)';g.fill();g.strokeStyle='#e0322a';g.lineWidth=2.5;g.stroke()}})}
  reachSet();for(const it of S.items)if((ITEM[it.k].seats||ITEM[it.k].fac)&&!reachOK(it.x,it.y))parts.push({d:it.x+it.y+1.6,f:()=>{const q=P(it.x+.5,it.y+.5),y0=q.y-50+Math.sin(clock*4)*2;ell(g,q.x,y0,8,8,'#d63a3a',1.4);rr(g,q.x-5,y0-1.5,10,3,1,'#fff')}});
  const tags=z>1.7;
  for(const a of chefs){parts.push({d:a.x+a.y+.005,f:()=>{const q=P(a.x,a.y),mv=a.path.length>0,cooking=a.st==='cook';
@@ -1609,8 +1613,8 @@ function render(){
  if(doorMove)card+=`<div class="card"><div class="nm">${T('移動門口','Move the door')}</div><div class="ds">${T('點擊最前一行或最右一列沒有傢俬的地板，客人會由新門口出入。','Tap an empty tile in the front row or the right-hand column. Guests will come and go through the new door.')}</div><div class="acts">${btn('doorX',X,null,'','ghost')}</div></div>`;
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
  if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('點擊地板選擇新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
- else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied');
-  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div><div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜小費 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
+ else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=(d.seats||d.fac)&&!canReach(sel.x,sel.y);
+  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${T('這件傢俬被四周的傢俬（紅色標示）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture marked in red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜小費 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
  if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('點擊地板放置，可連續擺放。','Tap the floor to place. You can keep placing.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
  if(tab==='build'){
