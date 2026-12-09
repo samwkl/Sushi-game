@@ -66,6 +66,12 @@
 - S.doorX 門口位置（最前一行）；doorMove/doorSel 狀態。
 - 能力 ABK：cook/serve/speed/clean/mgmt；舊存檔的 bar 轉為 mgmt。
 
+## 1m. 熟客、選擇題、包場
+- REG（100 人）由 RJOB 五個階段字串生成；u：v 來店／m 雜誌／s 包場／c 暗戀。S.reg[id]={v,seen,u,why,x}，連鎖重開亦保留。
+- regPend：每遊戲小時 10%；spawn() 時變成熟客。regPaid() 處理解鎖。
+- CHOICES 選擇題；S.buyout={reg,wait,on,done}，包場日停止普通客人。
+- 門口：S.doorSide 0 前排／1 右列，doorOut()/doorIn()。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
