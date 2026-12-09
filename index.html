@@ -469,9 +469,9 @@ function person(g,sx,sy,o){
    rr(g,lx+off*.4,-13-lf,4.6,12,2,o.skirt?skin:pants,1);ell(g,lx+2.6+off*.6,-1.4-lf,3.7,2.1,'#2a2230',1)}
  }else if(o.low){rr(g,-8,-13,17,6,3,pants,1);ell(g,front?8:-6,-9,3.5,2,'#2a2230',1);ell(g,front?3:-1,-8,3.5,2,'#2a2230',1)}
  else{const leg=o.skirt?skin:pants,far=shade(leg.startsWith('#')?leg:'#3a3a4a',-.18);
-  if(front){// side-on: thighs go forward to the knee, shins hang down; far leg first
-   rr(g,-2,-15.5,12,5,2.5,shade(pants,-.18),1);rr(g,7.2,-12.5,4.4,10,2,far,1);ell(g,10.4,-2.4,3.7,2,'#2a2230',1);
-   rr(g,-4,-13.5,13,5.2,2.6,pants,1);rr(g,5,-10.5,4.6,10,2,leg,1);ell(g,8.3,-.8,3.8,2.1,'#2a2230',1)}
+  if(front){// side-on, legs side by side: thighs forward, shins straight down, feet flat; far leg first
+   for(const [ox,oy,cp,cl] of [[3.5,-1.5,shade(pants,-.1),far],[0,0,pants,leg]]){
+    rr(g,-3+ox,-14.5+oy,11,5,2.5,cp,1);rr(g,4+ox,-11.5+oy,4.5,10,2,cl,1);ell(g,7.4+ox,-1.6+oy,3.6,2,'#2a2230',1)}}
   else{// from behind: two calves under the seat
    rr(g,-4.5,-12,4.4,10,2,leg,1);rr(g,1.5,-12,4.4,10,2,leg,1);ell(g,-2.3,-1.8,3.2,1.8,'#2a2230',1);ell(g,3.7,-1.8,3.2,1.8,'#2a2230',1)}}
  let backAng=front?sw:-sw;
@@ -526,40 +526,55 @@ function person(g,sx,sy,o){
 }
 
 // ---- stools get a small backrest behind the guest, so turning them shows ----
-const SEATBACK={stool:{h:20,top:16,col:'#7a4a28',pad:'#b23a3a'},pstool:{h:13,top:11,col:'#c62f2f',pad:'#e04545'}};
+const SEATBACK={stool:{h:17,top:15},pstool:{h:12,top:10}};
+// low backrest rising from the back edge of the seat
 function seatBack(g,it){
- const s=SEATBACK[it.k],F=[[1,0],[0,1],[-1,0],[0,-1]][rot(it)],cx=it.x+.5-F[0]*.24,cy=it.y+.5-F[1]*.24,px=F[1]*.2,py=F[0]*.2;
- const A=P(cx-px,cy-py),B=P(cx+px,cy+py),h=s.h;
- g.lineCap='round';line(g,[[A.x,A.y-s.top],[A.x,A.y-s.top-h+3]],s.col,2.4);line(g,[[B.x,B.y-s.top],[B.x,B.y-s.top-h+3]],s.col,2.4);g.lineCap='butt';
- poly(g,[[A.x,A.y-s.top-h+8],[B.x,B.y-s.top-h+8],[B.x,B.y-s.top-h],[A.x,A.y-s.top-h]],s.pad,1.1);
+ const s=SEATBACK[it.k],l=Math.min(5,it.l||1),F=[[1,0],[0,1],[-1,0],[0,-1]][rot(it)],cx=it.x+.5-F[0]*.19,cy=it.y+.5-F[1]*.19,px=F[1]*.15,py=F[0]*.15;
+ const A=P(cx-px,cy-py),B=P(cx+px,cy+py),h=s.h,top=s.top;
+ const post=it.k==='stool'?shade(TIER.wood[l-1],-.3):shade(TIER.plastic[l-1],-.2),pad=it.k==='stool'?TIER.pad[l-1]:TIER.plastic[l-1];
+ g.lineCap='round';line(g,[[A.x,A.y-top],[A.x,A.y-top-h+4]],post,2.6);line(g,[[B.x,B.y-top],[B.x,B.y-top-h+4]],post,2.6);g.lineCap='butt';
+ g.beginPath();g.moveTo(A.x,A.y-top-h+8);g.quadraticCurveTo((A.x+B.x)/2,(A.y+B.y)/2-top-h+10,B.x,B.y-top-h+8);g.lineTo(B.x,B.y-top-h);g.quadraticCurveTo((A.x+B.x)/2,(A.y+B.y)/2-top-h+2,A.x,A.y-top-h);g.closePath();
+ g.fillStyle=pad;g.fill();g.lineWidth=1.1;g.strokeStyle=OL;g.stroke();
 }
-const ROTATES={stool:1,pstool:1,table:1,booth:1,cat:1,screen:1,aquarium:1};
+// how many facings each item has (round decor has none)
+const ROTATES={stool:4,pstool:4,table:2,booth:2,cat:2,screen:2,aquarium:2};
+// upgrade looks, Lv1..Lv5: seat fabric, wood and plastic colours; decor gets a nicer mat; Lv5 sparkles
+const TIER={pad:['#b23a3a','#3b5b8f','#2f7a55','#7a3d8a','#d4a537'],wood:['#c8743e','#b8673a','#8a4f2a','#5b3420','#2a1d14'],
+ table:['#9b6338','#a8703f','#7a4a28','#5b3420','#2a1d14'],plastic:['#e04545','#f08a3c','#2a9d8f','#3b5b8f','#d4a537'],
+ mat:[null,['#d8c08a','#a8905a'],['#b23a3a','#7a2424'],['#2f4a7a','#d4a537'],['#d4a537','#8a2424']]};
+function decoMat(g,it,l){const m=TIER.mat[l-1];if(!m)return;tilePath(g,it.x,it.y,.1);g.fillStyle=m[0];g.fill();g.lineWidth=2;g.strokeStyle=m[1];g.stroke();
+ if(l>=3){tilePath(g,it.x,it.y,.2);g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.35)';g.stroke()}}
+function sparkle(g,c,tm,seed){for(let i=0;i<3;i++){const a=tm*1.3+i*2.1+seed,s=(Math.sin(a*2)+1)/2;if(s<.25)continue;const x=c.x+Math.cos(i*2.4+seed)*16,y=c.y-24-i*9+Math.sin(a)*3,r=2+s*2.5;
+ g.fillStyle=`rgba(255,240,170,${s})`;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.3,y-r*.3);g.lineTo(x+r,y);g.lineTo(x+r*.3,y+r*.3);g.lineTo(x,y+r);g.lineTo(x-r*.3,y+r*.3);g.lineTo(x-r,y);g.lineTo(x-r*.3,y-r*.3);g.closePath();g.fill()}}
 // ---- items: depth-sorted parts ----
 function itemParts(g,it,tm){
- const {k,x,y}=it,r=rot(it),ax=r%2,l=it.l||1,c=P(x+.5,y+.5),b=x+y+1,out=[];
+ const {k,x,y}=it,r=rot(it),ax=r%2,l=Math.min(5,it.l||1),c=P(x+.5,y+.5),b=x+y+1,out=[];
  const add=(d,f)=>out.push({d,f});
+ const pad=TIER.pad[l-1],wood=TIER.wood[l-1],tbw=TIER.table[l-1],pl=TIER.plastic[l-1];
+ if(l>1&&!ITEM[k].seats)add(b-.6,()=>decoMat(g,it,l));
+ if(l>=5)add(b+.03,()=>sparkle(g,c,tm,x*3+y));
  const shadow=(rx=22,ry=10)=>ell(g,c.x,c.y,rx,ry,'rgba(0,0,0,.16)');
  if(SEATBACK[k])add(r<2?b-.3:b+.2,()=>seatBack(g,it));
- if(k==='pstool')add(b-.02,()=>{shadow(13,6);g.lineCap='round';for(const [dx,dy] of [[-8,-1],[8,-1],[-3,4],[4,4]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.7,c.y+dy*.7-8]],'#c62f2f',3);g.lineCap='butt';cyl(g,c.x,c.y,11,8,3,'#e04545','#a82424',1.2);ell(g,c.x,c.y-11,4,2,'#a82424')});
- else if(k==='stool')add(b-.02,()=>{shadow(15,7);g.lineCap='round';for(const [dx,dy] of [[-8,0],[8,0],[0,5]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.55,c.y+dy*.5-13]],'#4a2e18',2.6);g.lineCap='butt';
-  cyl(g,c.x,c.y,12,12,4,'#c8743e','#7a4a28',1.2);ell(g,c.x,c.y-16,8.5,4.2,'#b23a3a',1);g.setLineDash([2,2]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.ellipse(c.x,c.y-16,6,2.8,0,0,7);g.stroke();g.setLineDash([])});
+ if(k==='pstool')add(b-.02,()=>{shadow(13,6);g.lineCap='round';for(const [dx,dy] of [[-8,-1],[8,-1],[-3,4],[4,4]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.7,c.y+dy*.7-8]],shade(pl,-.12),3);g.lineCap='butt';cyl(g,c.x,c.y,11,8,3,pl,shade(pl,-.28),1.2);ell(g,c.x,c.y-11,4,2,shade(pl,-.28))});
+ else if(k==='stool')add(b-.02,()=>{shadow(15,7);g.lineCap='round';for(const [dx,dy] of [[-8,0],[8,0],[0,5]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.55,c.y+dy*.5-13]],shade(wood,-.45),2.6);g.lineCap='butt';
+  cyl(g,c.x,c.y,12,12,4,wood,shade(wood,-.35),1.2);ell(g,c.x,c.y-16,8.5,4.2,pad,1);g.setLineDash([2,2]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.ellipse(c.x,c.y-16,6,2.8,0,0,7);g.stroke();g.setLineDash([])});
  else if(k==='crate')add(b,()=>{shadow(16,8);box(g,x+.22,y+.22,.56,.56,0,18,'#b08850');const A=P(x+.22,y+.78),B=P(x+.78,y+.78);for(const z of [6,12])line(g,[[A.x,A.y-z],[B.x,B.y-z]],'rgba(60,35,10,.5)',1);line(g,[[A.x,A.y-2],[B.x,B.y-16]],'rgba(60,35,10,.5)',1.4);
   const t=P(x+.5,y+.5);ell(g,t.x-4,t.y-19,3,1.5,'#7a9a4a');ell(g,t.x+3,t.y-20,2.5,1.3,'#e04545')});
  else if(k==='table'){
   const cu=ax?[[x+.3,y+.03,.4,.24],[x+.3,y+.73,.4,.24]]:[[x+.03,y+.3,.24,.4],[x+.73,y+.3,.24,.4]];
-  const cush=q=>()=>{box(g,q[0],q[1],q[2],q[3],0,4,'#3b5b8f');const m=P(q[0]+q[2]/2,q[1]+q[3]/2);ell(g,m.x,m.y-4,4,2,'#4d70a8')};
+  const cush=q=>()=>{box(g,q[0],q[1],q[2],q[3],0,4,pad);const m=P(q[0]+q[2]/2,q[1]+q[3]/2);ell(g,m.x,m.y-4,4,2,shade(pad,.18))};
   add(b-.37,cush(cu[0]));add(b+.33,cush(cu[1]));
-  add(b-.01,()=>{shadow(20,9);if(ax)box(g,x+.2,y+.32,.6,.36,0,14,'#9b6338');else box(g,x+.32,y+.2,.36,.6,0,14,'#9b6338');
+  add(b-.01,()=>{shadow(20,9);if(ax)box(g,x+.2,y+.32,.6,.36,0,14,tbw);else box(g,x+.32,y+.2,.36,.6,0,14,tbw);
    const t1=P(x+.45,y+.42),t2=P(x+.58,y+.6),t3=P(x+.4,y+.62);cyl(g,t1.x,t1.y,3,14,4,'#7a9a4a','#e8e2d0',.8);rr(g,t2.x-2,t2.y-22,4,8,1.5,'#2a1d14',.8);rr(g,t2.x-1,t2.y-24,2,2.5,1,'#c64545');
    line(g,[[t3.x-5,t3.y-15],[t3.x+3,t3.y-17]],'#c8743e',1);line(g,[[t3.x-5,t3.y-14],[t3.x+3,t3.y-16]],'#c8743e',1)});
  }
  else if(k==='booth'){
-  const red='#b23a3a',dk='#7a2424',tb=()=>{const m=P(x+.5,y+.5);rr(g,m.x-6,m.y-17,12,3,1,'#2a1d14');ell(g,m.x+7,m.y-16,2.5,1.3,'#7a9a4a',.6)};
+  const red=pad,dk=shade(pad,-.35),tb=()=>{const m=P(x+.5,y+.5);rr(g,m.x-6,m.y-17,12,3,1,'#2a1d14');ell(g,m.x+7,m.y-16,2.5,1.3,'#7a9a4a',.6)};
   if(!ax){add(b-.8,()=>{box(g,x+.04,y,.92,.07,0,30,dk);box(g,x+.04,y+.05,.92,.28,0,10,red)});
-   add(b-.02,()=>{box(g,x+.12,y+.4,.76,.2,0,15,'#9b6338');tb()});
+   add(b-.02,()=>{box(g,x+.12,y+.4,.76,.2,0,15,tbw);tb()});
    add(b+.05,()=>box(g,x+.04,y+.67,.92,.28,0,10,red));add(b+.9,()=>box(g,x+.04,y+.93,.92,.07,0,18,dk))}
   else{add(b-.8,()=>{box(g,x,y+.04,.07,.92,0,30,dk);box(g,x+.05,y+.04,.28,.92,0,10,red)});
-   add(b-.02,()=>{box(g,x+.4,y+.12,.2,.76,0,15,'#9b6338');tb()});
+   add(b-.02,()=>{box(g,x+.4,y+.12,.2,.76,0,15,tbw);tb()});
    add(b+.05,()=>box(g,x+.67,y+.04,.28,.92,0,10,red));add(b+.9,()=>box(g,x+.93,y+.04,.07,.92,0,18,dk))}
  }
  else if(k==='lantern')add(b,()=>{shadow(12,6);const gl=g.createRadialGradient(c.x,c.y-40,3,c.x,c.y-40,40);gl.addColorStop(0,'rgba(255,180,90,.45)');gl.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=gl;g.fillRect(c.x-40,c.y-80,80,80);
@@ -601,7 +616,6 @@ function itemParts(g,it,tm){
   const wg=g.createRadialGradient(c.x,c.y,2,c.x,c.y,24);wg.addColorStop(0,'#5fb3d3');wg.addColorStop(1,'#2a6f8f');ell(g,c.x,c.y,23,11,wg);
   for(const [ph,col] of [[0,'#ff8c42'],[Math.PI,'#fff']]){const a=tm*.8+ph,fx=c.x+Math.cos(a)*14,fy=c.y+Math.sin(a)*6;g.save();g.translate(fx,fy);g.rotate(a+Math.PI/2);ell(g,0,0,4.5,2,col,.6);if(col==='#fff')ell(g,1,0,1.5,1.2,'#e33');poly(g,[[-4,0],[-7,-2],[-7,2]],col);g.restore()}
   ell(g,c.x+10,c.y-3,4,2,'#5a9a32',.6);ell(g,c.x+11,c.y-4,1.2,1,'#f7a3c0')});
- if(l>1)add(b+.02,()=>{const q=P(x+.85,y+.85);rr(g,q.x-10,q.y-8,21,13,6.5,'#1d3557',1);g.fillStyle='#ffd59a';g.font='900 9px sans-serif';g.textAlign='center';g.fillText('Lv'+l,q.x+.5,q.y+1.5)});
  return out;
 }
 
@@ -781,7 +795,7 @@ function render(){
  if(moving)card+=`<div class="card"><div class="nm">${T('搬緊：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('撳地板揀新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客坐緊','Occupied');
   card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div><div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多俾 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜貼士 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
-  <div class="acts">${btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel))}${ROTATES[sel.k]?btn('rot',b?bz:R,null,b?'disabled':'','alt'):''}${btn('mv',b?bz:T('搬位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
+  <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('搬位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
  if(placing)card+=`<div class="card"><div class="nm">${T('放置緊：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('撳地板放置，可以連續擺。','Tap the floor to place. You can keep placing.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${SH().depth}`;
@@ -848,7 +862,12 @@ function hud(){
  $('#ev').textContent=S.ev?evT(S.ev):(S.speed?'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
 }
-function rotateSel(it){if(busy(it))return;it.r=(rot(it)+1)%4;save();render()}
+const nextRot=(k,r)=>(r+1)%(ROTATES[k]||1);
+// turn an item; guests already sitting on it turn with it
+function rotateSel(it){if(!ROTATES[it.k])return;it.r=nextRot(it.k,rot(it));
+ for(const c of cust)if(c.seat&&c.seat.it===it&&!c.gone){const d=seatDefs(it)[+c.seat.id.split(':')[1]];if(!d)continue;
+  Object.assign(c.seat,{x:it.x+d.dx,y:it.y+d.dy,f:d.f,z:d.z});if(c.st==='wait'||c.st==='eat'){c.x=c.seat.x;c.y=c.seat.y}else if(c.path.length)c.path[c.path.length-1]={x:c.seat.x,y:c.seat.y}}
+ save();render()}
 function upgradeShop(){
  const nx=SHOP[S.shop+1];if(!nx||S.money<nx.cost||S.fame<nx.fame)return;
  S.money-=nx.cost;S.shop++;
@@ -865,10 +884,10 @@ const onAct=e=>{
  if(a==='cancel'){placing=null;moving=null}
  if(a==='desel')sel=null;
  if(a==='rotP'){placeRot=(placeRot+1)%4;return}
- if(a==='rotM'&&moving){moving.r=(rot(moving)+1)%4;return}
+ if(a==='rotM'&&moving){moving.r=nextRot(moving.k,rot(moving));return}
  if(a==='rot'&&sel){rotateSel(sel);return}
  if(a==='mv'&&sel&&!busy(sel)){moving=sel;sel=null;placing=null}
- if(a==='up'&&S.money>=itemCost(sel)){S.money-=itemCost(sel);sel.l++;log(T(`${ITEM[sel.k].n} 升到 Lv${sel.l}`,`${ITEM[sel.k].e} is now Lv${sel.l}`))}
+ if(a==='up'&&sel.l<5&&S.money>=itemCost(sel)){S.money-=itemCost(sel);sel.l++;log(T(`${ITEM[sel.k].n} 升到 Lv${sel.l}`,`${ITEM[sel.k].e} is now Lv${sel.l}`))}
  if(a==='sell'){S.money+=ITEM[sel.k].cost/2;S.items=S.items.filter(i=>i!==sel);sel=null}
  if(a==='buyF'&&S.money>=FLOORS[k].cost){S.money-=FLOORS[k].cost;S.ownF[k]=1;S.floor=k;log(T(`換咗新地板：${FLOORS[k].n}`,`New floor: ${FLOORS[k].e}`))}
  if(a==='useF')S.floor=k;
@@ -920,7 +939,7 @@ cv.addEventListener('contextmenu',e=>{e.preventDefault();if(placing||moving){pla
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
  if(e.key==='Escape'){if(placing||sel||moving){placing=null;sel=null;moving=null;render()}else if($('#sheet').classList.contains('on'))sheet(false)}
- if(e.key==='r'||e.key==='R'){if(placing)placeRot=(placeRot+1)%4;else if(moving)moving.r=(rot(moving)+1)%4;else if(sel)rotateSel(sel)}
+ if(e.key==='r'||e.key==='R'){if(placing)placeRot=(placeRot+1)%4;else if(moving)moving.r=nextRot(moving.k,rot(moving));else if(sel)rotateSel(sel)}
  if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.25);if(e.key==='-')zoomAt(W/2,H/2,.8);
 });
 $('#reset').onclick=()=>modal(T('<h2>重新開始？</h2><p>所有進度（包括金盤同成就）會刪除，冇得返轉頭。</p>','<h2>Restart?</h2><p>All progress, including gold plates and achievements, will be deleted. This cannot be undone.</p>'),[{t:T('刪除並重新開始','Delete and restart'),fn:()=>{S=fresh({lang:S.lang});resetRuntime();save();render()}},{t:T('取消','Cancel')}]);
