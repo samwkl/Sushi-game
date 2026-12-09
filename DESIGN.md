@@ -72,6 +72,9 @@
 - CHOICES 選擇題；S.buyout={reg,wait,on,done}，包場日停止普通客人。
 - 門口：S.doorSide 0 前排／1 右列，doorOut()/doorIn()。
 
+## 1n. 測試模式
+- ?test=1 → TEST=true，KEY 改為 sushi-ya-v2-test，不連雲端。testPanel()/testAct(k)。按鈕 data-tst 的值不要用 fame、trend 等字，因為 deco() 會在這些字前加圖示。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。

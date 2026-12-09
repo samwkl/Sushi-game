@@ -77,6 +77,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
+#mbox h3{margin:10px 0 2px}
 .ti{font-size:28px;line-height:1;flex:none}.tt{font-weight:900;font-size:15px}.tx{font-size:14px}.tf{display:flex;gap:12px;margin-top:2px;font-weight:900;font-size:13px}.tf span{display:flex;align-items:center}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
@@ -152,7 +154,9 @@ tr.me td{font-weight:900;color:var(--salmon)}
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <script>
 {
-const HW=32,HH=16,WALL=96,DAY=20,MDAYS=10,KEY='sushi-ya-v2';
+// open the page with ?test=1 for the hidden test mode: own save slot, no cloud save, test panel
+const TEST=/[?&]test=1/.test(location.search);
+const HW=32,HH=16,WALL=96,DAY=20,MDAYS=10,KEY=TEST?'sushi-ya-v2-test':'sushi-ya-v2';
 let W=656,H=440;let OX=0,OY=0;
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');let DPR=2;
@@ -331,7 +335,7 @@ const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 const localTs=S&&S.v===2?S.saved||0:0;
-S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh();migrateSup();migrateStaff();
+S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();
 
 let cleaners=[],bars=[],cust=[],chefs=[],waiters=[],orders=[],ready=[],floats=[],occ={},logs=[];
 let regPend=false,regT=0,codex=false,doorMove=false,doorSel=false,placing=null,placeRot=1,moving=null,sel=null,hover=null,tab='build',spawnAcc=0,secAcc=0,incSec=0,critic=false,clock=0,dirty=1;
@@ -615,7 +619,8 @@ const CHOICES=[
   hint:()=>T('接受：座位即時坐滿，但每位客人八折｜拒絕：沒有變化','Accept: seats fill up at once, each guest pays 80% · Decline: nothing changes'),
   yes:()=>{let n=0;for(let i=0;i<10;i++){const c=spawn();if(c){c.disc=.8;n++}}toast('🚚',T('旅行團到達','Tour group arrives'),T(`${n} 位旅客入座。`,`${n} tourists take their seats.`),'')}},
 ];
-function choiceEvent(){const opts=CHOICES.filter(c=>c.ok()&&(!c.cost||S.money>=c.cost()*2));if(!opts.length)return;const c=pick(opts),arg=c.pre?c.pre():c.cost?c.cost():null;
+function choiceEvent(fi){const opts=fi!=null?[CHOICES[fi]]:CHOICES.filter(c=>c.ok()&&(!c.cost||S.money>=c.cost()*2));if(!opts.length)return;const c=pick(opts),arg=c.pre?c.pre():c.cost?c.cost():null;
+ if(c.pre&&!arg){toast('⚠️',T('沒有合適人選','No one available'),T('這個階段已沒有未解鎖的明星。','No locked celebrity is left at this stage.'),'');return}
  modal(`<div class="cele">${c.ic}</div><h2 style="text-align:center">${T(c.t[0],c.t[1])}</h2><p>${c.b(arg)}</p><p class="ds">${c.hint(arg)}</p>`,[{t:T('接受','Accept'),fn:()=>{c.yes(arg);save();render()}},{t:T('拒絕','Decline'),fn:()=>toast(c.ic,T('已拒絕','Declined'),T('一切照常。','Business as usual.'),'')}])}
 // after eating: some guests need the toilet (from the second shop on) and then wash their hands
 function complain(c,txt,revP){floats.push({x:c.x,y:c.y,z:20,txt,col:'#ff8f80',t:1.8});if(Math.random()<revP){boost(-3,-4);toast('😠',T('食客投訴','Customer complaint'),'「'+txt+'」',fxTxt(-3,-4))}}
@@ -1558,6 +1563,39 @@ const welcome=()=>modal(T(`<h2>歡迎來到鮨屋人生！</h2><p>你只有 ¥80
  [{t:T('開業！','Open shop!')},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();welcome()}}]);
 if(!S.seen){S.seen=1;welcome()}else offline();
 log(DISH.some(d=>S.dl[d.k])?T('今天開業，加油！','Open for business. Good luck!'):T('請先到「研究」學習製作玉子壽司！','First, learn Tamago Nigiri in "Lab"!'));
+// ---- hidden test panel (only with ?test=1) ----
+function testPanel(){const B=(k,zh,en)=>`<button class="btn alt" data-tst="${k}">${T(zh,en)}</button>`,G=a=>`<div class="tgrid">${a.join('')}</div>`;
+ modal(`<h2>${T('測試面板','Test panel')}</h2><p class="ds">${T('只在網址加上 ?test=1 時出現。使用獨立存檔，不會影響正式進度。','Only appears with ?test=1 in the address. Uses a separate save, so real progress is untouched.')}</p>
+ <h3>${T('資源','Resources')}</h3>${G([B('money','資金 +¥1,000,000','Money +¥1,000,000'),B('fm','人氣 +500','Fame +500'),B('rp','研究點 +500','Research +500'),B('td','熱度 100','Trend 100')])}
+ <h3>${T('店舖','Shop')}</h3>${G([0,1,2,3,4].map(i=>B('shop'+i,`${i+1}. ${SHOP[i].n}`,`${i+1}. ${SHOP[i].e}`)).concat(B('ext','擴建 +1','Extend +1'),B('all','解鎖全部研究及供應商','Unlock all research and suppliers'),B('staff','員工能力全滿','Max staff abilities')))}
+ <h3>${T('事件','Events')}</h3>${G(CHOICES.map((c,i)=>B('ch'+i,c.t[0],c.t[1])).concat(B('buyNow','今日立即包場','Buy-out today'),B('critic','食評家到店','Critic visits'),B('news','新聞報道','News story')))}
+ <h3>${T('熟客','Regulars')}</h3>${G([B('reg','熟客到店','A regular visits'),B('regU','解鎖一位熟客','Unlock one regular'),B('regAll','解鎖全部熟客','Unlock all regulars'),B('regReset','重設熟客圖鑑','Reset regulars book')])}
+ <h3>${T('清潔','Cleaning')}</h3>${G([B('loo','洗手間全部堵塞','Clog all toilets'),B('trash','地上加垃圾','Drop food scraps')])}
+ <h3>${T('時間','Time')}</h3>${G([B('day','下一日','Next day'),B('month','跳到月尾結算','Jump to month end'),B('sp1','正常速度','Normal speed'),B('sp5','5 倍速度','5× speed')])}
+ <h3>${T('存檔','Save')}</h3>${G([B('reset','重設測試存檔','Reset test save')])}`,[{t:T('關閉','Close')}])}
+function testAct(k){const closeP=()=>$('#modal').classList.remove('on');let msg=T('完成','Done');
+ if(k==='money')S.money+=1e6;if(k==='fm')S.fame+=500;if(k==='rp')S.rp+=500;if(k==='td')S.trend=100;
+ if(k.startsWith('shop')){S.shop=+k.slice(4);S.ext=0;if(S.shop>=1){S.ownF.wood=1;S.ownW.wood=1}S.items=S.items.filter(i=>ITEM[i.k].wall?i.y<ROWS():inRoom(i.x,i.y));streetC=null;bgC=null;syncStaff();fitCam();msg=NM(SH())}
+ if(k==='ext'&&(S.ext||0)<4){S.ext=(S.ext||0)+1;streetC=null;bgC=null;fitCam()}
+ if(k==='all'){RES.forEach(r=>{S.res[r.k]=1;if(r.k.startsWith('d_'))S.dl[r.k.slice(2)]=S.dl[r.k.slice(2)]||1});SUP.forEach(s=>{S.sup[s.k]=1;S.supSeen[s.k]=1});syncStaff()}
+ if(k==='staff')S.staff.forEach(s=>ABK.forEach(a=>s.ab[a]=150));
+ if(k.startsWith('ch')){closeP();choiceEvent(+k.slice(2));return}
+ if(k==='buyNow'){const r=lockedReg('s')||REG.find(r=>r.u==='s');S.buyout={reg:r.id,wait:0,on:1};msg=T('今日由'+r.n+'包場','Buy-out by '+r.ne)}
+ if(k==='critic'){critic=true;spawn()}
+ if(k==='news')newsEvent();
+ if(k==='reg'){regPend=true;spawn()}
+ if(k==='regU'){const l=REG.filter(r=>r.st<=S.shop&&!regSt(r).u);if(l.length){closeP();unlockReg(pick(l),pick(['v','m','c']),sName(S.staff[0]));return}}
+ if(k==='regAll')REG.forEach(r=>{const st=regSt(r);st.u=1;st.seen=1;st.why=st.why||r.u;st.x=st.x||sName(S.staff[0])});
+ if(k==='regReset')S.reg={};
+ if(k==='loo'){facs('toilet').forEach(t=>t.uses=25);if(!facs('toilet').length)msg=T('請先放置洗手間','Place a toilet first')}
+ if(k==='trash')for(let i=0;i<8;i++)addTrash(.5+Math.random()*(COLS()-1),2.5+Math.random()*(ROWS()-3));
+ if(k==='day'){closeP();newDay();save();render();return}
+ if(k==='month'){closeP();S.day=MDAYS;newDay();save();render();return}
+ if(k==='sp1')S.speed=1;if(k==='sp5')S.speed=5;
+ if(k==='reset'){closeP();S=fresh({lang:S.lang,seen:1});migrateSup();migrateStaff();resetRuntime();save();render();return}
+ dirty=1;save();render();toast('💡',T('測試','Test'),msg,'')}
+if(TEST){const b=document.createElement('button');b.className='ib';b.id='ztest';b.textContent=T('測試','Test');$('#zset').after(b);b.onclick=testPanel;
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-tst]');if(t)testAct(t.dataset.tst)});log(T('測試模式已開啟','Test mode is on'))}
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;S.saved=Date.now();
  let rem=dt*S.speed;while(rem>0){const s=Math.min(rem,.05);step(s);rem-=s}
@@ -1577,6 +1615,7 @@ setInterval(cloudSave,10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave()});
 window.addEventListener('pagehide',()=>cloudSave());
 setTimeout(async()=>{try{
+ if(TEST){saveSt(T('測試模式：使用獨立存檔，不會影響正式進度','Test mode: separate save, your real progress is untouched'));return}
  saveSt('☁️ 連接雲端存檔中…');
  if(!window.claude&&window.top===window.self){localSt();return}
  let ok=false;for(let i=0;i<150&&!ok;i++){if(window.claude&&typeof window.claude.use==='function')ok=true;else await new Promise(r=>setTimeout(r,100))}
