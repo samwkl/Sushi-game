@@ -49,6 +49,12 @@
 - buildStreet() 畫店外街道（streetC 快取）。
 - S.hist 最近 10 個月 {inc,cost}，salesChart() 畫圖。
 
+## 1j. 員工系統
+- s.ab {cook,serve,speed,clean,bar} 0–150；ROLES chef/waiter/clean/bar；roleCap()。
+- CHANNEL news/web/hunt 招聘，S.cands 應徵者；salary = 100 + 能力總和×1.5。
+- S.clean 清潔度；cleaners、bars 兩種新角色；DRINK 飲品（shop≥2）。
+- 店長 s.mgr（能力總和≥400）；開分店需要店長，S.branches 記錄分紅。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
