@@ -121,6 +121,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .ab{font-size:11px;line-height:1.2;color:var(--muted)}.ab b{display:block;font-size:13px;color:var(--ink)}.ab i{display:block;height:4px;border-radius:2px;background:light-dark(#e6d6b8,#3a3027);overflow:hidden}.ab u{display:block;height:100%;background:#8a9aa6}
 .ab i{position:relative}.ab s{position:absolute;left:0;top:0;bottom:0;background:rgba(240,160,50,.7);text-decoration:none}.ab u{position:relative}
 .mx{font-style:normal;font-weight:900;color:#e0932a;font-size:11px}
+.trows{display:flex;flex-direction:column;gap:8px;margin-top:10px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
 .pcard{border:0;background:none;padding:0;cursor:pointer;display:block}
 .row:has(>.pcard),.row:has(>canvas[data-staff]){grid-template-columns:60px minmax(0,1fr) auto}.row .pcard canvas,.row>canvas[data-staff]{width:60px;height:60px}.row:has(>canvas[data-dish]){grid-template-columns:64px minmax(0,1fr) auto}.row>canvas[data-dish]{width:64px;height:64px}
 .pg{display:inline-block;font-size:11px;font-weight:900;color:#fff;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px;line-height:17px}
@@ -793,7 +794,7 @@ function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)
 const mq=[];
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
- $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
+ $('#mbox').innerHTML=deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide?'':`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
  $('#mbox').querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f();if(!$('#modal').classList.contains('on')&&mq.length){const [h,bs]=mq.shift();modal(h,bs)}};
@@ -2007,10 +2008,11 @@ function renameShop(first){const sg=[...SNAME].sort(()=>Math.random()-.5).slice(
   [{t:first?T('開業！','Open shop!'):T('確定','OK'),fn:()=>{const v=$('#rnIn').value.replace(/[<>&"'`\\]/g,'').trim().slice(0,20);if(!v){if(first)renameShop(1);return}S.sname=v;save();dirty=1;render();if(first)log(T(`「${v}」正式開業！`,`${v} is open for business!`))}}].concat(first?[]:[{t:T('取消','Cancel')}]))}
 // pick a course: shows each ability, its potential and the fee
 function trainBox(s){if(!s)return;const rows=[],bt=[];s.mx=s.mx||{};
- for(const k of ABK){const v=Math.floor(ab(s,k)),c=courseCost(s,k),mx=s.mx[k];
-  rows.push(`<div class="ds">${T(...COURSE[k])}：${T(...ABN[k])} ${v}${mx?' <em class="mx">Max</em>':T(`｜¥${fmt(c)}`,` · ¥${fmt(c)}`)}</div>`);
-  if(!mx&&S.money>=c)bt.push({t:`${T(...COURSE[k])}　¥${fmt(c)}`,fn:()=>doTrain(s,k)})}
- modal(`<h2>${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2><p class="ds">${T('培訓甚麼能力，就會提升甚麼能力，每次隨機 +1 至 +10，上完課不用休息。每個人都有自己的極限：當培訓再也沒有任何進步，就代表到了盡頭，該項能力會顯示「Max」。','A course raises the ability it trains by a random +1 to +10, and no rest is needed. Everyone has a limit: when a course brings no gain at all, that ability has peaked and shows "Max".')}</p>${rows.join('')}${bt.length?'':`<p class="ds">${T('資金不足，或所有能力都已經到達極限。','Not enough money, or every ability has peaked.')}</p>`}`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
+ // one row per ability: tap a row to sign up for that course
+ for(const k of ABK){const v=Math.floor(ab(s,k)),c=courseCost(s,k),mx=s.mx[k],ok=!mx&&S.money>=c,i=bt.length;
+  bt.push({hide:1,fn:()=>doTrain(s,k)});
+  rows.push(`<button class="trow"${ok?` data-m="${i}"`:' disabled'}><span><b>${T(...COURSE[k])}</b><small>${T(...ABN[k])} ${v}</small></span><span>${mx?'<em class="mx">Max</em>':`¥${fmt(c)}`}</span></button>`)}
+ modal(`<h2>${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2><div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
 function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||{};if(S.money<c||s.mx[k])return;S.money-=c;
  const roll=1+Math.floor(Math.random()*10),gain=Math.max(0,Math.min(roll,Math.floor(p-o)));
  if(gain>0){s.ab[k]=o+gain;s.md=Math.min(100,(s.md??60)+4)}else s.mx[k]=1;
