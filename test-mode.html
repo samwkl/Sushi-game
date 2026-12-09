@@ -654,7 +654,7 @@ function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
  for(let s=0;s<5;s++){const L=REG.filter(r=>r.st===s);h+=`<h3>${NM(SHOP[s])}（${L.filter(r=>regSt(r).u).length}/${L.length}）</h3>`;
   if(S.shop<s){h+=`<div class="ds">${T(`店舖升級至「${SHOP[s].n}」後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear once your shop reaches "${SHOP[s].e}".`)}</div>`;continue}
   h+='<div class="codex">';for(const r of L){const st=regSt(r),k=st.u?'u':st.seen?'s':'l';
-   h+=`<div class="cx ${k}" ${st.u?`data-act="regP" data-k="${r.id}" role="button" tabindex="0"`:''}>${icon('reg',r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div><div class="ds">${st.u?T('點擊查看資料卡','Tap for profile'):hint[r.u](r)}</div></div>`}
+   h+=`<div class="cx ${k}" ${st.u?`data-act="regP" data-k="${r.id}" role="button" tabindex="0"`:''}>${icon('reg',r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div>${st.u?`<div class="ds">${T('點擊查看資料卡','Tap for profile')}</div>`:''}</div>`}
   h+='</div>'}
  return h}
 // ---- choice events: the owner decides ----
