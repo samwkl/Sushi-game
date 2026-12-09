@@ -306,7 +306,7 @@ const BASE_ITEMS=['pstool','stool','crate','lantern','toilet','sink','part','wcl
 const FLOORS={concrete:{n:'水泥地',cost:0,ap:0,ms:0},wood:{n:'木地板',cost:1500,ap:3,ms:1},tatami:{n:'榻榻米',cost:6000,ap:8,ms:1},stone:{n:'石板地',cost:15000,ap:14,ms:2},ebony:{n:'黑檀木',cost:40000,ap:26,ms:3}};
 const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:1500,ap:3,ms:1},shoji:{n:'和紙格窗',cost:5000,ap:7,ms:1},indigo:{n:'藍染青海波',cost:12000,ap:12,ms:2},gold:{n:'金箔牆',cost:50000,ap:28,ms:3}};
 const RES=[
- {k:'d_kappa',n:'青瓜卷食譜',c:5},{k:'i_table',n:'二人枱',c:10},
+ {k:'d_kappa',n:'青瓜卷食譜',c:1},{k:'i_table',n:'二人枱',c:10},
  {k:'d_salmon',n:'三文魚壽司',c:20,req:'d_kappa'},{k:'i_bonsai',n:'盆栽',c:25},
  {k:'flyer',n:'派傳單',c:40,d:'客人 +25%'},{k:'kit1',n:'廚房擴建 I',c:50,d:'廚師、侍應上限 +1'},
  {k:'d_maguro',n:'吞拿魚壽司',c:60,req:'d_salmon'},{k:'i_bamboo',n:'竹盆栽',c:70,req:'i_bonsai'},
@@ -887,7 +887,7 @@ function pay(c){
  if(c.disc)amt*=c.disc;
  S.monthIng=(S.monthIng||0)+d.p*.25;S.monthServed=(S.monthServed||0)+1;
  S.dayRev=(S.dayRev||0)+amt;S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
- S.fame=Math.max(0,S.fame+(sat-45)/32);S.rp+=.5+(sat>=90?.5:0);
+ S.fame=Math.max(0,S.fame+(sat-45)/32);S.rp+=1+(sat>=90?.5:0);
  if(c.critic){if(sat>=70){boost(60,30);toast('🧐',T('食評家評分','Critic verdict')+' ★★★★★',T('這裏的壽司值得專程來品嚐！','This sushi is worth a special trip!'),fxTxt(60,30))}else{boost(-25,-15);toast('🧐',T('食評家評分','Critic verdict')+' ★★',T('質素仍有進步空間……','There is still room for improvement…'),fxTxt(-25,-15))}}
  floats.push({x:c.x,y:c.y,z:c.seat.z,txt:'+'+fmt(amt),col:'#8ee07a',t:1.4,coin:1});
  if(sat>=85&&Math.random()<.06)review(true,d);
@@ -1678,7 +1678,7 @@ function render(){
     h+=`<div class="row">${icon('staff','cand'+s.id)}<div><div class="nm">${sName(s)}${s.ch==='hunt'||s.ch==='star'?potTag(s):`<span class="pg" style="background:#9a8a7a">${T('潛質 ？','Potential ?')}</span>`}${s.el?`<span class="pg" style="background:#b8862a">${T('名廚','Star')}</span>`:''}</div><div class="ds">${T('期望月薪 ¥','Wants ¥')}${fmt(sal)}${T('',' /month')}</div><div class="abs">${ABK.map(k=>`<div class="ab"><span>${T(...ABN[k])}</span><b>${ab(s,k)}</b><i><u style="width:${ab(s,k)/1.5}%"></u></i></div>`).join('')}</div></div>${btn('hireC',T('聘請 ¥','Hire ¥')+fmt(sal),sal,`data-id="${s.id}"`)}</div>`}}
  }
  if(tab==='res'){
-  h+=`<div class="ds">${T('每服務一位客人 +0.5 研究點，非常滿意另加 +0.5。','Each guest served gives +0.5 research points, +0.5 more if they are very happy.')}</div>`;
+  h+=`<div class="ds">${T('每服務一位客人 +1 研究點，非常滿意另加 +0.5。','Each guest served gives +1 research point, +0.5 more if they are very happy.')}</div>`;
   h+=`<div class="cats">${[['dish','菜式','Dishes'],['item','物品','Items']].map(c=>`<button class="cat ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):T('傢俬、廚房擴建、宣傳及各種技術。','Furniture, kitchen expansions, advertising and other skills.')}</div>`;
   for(const r of RES){if(r.k.startsWith('d_')!==(rcat==='dish'))continue;const done=resDone(r),ok=!r.req||has(r.req),rq=r.req&&RES.find(x=>x.k===r.req),dish=r.k.startsWith('d_'),ing=resIngOk(r.k);
    h+=`<div class="row ${(ok&&ing)||done?'':'lock'}"><canvas width="96" height="96" ${dish?`data-dish="${r.k.slice(2)}"`:r.k.startsWith('i_')?`data-item="${r.k.slice(2)}"`:''}></canvas><div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}</div>${!ok?`<span class="unl">🔒 ${T(`須先研究「${rq.n}」才能解鎖`,`Unlocks after researching "${rq.e}"`)}</span>`:''}${dish&&!done?`<div class="ds">${dishIng(r.k.slice(2)).map(i=>ingChip(i,1)).join('')}${ing?'':`<span class="unl">🔒 ${T('缺少食材：','Missing: ')}${dishIng(r.k.slice(2)).filter(i=>!haveIng(i)).map(i=>{const s=SUP.find(s=>s.ings.includes(i));return ingName(i)+T(`（${s.n}）`,` (${s.e})`)}).join(T('、',', '))}${T('，到「市場」與供應商合作後解鎖',' — sign them at "Market" to unlock')}</span>`}</div>`:''}</div>${done?`<span class="done">${T('完成','Done')}</span>`:ok&&ing?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${r.c}">${IC.bulb}${r.c}</button>`:`<span class="ds">${!ing?T('缺少食材','Need items'):''}</span>`}</div>`}
@@ -1755,7 +1755,7 @@ const TUT=[
  {t:()=>['想做新壽司，要先買食材。','To make new sushi, you need ingredients first.'],lb:['點擊「市場」','Tap "Market"'],sel:[TT('mkt')],ok:()=>shOpen('mkt')||S.sup.veg},
  {t:()=>{const c=supCost(SUP.find(s=>s.k==='veg'));return S.money<c?[`儲夠 ¥${fmt(c)}，再與菜攤婆婆合作，就有青瓜了。`,`Save up ¥${fmt(c)}, then sign with the vegetable stall for cucumbers.`]:['與菜攤婆婆合作，就有青瓜了。','Sign with the vegetable stall to get cucumbers.']},lb:['合作','Sign'],sel:['[data-act="sup"][data-k="veg"]',TT('mkt')],ok:()=>S.sup.veg},
  {t:()=>['有青瓜了，可以學做青瓜卷。','You have cucumbers. Now learn the Cucumber Roll.'],lb:['點擊「研究」','Tap "Lab"'],sel:[TT('res')],ok:()=>shOpen('res')||has('d_kappa')},
- {t:()=>S.rp<5?[`青瓜卷需要 5 研究點（現在 ${Math.floor(S.rp*10)/10}）。每招待一位客人得 0.5 點，請稍等。`,`The Cucumber Roll needs 5 research points (now ${Math.floor(S.rp*10)/10}). Each guest gives 0.5, so wait a little.`]:['研究點夠了，學習青瓜卷！','Enough points: learn the Cucumber Roll!'],lb:['學習','Learn'],sel:['[data-act="res"][data-k="d_kappa"]','[data-act="rcat"][data-k="dish"]',TT('res')],ok:()=>has('d_kappa')},
+ {t:()=>S.rp<1?[`青瓜卷需要 1 研究點（現在 ${Math.floor(S.rp*10)/10}）。每招待一位客人得 1 點，請稍等。`,`The Cucumber Roll needs 1 research point (now ${Math.floor(S.rp*10)/10}). Each guest gives 1, so wait a little.`]:['研究點夠了，學習青瓜卷！','Enough points: learn the Cucumber Roll!'],lb:['學習','Learn'],sel:['[data-act="res"][data-k="d_kappa"]','[data-act="rcat"][data-k="dish"]',TT('res')],ok:()=>has('d_kappa')},
  {t:()=>['座位越多，能招待的客人越多。','More seats means more guests.'],lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')||seatN()>2},
  {t:()=>['買一個座墊。','Buy a floor cushion.'],lb:['座墊','Cushion'],sel:['[data-act="place"][data-k="pstool"]','[data-act="bcat"][data-k="seat"]',TT('build')],ok:()=>placing==='pstool'||seatN()>2},
  {t:()=>['點擊店內淺綠色的格子，把座墊放下。','Tap a light green square in the shop to put it down.'],ok:()=>seatN()>2},
@@ -1794,7 +1794,7 @@ const HELP=[
   ['🍣','遊戲目標','The goal',['你由一間殘舊的路邊小攤開始，親手製作壽司、招待客人。','賺錢添置傢俬、學習新菜式、聘請員工，一步步升級至「高級料亭」，再開設連鎖分店，建立壽司帝國。'],['You start with a shabby roadside stall, making and serving sushi yourself.','Earn money for furniture, learn new dishes and hire staff. Grow step by step into a "Grand Ryotei", then open branches and build a sushi empire.']],
   ['💬','畫面介紹','The screen',['左上角顯示日期和店名，點擊店名可以改名；右上角顯示資金、人氣、研究點、熱度和金盤。','畫面底部是各個分頁，點擊即可打開清單；分頁上方的橫條會顯示最新消息和今日收入。'],['Top left shows the date and shop name (tap the name to rename). Top right shows money, fame, research points, trend and gold plates.','The tabs at the bottom open each list. The strip above them shows the latest news and today\'s takings.']],
   ['⭐','人氣與熱度','Fame and trend',['人氣代表店舖的名聲，人氣越高，來的客人越多，亦是升級店舖和解鎖供應商的條件。滿意的客人會提升人氣。','熱度是短期的人流，報道、活動等會令熱度上升，之後會慢慢回落。'],['Fame is your reputation. More fame brings more guests, and it is needed to upgrade the shop and unlock suppliers. Happy guests raise it.','Trend is short-term buzz. News and events push it up, and it slowly falls again.']],
-  ['💡','研究點','Research points',['每招待一位客人得 0.5 研究點，客人非常滿意再多 0.5 點；達成成就亦有研究點。','研究點用來在「研究」學習新菜式和解鎖各種物品。'],['Each guest served gives 0.5 research points, plus 0.5 if they are very happy. Achievements give points too.','Spend them in "Lab" to learn dishes and unlock items.']],
+  ['💡','研究點','Research points',['每招待一位客人得 1 研究點，客人非常滿意再多 0.5 點；達成成就亦有研究點。','研究點用來在「研究」學習新菜式和解鎖各種物品。'],['Each guest served gives 1 research point, plus 0.5 if they are very happy. Achievements give points too.','Spend them in "Lab" to learn dishes and unlock items.']],
   ['💾','時間與存檔','Time and saving',['每月有固定日數，月尾結算一次收支，十二個月為一年。左上方的按鈕可以暫停遊戲。','遊戲會自動儲存；關掉遊戲後，回來時會按離開的時間計算部分收入。'],['Each month has a set number of days and is settled at month end; twelve months make a year. The button at the top left pauses the game.','The game saves by itself. When you come back, part of the income for the time away is added.']],
   ['✏️','操作方法','Controls',['用雙指或滑鼠滾輪放大縮小，拖動畫面查看不同位置；按「全景」可以看到整間店。','點擊店內的傢俬可以升級、轉向或移位；點擊地上的垃圾可以親手清理。'],['Pinch or scroll to zoom and drag to look around. "Fit" shows the whole shop.','Tap furniture to upgrade, turn or move it. Tap rubbish on the floor to pick it up yourself.']]]],
  ['客人','Guests',[
