@@ -44,6 +44,11 @@
 - S.dname[k] 壽司自訂名（NM() 會優先顯示）；s.cn 員工自訂名（sName() 優先）。
 - renameBox()：首次解鎖或聘請時彈出，附建議名稱。
 
+## 1i. 擴建及街道
+- S.ext 0–4：COLS()/DEP() 加上擴建行列；extInfo(i) 計擴建費及人氣；rentNow() 租金 +15%/次。搬遷要 ext=4。
+- buildStreet() 畫店外街道（streetC 快取）。
+- S.hist 最近 10 個月 {inc,cost}，salesChart() 畫圖。
+
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
