@@ -100,6 +100,13 @@
 - 店名 `S.sname`；未有店名時 `frame` 唔行時間，並彈 `renameShop(1)`。
 - 員工 `s.pt` = 每項能力潛能上限，`grow` 唔會超過；`migrate2()` 幫舊員工補上限（現有能力 +20 至 60）。培訓 `trainBox`／`doTrain`，休息用 `s.trd`（遊戲日數 `gDay()`）。
 - 招聘：報紙／網上 `mkPot(+10~50, 12% 寶石)`、獵頭 `+10~40, 10%`、星級 `+5~20`，星級 `s.el` 月薪 ×2.5。
+### 1s. 傢俬款式同分類、熟客名（v40）
+
+- 新傢俬用 `v` 指向原有畫法（pstool、stool、table、booth、chair、toilet、sink、part、lantern、bonsai、bamboo、cat、screen、aquarium、stonelamp、koi、barrel、wclock、wpaint、wscroll、wfan、wnoren），顏色用 `pad`／`tb`／`c1~c3`，假牆花紋用 `pat`。`BK(k)` 攞返底層畫法；`seatDefs`、`itemParts`、`looWalled` 都用佢。`ROTATES`／`TBL` 會自動抄底層設定。
+- 解鎖：`mo` = 經營月數（`monthsNow()`），加埋 `ms` 店舖等級；`S.unAll` 只係測試用。
+- 分類：`catOf(k)`；建設頁 `bcat` 記住揀咗邊類。座廁 `cap` = 幾多人次後變髒（`looCap`）。
+- `render()` 只喺 HTML 有變先重畫 `#pane`／`#placeBar`（`paneH`、`barH`）。
+- 熟客：`full`／`fe` 係全名，`nick` 代表有花名（`NICKM`／`NICKF`／`NICKJ`）。
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
