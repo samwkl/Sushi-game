@@ -9,13 +9,14 @@ Write-Host "Serving $root at http://localhost:$Port/"
 while ($l.IsListening) {
   $c = $l.GetContext()
   $rel = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
-  if ($rel -eq '') { $rel = 'sushi.html' }
+  if ($rel -eq '') { $rel = 'index.html' }
   $full = [IO.Path]::GetFullPath((Join-Path $root $rel))
   if ($full.StartsWith($root) -and (Test-Path $full -PathType Leaf)) {
     $bytes = [IO.File]::ReadAllBytes($full)
     $ext = [IO.Path]::GetExtension($full).ToLower()
     $c.Response.ContentType = $(if ($types[$ext]) { $types[$ext] } else { 'application/octet-stream' })
     $c.Response.Headers.Add('Cache-Control', 'no-store')
+    $c.Response.ContentLength64 = $bytes.Length
     $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
   } else { $c.Response.StatusCode = 404 }
   $c.Response.Close()

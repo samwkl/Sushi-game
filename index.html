@@ -2,7 +2,15 @@
 <html lang="zh-HK">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d3557">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="鮨屋人生">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>鮨屋人生</title>
 <meta name="claude:search" content="An isometric sushi restaurant management game played in the browser. Start from a shabby street stall where the owner cooks and serves alone, then expand through five shop levels into a high-end restaurant empire. Zoom and pan to watch chefs slice fish and customers eat with chopsticks; place and rotate furniture, renovate floors and walls, hire staff, upgrade dishes, research recipes and open franchises. Cozy chibi shop sim, UI in Traditional Chinese (Cantonese).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,6 +79,32 @@ tr.me td{font-weight:900;color:var(--salmon)}
 .foot{max-width:1240px;margin:0 auto 30px;padding:0 max(4vw,14px);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#pane{max-height:none}}
 @media(max-width:600px){h1{font-size:26px}.chip{font-size:14px;padding:5px 10px}.shopname{display:none}.savest{top:12px;left:12px}}
+/* phone app layout: stats strip on top, restaurant in the middle, ledger scrolls, tabs pinned at the bottom */
+.zset{display:none}
+@media(max-width:600px){
+ html,body{height:100%}
+ body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;font-size:15px}
+ .sign{padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px);flex:none}
+ .sign::after{display:none}
+ h1{display:none}
+ .top{flex-wrap:nowrap;gap:6px}
+ .stats{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.stats::-webkit-scrollbar{display:none}
+ .chip{font-size:13px;padding:4px 8px;flex:none}
+ .speed{flex:none;gap:3px}.speed button{min-height:36px;min-width:36px;font-size:13px;padding:0 4px}
+ .wrap{flex:1;display:flex;flex-direction:column;margin:0;padding:0;gap:0;min-height:0;max-width:none}
+ .stage{flex:none;border-radius:0;padding:0;box-shadow:none}
+ #cv{border-radius:0}
+ .zoom{top:8px;right:8px;gap:4px}.zoom button{min-width:40px;min-height:40px;font-size:16px;padding:0 8px}
+ .zset{display:block}
+ .ev{padding:2px 10px 0;min-height:0;font-size:13px}.ev:empty{display:none}
+ #log{margin:2px 10px 4px;font-size:12px}#log li:nth-child(n+3){display:none}
+ .panel{flex:1;display:flex;flex-direction:column;border-radius:0;border:0;min-height:0}
+ .tabs{order:2;flex-wrap:nowrap;gap:2px;padding:4px calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 4px);border-top:1px solid var(--line)}
+ .tabs button{flex:1 1 0;padding:0 1px;font-size:14px;min-height:48px;border-radius:8px}
+ #pane{flex:1;overflow-y:auto;max-height:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px 14px}
+ .foot{display:none}
+ .mbox{max-height:85dvh;overflow-y:auto}
+}
 </style>
 </head>
 <body>
@@ -88,7 +122,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
   <section class="stage">
     <canvas id="cv"></canvas>
     <div class="shopname" id="shopname"></div><div class="savest" id="saveSt"></div>
-    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮細">－</button><button id="zfit">全景</button></div>
+    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮細">－</button><button id="zfit">全景</button><button id="zset" class="zset" aria-label="設定">⚙</button></div>
     <div class="ev" id="ev"></div>
     <ul id="log"></ul>
   </section>
@@ -818,6 +852,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
+$('#zset').onclick=()=>modal('<h2>設定</h2><p class="ds">雙指放大縮細，拖動畫面睇唔同位置。</p>',[{t:'像素風：'+(S.pix?'關':'開'),fn:()=>$('#pixBtn').click()},{t:'重新開始',fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:'關閉'}]);
 function clickAt(p){
  hover=p;
  if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;save();render()}return}
@@ -844,8 +879,10 @@ function offline(){
 let last=performance.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();last=performance.now()}});
 
+const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.top===window.self?'<p class="ds">💡 喺 Safari 撳「分享」→「加入主畫面」，就可以好似 App 咁玩，存檔亦更穩陣。</p>':'';
+if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 setPix();resetRuntime();
-if(!S.seen){S.seen=1;modal(`<h2>歡迎嚟到鮨屋人生！</h2><p>你只有 ¥800 同一間殘舊嘅路邊小檔，要自己整壽司、自己送俾客人。</p><p>1. 賺錢擺多啲座位，儲人氣同錢升級店舖。<br>2. 升到「街坊小店」就可以請侍應。<br>3. 一路升到「高級料亭」，再開連鎖分店建立壽司帝國！</p><p class="ds">用滑鼠轆或者雙指放大，可以睇到廚師切魚、客人食壽司。</p>`,[{t:'開檔！'}])}else offline();
+if(!S.seen){S.seen=1;modal(`<h2>歡迎嚟到鮨屋人生！</h2><p>你只有 ¥800 同一間殘舊嘅路邊小檔，要自己整壽司、自己送俾客人。</p><p>1. 賺錢擺多啲座位，儲人氣同錢升級店舖。<br>2. 升到「街坊小店」就可以請侍應。<br>3. 一路升到「高級料亭」，再開連鎖分店建立壽司帝國！</p><p class="ds">用滑鼠轆或者雙指放大，可以睇到廚師切魚、客人食壽司。</p>${iosTip()}`,[{t:'開檔！'}])}else offline();
 log('今日開檔，加油！');
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;S.saved=Date.now();
@@ -867,6 +904,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudSave()
 window.addEventListener('pagehide',()=>cloudSave());
 setTimeout(async()=>{try{
  saveSt('☁️ 連接雲端存檔中…');
+ if(!window.claude&&window.top===window.self){localSt();return}
  let ok=false;for(let i=0;i<150&&!ok;i++){if(window.claude&&typeof window.claude.use==='function')ok=true;else await new Promise(r=>setTimeout(r,100))}
  if(!ok){localSt();return}
  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
