@@ -25,7 +25,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120f);--panel:light-dark(#fffaf0,#211b15);--ink:light-dark(#2a1d14,#f3e7d3);--muted:light-dark(#7a6655,#b3a08a);--line:light-dark(#e6d6bb,#3a3027);--indigo:#1d3557;--salmon:#ef6a4c;--gold:#e9b44c;--ok:#3f8f4a;--wood:#f6e7c8;--ink2:#2a1d14;--bot:110px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#1e2b1c}
+html{background:linear-gradient(#1e2b1c 50%,#1d3557 50%)}html,body{margin:0;height:100%}
 body{position:fixed;inset:0;overflow:hidden;color:var(--ink);font:15px/1.5 "Noto Sans HK","Microsoft JhengHei","PingFang HK",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #app{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#4b6a4a,#1e2b1c)}
@@ -35,14 +35,12 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hud{position:absolute;top:0;left:0;right:0;max-width:760px;margin:auto;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;pointer-events:none}
 .hcard{background:var(--wood);color:var(--ink2);border:2px solid #fffaf0;border-radius:12px;overflow:hidden;box-shadow:0 2px 0 #b98f55,0 6px 14px rgba(0,0,0,.28)}
 .hdate{background:var(--indigo);color:#fff;font-weight:900;font-size:14px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hrow{display:flex;align-items:baseline;gap:6px;padding:3px 10px 0;font-size:13px;white-space:nowrap}
+.hrow{display:flex;align-items:center;gap:6px;padding:5px 10px 7px;font-size:14px;white-space:nowrap}
 .hshop{font-weight:900;color:var(--indigo);overflow:hidden;text-overflow:ellipsis}
-.fame{margin-left:auto;font-weight:700}
-.daybar{height:6px;margin:3px 10px 7px;border-radius:3px;background:#dcc59c;overflow:hidden}
-.daybar i{display:block;height:100%;width:0;background:var(--salmon)}
-.hmoney{font-weight:900;font-size:21px;line-height:1.25;text-align:right;padding:4px 10px 0;white-space:nowrap}
+.fame{margin-left:auto;font-weight:900;display:flex;align-items:center}
+.hmoney{font-weight:900;font-size:21px;line-height:1.25;display:flex;justify-content:flex-end;align-items:center;padding:4px 10px 0;white-space:nowrap}
 .hmoney.neg{color:#c0392b}
-.hsmall{display:flex;justify-content:flex-end;gap:10px;padding:2px 10px 7px;font-size:13px;font-weight:700;white-space:nowrap}
+.hsmall{display:flex;justify-content:flex-end;gap:12px;padding:2px 10px 7px;font-size:14px;font-weight:900;white-space:nowrap}.hsmall span{display:flex;align-items:center}
 /* tools under the cards */
 .tools{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 86px);max-width:760px;margin:auto;padding:0 calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
 .lt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
@@ -50,14 +48,15 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ib{min-width:40px;min-height:40px;border:0;border-radius:10px;background:rgba(20,25,20,.72);color:#fff;font-weight:900;font-size:14px;padding:0 8px}
 .ib.on{background:var(--salmon)}
 .ib:focus-visible,.big:focus-visible,.x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.savest{background:rgba(20,25,20,.6);color:#e8f0e0;padding:2px 9px;border-radius:9px;font-size:12px;white-space:nowrap}
+.savest{display:none}
+.ic{width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:4px;flex:none}
 /* bottom: ticker + Save / Menu */
-.bottom{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;padding:0 calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);pointer-events:none}
-.ticker{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--ink2);border-radius:12px 12px 0 0;padding:6px 12px;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.bottom{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;pointer-events:none}
+.ticker{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--ink2);border-radius:14px 14px 0 0;padding:6px 14px;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
 .ticker .ev{color:var(--salmon);font-weight:900;white-space:nowrap}.ticker .ev:empty{display:none}
 .ticker .msg{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .today{white-space:nowrap;color:var(--indigo);font-weight:900}
-.bar{pointer-events:auto;display:flex;gap:3px;padding:6px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,var(--indigo) 0 calc(25% - 3px),#16294a calc(25% - 3px) 25%);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.bar{pointer-events:auto;display:flex;gap:3px;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);border-radius:0;background:var(--indigo);box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .bar button{flex:1 1 0;min-height:50px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:15px;padding:0 2px;white-space:nowrap}
 .bar button.on{background:var(--salmon)}
 .bar button:active{transform:translateY(1px)}
@@ -102,7 +101,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
 <div id="app">
   <canvas id="cv"></canvas>
   <header class="hud">
-    <div class="hcard"><div class="hdate" id="hDate">第1年 1月 1日</div><div class="hrow"><span class="hshop" id="shopname"></span><span class="fame" id="hFame">人氣 0</span></div><div class="daybar"><i id="dayBar"></i></div></div>
+    <div class="hcard"><div class="hdate" id="hDate">第1年 1月 1日</div><div class="hrow"><span class="hshop" id="shopname"></span><span class="fame" id="hFame">人氣 0</span></div></div>
     <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
   </header>
   <div class="tools" id="tools">
@@ -780,10 +779,15 @@ function refresh(){
  document.querySelectorAll('#pane [data-cost],#placeBar [data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
  document.querySelectorAll('#pane [data-rp]').forEach(b=>b.disabled=S.rp<+b.dataset.rp);
 }
+// small status icons: coin = money, star = fame, bulb = research points, gold plate = franchise plates
+const IC={
+ coin:'<svg class="ic" viewBox="0 0 20 20" aria-label="錢"><circle cx="10" cy="10" r="8.2" fill="#f2c14e" stroke="#8a5a14" stroke-width="1.6"/><circle cx="10" cy="10" r="5.4" fill="none" stroke="#c9902a" stroke-width="1.2"/><path d="M7.4 6.6 10 10l2.6-3.4M10 10v4M7.8 10.6h4.4M7.8 12.6h4.4" stroke="#7a4a0c" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>',
+ star:'<svg class="ic" viewBox="0 0 20 20" aria-label="人氣"><path d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.7L10 14.8 4.9 17.5l1-5.7-4.1-4 5.7-.8z" fill="#ffcf4a" stroke="#a8740c" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+ bulb:'<svg class="ic" viewBox="0 0 20 20" aria-label="研究點"><path d="M10 1.6a6 6 0 0 0-3.6 10.8V14.6h7.2v-2.2A6 6 0 0 0 10 1.6z" fill="#fff3a6" stroke="#8a6a14" stroke-width="1.4"/><path d="M8.2 9.5 10 11.5l1.8-2" stroke="#c99a1a" stroke-width="1.2" fill="none"/><rect x="7" y="15.2" width="6" height="3" rx="1.2" fill="#a8b0b8" stroke="#5a636b" stroke-width="1"/></svg>',
+ plate:'<svg class="ic" viewBox="0 0 20 20" aria-label="金盤"><ellipse cx="10" cy="11" rx="8.6" ry="5.6" fill="#e9b44c" stroke="#8a5a14" stroke-width="1.4"/><ellipse cx="10" cy="10.2" rx="5" ry="3" fill="#f8d985"/></svg>'};
 function hud(){
- $('#hMoney').textContent='¥'+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
- $('#hFame').textContent='人氣 '+fmt(S.fame);$('#hRp').textContent='研究點 '+fmt(S.rp);$('#hPlates').textContent='金盤 '+S.plates;
- $('#dayBar').style.width=(S.t/DAY*100).toFixed(1)+'%';$('#today').textContent='今日 ¥'+fmt(S.dayRev||0);
+ $('#hMoney').innerHTML=IC.coin+'¥'+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
+ $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#today').textContent='今日 ¥'+fmt(S.dayRev||0);
  $('#hDate').textContent=`第${S.year}年 ${S.month}月 ${S.day}日`;
  $('#ev').textContent=S.ev?S.ev.t:(S.speed?'':'暫停中');
  document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
@@ -891,7 +895,7 @@ setInterval(refresh,400);
 setInterval(save,5000);
 // ---- cloud save: one private doc per signed-in player ----
 let cdoc=null,cbusy=false,cLast='';
-const saveSt=t=>{const e=$('#saveSt');if(e)e.textContent=t};
+const saveSt=t=>{const e=$('#saveSt');if(e)e.textContent=t;if(t.startsWith('⚠️'))log(t)};
 const hm=()=>{const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
 const localSt=()=>saveSt(window.__lsOK?'💾 存檔：只喺呢部機':'⚠️ 呢度存唔到檔，關咗會冇');
 save();localSt();let cT=0;window.__cs=()=>{if(cdoc){clearTimeout(cT);cT=setTimeout(cloudSave,1500)}};
