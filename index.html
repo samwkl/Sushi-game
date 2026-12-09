@@ -141,7 +141,8 @@ body.tuton .toast{top:calc(env(safe-area-inset-top) + 260px)}
 #tutArw.up{flex-direction:column-reverse;animation-name:tutar2}#tutArw.up svg{transform:rotate(180deg)}
 @keyframes tutar{50%{transform:translateY(-8px)}}@keyframes tutar2{50%{transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){#tutArw{animation:none}}
-.help h3{margin:12px 0 4px}.help p{margin:4px 0}
+.help h3{margin:12px 0 4px}.help p{margin:6px 0;line-height:1.55}.help h2{display:flex;align-items:center;gap:8px}.hic .ico,.hic svg{width:30px;height:30px}
+.htoc{display:flex;flex-wrap:wrap;gap:6px}.htoc button{border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;font-weight:700;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:4px}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.cat{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:900;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer}.cat.on{background:var(--salmon);color:#fff}
 .ab.on span{color:var(--salmon);font-weight:700}.ab.on u{background:var(--salmon)}
 .cele{font-size:52px;text-align:center;line-height:1.1}
@@ -360,7 +361,7 @@ const EN_TXT={
  floor:{concrete:'Concrete',wood:'Wood Floor',tatami:'Tatami',stone:'Flagstone',ebony:'Ebony'},
  wall:{shabby:'Shabby Plaster',wood:'Wood Wall',shoji:'Shoji Lattice',indigo:'Indigo Waves',gold:'Gold Leaf'},
  res:{d_kappa:['Cucumber Roll Recipe'],flyer:['Hand Out Flyers','Guests +25%'],kit1:['Kitchen Expansion I','Chef and waiter limit +1'],kit2:['Kitchen Expansion II','Chef and waiter limit +1'],kit3:['Kitchen Expansion III','Chef and waiter limit +1'],rice:['Secret Sushi Rice','All sushi quality +5'],knife:['Master Knives','Sushi speed +20%'],sns:['Social Media Ads','Guests +40%'],ice:['Flash Freezing','Sushi speed +25%'],tv:['TV Commercials','Guests +60%'],master:['Way of the Master','All sushi quality +12']},
- ach:{s10:['First Regulars','Serve 10 guests'],s100:['Local Favourite','Serve 100 guests'],s1k:['Endless Queue','Serve 1,000 guests'],s10k:['Legendary Shop','Serve 10,000 guests'],m10k:['First Pot of Gold','Earn ¥10K in total'],m100k:['Booming Business','Earn ¥100K in total'],m1m:['Millionaire','Earn ¥1M in total'],m100m:['Sushi Empire','Earn ¥100M in total'],f100:['Getting Known','Reach 100 fame'],f1k:['Talk of the Town','Reach 1,000 fame'],f5k:['Star of Food','Reach 5,000 fame'],sh1:['Goodbye Stall','Upgrade to Neighbourhood Shop'],sh2:['Real Sushi House','Upgrade to Sushi House'],sh4:['Grand Ryotei','Upgrade to Grand Ryotei'],l10:['Practice Makes Perfect','Any sushi to Lv10'],l25:['Pure Mastery','Any sushi to Lv25'],l50:['God of Sushi','Any sushi to Lv50'],st6:['Big Family','Have 6 staff at once'],deco:['Interior Designer','Use a floor and wall other than wood'],all:['Full Menu','Unlock every sushi'],fr1:['First Branch','Open your first branch']},
+ ach:{s10:['First Regulars','Serve 10 guests'],s100:['Local Favourite','Serve 100 guests'],s1k:['Endless Queue','Serve 1,000 guests'],s10k:['Legendary Shop','Serve 10,000 guests'],m10k:['First Pot of Gold','Earn ¥10K in total'],m100k:['Booming Business','Earn ¥100K in total'],m1m:['Millionaire','Earn ¥1M in total'],m100m:['Sushi Empire','Earn ¥100M in total'],f100:['Getting Known','Reach 100 fame'],f1k:['Talk of the Town','Reach 1,000 fame'],f5k:['Star of Food','Reach 5,000 fame'],sh1:['Goodbye Stall','Upgrade to Neighbourhood Shop'],sh2:['Real Sushi House','Upgrade to Sushi House'],sh4:['Grand Ryotei','Upgrade to Grand Ryotei'],l10:['Practice Makes Perfect','Any sushi to Lv10'],l25:['Pure Mastery','Any sushi to Lv20 (max)'],l50:['God of Sushi','Every sushi to Lv20 (max)'],st6:['Big Family','Have 6 staff at once'],deco:['Interior Designer','Use a floor and wall other than wood'],all:['Full Menu','Unlock every sushi'],fr1:['First Branch','Open your first branch']},
  rival:['Sushi Taisho','Kaisen Maru','Uogashi','Kaiten Ichiban'],
  names:['Ming','Mei','Keung','Kayan','Chiwai','Wingsze','Kaho','Hiulam','Chunkit','Meiling','Tszhin','Waiman','Waiyip','Hoikei','Kwokwah','Ngating','Houyin','Chingyi'],
  ev:{festival:['夏日祭典！客人 x2（2 日）','Summer festival! Guests x2 (2 days)'],rain:['大雨，客人減少（1 日）','Heavy rain, fewer guests (1 day)'],tv:['電視台前來採訪！人氣 +30，客人增加（2 日）','A TV crew visits! Fame +30, more guests (2 days)'],critic:['聽說今天會有食評家光臨……','Word is a food critic is coming today…'],market:['魚市場特價！壽司升級 7 折（1 日）','Fish market sale! Sushi upgrades 30% off (1 day)']},
@@ -401,8 +402,8 @@ const ACH=[
  ['sh2','正式壽司屋','升級為壽司屋',()=>S.shop>=2,80],
  ['sh4','高級料亭','升級為高級料亭',()=>S.shop>=4,1000],
  ['l10','熟能生巧','任何壽司升至 Lv10',()=>Object.values(S.dl).some(v=>v>=10),40],
- ['l25','爐火純青','任何壽司升至 Lv25',()=>Object.values(S.dl).some(v=>v>=25),200],
- ['l50','壽司之神','任何壽司升至 Lv50',()=>Object.values(S.dl).some(v=>v>=50),1000],
+ ['l25','爐火純青','任何壽司升至 Lv20（滿級）',()=>Object.values(S.dl).some(v=>v>=20),200],
+ ['l50','壽司之神','所有壽司升至 Lv20（滿級）',()=>DISH.every(d=>(S.dl[d.k]||0)>=20),1000],
  ['st6','大家庭','同時擁有 6 名員工',()=>S.staff.length>=6,60],
  ['deco','室內設計師','換上木以外的地板和牆身',()=>!['concrete','wood'].includes(S.floor)&&!['shabby','wood'].includes(S.wall),100],
  ['all','全餐牌','解鎖所有壽司',()=>DISH.every(d=>S.dl[d.k]),500],
@@ -543,12 +544,12 @@ function makeCand(ch){const [lo,hi]=CHANNEL[ch][5],r=()=>lo+Math.random()*(hi-lo
  const used=S.staff.map(s=>s.n).concat(S.cands.map(c=>c.n));return{id:S.nid++,n:pick(NAMES.filter(n=>!used.includes(n)))||'新人',c:Math.floor(Math.random()*6),ab:a,pt,ch,el:ch==='star'?1:0,l:1}}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
 function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
- if(S.tut==null)S.tut=S.life.served>0?99:0;
+ if(S.tut==null){S.tut=S.life.served>0?99:0;if(S.tut)S.tutEnd=-99}
  for(const s of S.staff.concat(S.cands)){if(!s.ab)continue;if(!s.pt)s.pt=s.owner?{cook:150,serve:140,speed:140,clean:120,mgmt:150}:mkPot(s.ab,20,60);ABK.forEach(k=>s.pt[k]=Math.max(s.pt[k],Math.ceil(s.ab[k]||0)))}}
 // ---- tabs open one by one as the shop grows; someone comes to tell you ----
 const TABOK={mkt:()=>true,deco:()=>S.shop>=1,goal:()=>(S.hist||[]).length>=1,fr:()=>S.shop>=3||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
 function applyTabs(){let ch=0;document.querySelectorAll('#tabs button').forEach(b=>{const h=!S.tabs[b.dataset.t];if(b.hidden!==h){b.hidden=h;ch=1}});return ch}
-function checkTabs(){let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;tabNews(k)}if(applyTabs()||n)fitView()}
+function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;tabNews(k)}if(applyTabs()||n)fitView()}
 function tabNews(k){const tn=T(...EN_TXT.tabs[k]),M={
  mkt:[who('supplier',{n:T('菜攤婆婆','Grandma from the veg stall'),l:{body:'#8a6a9a',pants:'#4a3a3a',hair:'#c8c8c8',hs:4,skirt:1}}),T('年輕人，你的小攤生意不錯啊！我在附近開菜攤，青瓜和牛油果都很新鮮。想合作的話，就到「市場」找我吧。','Young one, your stall is doing well! I run the veg stall nearby, and my cucumbers and avocados are lovely and fresh. Come and find me at the "Market" if you want to work together.')],
  deco:[who('builder'),T('老闆，新店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls in your new place can be changed now. If you want it to look nicer, find me in "Decor"!')],
@@ -905,25 +906,27 @@ function newsEvent(){const sh=shopN(),m=pick(MAGS),opts=[['reporter',T('飲食�
  const o=pick(opts);boost(o[3],o[4]);toast('',o[1],o[2],fxTxt(o[3],o[4]),who(o[0],o[5]?{n:o[5]}:null))}
 const toastQ=[];let toastOn=false;
 // w: who says it, a speaker key or {n,l}; without one, the icon picks the speaker
-function toast(icon,title,text,fx,w){if(!w||typeof w==='string')w=who(w||ICOSPK[icon]||'neighbour');toastQ.push({title,text,fx,w});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
+function toast(icon,title,text,fx,w){if(S.tut<99)return;if(!w||typeof w==='string')w=who(w||ICOSPK[icon]||'neighbour');toastQ.push({title,text,fx,w});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
 function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
  el.innerHTML=`${spkCv(t.w.l)}<div class="tb"><div class="tn">${t.w.n}<span>｜${deco(t.title)}</span></div><div class="tx bub">${deco(t.text)}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
  el.querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},5500)}
+// quiet while the tutorial runs, and for a few days after it, so pop-ups start slowly
+const quiet=()=>typeof S.tut==='number'&&(S.tut<99||gDay()<(S.tutEnd==null?-99:S.tutEnd)+4);
 function newDay(){
  S.day++;S.dayRev=0;S.regDay=0;checkTabs();
  // news: random, but never more than 8 days without some coverage
- S.newsCd=(S.newsCd||0)+1;
- if(S.newsCd>=8||Math.random()<.1+(S.trend>40?.05:0)){newsEvent();S.newsCd=0}
+ if(!quiet())S.newsCd=(S.newsCd||0)+1;
+ if(!quiet()&&(S.newsCd>=8||Math.random()<.1+(S.trend>40?.05:0))){newsEvent();S.newsCd=0}
  if(S.buyout){if(S.buyout.on){if(S.buyout.done&&!cust.some(c=>c.star&&!c.gone))S.buyout=null}else if(--S.buyout.wait<=0){S.buyout.on=1;const r=REG[S.buyout.reg];toast('⭐',T('今日包場','Buy-out today'),T(`早晨！今天${r.n}包場，請好好招待！`,`Good morning! ${r.ne} has the shop today. Please look after them!`),'',who('agent',{n:T(`${r.n}的經理人`,`${r.ne}'s manager`)}))}}
- for(const s of SUP)if(!S.supSeen[s.k]&&supOpen(s)){S.supSeen[s.k]=1;dirty=1;
+ for(const s of SUP)if(!quiet()&&!S.supSeen[s.k]&&supOpen(s)){S.supSeen[s.k]=1;dirty=1;
   celebrate('🏪',T('新供應商出現！','A new supplier appears!'),T(`你好，我們是「${s.n}」。我們可以供應${s.ings.map(ingName).join('、')}，想合作的話，請到「市場」找我們簽約！`,`Hello, we're ${s.e}. We can supply ${s.ings.map(ingName).join(', ')}. If you'd like to work together, come and sign with us at the "Market"!`),supWhy(s),who('supplier',{n:T(s.n,s.e)}))}
  if(S.ev&&--S.ev.days<=0)S.ev=null;
  if(S.day>MDAYS){S.day=1;endMonth();S.month++;if(S.month>12){S.month=1;endYear();S.year++}
-  {const nw=Object.keys(ITEM).filter(k=>ITEM[k].mo===monthsNow()&&S.shop>=ITEM[k].ms).map(k=>NM(ITEM[k]));if(nw.length)toast('',T('傢俬店新貨','New furniture'),T(`老闆，傢俬店剛到了新貨：${nw.join('、')}。可以到「建設」看看！`,`Boss, the furniture shop just got new stock: ${nw.join(', ')}. Have a look in "Shop"!`),'','builder')}
+  {const nw=Object.keys(ITEM).filter(k=>ITEM[k].mo===monthsNow()&&S.shop>=ITEM[k].ms).map(k=>NM(ITEM[k]));if(nw.length&&!quiet())toast('',T('傢俬店新貨','New furniture'),T(`老闆，傢俬店剛到了新貨：${nw.join('、')}。可以到「建設」看看！`,`Boss, the furniture shop just got new stock: ${nw.join(', ')}. Have a look in "Shop"!`),'','builder')}
   // choice scenario: every 3 game months, a 20% chance
-  S.chM=(S.chM||0)+1;if(S.chM>=3){S.chM=0;if(!S.buyout&&S.life.served>=20&&Math.random()<.2)setTimeout(choiceEvent,900)}}
- if(!S.ev&&Math.random()<.12){const e=pick(['festival','rain','tv','critic','market']);
+  S.chM=(S.chM||0)+1;if(S.chM>=3){S.chM=0;if(!S.buyout&&!quiet()&&S.life.served>=20&&Math.random()<.2)setTimeout(choiceEvent,900)}}
+ if(!S.ev&&!quiet()&&Math.random()<.12){const e=pick(['festival','rain','tv','critic','market']);
   const days={festival:2,rain:1,tv:2,critic:1,market:1}[e];
   S.ev={k:e,days,t:EN_TXT.ev[e][0]};log(evT(S.ev));
   const say={festival:['community',T('今天開始舉行夏日祭典，街上人山人海，客人會多一倍（2 日）！','The summer festival starts today. The streets are packed, so expect twice the guests (2 days)!')],
@@ -952,7 +955,7 @@ function endMonth(){
  S.hist=S.hist||[];S.hist.push({y:S.year,m:S.month,inc,cost:total});if(S.hist.length>10)S.hist.shift();
  log(T(`${mon}結算：收入 <span class="inc">¥${fmt(inc)}</span>，開支 <span class="cost">¥${fmt(total)}</span>`,`${mon}: income <span class="inc">¥${fmt(inc)}</span>, costs <span class="cost">¥${fmt(total)}</span>`));
  const row=(a,b,neg)=>`<tr><td>${a}</td><td class="n ${neg?'cost':'inc'}">${neg?'−':'+'}¥${fmt(b)}</td></tr>`;
- modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2><table>
+ if(!(S.tut<99))modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2><table>
   <tr><td><b>${T('本月收入','Income this month')}</b></td><td class="n inc"><b>+¥${fmt(inc)}</b></td></tr>
   ${div?row(T(`分店分紅（${S.branches.length} 間）`,`Branch dividends (${S.branches.length})`),div,0):''}
   ${row(T(`員工薪金（${S.staff.length-1} 人）`,`Staff wages (${S.staff.length-1})`),sal,1)}
@@ -1754,14 +1757,14 @@ const TUT=[
  {t:()=>['座位越多，能招待的客人越多。','More seats means more guests.'],lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')||seatN()>2},
  {t:()=>['買一個座墊。','Buy a floor cushion.'],lb:['座墊','Cushion'],sel:['[data-act="place"][data-k="pstool"]','[data-act="bcat"][data-k="seat"]',TT('build')],ok:()=>placing==='pstool'||seatN()>2},
  {t:()=>['點擊店內淺綠色的格子，把座墊放下。','Tap a light green square in the shop to put it down.'],ok:()=>seatN()>2},
- {t:()=>['做得好！放夠了就按下方的「取消」。賺錢、累積人氣，就可以在「建設」升級店舖。不明白的話，可以看「設定」裏的「遊戲方式」。','Well done! When you have placed enough, tap Cancel at the bottom. Earn money and fame to upgrade your shop in "Shop". For help, see "How to play" in Settings.'],btn:['明白！','Got it!']}];
+ {t:()=>['做得好！想放更多就再按價錢按鈕。賺錢、累積人氣，就可以在「建設」升級店舖。不明白的話，可以看「設定」裏的「遊戲方式」。','Well done! Tap the price button again to place more. Earn money and fame to upgrade your shop in "Shop". For help, see "How to play" in Settings.'],btn:['明白！','Got it!']}];
 let tutShown='',tutScr=-1,tutEl=null,tutLb='';
-function tutEnd(){S.tut=99;save();tutTick()}
+function tutEnd(){S.tut=99;S.tutEnd=gDay();save();tutTick()}
 function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
  document.querySelectorAll('.tutgl').forEach(e=>e.classList.remove('tutgl'));document.body.classList.toggle('tuton',!!on);tutEl=null;
  const box=$('#coach');if(!on){if(tutShown){box.classList.remove('on');tutShown=''}return}
  while(S.tut<TUT.length&&TUT[S.tut].ok&&TUT[S.tut].ok()){S.tut++;save()}
- if(S.tut>=TUT.length){S.tut=99;save();return tutTick()}
+ if(S.tut>=TUT.length){S.tut=99;S.tutEnd=gDay();save();return tutTick()}
  const st=TUT[S.tut],tx=T(...st.t()),key=S.tut+'|'+tx;
  if(tutShown!==key){tutShown=key;
   box.innerHTML=deco(`${spkCv(MENTOR.l)}<div class="ct"><b>${T(...MENTOR.n)}</b><p>${tx}</p>${st.btn?`<div class="acts"><button data-tut="next">${T(...st.btn)}</button>${S.tut===0?`<button class="gh" data-tut="skip">${T('不用了，我自己來','No thanks, I will work it out')}</button>`:''}</div>`:''}<div class="cst">${T(`教學 ${S.tut+1}／${TUT.length}`,`Tutorial ${S.tut+1}/${TUT.length}`)}</div></div>${S.tut?`<button class="x" data-tut="skip">${T('跳過教學','Skip')}</button>`:''}`);
@@ -1781,21 +1784,71 @@ $('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b
    arw.style.left=x+'px';arw.style.top=(up?r.top-h-4:r.bottom+4)+'px';arw.querySelector('svg').style.marginLeft=(r.left+r.width/2-x-w/2)*2+'px'}else arw.style.display='none'}else arw.style.display='none';
   requestAnimationFrame(loop)})()}
 setInterval(()=>{if(S)tutTick()},400);window.tutR=1;
-// ---- "How to play": one page per part of the game ----
+// ---- "How to play": a small manual. Each page: icon, title, Chinese paragraphs, English paragraphs ----
 const HELP=[
- [['基本玩法','Basics'],['你經營一間壽司店：學做壽司、招待客人、賺錢添置座位，再累積人氣升級店舖。每月要付租金、薪金和食材費，月尾會收到財務報告。','You run a sushi shop: learn sushi, serve guests, earn money for more seats, and build fame to upgrade the shop. Rent, wages and ingredients are paid every month, and a report comes at month end.','客人坐下就會點菜；座位不夠、等太久或店舖骯髒，客人會不滿意。滿意的客人會留下好評，令人氣上升。','Guests order when they sit down. Too few seats, long waits or a dirty shop make them unhappy. Happy guests leave good reviews and raise your fame.','可以用雙指或滑鼠滾輪放大縮小，拖動畫面查看不同位置；點擊店內的傢俬可以升級、轉向或移位。','Pinch or scroll to zoom and drag to look around. Tap furniture in the shop to upgrade, turn or move it.']],
- [['建設','Shop'],['添置枱凳、洗手間、裝飾、牆上裝飾和假牆，分為五個分類。座位越多越舒適，客人越多、付錢越多；裝飾會為附近座位增加氣氛。','Buy seats, toilets, decor, wall decor and partitions, in five groups. More and comfier seats bring more guests who pay more. Decor adds mood to nearby seats.','按價錢按鈕後，點擊淺綠色的格子放置；按「取消」停止放置。頁面頂部可以擴建和升級店舖，升級條件會逐項列出。','Tap a price button, then tap a light green square to place it. Tap Cancel to stop. At the top you can extend and upgrade the shop; each condition is listed.']],
- [['餐牌','Menu'],['升級壽司可以提高售價和品質，Lv10 售價翻倍。之後亦可以加入飲品。','Upgrading sushi raises its price and quality; at Lv10 the price doubles. Drinks can be added later.']],
- [['研究','Lab'],['招待客人會得到研究點。「菜式」學習新壽司；「物品」解鎖傢俬、廚房擴建、宣傳和各種技術。','Serving guests earns research points. "Dishes" teaches new sushi; "Items" unlocks furniture, kitchen expansions, advertising and other skills.']],
- [['市場','Market'],['與供應商合作才有新食材。集齊食材後，才可以在「研究」學習相關壽司。新供應商會隨時間和人氣出現，價錢每月不同。','Sign with suppliers to get new ingredients. Once a dish has all its ingredients, you can learn it in "Lab". New suppliers appear over time and with fame; prices change every month.']],
- [['員工','Staff'],['升級為「街坊小店」後可以聘請員工。每人有五項能力和潛能上限；培訓分五個課程，每個提升一項能力，升幅隨機。','From the "Neighbourhood Shop" you can hire staff. Each has five abilities and a potential ceiling. There are five courses, each raising one ability by a random amount.','清潔員負責清理垃圾和洗手間；能幹的員工可以升為店長，之後就可以開分店。','Cleaners pick up rubbish and clean toilets. A capable worker can become manager, which lets you open a branch.']],
- [['裝修','Decor'],['店舖升級後可以更換地板和牆身，增加全店氣氛。','After upgrading the shop you can change the floor and walls to add mood to the whole shop.']],
- [['營運','Biz'],['查看每月收支走勢、全年營業額排名和成就。達成成就可以得到研究點。','See monthly income trends, the yearly sales ranking and achievements. Achievements give research points.']],
- [['連鎖','Chain'],['店舖夠大又有店長，就可以開分店：得到金盤，然後在新地點重新開始。金盤令每次重新開始都更有優勢，分店亦會每月派錢。','With a big shop and a manager you can open a branch: you get gold plates and start again somewhere new. Gold plates give every new start a boost, and branches pay you monthly.']],
- [['熟客','Regulars'],['常常光顧的客人會成為熟客。點擊熟客可以看到他們的資料卡。','Guests who come often become regulars. Tap one to see their profile card.']]];
-function helpBox(i){const p=HELP[i],tx=p[1],ps=[];for(let j=0;j<tx.length;j+=2)ps.push(`<p>${T(tx[j],tx[j+1])}</p>`);
- modal(`<div class="help"><h2>${T('遊戲方式','How to play')}：${T(...p[0])}</h2>${ps.join('')}<p class="ds">${T(`第 ${i+1}／${HELP.length} 頁｜點擊下面的標題看其他頁。`,`Page ${i+1}/${HELP.length} · tap a heading below for another page.`)}</p></div>`,
-  HELP.map((q,j)=>({t:T(...q[0]),ghost:j!==i,fn:()=>helpBox(j)})).concat({t:T('關閉','Close'),ghost:1}))}
+ ['入門','Getting started',[
+  ['🍣','遊戲目標','The goal',['你由一間殘舊的路邊小攤開始，親手製作壽司、招待客人。','賺錢添置傢俬、學習新菜式、聘請員工，一步步升級至「高級料亭」，再開設連鎖分店，建立壽司帝國。'],['You start with a shabby roadside stall, making and serving sushi yourself.','Earn money for furniture, learn new dishes and hire staff. Grow step by step into a "Grand Ryotei", then open branches and build a sushi empire.']],
+  ['💬','畫面介紹','The screen',['左上角顯示日期和店名，點擊店名可以改名；右上角顯示資金、人氣、研究點、熱度和金盤。','畫面底部是各個分頁，點擊即可打開清單；分頁上方的橫條會顯示最新消息和今日收入。'],['Top left shows the date and shop name (tap the name to rename). Top right shows money, fame, research points, trend and gold plates.','The tabs at the bottom open each list. The strip above them shows the latest news and today\'s takings.']],
+  ['⭐','人氣與熱度','Fame and trend',['人氣代表店舖的名聲，人氣越高，來的客人越多，亦是升級店舖和解鎖供應商的條件。滿意的客人會提升人氣。','熱度是短期的人流，報道、活動等會令熱度上升，之後會慢慢回落。'],['Fame is your reputation. More fame brings more guests, and it is needed to upgrade the shop and unlock suppliers. Happy guests raise it.','Trend is short-term buzz. News and events push it up, and it slowly falls again.']],
+  ['💡','研究點','Research points',['每招待一位客人得 0.5 研究點，客人非常滿意再多 0.5 點；達成成就亦有研究點。','研究點用來在「研究」學習新菜式和解鎖各種物品。'],['Each guest served gives 0.5 research points, plus 0.5 if they are very happy. Achievements give points too.','Spend them in "Lab" to learn dishes and unlock items.']],
+  ['💾','時間與存檔','Time and saving',['每月有固定日數，月尾結算一次收支，十二個月為一年。左上方的按鈕可以暫停遊戲。','遊戲會自動儲存；關掉遊戲後，回來時會按離開的時間計算部分收入。'],['Each month has a set number of days and is settled at month end; twelve months make a year. The button at the top left pauses the game.','The game saves by itself. When you come back, part of the income for the time away is added.']],
+  ['✏️','操作方法','Controls',['用雙指或滑鼠滾輪放大縮小，拖動畫面查看不同位置；按「全景」可以看到整間店。','點擊店內的傢俬可以升級、轉向或移位；點擊地上的垃圾可以親手清理。'],['Pinch or scroll to zoom and drag to look around. "Fit" shows the whole shop.','Tap furniture to upgrade, turn or move it. Tap rubbish on the floor to pick it up yourself.']]]],
+ ['客人','Guests',[
+  ['🍽️','客人的流程','How guests behave',['客人到店後會找空位坐下並點菜，你或廚師做好壽司後由侍應送上，客人吃完付錢離開。','沒有空位時客人會在門外等候，等太久便會離開。'],['Guests find a free seat and order. You or your chefs make the sushi, waiters serve it, and guests pay and leave.','With no free seat they wait outside, and leave if they wait too long.']],
+  ['😠','滿意度','Satisfaction',['座位舒適度、等候時間、店舖清潔、氣氛和洗手間都會影響滿意度。','滿意的客人會付更多錢、留下好評和提升人氣；不滿的客人會留下負評。'],['Seat comfort, waiting time, cleanliness, mood and the toilets all affect satisfaction.','Happy guests pay more, leave good reviews and raise fame. Unhappy guests leave bad reviews.']],
+  ['💬','評語','Reviews',['客人離開時頭上會出現評語，可以從中知道哪方面需要改善，例如等太久或太骯髒。'],['Guests show a comment as they leave. It tells you what to fix, such as long waits or a dirty shop.']],
+  ['💬','熟客','Regulars',['經常光顧的客人會成為熟客，亦有人因雜誌採訪、明星包場或暗戀你的員工而成為熟客。','熟客會記錄在「熟客」頁，點擊即可查看他們的資料卡，包括本名、職業和最愛的壽司。'],['Guests who visit often become regulars. Some join through a magazine interview, a celebrity buy-out or a crush on your staff.','They are listed in "Regulars". Tap one to see their card: real name, job and favourite sushi.']]]],
+ ['店舖','Your shop',[
+  ['🔨','放置傢俬','Placing furniture',['在「建設」按傢俬旁的價錢按鈕，再點擊淺綠色的格子即可放下；放好後放置欄會自動收起，想再放就再按一次價錢按鈕。','放置前可以按「轉向」改變方向。'],['In "Shop", tap the price button next to an item, then tap a light green square. The placing bar closes after each item; tap the price again to place another.','Tap "Turn" before placing to change its direction.']],
+  ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。部分款式按經營月數解鎖。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Some unlock after months in business.']],
+  ['🚽','洗手間','Toilets',['升級至「街坊小店」後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From the "Neighbourhood Shop", guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
+  ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
+  ['🖼️','裝飾與氣氛','Decor and mood',['擺放在地上的裝飾會為附近 3×3 範圍內的座位增加氣氛，氣氛越高，客人越滿意。','招財貓、「福」字掛軸等還會令附近客人多付錢。'],['Floor decor adds mood to seats within its 3×3 area. More mood means happier guests.','Lucky cats, the fortune scroll and similar items also make nearby guests pay more.']],
+  ['🖼️','牆上裝飾與假牆','Wall decor and partitions',['牆上裝飾掛在左面或右面牆上，同樣為附近座位增加氣氛。','假牆用來分隔地方，例如圍起洗手間。'],['Wall decor hangs on the left or right wall and adds mood to nearby seats.','Partitions divide the floor, for example around the toilet.']],
+  ['🔨','擴建與升級','Extending and upgrading',['「建設」頁頂部列出擴建進度和條件。每次擴建會加大店面，但租金亦會增加。','完成擴建並達到人氣和資金要求後，可以搬遷到更高級的店舖。'],['The top of "Shop" shows extension progress and conditions. Each extension makes the shop bigger but raises the rent.','Once fully extended, with enough fame and money, you can move to a better shop.']],
+  ['⭐','店舖等級','Shop levels',['店舖共分五級：路邊小攤、街坊小店、壽司屋、人氣名店、高級料亭。','每升一級，店面更大、可以聘請更多員工，亦會開放新傢俬和新功能，但租金更高。'],['There are five levels: Roadside Stall, Neighbourhood Shop, Sushi-ya, Popular Restaurant and Grand Ryotei.','Each level brings a bigger floor, more staff slots, new furniture and features, and higher rent.']],
+  ['🔨','門口','The door',['門口可以移到最前一行或最左一列的空位，客人會從新門口出入。點擊門口，或在「建設」按「移動門口」。'],['The door can move to any free spot on the front row or left column, and guests use the new door. Tap the door, or "Move door" in "Shop".']],
+  ['🖼️','裝修','Decor tab',['升級店舖後會開放「裝修」頁，可以更換地板和牆身，為全店增加氣氛。'],['After upgrading, the "Decor" tab opens. Change the floor and walls to add mood to the whole shop.']]]],
+ ['菜式與食材','Dishes and ingredients',[
+  ['🍣','餐牌','The menu',['學會的壽司會自動加入餐牌，客人會隨機點選。','在「餐牌」可以為壽司改名。'],['Sushi you learn goes on the menu automatically, and guests choose at random.','You can rename a dish in "Menu".']],
+  ['🍣','升級菜式','Upgrading dishes',['在「餐牌」按「升級」可以提高壽司的售價和品質，最高 Lv20。','升至 Lv10 時售價翻倍，越高級的壽司升級越貴。'],['Tap "Upgrade" in "Menu" to raise a dish\'s price and quality, up to Lv20.','At Lv10 the price doubles. Fancier sushi costs more to upgrade.']],
+  ['🍸','飲品','Drinks',['升級至「壽司屋」後可以供應飲品，需要聘請飲品員。客人點飲品會付更多錢。'],['From the "Sushi-ya" you can serve drinks, with a drinks staff member. Guests who order drinks pay more.']],
+  ['🏪','市場與供應商','Market and suppliers',['不同供應商提供不同食材，在「市場」與他們合作後，就會一直供應。','新供應商會隨經營時間和人氣出現，合作費用每月隨市況改變。'],['Each supplier offers different ingredients. Sign with one in "Market" and they supply you from then on.','New suppliers appear with time and fame. Fees change each month with the market.']],
+  ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.']],
+  ['💡','研究：菜式','Lab: dishes',['「研究」分為「菜式」和「物品」兩類。「菜式」學習新壽司，部分壽司要先學會較簡單的一款。'],['"Lab" has two groups: "Dishes" and "Items". "Dishes" teaches new sushi; some need an easier one first.']],
+  ['💡','研究：物品','Lab: items',['「物品」可以解鎖傢俬、廚房擴建、宣傳單張、社交媒體廣告和各種廚藝技術，令生意更好。'],['"Items" unlocks furniture, kitchen expansions, flyers, social media ads and cooking skills that boost business.']]]],
+ ['員工','Staff',[
+  ['🔪','員工職位','Roles',['升級至「街坊小店」後可以聘請員工：廚師做壽司，侍應送餐，清潔員清理垃圾和洗手間，飲品員負責飲品。','每個職位有名額上限，研究廚房擴建或升級店舖可以增加。'],['From the "Neighbourhood Shop" you can hire: chefs make sushi, waiters serve, cleaners pick up rubbish and clean toilets, drinks staff make drinks.','Each role has a limit, raised by kitchen expansions or shop upgrades.']],
+  ['⭐','能力與潛能','Abilities and potential',['每位員工有五項能力：廚藝、服務、速度、清潔和管理，每項最高 150。','每人各有潛能上限，即能力條的淡橙色部分；工作和培訓只能提升到上限為止。'],['Each worker has five abilities: cooking, service, speed, cleaning and management, up to 150 each.','Each also has a potential ceiling (the light orange part of the bar). Work and training only raise abilities up to it.']],
+  ['📰','招聘','Hiring',['在「員工」選擇招聘渠道：報紙招聘最便宜，網上招聘中等，獵頭公司的人才較強；搬遷至「人氣名店」後開放星級人才中介。','便宜渠道的新人潛質未知，偶爾會遇到潛質極高的人才。'],['Pick a channel in "Staff": newspaper ads are cheapest, online posts are middling, headhunters find stronger people, and the star talent agency opens at the "Popular Restaurant".','Cheap hires have unknown potential, and now and then one turns out to be a hidden gem.']],
+  ['💡','培訓','Training',['每位員工可以報讀五個課程，每個提升一項能力，升幅隨機，約為「現有能力至潛能上限」差距的 10% 至 30%。','上完課要休息 3 日才可再報讀。'],['There are five courses, each raising one ability by a random amount: about 10% to 30% of the gap to its potential.','After a course, a worker rests 3 days before the next.']],
+  ['🧹','清潔','Cleanliness',['客人吃完會留下食物殘渣，清潔度下降會令客人不滿。清潔員會自動清理，你亦可以點擊垃圾親手清理。'],['Guests leave scraps, and low cleanliness upsets guests. Cleaners tidy up automatically, or tap rubbish to pick it up yourself.']],
+  ['⭐','店長','Manager',['能力總和達 400 及管理達 60 的員工可以升為店長。店長令收入增加，亦是開設連鎖分店的條件。'],['A worker with 400+ total ability and 60+ management can be promoted to manager. A manager raises income and is needed to open a branch.']]]],
+ ['經營','Running the business',[
+  ['📰','每月收支','Monthly accounts',['每月尾會結算租金、電費、水費及煤氣、薪金和食材費，並顯示財務報告。','資金不足時要小心，先賺錢再擴充。'],['At month end you pay rent, power, water and gas, wages and ingredients, and get a financial report.','Watch your cash: earn first, then expand.']],
+  ['📰','新聞報道','News coverage',['記者、網紅和電視台會不時報道你的店，帶來人氣和客人。'],['Reporters, influencers and TV shows feature your shop from time to time, bringing fame and guests.']],
+  ['🌧️','每日事件','Daily events',['有時會遇到祭典、大雨、電視台採訪、食評家到訪或魚市場特價，影響當日的客人或價錢。'],['Some days bring a festival, heavy rain, a TV crew, a food critic or a fish market sale, changing guests or prices for the day.']],
+  ['💬','特別邀請','Special offers',['雜誌、明星、學校、慈善團體等會上門提出邀請，你可以選擇接受或拒絕；接受通常要付出時間或金錢，但會帶來人氣或熟客。'],['Magazines, celebrities, schools, charities and others bring offers. Accept or decline: accepting usually costs time or money but brings fame or regulars.']],
+  ['🧐','食評家','Food critics',['食評家到店時，他的評價會大幅影響人氣，記得保持清潔和盡快上菜。'],['A critic\'s verdict moves your fame a lot. Keep the shop clean and serve fast.']],
+  ['📰','營運頁','Biz tab',['第一個月結算後開放「營運」頁，可以查看每月收支走勢、全年營業額排名和成就。'],['After the first month, "Biz" opens: monthly trends, the yearly sales ranking and achievements.']],
+  ['✅','成就','Achievements',['達成成就可以得到研究點，例如服務指定人數、累積收入、升級店舖或把壽司升至滿級。'],['Achievements give research points: serve a number of guests, earn a total, upgrade the shop, max out a dish and more.']]]],
+ ['連鎖分店','Branches',[
+  ['🏪','開設分店','Opening a branch',['本店累積收入達 ¥30 萬並有店長時，可以在「連鎖」開設分店。之後你會在新地點由路邊小攤重新開始。'],['With ¥300K earned in this shop and a manager, you can open a branch in "Chain". You then start again from a roadside stall somewhere new.']],
+  ['⭐','金盤','Gold plates',['開分店會得到金盤。每個金盤令收入增加 10%、客人增加 5%，開局資金亦多 ¥1,000。'],['Opening a branch gives gold plates. Each plate adds 10% income, 5% more guests and ¥1,000 starting money.']],
+  ['🏪','分店收入','Branch income',['開設的分店由店長管理，每月都會為你帶來收入。'],['Each branch is run by its manager and pays you every month.']]]],
+ ['小貼士','Tips',[
+  ['💡','開店初期','Early days',['先學玉子壽司，再添置座位和升級菜式；儲夠錢就與菜攤婆婆合作，學做青瓜卷。','升級至「街坊小店」後，盡快聘請員工，你便不用一個人做晒所有事。'],['Learn Tamago Nigiri first, then add seats and upgrade dishes. Save up to sign with the vegetable stall and learn the Cucumber Roll.','Once you reach the "Neighbourhood Shop", hire staff quickly so you are not doing everything alone.']],
+  ['⚠️','沒有客人？','No guests?',['請檢查是否已學會至少一款壽司，以及店內有沒有空位。下雨天客人亦會較少。'],['Check that you know at least one sushi and have free seats. Rainy days bring fewer guests too.']],
+  ['⚠️','客人經常不滿？','Guests often unhappy?',['看看客人的評語：太擠就加座位，等太久就請廚師和侍應，太骯髒就請清潔員或設置洗手間。'],['Read their comments: add seats if crowded, hire chefs and waiters if waits are long, hire a cleaner or add a toilet if it is dirty.']],
+  ['💡','新手教學','The tutorial',['新遊戲開業後，老師傅會一步步教你；教學期間不會有其他通知打擾。教學完成後，各種事件會慢慢出現。'],['In a new game the old master guides you step by step, with no other notices during it. Afterwards, events start to appear gradually.']]]]];
+const HPAGES=HELP.flatMap(c=>c[2].map(p=>({c,p})));
+function helpBox(i){
+ if(i==null||i<0){const toc=HELP.map(c=>`<h3>${T(c[0],c[1])}</h3><div class="htoc">${c[2].map(p=>{const n=HPAGES.findIndex(x=>x.p===p);return`<button data-help="${n}">${p[0]} ${T(p[1],p[2])}</button>`}).join('')}</div>`).join('');
+  modal(`<div class="help"><h2>${T('遊戲方式','How to play')}</h2><p class="ds">${T(`共 ${HPAGES.length} 頁，點擊標題閱讀。`,`${HPAGES.length} pages. Tap a title to read it.`)}</p>${toc}</div>`,[{t:T('從第一頁開始','Start from page 1'),fn:()=>helpBox(0)},{t:T('關閉','Close')}])}
+ else{const {c,p}=HPAGES[i],ps=T(p[3],p[4]).map(x=>`<p>${x}</p>`).join('');
+  modal(`<div class="help"><div class="ds">${T(c[0],c[1])}｜${T(`第 ${i+1}／${HPAGES.length} 頁`,`Page ${i+1}/${HPAGES.length}`)}</div><h2><span class="hic">${p[0]}</span>${T(p[1],p[2])}</h2>${ps}</div>`,
+   (i<HPAGES.length-1?[{t:T('下一頁','Next'),fn:()=>helpBox(i+1)}]:[]).concat(i?[{t:T('上一頁','Back'),fn:()=>helpBox(i-1)}]:[],[{t:T('目錄','Contents'),fn:()=>helpBox(-1)},{t:T('關閉','Close')}]))}
+ document.querySelectorAll('#mbox [data-help]').forEach(b=>b.onclick=e=>{e.stopPropagation();$('#modal').classList.remove('on');helpBox(+b.dataset.help)})}
 // shop name: asked for before the first day, changeable any time from the top-left name or the Shop tab
 const SNAME=[['鮨・一番','Sushi Ichiban'],['海風壽司','Sea Breeze Sushi'],['匠心鮨屋','Artisan Sushi'],['小町壽司','Komachi Sushi'],['金波鮨','Golden Wave'],['晨曦壽司','Daybreak Sushi'],['雪見鮨','Snow View Sushi'],['福來壽司','Lucky Sushi']];
 function renameShop(first){const sg=[...SNAME].sort(()=>Math.random()-.5).slice(0,4).map(x=>T(...x));
@@ -1920,7 +1973,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(0)},{t:T('重看教學','Replay tutorial'),fn:()=>{S.tut=0;tutShown=-1;save();tutTick()}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
+$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
 function clickAt(p,wh){
  hover=p;wallHover=wh||null;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);doorMove=false;doorSel=false;save();render()}return}
@@ -1930,7 +1983,7 @@ function clickAt(p,wh){
  doorSel=false;
  if((placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall)){if(!wh)return;p={x:wh.x,y:wh.y}}
  if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;save();render()}return}
- if(placing){const d=ITEM[placing];if(canPlace(p.x,p.y,null,placing)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});if(S.money<d.cost)placing=null;save();render()}return}
+ if(placing){const d=ITEM[placing];if(canPlace(p.x,p.y,null,placing)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placing=null;save();render()}return}
  sel=(wh&&wallAt(wh.x,wh.y))||itemAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
 }
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(placing||moving){placing=null;moving=null;render()}});
@@ -1940,7 +1993,7 @@ addEventListener('keydown',e=>{
  if(e.key==='r'||e.key==='R'){if(placing)placeRot=(placeRot+1)%4;else if(moving)moving.r=nextRot(moving.k,rot(moving));else if(sel)rotateSel(sel)}
  if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.25);if(e.key==='-')zoomAt(W/2,H/2,.8);
 });
-$('#reset').onclick=()=>modal(T('<h2>重新開始？</h2><p>所有進度（包括金盤和成就）將被刪除，且無法復原。</p>','<h2>Restart?</h2><p>All progress, including gold plates and achievements, will be deleted. This cannot be undone.</p>'),[{t:T('刪除並重新開始','Delete and restart'),fn:()=>{S=fresh({lang:S.lang,seen:1});resetRuntime();applyTabs();save();render();welcome()}},{t:T('取消','Cancel')}]);
+$('#reset').onclick=()=>modal(T('<h2>重新開始？</h2><p>所有進度（包括金盤和成就）將被刪除，且無法復原。</p>','<h2>Restart?</h2><p>All progress, including gold plates and achievements, will be deleted. This cannot be undone.</p>'),[{t:T('刪除並重新開始','Delete and restart'),fn:()=>{S=fresh({lang:S.lang,seen:1});migrate2();resetRuntime();applyTabs();save();render();welcome()}},{t:T('取消','Cancel')}]);
 function fitView(){const r=cv.getBoundingClientRect();W=Math.max(300,r.width);H=Math.max(300,r.height);document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px');setPix()}
 addEventListener('resize',()=>{fitView();fitCam()});
 function setPix(){DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;}
