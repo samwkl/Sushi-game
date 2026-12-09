@@ -76,6 +76,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx canvas{width:60px;height:60px;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
+.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.prof .ds{text-align:left;margin:5px 0;line-height:1.45}.cx[data-act]{cursor:pointer}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
 #mbox h3{margin:10px 0 2px}
@@ -567,7 +568,18 @@ const REG=[];{let si=0;RJOB.forEach((line,st)=>line.split(';').forEach(e=>{const
  if(u==='s'){const x=STARN[si++];n=x[0];ne=x[1];g=x[2]}else{n=s[0]+(g?'小姐':'先生');ne=(g?'Ms ':'Mr ')+s[1]}
  const fp=FAVP[st];REG.push({id:i,st,zh,en,u,hat,g,n,ne,fav:fp[(i*7)%fp.length]})}))}
 const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
-const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>4+(r.id*5)%5+(r.st>=2?2:0);
+// visits needed before the story pops up: counted quietly, 20 to 30 per guest
+const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>20+(r.id*7)%11;
+// why each guest keeps coming back: one reason per guest (110 in all)
+const REASONS='這裏的三文魚是全城最新鮮的|the salmon here is the freshest in town;在別處吃不到這裏的壽司飯|they cannot find sushi rice like this anywhere else;店舖就在家附近，下班順路|the shop is right by their home, on the way back from work;暗戀店裏的主廚|they have a secret crush on the head chef;這裏的玉子燒令人想起祖母的味道|the tamago reminds them of their grandmother\'s cooking;第一次約會就是在這裏|their very first date was here;醫生叫自己多吃魚|their doctor told them to eat more fish;店裏的燈光令人放鬆|the lighting here helps them relax;喜歡坐在吧枱看師傅捏壽司|they love watching the chefs shape sushi at the counter;這裏的價錢公道，分量十足|prices are fair and portions generous;侍應總是記得自己的名字|the waiters always remember their name;在這裏想到了很多工作靈感|they get lots of ideas for work here;這裏的醬油是自家調配的|the soy sauce here is a house blend;店內播放的音樂很合心意|they love the music played in the shop;曾在這裏求婚成功|they proposed here, and the answer was yes;這裏的芥末特別香|the wasabi here is especially fragrant;想吃遍餐牌上每一款壽司|they want to try every sushi on the menu;下雨天時這裏總是特別溫暖|the shop always feels warm on rainy days;和同事打賭能連續光顧一百次|they bet a colleague they could visit a hundred times;這裏的魚生令人想起家鄉的海|the sashimi reminds them of the sea back home;店主曾在自己最困難時請吃一餐|the owner once treated them to a meal at a hard time;喜歡店門外的燈籠|they love the lanterns outside;這裏是全區最乾淨的餐廳|this is the cleanest restaurant in the area;每次心情不好，吃完壽司就會好起來|a plate of sushi always lifts their mood;正在寫一本關於壽司的書|they are writing a book about sushi;這裏的鰻魚汁甜度剛好|the eel sauce here is just sweet enough;想學習如何捏壽司|they want to learn how to make sushi;小時候父親常帶自己來吃壽司|their father often took them for sushi as a child;暗戀店裏的一位侍應|they have a crush on one of the waiters;這裏的茶總是熱騰騰的|the tea here is always piping hot;店內的招財貓很可愛|the lucky cat in the shop is so cute;這裏不用排隊太久|the queue here is never too long;吃壽司是自己每星期的小獎勵|sushi is their little weekly reward;這裏的海膽入口即化|the sea urchin here melts in the mouth;在這裏認識了現在的好朋友|they met their best friend here;健身後想吃高蛋白質的食物|they want protein after the gym;喜歡這裏安靜的角落位|they like the quiet corner seat;這裏的米飯溫度剛剛好|the rice is served at just the right temperature;店裏的掛畫令人心情平靜|the paintings on the wall calm them down;家人都愛吃這裏的外賣|their whole family loves the takeaway from here;想收集店裏每一款特別碟|they want to collect every special plate;這裏的吞拿魚肥美得令人難忘|the fatty tuna here is unforgettable;工作的地方就在附近|their workplace is just around the corner;店員的笑容令人感到溫暖|the staff smiles make them feel welcome;這裏的卷物款式很有創意|the rolls here are so creative;曾在這裏渡過一個難忘的生日|they had an unforgettable birthday here;在網上看到很多好評，親身試過後愛上了|they read great reviews online and fell in love after trying it;這裏的三文魚子顆顆飽滿|the salmon roe here is plump and bursting;喜歡和師傅聊天|they enjoy chatting with the chefs;這裏是自己減壓的秘密基地|this is their secret place to unwind;戒了甜品，改為吃壽司|they gave up desserts and eat sushi instead;店裏的碗碟很精緻|the plates and bowls here are beautiful;一個人在這裏用餐也不會尷尬|eating alone here never feels awkward;想看看店舖會發展得多大|they want to see how big the shop will grow;這裏的味噌湯很暖胃|the miso soup here warms the stomach;每次考試前都會來吃一餐求好運|they come before every exam for good luck;店主的努力令自己很感動|the owner\'s hard work moves them;這裏的魚每天都是新鮮運到|the fish arrives fresh every day;暗戀店裏的一位清潔員|they have a crush on one of the cleaners;喜歡看廚房的熱鬧情景|they enjoy watching the busy kitchen;這裏是約見客戶的好地方|it is a good place to meet clients;吃過這裏的壽司後，再也不想去連鎖店|after eating here, chain shops no longer appeal;店舖的名字很有親切感|the shop\'s name feels friendly;這裏的醋飯酸度剛好|the vinegared rice is perfectly balanced;想在這裏慶祝每一個好消息|they want to celebrate every bit of good news here;這裏的甜蝦特別甜|the sweet shrimp here is extra sweet;失戀時在這裏得到安慰|they found comfort here after a breakup;這裏的座位很舒服|the seats here are comfortable;喜歡店裏的節日佈置|they love the festive decorations;兒子說這裏的壽司最好吃|their son says the sushi here is the best;這裏的服務從不令人失望|the service never disappoints;正在研究全城的壽司店|they are reviewing every sushi shop in the city;這裏的帶子鮮甜爽口|the scallops here are sweet and tender;這裏令自己想起在日本留學的日子|it reminds them of their student days in Japan;每次經過都忍不住被香味吸引|the aroma always pulls them in when passing by;和這裏的師傅是同鄉|they come from the same hometown as the chef;這裏的青瓜卷是最佳宵夜|the cucumber roll is their favourite late-night snack;店裏的氣氛像家一樣|the atmosphere feels like home;工作很累，這裏是唯一能放鬆的地方|work is tiring and this is the only place to relax;這裏的油甘魚很有嚼勁|the yellowtail here has a lovely bite;喜歡在這裏看書|they like reading books here;這裏的師傅手藝不斷進步|the chefs keep getting better;想看看下一道新菜是甚麼|they want to see what the next new dish will be;自己的狗很喜歡店門外的位置|their dog loves the spot outside the door;這裏的龍卷外形很漂亮|the dragon roll looks stunning;年輕時曾經在壽司店打工|they worked at a sushi bar when they were young;這裏讓自己忘記煩惱|it helps them forget their worries;吃壽司能讓自己專心工作|sushi helps them focus on work;想支持本地小店|they want to support local small businesses;這裏的鮪魚刺身厚切又新鮮|the tuna sashimi is thick-cut and fresh;店主曾幫忙找回自己遺失的錢包|the owner once helped find their lost wallet;這裏是自己和伴侶的紀念地|this is a special place for them and their partner;喜歡試這裏的季節限定菜式|they love trying the seasonal specials;這裏的師傅對食材一絲不苟|the chefs are meticulous with ingredients;暗戀店裏的一位調酒師|they have a crush on one of the bartenders;每次來都會遇到有趣的客人|they always meet interesting people here;這裏的壽司讓自己重拾胃口|the sushi here brought their appetite back;覺得在這裏吃飯會帶來好運|they believe eating here brings good luck;這裏的紫菜特別香脆|the seaweed here is extra crispy;想看着這家店成為全城第一|they want to see this shop become the best in town;店內的魚缸令人看得入神|they can stare at the aquarium for ages;這裏是自己和舊同學聚會的地方|it is where they meet old classmates;店主曾為自己特別做了一份素壽司|the owner once made them a special vegetarian plate;這裏的手卷捲得剛剛好|the hand rolls are wrapped just right;想在退休前吃遍所有魚類|they want to taste every kind of fish before retiring;這裏的員工總是很有禮貌|the staff are always polite;吃過一次就念念不忘|after one visit they could not stop thinking about it;這裏的價錢比市區便宜一半|prices are half of what they pay downtown;店裏的掛鐘令自己想起舊居|the wall clock reminds them of their old home;喜歡這裏每一位員工|they like every single member of staff'.split(';').map(s=>s.split('|'));
+const DREAMS='開一間屬於自己的小店|open a little shop of their own;環遊世界一周|travel around the world;到日本的魚市場吃一次早餐|have breakfast at a fish market in Japan;寫一本暢銷書|write a bestselling book;買一間有海景的房子|buy a home with a sea view;學會駕駛帆船|learn to sail;讓家人過上好生活|give their family a good life;跑完一次全程馬拉松|finish a full marathon;在大舞台上表演|perform on a big stage;養一隻大狗|own a big dog;學好日語|become fluent in Japanese;成為公司的主管|become head of their company;退休後搬到鄉郊種菜|retire to the countryside and grow vegetables;拍一套自己的電影|make their own film;登上珠穆朗瑪峰|climb Mount Everest;每年帶父母去旅行一次|take their parents on a trip every year;開一間貓咪咖啡店|open a cat café;學會捏出完美的壽司|make the perfect piece of sushi;到海外工作幾年|work abroad for a few years;舉辦一次個人畫展|hold a solo art exhibition;組一支屬於自己的樂隊|start their own band;考到潛水牌照|get a diving licence;成為全城最好的{j}|become the best {j} in town;早日還清樓價|pay off the mortgage early;在星空下露營|camp under the stars;參加一次烹飪比賽|enter a cooking contest;每天都過得開心|be happy every single day;幫助更多有需要的人|help more people in need;收集一百種清酒|collect a hundred kinds of sake;學會彈鋼琴|learn the piano;擁有一間自己的書房|have a study of their own;在電視上出現一次|appear on TV once;去北極看極光|see the northern lights;和最好的朋友合開公司|start a company with their best friend;減肥十公斤|lose ten kilograms;住進一間有花園的房子|live in a house with a garden;成為受學生愛戴的老師|be a teacher students love;研發一款新產品|invent a new product;坐一次頭等艙|fly first class once;在家鄉建一間圖書館|build a library in their hometown;拿到一個國際獎項|win an international award;學會衝浪|learn to surf;和心愛的人結婚|marry the one they love;把孩子培養成才|raise their children well;擁有一架經典跑車|own a classic sports car;找到一份不用加班的工作|find a job with no overtime;在海邊開一間民宿|run a guesthouse by the sea;出版一本攝影集|publish a photo book;吃遍全城的壽司店|try every sushi shop in the city;成為一個更好的人|become a better person'.split(';').map(s=>s.split('|'));
+const regAge=r=>r.zh.includes('研究生')?24+r.id%3:r.zh.includes('學生')?19+r.id%4:r.zh.includes('退休')?62+r.id%12:/偶像|千金|模特/.test(r.zh)?20+r.id%5:24+r.st*4+(r.id*13)%22;
+const regDream=r=>{const d=DREAMS[(r.id*7)%DREAMS.length];return T(d[0].replace('{j}',r.zh),d[1].replace('{j}',r.en.toLowerCase()))};
+// the reason shown on the profile card; crush guests name the staff member
+function regReason(r,st){if(st.why==='c'||(r.u==='c'&&!st.why))return T(`暗戀店裏的員工「${st.x||'某位員工'}」`,`they have a crush on your staff member ${st.x||'someone'}`);
+ if(st.why==='m')return T('你接受了雜誌採訪，對方看到報道後經常回來','they read about you after the magazine interview and kept coming');
+ if(st.why==='s')return T('你接受了包場，雙方建立了交情','you accepted the buy-out and became friends');
+ const x=REASONS[r.id%REASONS.length];return T(x[0],x[1])}
 const favName=r=>NM(DISH.find(d=>d.k===r.fav));
 function regLook(r){const h=k=>Math.floor(hash(r.id*3.7+k,k*1.3+r.id*.9)*1000),L={body:BODY[h(1)%BODY.length],pants:PANTS[h(2)%PANTS.length],hair:HAIR[h(3)%HAIR.length],hs:r.g?[1,4,2][h(4)%3]:[0,3,2][h(4)%3],skin:SKIN[h(5)%4],eye:EYES[h(6)%6],skirt:r.g&&h(7)%2===0,glasses:h(8)%6===0};
  if(r.hat)L.hat={t:r.hat[0],c:r.hat.slice(1)||'#333'};
@@ -585,20 +597,28 @@ function regGlow(g,x,y,c){const k=c.star?1.4:1,gr=g.createRadialGradient(x,y-22,
  g.save();g.globalAlpha=.5+.3*Math.sin(clock*4);g.beginPath();g.ellipse(x,y,13*k,5.5*k,0,0,7);g.strokeStyle='#ffd65a';g.lineWidth=2;g.stroke();g.restore()}
 function regStar(g,x,y,c){star5(g,x,y-68+Math.sin(clock*3)*2,c.star?6.5:5,'#ffd65a');
  for(let i=0;i<3;i++){const a=clock*2+i*2.1,px=x+Math.cos(a)*15,py=y-24+Math.sin(a)*8,s=1.5+Math.sin(clock*6+i)*1;if(s>.6){g.fillStyle='#fff6c8';g.fillRect(px-s,py-.5,2*s,1);g.fillRect(px-.5,py-s,1,2*s)}}}
-function pickReg(){const busy=new Set(cust.filter(x=>!x.gone&&x.reg!=null).map(x=>x.reg)),ok=r=>r.st<=S.shop&&!busy.has(r.id)&&(r.u!=='s'||regSt(r).u);
- const all=REG.filter(ok),un=all.filter(r=>regSt(r).u);if(!all.length)return null;return un.length&&Math.random()<.5?pick(un):pick(all)}
+// who walks in: unlocked regulars (fewer of them after a move), plus a few not-yet-regular guests who keep coming back
+function pickReg(){const busy=new Set(cust.filter(x=>!x.gone&&x.reg!=null).map(x=>x.reg));
+ const un=REG.filter(r=>regSt(r).u&&r.st<=S.shop&&!busy.has(r.id));
+ const pool=REG.filter(r=>(r.u==='v'||r.u==='c')&&r.st<=S.shop&&!regSt(r).u).sort((a,b)=>((b.st===S.shop)-(a.st===S.shop))||((regSt(b).v||0)-(regSt(a).v||0))||a.id-b.id).slice(0,3).filter(r=>!busy.has(r.id));
+ const w=[...un.map(r=>[r,r.st===S.shop?2:.8]),...pool.map(r=>[r,r.st===S.shop?2.5:1.5])];if(!w.length)return null;
+ let x=Math.random()*w.reduce((a,b)=>a+b[1],0);for(const [r,v] of w)if((x-=v)<=0)return r;return w[w.length-1][0]}
 function lockedReg(type){const l=REG.filter(r=>r.u===type&&r.st<=S.shop&&!regSt(r).u);return l.length?pick(l):null}
-function regArrive(c,r){c.reg=r.id;c.look=regLook(r);const st=regSt(r);
- if(!st.seen){st.seen=1;toast('👤',T('新面孔','New face'),T(`${r.n}（${r.zh}）第一次光臨。多來幾次，或會成為熟客。`,`${r.ne} (${r.en}) visits for the first time. Maybe they will become a regular.`),'')}
- else if(st.u)toast('⭐',T('熟客光臨','A regular is here'),T(`${r.n}（${r.zh}）來了，最愛「${favName(r)}」。`,`${r.ne} (${r.en}) is here. Favourite: ${favName(r)}.`),'')}
+// visits are counted quietly; no pop-up until the story
+function regArrive(c,r){c.reg=r.id;c.look=regLook(r);regSt(r).seen=1;S.regDay=(S.regDay||0)+1}
 function unlockReg(r,why,extra){const st=regSt(r);if(st.u)return;st.u=1;st.why=why;st.x=extra||'';st.seen=1;boost(5,5);
- celebrate(why==='c'?'💖':'👤',T('新熟客！','A new regular!'),T(`${r.n}（${r.zh}）成為了你的熟客！最愛：「${favName(r)}」。熟客身上會發光，光顧時付款更多。`,`${r.ne} (${r.en}) is now a regular! Favourite: ${favName(r)}. Regulars glow and pay more.`),[regWhy(r,st)])}
-function regWhy(r,st){return{v:T('經常光顧，你的貼心回應打動了對方','Visited often, and your kind reply won them over'),m:T('你接受了雜誌採訪，對方經常回來光顧','You accepted the magazine interview, so they keep coming back'),s:T(`你接受了包場，與${r.n}建立了交情`,`You accepted the buy-out and became friends with ${r.ne}`),c:T(`暗戀員工「${st.x}」，所以經常前來`,`Has a crush on your staff member ${st.x}, so keeps coming`)}[st.why||r.u]}
+ celebrate(why==='c'?'💖':'👤',T('新熟客！','A new regular!'),T(`${r.n}（${r.zh}）成為了你的熟客！熟客身上會發光，點餐多付 25%，亦會較常光顧。可到「熟客」頁查看資料卡。`,`${r.ne} (${r.en}) is now a regular! Regulars glow, pay 25% more and visit more often. See their profile card in "Guests".`),[regWhy(r,st)])}
+function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
+// profile card for an unlocked regular
+function regProfile(r){const st=regSt(r);
+ modal(`<div class="prof"><canvas class="icon" data-reg="${r.id}" width="96" height="96"></canvas><h2>${regName(r)}</h2>
+ <div class="ds"><b>${T('職業','Job')}</b>　${regJob(r)}</div><div class="ds"><b>${T('年齡','Age')}</b>　${regAge(r)}</div>
+ <div class="ds"><b>${T('夢想','Dream')}</b>　${regDream(r)}</div><div class="ds"><b>${T('成為熟客的原因','Why they are a regular')}</b>　${regReason(r,st)}</div>
+ <div class="ds"><b>${T('最愛','Favourite')}</b>　${favName(r)}</div></div>`,[{t:T('關閉','Close')}]);paintIcons()}
 function regPaid(c,amt){const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(c.star){toast('⭐',T('包場結帳','Buy-out bill'),T(`${r.n}結帳 ¥${fmt(amt)}，十分滿意！`,`${r.ne} paid ¥${fmt(amt)} and loved it!`),'');unlockReg(r,'s');return}
  if(st.u){if(c.dish.k===r.fav)floats.push({x:c.x+.2,y:c.y-.2,z:c.seat.z+16,txt:'♥',col:'#ffd65a',t:1.2});return}
- if(r.u==='v'&&st.v>=(st.next||needV(r))&&!storyOn)regStory(r);
- else if(r.u==='c'){const cand=S.staff.filter(s=>!s.owner);if(cand.length&&Math.random()<.4)unlockReg(r,'c',sName(pick(cand)))}}
+ if((r.u==='v'||r.u==='c')&&st.v>=(st.next||needV(r))&&!storyOn)regStory(r)}
 // a small story after a few visits: the kind answer turns the guest into a regular
 const STORIES=[
  ['{n}今天神情疲憊，說剛完成一整晚的工作。你會怎樣做？','{n} looks exhausted after working all night. What do you do?',[['送上一杯熱茶，請對方慢慢享用','Bring a hot tea and tell them to take their time'],['催促對方快點點餐','Hurry them to order'],['向對方推銷最貴的套餐','Push the most expensive set']]],
@@ -615,17 +635,19 @@ const STORIES=[
  ['{n}說最近當{j}的工作很忙，好久沒有好好吃一頓飯。你會怎樣做？','{n} says work as a {j} has been so busy they have not had a proper meal for ages. What do you do?',[['為對方配一份營養均衡的套餐','Put together a balanced set for them'],['只給對方最便宜的青瓜卷','Serve only the cheapest cucumber roll'],['說忙是對方自己的問題','Say being busy is their own problem']]],
 ];
 let storyOn=false;
-function regStory(r){const st=regSt(r);st.next=st.v+2+r.id%3;storyOn=true;const s=STORIES[(r.id+(st.tries||0)*5)%STORIES.length];st.tries=(st.tries||0)+1;
+function regStory(r){const st=regSt(r);st.next=st.v+5;storyOn=true;const s=STORIES[(r.id+(st.tries||0)*5)%STORIES.length];st.tries=(st.tries||0)+1;
+ if(r.u==='c'&&!st.x){const cand=S.staff.filter(s=>!s.owner);st.x=cand.length?sName(pick(cand)):T('主廚','the head chef')}
  const fill=x=>x.replace(/\{n\}/g,T(r.n,r.ne)).replace(/\{j\}/g,T(r.zh,r.en.toLowerCase())),opts=s[2].map((o,i)=>({o,ok:i===0})).sort(()=>Math.random()-.5);
- modal(`<div class="cele">${emo('👤')}</div><h2 style="text-align:center">${T(r.n+'的小故事','A moment with '+r.ne)}</h2><p class="ds" style="text-align:center">${regJob(r)}</p><p>${fill(T(s[0],s[1]))}</p>`,
-  opts.map(x=>({ghost:1,t:T(x.o[0],x.o[1]),fn:()=>{storyOn=false;if(x.ok)unlockReg(r,'v');else toast('👤',T('有點失望','A little disappointed'),T(`${r.n}似乎有點失望……`,`${r.ne} looks a little disappointed…`),'');save()}})))}
+ const why=regReason(r,{why:r.u==='c'?'c':'v',x:st.x});
+ modal(`<div class="cele">${emo(r.u==='c'?'💖':'👤')}</div><h2 style="text-align:center">${T(r.n+'的小故事','A moment with '+r.ne)}</h2><p class="ds" style="text-align:center">${regJob(r)}</p><p>${T(`${r.n}最近經常光顧，原來是因為${why}。`,`${r.ne} has been coming a lot lately. It turns out ${why}.`)}</p><p>${fill(T(s[0],s[1]))}</p>`,
+  opts.map(x=>({ghost:1,t:T(x.o[0],x.o[1]),fn:()=>{storyOn=false;if(x.ok)unlockReg(r,r.u==='c'?'c':'v',st.x);else toast('👤',T('有點失望','A little disappointed'),T(`${r.n}似乎有點失望……`,`${r.ne} looks a little disappointed…`),'');save()}})))}
 function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
  let h=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('成為熟客的方法各有不同：經常光顧、接受雜誌採訪、接受明星包場，或暗戀你的員工。','Guests become regulars in different ways: visiting often, an accepted magazine interview, a celebrity buy-out, or a crush on your staff.')}</div><div class="acts">${btn('codexX',T('排名及成就','Ranking and achievements'),null,'','ghost')}</div></div>`;
- const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('似乎對某位員工有好感……','Seems to like one of your staff…')};
+ const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('經常光顧，似乎對某位員工有好感……','Visits often; seems to like one of your staff…')};
  for(let s=0;s<5;s++){const L=REG.filter(r=>r.st===s);h+=`<h3>${NM(SHOP[s])}（${L.filter(r=>regSt(r).u).length}/${L.length}）</h3>`;
   if(S.shop<s){h+=`<div class="ds">${T(`店舖升級至「${SHOP[s].n}」後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear once your shop reaches "${SHOP[s].e}".`)}</div>`;continue}
   h+='<div class="codex">';for(const r of L){const st=regSt(r),k=st.u?'u':st.seen?'s':'l';
-   h+=`<div class="cx ${k}">${icon('reg',r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div><div class="ds">${st.u?T('最愛：','Loves: ')+favName(r):hint[r.u](r)}</div></div>`}
+   h+=`<div class="cx ${k}" ${st.u?`data-act="regP" data-k="${r.id}" role="button" tabindex="0"`:''}>${icon('reg',r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div><div class="ds">${st.u?T('點擊查看資料卡','Tap for profile'):hint[r.u](r)}</div></div>`}
   h+='</div>'}
  return h}
 // ---- choice events: the owner decides ----
@@ -692,7 +714,7 @@ function pay(c){
  const sat=clamp(50+score-expect()-Math.max(0,c.waitDone-10)*1.5-Math.min(20,(S.trash||[]).length*3),5,100);
  let amt=price(d,l)*(1+.1*(it.l-1))*(1+seatTip(it))*incMult()*(sat>=80?1.15:1)*(1+.05*((c.wl||1)-1));
  if(c.drink){const bt=bars.length?Math.max(...bars.map(a=>ab(a.s,'serve'))):0;amt+=c.drink.p*(1+bt/300)*incMult();bars.forEach(a=>grow(a.s,'serve',.06/bars.length))}
- if(c.reg!=null){const R=REG[c.reg];if(regSt(R).u)amt*=1.3;if(d.k===R.fav)amt*=1.25;if(c.star)amt+=Math.round((3000+S.shop*8000)*(.6+sat/100))}
+ if(c.reg!=null){const R=REG[c.reg];if(regSt(R).u)amt*=1.25;if(d.k===R.fav)amt*=1.25;if(c.star)amt+=Math.round((3000+S.shop*8000)*(.6+sat/100))}
  if(c.disc)amt*=c.disc;
  S.monthIng=(S.monthIng||0)+d.p*.25;S.monthServed=(S.monthServed||0)+1;
  S.dayRev=(S.dayRev||0)+amt;S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
@@ -721,7 +743,7 @@ function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;
  el.innerHTML=`<div class="ti">${emo(t.icon)}</div><div class="tb"><div class="tt">${deco(t.title)}</div><div class="tx">${deco(t.text)}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
  el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},4500)}
 function newDay(){
- S.day++;S.dayRev=0;
+ S.day++;S.dayRev=0;S.regDay=0;
  // news: random, but never more than 8 days without some coverage
  S.newsCd=(S.newsCd||0)+1;
  if(S.newsCd>=8||Math.random()<.1+(S.trend>40?.05:0)){newsEvent();S.newsCd=0}
@@ -782,7 +804,7 @@ function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
  S.trend=Math.max(0,(S.trend||0)-dt*.2);
  const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*(1+S.trend/80);
- regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if(Math.random()<.1)regPend=true}// each game hour: 10% chance a regular walks in
+ regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  if(S.buyout&&S.buyout.on){if(!S.buyout.done&&useSeats().some(s=>!occ[s.id])){S.buyout.done=1;spawn({star:S.buyout.reg})}}
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
  for(const c of cust){
@@ -1365,7 +1387,7 @@ function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;if(key&&ITEM[key]
 const icon=(t,k)=>`<canvas width="96" height="96" data-${t}="${k}"></canvas>`;
 function withOrigin(ox,oy,fn){const a=OX,b=OY;OX=ox;OY=oy;try{fn()}finally{OX=a;OY=b}}
 function paintIcons(){
- document.querySelectorAll('#pane canvas').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
+ document.querySelectorAll('#pane canvas,#mbox canvas').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
   if(c.dataset.dish){g.setTransform(2,0,0,2,0,0);sushi(g,24,26,DISH.find(d=>d.k===c.dataset.dish),1.3);return}
   if(c.dataset.floor){g.setTransform(1.3,0,0,1.3,0,0);withOrigin(37,20,()=>{for(let y=0;y<2;y++)for(let x=0;x<2;x++)floorTile(g,x-.5,y-.5,c.dataset.floor)});return}
   if(c.dataset.wall){g.setTransform(2,0,0,2*48/WALL,0,0);wallPaint(g,c.dataset.wall,48,0);return}
@@ -1540,6 +1562,7 @@ const onAct=e=>{
  if(a==='doorR'){rotateDoor();save()}
  if(a==='codex')codex=true;
  if(a==='codexX')codex=false;
+ if(a==='regP'){regProfile(REG[+k]);return}
  if(a==='shop')upgradeShop();
  if(a==='ext')extendShop();
  if(a==='place'){placing=k;sel=null;moving=null}
