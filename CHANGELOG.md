@@ -3,6 +3,7 @@
 最新版本在最上面。
 
 - **iPhone／手機玩**（俾朋友用呢條）：https://samwkl.github.io/Sushi-game/ ，用 Safari 打開，撳「分享」→「加入主畫面」
+- **測試模式**（有「測試」掣，存檔同正式版分開）：https://samwkl.github.io/Sushi-game/test-mode.html
 - **claude.ai 版本**（要登入 Claude，有雲端存檔）：https://claude.ai/artifact/AAM7fCHUuZh8kNsgLkajHT
 - **GitHub 倉庫**：https://github.com/samwkl/Sushi-game
 - **最新檔案**：`index.html`
