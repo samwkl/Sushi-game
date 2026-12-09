@@ -93,6 +93,13 @@
 - `flowNow()`：heat=30+0.7×trend；cap=min(100, 40+列×行×1.2)；need=max(2, ceil(座位/4))，have=廚師+侍應；pct=min(heat,cap)×(0.4+0.6×min(1,have/need))。生客率乘 pct/30。
 - `DMAX=20`，Lv10 價錢 ×2；DISH 基本價 40×1.25^i。
 - `pstool` = 座墊（1 座，z4），`stool` = 雙人座墊（2 座，z4），保留舊 key 方便舊存檔。
+### 1r. 人物對白、店名、分頁開放、員工潛能（v39）
+
+- `toast(icon,title,text,fx,who)`：第五個參數係講嘢嘅人（`SPK` 入面嘅 key，或者 `{n,l}`）；冇俾就用 icon 揀（`ICOSPK`）。`spkCv` 畫頭像，`celebrate` 同選擇事件都可以加人物。
+- 分頁：`S.tabs` 記住開咗邊啲；條件喺 `TABOK`，`checkTabs()` 喺 `render` 同 `newDay` 檢查，開新分頁時 `tabNews` 由人物通知。開分店會保留 `S.tabs`。
+- 店名 `S.sname`；未有店名時 `frame` 唔行時間，並彈 `renameShop(1)`。
+- 員工 `s.pt` = 每項能力潛能上限，`grow` 唔會超過；`migrate2()` 幫舊員工補上限（現有能力 +20 至 60）。培訓 `trainBox`／`doTrain`，休息用 `s.trd`（遊戲日數 `gDay()`）。
+- 招聘：報紙／網上 `mkPot(+10~50, 12% 寶石)`、獵頭 `+10~40, 10%`、星級 `+5~20`，星級 `s.el` 月薪 ×2.5。
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
