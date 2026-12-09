@@ -17,45 +17,64 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, playful, cozy shop sim
-   IDEA: an isometric dollhouse of a sushi-ya, cut open so you look in from the street, growing from a stall to an empire
-   PICTURE: the live restaurant canvas, zoomable: the game itself, large at the top
-   COLOUR and TYPE: indigo noren #1d3557, hinoki wood, salmon accent #ef6a4c; Noto Sans HK
-   LAYOUT: sign strip with stats, stage + ticker left, tabbed ledger right; stacks under 900px */
-:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120f);--panel:light-dark(#fffaf0,#211b15);--ink:light-dark(#2a1d14,#f3e7d3);--muted:light-dark(#7a6655,#b3a08a);--line:light-dark(#e6d6bb,#3a3027);--indigo:#1d3557;--salmon:#ef6a4c;--gold:#e9b44c;--ok:#3f8f4a}
+/* VOICE: warm, playful, cozy handheld shop sim
+   IDEA: the restaurant fills the whole screen like a pocket shop game; the ledger slides up from the bottom
+   PICTURE: the live restaurant canvas, full screen and zoomable
+   COLOUR and TYPE: indigo noren #1d3557, hinoki wood #f3e2c3, salmon accent #ef6a4c; Noto Sans HK
+   LAYOUT: status cards on top, map in the middle, ticker + Save / Menu bar at the bottom, menu as a bottom sheet */
+:root{color-scheme:light dark;--bg:light-dark(#f4ead8,#15120f);--panel:light-dark(#fffaf0,#211b15);--ink:light-dark(#2a1d14,#f3e7d3);--muted:light-dark(#7a6655,#b3a08a);--line:light-dark(#e6d6bb,#3a3027);--indigo:#1d3557;--salmon:#ef6a4c;--gold:#e9b44c;--ok:#3f8f4a;--wood:#f6e7c8;--ink2:#2a1d14;--bot:110px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans HK","Microsoft JhengHei","PingFang HK",sans-serif;overflow-x:clip}
-button{font:inherit;cursor:pointer}
-.sign{background:var(--indigo);color:#fff;padding:14px max(4vw,14px) 10px;position:relative}
-.sign::after{content:"";position:absolute;left:0;right:0;bottom:-12px;height:12px;background:repeating-linear-gradient(90deg,var(--indigo) 0 calc(20% - 4px),transparent calc(20% - 4px) 20%)}
-.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-h1{margin:0;font-size:32px;line-height:1.05;font-weight:900;letter-spacing:.04em}
-h1 small{font-size:14px;font-weight:500;opacity:.75;margin-left:8px;letter-spacing:0}
-.stats{display:flex;flex-wrap:wrap;gap:8px;flex:1}
-.chip{background:rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;font-weight:700;white-space:nowrap;font-size:15px}
-.chip b{color:#ffd59a}.chip.neg b{color:#ff8f80}
-.speed{display:flex;gap:4px}
-.speed button{min-height:40px;min-width:44px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:700}
-.speed button.on{background:var(--salmon)}
-.wrap{max-width:1240px;margin:28px auto 40px;padding:0 max(4vw,14px);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
-.stage{background:radial-gradient(ellipse at 50% 60%,#4b6a4a,#1e2b1c);border-radius:16px;padding:10px;box-shadow:0 10px 30px rgba(40,20,0,.25);position:relative}
-#cv{display:block;width:100%;aspect-ratio:656/440;touch-action:none;cursor:grab;border-radius:10px}
+html,body{margin:0;height:100%;background:#1e2b1c}
+body{position:fixed;inset:0;overflow:hidden;color:var(--ink);font:15px/1.5 "Noto Sans HK","Microsoft JhengHei","PingFang HK",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#app{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#4b6a4a,#1e2b1c)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #cv.drag{cursor:grabbing}#cv.pix{image-rendering:pixelated}
-.zoom{position:absolute;top:18px;right:18px;display:flex;gap:6px}
-.zoom button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:rgba(20,25,20,.7);color:#fff;font-weight:900;font-size:18px;padding:0 10px}
-.zoom button:focus-visible{outline:3px solid var(--gold)}
-.savest{position:absolute;top:58px;left:18px;background:rgba(20,25,20,.6);color:#e8f0e0;padding:4px 10px;border-radius:10px;font-size:13px;pointer-events:none}
-.shopname{position:absolute;top:18px;left:18px;background:rgba(20,25,20,.7);color:#ffd59a;font-weight:900;padding:8px 12px;border-radius:12px;font-size:14px}
-.ev{color:#ffd59a;font-weight:700;font-size:14px;padding:8px 4px 0;min-height:30px}
-#log{list-style:none;margin:6px 4px 2px;padding:0;color:#e9f0dc;font-size:14px}
-#log li{padding:2px 0;border-top:1px dashed rgba(255,255,255,.15)}
-#log li:first-child{color:#fff;font-weight:700}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:8px;background:light-dark(#f0e2c8,#2a221a)}
-.tabs button{flex:1 1 auto;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-weight:700;padding:0 10px}
-.tabs button.on{background:var(--indigo);color:#fff}
-#pane{padding:12px 14px 16px;max-height:680px;overflow-y:auto}
+/* top: two status cards */
+.hud{position:absolute;top:0;left:0;right:0;max-width:760px;margin:auto;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;pointer-events:none}
+.hcard{background:var(--wood);color:var(--ink2);border:2px solid #fffaf0;border-radius:12px;overflow:hidden;box-shadow:0 2px 0 #b98f55,0 6px 14px rgba(0,0,0,.28)}
+.hdate{background:var(--indigo);color:#fff;font-weight:900;font-size:14px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow{display:flex;align-items:baseline;gap:6px;padding:3px 10px 0;font-size:13px;white-space:nowrap}
+.hshop{font-weight:900;color:var(--indigo);overflow:hidden;text-overflow:ellipsis}
+.fame{margin-left:auto;font-weight:700}
+.daybar{height:6px;margin:3px 10px 7px;border-radius:3px;background:#dcc59c;overflow:hidden}
+.daybar i{display:block;height:100%;width:0;background:var(--salmon)}
+.hmoney{font-weight:900;font-size:21px;line-height:1.25;text-align:right;padding:4px 10px 0;white-space:nowrap}
+.hmoney.neg{color:#c0392b}
+.hsmall{display:flex;justify-content:flex-end;gap:10px;padding:2px 10px 7px;font-size:13px;font-weight:700;white-space:nowrap}
+/* tools under the cards */
+.tools{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 86px);max-width:760px;margin:auto;padding:0 calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);display:flex;justify-content:space-between;align-items:flex-start;gap:6px;pointer-events:none}
+.lt{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.grp{display:flex;gap:4px;pointer-events:auto}
+.ib{min-width:40px;min-height:40px;border:0;border-radius:10px;background:rgba(20,25,20,.72);color:#fff;font-weight:900;font-size:14px;padding:0 8px}
+.ib.on{background:var(--salmon)}
+.ib:focus-visible,.big:focus-visible,.x:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.savest{background:rgba(20,25,20,.6);color:#e8f0e0;padding:2px 9px;border-radius:9px;font-size:12px;white-space:nowrap}
+/* bottom: ticker + Save / Menu */
+.bottom{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;padding:0 calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);pointer-events:none}
+.ticker{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--ink2);border-radius:12px 12px 0 0;padding:6px 12px;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
+.ticker .ev{color:var(--salmon);font-weight:900;white-space:nowrap}.ticker .ev:empty{display:none}
+.ticker .msg{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.today{white-space:nowrap;color:var(--indigo);font-weight:900}
+.bar{pointer-events:auto;display:flex;gap:3px;padding:6px;border-radius:0 0 14px 14px;background:repeating-linear-gradient(90deg,var(--indigo) 0 calc(25% - 3px),#16294a calc(25% - 3px) 25%);box-shadow:0 6px 14px rgba(0,0,0,.3)}
+.bar button{flex:1 1 0;min-height:50px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:15px;padding:0 2px;white-space:nowrap}
+.bar button.on{background:var(--salmon)}
+.bar button:active{transform:translateY(1px)}
+.bar button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+/* a floating card while placing, moving or editing furniture */
+.placebar{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 8px);max-width:560px;margin:auto;padding:0 10px;display:none;z-index:4}
+.placebar.on{display:block}
+.placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
+/* menu sheet */
+.sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 4px);max-width:748px;margin:auto;height:min(58%,560px);display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
+.sheet.on{transform:none;visibility:visible}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.shead{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px;background:light-dark(#f0e2c8,#2a221a);border-radius:18px 18px 0 0}
+.stitle{flex:1;font-weight:900;font-size:17px}
+.x{min-width:44px;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:20px;font-weight:900}
+#pane{flex:1;overflow-y:auto;padding:10px 14px 16px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* ledger contents */
 .row{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border-bottom:0}
 .row canvas{width:48px;height:48px;border-radius:10px;background:light-dark(#f3e4c9,#30271e)}
@@ -63,8 +82,8 @@ h1 small{font-size:14px;font-weight:500;opacity:.75;margin-left:8px;letter-spaci
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--salmon);color:#fff;font-weight:700;white-space:nowrap}
 .btn.alt{background:var(--indigo)}.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
-.btn:focus-visible,.tabs button:focus-visible,.speed button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.card{background:light-dark(#fff3dc,#2c241b);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:light-dark(#fff3dc,#2c241b);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
 .card.shop{border-left:6px solid var(--gold)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 h3{margin:16px 0 4px;font-size:17px}
@@ -74,71 +93,38 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;bord
 tr.me td{font-weight:900;color:var(--salmon)}
 .modal{position:fixed;inset:0;background:rgba(10,8,5,.55);display:none;place-items:center;padding:16px;z-index:9}
 .modal.on{display:grid}
-.mbox{background:var(--panel);color:var(--ink);max-width:460px;width:100%;border-radius:16px;padding:20px;border-top:8px solid var(--indigo)}
+.mbox{background:var(--panel);color:var(--ink);max-width:460px;width:100%;max-height:85dvh;overflow-y:auto;border-radius:16px;padding:20px;border-top:8px solid var(--indigo)}
 .mbox h2{margin:0 0 8px;font-size:24px;line-height:1.1}
-.foot{max-width:1240px;margin:0 auto 30px;padding:0 max(4vw,14px);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}#pane{max-height:none}}
-@media(max-width:600px){h1{font-size:26px}.chip{font-size:14px;padding:5px 10px}.shopname{display:none}.savest{top:12px;left:12px}}
-/* phone app layout: stats strip on top, restaurant in the middle, ledger scrolls, tabs pinned at the bottom */
-.zset{display:none}
-@media(max-width:600px){
- html{height:100%;background:var(--indigo)}
- body{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;font-size:15px}
- .sign{background:var(--indigo);padding:calc(env(safe-area-inset-top) + 4px) calc(env(safe-area-inset-right) + 8px) 6px calc(env(safe-area-inset-left) + 8px);flex:none}
- .sign::after{display:none}
- h1{display:none}
- .top{flex-wrap:nowrap;gap:6px}
- .stats{flex-wrap:nowrap;overflow-x:auto;gap:4px;scrollbar-width:none}.stats::-webkit-scrollbar{display:none}
- .chip{font-size:13px;padding:4px 8px;flex:none}
- .speed{flex:none;gap:3px}.speed button{min-height:36px;min-width:36px;font-size:13px;padding:0 4px}
- .wrap{flex:1;display:flex;flex-direction:column;margin:0;padding:0;gap:0;min-height:0;max-width:none}
- .stage{flex:none;border-radius:0;padding:0;box-shadow:none}
- #cv{border-radius:0}
- .zoom{top:8px;right:8px;gap:4px}.zoom button{min-width:40px;min-height:40px;font-size:16px;padding:0 8px}
- .zset{display:block}
- .ev{padding:2px 10px 0;min-height:0;font-size:13px}.ev:empty{display:none}
- #log{margin:2px 10px 4px;font-size:12px}#log li:nth-child(n+3){display:none}
- .panel{flex:1;display:flex;flex-direction:column;border-radius:0;border:0;min-height:0}
- .tabs{order:2;flex:none;flex-wrap:nowrap;gap:2px;padding:4px calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 4px) calc(env(safe-area-inset-left) + 4px);border-top:1px solid var(--line)}
- .tabs button{flex:1 1 0;padding:0 1px;font-size:14px;min-height:48px;border-radius:8px}
- #pane{flex:1;overflow-y:auto;max-height:none;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:10px 12px 14px}
- .foot{display:none}
- .mbox{max-height:85dvh;overflow-y:auto}
-}
+@media(max-width:380px){.ib{min-width:36px;padding:0 6px;font-size:13px}.hmoney{font-size:18px}.bar button{font-size:13px}}
 </style>
 </head>
 <body>
-<header class="sign"><div class="top">
-  <h1>鮨屋人生<small>壽司店經營</small></h1>
-  <div class="stats">
-    <span class="chip" id="hMoney">錢 <b>¥0</b></span>
-    <span class="chip" id="hFame">人氣 <b>0</b></span>
-    <span class="chip" id="hRp">研究點 <b>0</b></span>
-    <span class="chip" id="hDate">第1年 1月 1日</span>
+<div id="app">
+  <canvas id="cv"></canvas>
+  <header class="hud">
+    <div class="hcard"><div class="hdate" id="hDate">第1年 1月 1日</div><div class="hrow"><span class="hshop" id="shopname"></span><span class="fame" id="hFame">人氣 0</span></div><div class="daybar"><i id="dayBar"></i></div></div>
+    <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
+  </header>
+  <div class="tools" id="tools">
+    <div class="lt"><div class="grp" id="speed"><button class="ib" data-s="0">暫停</button><button class="ib" data-s="1">1x</button><button class="ib" data-s="2">2x</button><button class="ib" data-s="4">4x</button></div><div class="savest" id="saveSt"></div></div>
+    <div class="grp"><button class="ib" id="zin" aria-label="放大">＋</button><button class="ib" id="zout" aria-label="縮細">－</button><button class="ib" id="zfit">全景</button><button class="ib" id="zset" aria-label="設定">⚙</button></div>
   </div>
-  <div class="speed" id="speed"><button data-s="0">暫停</button><button data-s="1">1x</button><button data-s="2">2x</button><button data-s="4">4x</button></div>
-</div></header>
-<main class="wrap">
-  <section class="stage">
-    <canvas id="cv"></canvas>
-    <div class="shopname" id="shopname"></div><div class="savest" id="saveSt"></div>
-    <div class="zoom"><button id="zin" aria-label="放大">＋</button><button id="zout" aria-label="縮細">－</button><button id="zfit">全景</button><button id="zset" class="zset" aria-label="設定">⚙</button></div>
-    <div class="ev" id="ev"></div>
-    <ul id="log"></ul>
-  </section>
-  <section class="panel">
-    <nav class="tabs" id="tabs">
-      <button data-t="build">起舖</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">目標</button><button data-t="fr">連鎖</button>
-    </nav>
+  <div class="placebar" id="placeBar"></div>
+  <footer class="bottom" id="bottom">
+    <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
+    <nav class="bar tabs" id="tabs"><button data-t="build">起舖</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">目標</button><button data-t="fr">連鎖</button></nav>
+  </footer>
+  <section class="sheet" id="sheet" aria-label="選單">
+    <div class="shead"><span class="stitle" id="sheetTitle"></span><button class="x" id="sheetX" aria-label="關閉">✕</button></div>
     <div id="pane"></div>
   </section>
-</main>
-<div class="foot"><span>滑鼠轆／雙指放大縮細，拖動畫面睇唔同位置。擺傢俬時撳 R 轉方向。</span><button class="btn ghost" id="pixBtn">像素風：關</button><button class="btn ghost" id="reset">重新開始</button></div>
+</div>
+<div hidden><button id="pixBtn"></button><button id="reset"></button></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <script>
 {
 const HW=32,HH=16,WALL=96,DAY=15,MDAYS=10,KEY='sushi-ya-v2';
-const W=656,H=440;let OX=0,OY=0;
+let W=656,H=440;let OX=0,OY=0;
 const $=s=>document.querySelector(s);
 const cv=$('#cv'),ctx=cv.getContext('2d');let DPR=2;
 const fmt=n=>{n=Math.floor(n);const a=Math.abs(n);if(a>=1e8)return parseFloat((n/1e8).toFixed(2))+'億';if(a>=1e4)return parseFloat((n/1e4).toFixed(a>=1e6?0:1))+'萬';return n.toLocaleString('en')};
@@ -280,7 +266,7 @@ const seats=()=>S.items.filter(i=>ITEM[i.k].seats).flatMap(i=>seatDefs(i).map((d
 const busy=it=>!!ITEM[it.k].seats&&Object.keys(occ).some(id=>id.split(':')[0]==it.id);
 const expect=()=>35+Math.sqrt(S.fame)*1.6;
 
-function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=logs.map(l=>'<li>'+l+'</li>').join('')}
+function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').textContent=m}
 function modal(html,btns=[{t:'好'}]){
  $('#mbox').innerHTML=html+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>`<button class="btn ${i?'ghost':''}" data-m="${i}">${b.t}</button>`).join('')+'</div>';
  $('#modal').classList.add('on');
@@ -325,14 +311,14 @@ function pay(c){
  const score=40+l*3+(c.cl||1)*2+(it.l-1)*3+(ITEM[it.k].cm||0)+seatAp(it)*2+qBonus();
  const sat=clamp(50+score-expect()-Math.max(0,c.waitDone-10)*1.5,5,100);
  const amt=price(d,l)*(1+.1*(it.l-1))*(1+seatTip(it))*incMult()*(sat>=80?1.15:1)*(1+.05*((c.wl||1)-1));
- S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
+ S.dayRev=(S.dayRev||0)+amt;S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
  S.fame=Math.max(0,S.fame+(sat-45)/18);S.rp+=1+(sat>=90?1:0);
  if(c.critic){if(sat>=70){S.fame+=60;log('食評家大讚！人氣 +60')}else{S.fame=Math.max(0,S.fame-25);log('食評家唔太滿意……人氣 -25')}}
  floats.push({x:c.x,y:c.y,z:c.seat.z,txt:'+¥'+fmt(amt),col:'#ffe08a',t:1.3});
  if(sat>=80)floats.push({x:c.x+.25,y:c.y-.25,z:c.seat.z+14,txt:'♥',col:'#ff7a8a',t:1});
 }
 function newDay(){
- S.day++;
+ S.day++;S.dayRev=0;
  if(S.ev&&--S.ev.days<=0)S.ev=null;
  if(S.day>MDAYS){S.day=1;endMonth();S.month++;if(S.month>12){S.month=1;endYear();S.year++}}
  if(!S.ev&&Math.random()<.12){const e=pick(['festival','rain','tv','critic','market']);
@@ -390,8 +376,10 @@ function step(dt){
 // ================= camera =================
 const cam={x:0,y:0,z:1};
 function roomBox(){const c=COLS(),r=ROWS();return{x0:P(0,r+1).x-16,x1:P(c,0).x+16,y0:P(0,0).y-WALL-34,y1:P(c,r+1).y+12}}
-const fitZ=()=>{const b=roomBox();return Math.min(W/(b.x1-b.x0),H/(b.y1-b.y0))};
-function fitCam(){const b=roomBox();cam.z=fitZ();cam.x=(b.x0+b.x1)/2;cam.y=(b.y0+b.y1)/2}
+// free area of the screen between the top tools and the bottom bar
+const insets=()=>{const c=cv.getBoundingClientRect(),t=$('#tools').getBoundingClientRect(),b=$('#bottom').getBoundingClientRect();return{t:Math.max(0,t.bottom-c.top+6),b:Math.max(0,c.bottom-b.top+6)}};
+const fitZ=()=>{const b=roomBox(),v=insets();return Math.min(3,(W-12)/(b.x1-b.x0),Math.max(60,H-v.t-v.b)/(b.y1-b.y0))};
+function fitCam(){const b=roomBox(),v=insets();cam.z=fitZ();cam.x=(b.x0+b.x1)/2;cam.y=(b.y0+b.y1)/2-(v.t-v.b)/2/cam.z}
 function clampCam(){const b=roomBox();cam.z=clamp(cam.z,fitZ()*.8,4);cam.x=clamp(cam.x,b.x0,b.x1);cam.y=clamp(cam.y,b.y0,b.y1)}
 function zoomAt(mx,my,f){const wx=(mx-W/2)/cam.z+cam.x,wy=(my-H/2)/cam.z+cam.y;cam.z*=f;clampCam();cam.x=wx-(mx-W/2)/cam.z;cam.y=wy-(my-H/2)/cam.z;clampCam()}
 const toWorld=(mx,my)=>({x:(mx-W/2)/cam.z+cam.x,y:(my-H/2)/cam.z+cam.y});
@@ -730,17 +718,20 @@ function paintIcons(){
 const btn=(act,label,cost,extra='',cls='')=>`<button class="btn ${cls}" data-act="${act}" ${extra} ${cost!=null?`data-cost="${cost}"`:''}>${label}</button>`;
 function render(){
  dirty=0;let h='';
- document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ const open=$('#sheet').classList.contains('on');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',open&&b.dataset.t===tab));
+ $('#sheetTitle').textContent=(document.querySelector('#tabs [data-t="'+tab+'"]')||{}).textContent||'';
  $('#shopname').textContent=SH().n;
+ let card='';
+
+  if(moving)card+=`<div class="card"><div class="nm">搬緊：${ITEM[moving.k].n}</div><div class="ds">撳地板揀新位置。</div><div class="acts">${btn('rotM','轉方向')}${btn('cancel','取消',null,'','ghost')}</div></div>`;
+  else if(sel){const d=ITEM[sel.k],b=busy(sel);
+   card+=`<div class="card"><div class="nm">${d.n} Lv${sel.l}</div><div class="ds">${d.seats?`座位 ${d.seats}｜客人多俾 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`:`氣氛 +${decorAp(sel).toFixed(1)}`+(d.tip?`｜貼士 +${Math.round(d.tip*(1+.2*(sel.l-1))*100)}%`:'')}</div>
+   <div class="acts">${btn('up','升級 ¥'+fmt(itemCost(sel)),itemCost(sel))}${btn('rot',b?'有客坐緊':'轉方向',null,b?'disabled':'','alt')}${btn('mv',b?'有客坐緊':'搬位',null,b?'disabled':'','alt')}${btn('sell',b?'有客坐緊':'賣出 +¥'+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel','完成',null,'','ghost')}</div></div>`}
+  if(placing)card+=`<div class="card"><div class="nm">放置緊：${ITEM[placing].n}</div><div class="ds">撳地板放置，可以連續擺。</div><div class="acts">${btn('rotP','轉方向')}${btn('cancel','取消',null,'','ghost')}</div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1];
   h+=`<div class="card shop"><div class="nm">店舖：${SH().n}（${COLS()}×${SH().depth}）</div><div class="ds">${SH().d}</div>`+
    (nx?`<div class="ds" style="margin-top:6px">下一級「${nx.n}」：店面 ${nx.cols}×${nx.depth}，廚師 ${nx.ch}、侍應 ${nx.wt} 個位。要人氣 ${nx.fame}${S.fame<nx.fame?`（而家 ${Math.floor(S.fame)}）`:''}</div><div class="acts">${S.fame>=nx.fame?btn('shop','擴建 ¥'+fmt(nx.cost),nx.cost):`<button class="btn" disabled>人氣未夠</button>`}</div>`:'<div class="ds" style="margin-top:6px">已經係最高級！去「連鎖」開分店建立帝國。</div>')+`</div>`;
-  if(moving)h+=`<div class="card"><div class="nm">搬緊：${ITEM[moving.k].n}</div><div class="ds">撳地板揀新位置，R 鍵轉方向。</div><div class="acts">${btn('rotM','轉方向')}${btn('cancel','取消',null,'','ghost')}</div></div>`;
-  else if(sel){const d=ITEM[sel.k],b=busy(sel);
-   h+=`<div class="card"><div class="nm">${d.n} Lv${sel.l}</div><div class="ds">${d.seats?`座位 ${d.seats}｜客人多俾 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`:`氣氛 +${decorAp(sel).toFixed(1)}`+(d.tip?`｜貼士 +${Math.round(d.tip*(1+.2*(sel.l-1))*100)}%`:'')}</div>
-   <div class="acts">${btn('up','升級 ¥'+fmt(itemCost(sel)),itemCost(sel))}${btn('rot',b?'有客坐緊':'轉方向',null,b?'disabled':'','alt')}${btn('mv',b?'有客坐緊':'搬位',null,b?'disabled':'','alt')}${btn('sell',b?'有客坐緊':'賣出 +¥'+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel','完成',null,'','ghost')}</div></div>`}
-  if(placing)h+=`<div class="card"><div class="nm">放置緊：${ITEM[placing].n}</div><div class="ds">撳地板放置，可以連續擺。R 鍵轉方向，右鍵或者 Esc 取消。</div><div class="acts">${btn('rotP','轉方向')}${btn('cancel','取消',null,'','ghost')}</div></div>`;
   h+=`<div class="ds">座位 ${seats().length}｜總氣氛 ${totalAp().toFixed(0)}｜撳店入面嘅傢俬可以升級、轉向、搬位</div>`;
   for(const k in ITEM){const d=ITEM[k],ok=itemOk(k),why=S.shop<d.ms?`要升級到「${SHOP[d.ms].n}」`:'研究解鎖';
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${d.n}</div><div class="ds">${ok?d.d+(d.ap?`｜氣氛 +${d.ap}`:''):why}</div></div>${ok?btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`):''}</div>`}
@@ -783,17 +774,18 @@ function render(){
   <p>今次經營累積收入 ¥${fmt(S.runEarned)}，開分店可以得到 <b>${gain}</b> 隻金盤。${can?'':'（要累積收入 ¥30萬 先可以開）'}</p>
   <button class="btn" data-act="fr" ${can?'':'disabled'}>開連鎖分店（+${gain} 金盤）</button>`;
  }
- $('#pane').innerHTML=h;paintIcons();refresh();
+ $('#pane').innerHTML=h;$('#placeBar').innerHTML=card;$('#placeBar').classList.toggle('on',!!card);paintIcons();refresh();
 }
 function refresh(){
- document.querySelectorAll('#pane [data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
+ document.querySelectorAll('#pane [data-cost],#placeBar [data-cost]').forEach(b=>b.disabled=S.money<+b.dataset.cost);
  document.querySelectorAll('#pane [data-rp]').forEach(b=>b.disabled=S.rp<+b.dataset.rp);
 }
 function hud(){
- $('#hMoney').innerHTML=`錢 <b>¥${fmt(S.money)}</b>`;$('#hMoney').classList.toggle('neg',S.money<0);
- $('#hFame').innerHTML=`人氣 <b>${fmt(S.fame)}</b>`;$('#hRp').innerHTML=`研究點 <b>${fmt(S.rp)}</b>`;
+ $('#hMoney').textContent='¥'+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
+ $('#hFame').textContent='人氣 '+fmt(S.fame);$('#hRp').textContent='研究點 '+fmt(S.rp);$('#hPlates').textContent='金盤 '+S.plates;
+ $('#dayBar').style.width=(S.t/DAY*100).toFixed(1)+'%';$('#today').textContent='今日 ¥'+fmt(S.dayRev||0);
  $('#hDate').textContent=`第${S.year}年 ${S.month}月 ${S.day}日`;
- $('#ev').textContent=S.ev?'今日：'+S.ev.t:(S.speed?'':'暫停中');
+ $('#ev').textContent=S.ev?S.ev.t:(S.speed?'':'暫停中');
  document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
 }
 function rotateSel(it){if(busy(it))return;it.r=(rot(it)+1)%4;save();render()}
@@ -804,8 +796,10 @@ function upgradeShop(){
  syncStaff();bgC=null;fitCam();log(`店舖升級做「${nx.n}」！`);
  modal(`<h2>升級做「${nx.n}」！</h2><p>${nx.d}</p><p>店面變成 ${nx.cols}×${nx.depth}，廚師上限 ${chefCap()}、侍應上限 ${waitCap()}。</p>`);
 }
-$('#pane').addEventListener('click',e=>{
+const sheet=on=>{$('#sheet').classList.toggle('on',on);render()};
+const onAct=e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k;
+ if(a==='place'||a==='mv')$('#sheet').classList.remove('on');
  if(a==='shop')upgradeShop();
  if(a==='place'){placing=k;sel=null;moving=null}
  if(a==='cancel'){placing=null;moving=null}
@@ -827,8 +821,10 @@ $('#pane').addEventListener('click',e=>{
  if(a==='res'){const r=RES.find(r=>r.k===k);if(S.rp>=r.c&&!has(k)){S.rp-=r.c;S.res[k]=1;if(k.startsWith('d_'))S.dl[k.slice(2)]=1;log(`研究完成：${r.n}`);if(k.startsWith('kit'))syncStaff()}}
  if(a==='fr'){const gain=Math.floor(Math.sqrt(S.runEarned/30000));modal(`<h2>開連鎖分店？</h2><p>你會得到 ${gain} 隻金盤，然後喺新地方由路邊小檔重新開始。</p>`,[{t:'開分店',fn:()=>{S=fresh({plates:S.plates+gain,fr:S.fr+1,ach:S.ach,life:S.life,seen:1,pix:S.pix});resetRuntime();log(`新分店開張！金盤共 ${S.plates} 隻`);save();render()}},{t:'等陣先'}]);return}
  save();render();
-});
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+};
+$('#pane').addEventListener('click',onAct);$('#placeBar').addEventListener('click',onAct);
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const open=$('#sheet').classList.contains('on');if(open&&tab===b.dataset.t){sheet(false);return}tab=b.dataset.t;sheet(true);$('#pane').scrollTop=0});
+$('#sheetX').onclick=()=>sheet(false);
 document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.s;hud()});
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
@@ -852,22 +848,24 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal('<h2>設定</h2><p class="ds">雙指放大縮細，拖動畫面睇唔同位置。</p>',[{t:'像素風：'+(S.pix?'關':'開'),fn:()=>$('#pixBtn').click()},{t:'重新開始',fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:'關閉'}]);
+$('#zset').onclick=()=>modal('<h2>設定</h2><p class="ds">雙指放大縮細，拖動畫面睇唔同位置。</p>',[{t:'立即儲存',fn:()=>{save();log('已儲存進度')}},{t:'像素風：'+(S.pix?'關':'開'),fn:()=>$('#pixBtn').click()},{t:'重新開始',fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:'關閉'}]);
 function clickAt(p){
  hover=p;
  if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;save();render()}return}
  if(placing){const d=ITEM[placing];if(canPlace(p.x,p.y)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});if(S.money<d.cost)placing=null;save();render()}return}
- sel=itemAt(p.x,p.y)||null;tab='build';render();
+ sel=itemAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
 }
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(placing||moving){placing=null;moving=null;render()}});
 addEventListener('keydown',e=>{
  if(e.target.closest&&e.target.closest('input,textarea'))return;
- if(e.key==='Escape'&&(placing||sel||moving)){placing=null;sel=null;moving=null;render()}
+ if(e.key==='Escape'){if(placing||sel||moving){placing=null;sel=null;moving=null;render()}else if($('#sheet').classList.contains('on'))sheet(false)}
  if(e.key==='r'||e.key==='R'){if(placing)placeRot=(placeRot+1)%4;else if(moving)moving.r=(rot(moving)+1)%4;else if(sel)rotateSel(sel)}
  if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,1.25);if(e.key==='-')zoomAt(W/2,H/2,.8);
 });
 $('#reset').onclick=()=>modal('<h2>重新開始？</h2><p>所有進度（包括金盤同成就）會刪除，冇得返轉頭。</p>',[{t:'刪除並重新開始',fn:()=>{S=fresh();resetRuntime();save();render()}},{t:'取消'}]);
-function setPix(){DPR=S.pix?1:2;cv.width=W*DPR;cv.height=H*DPR;cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;$('#pixBtn').textContent='像素風：'+(S.pix?'開':'關')}
+function fitView(){const r=cv.getBoundingClientRect();W=Math.max(300,r.width);H=Math.max(300,r.height);document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px');setPix()}
+addEventListener('resize',()=>{fitView();fitCam()});
+function setPix(){DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;$('#pixBtn').textContent='像素風：'+(S.pix?'開':'關')}
 $('#pixBtn').onclick=()=>{S.pix=S.pix?0:1;setPix();save()};
 
 function offline(){
@@ -879,10 +877,10 @@ function offline(){
 let last=performance.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();last=performance.now()}});
 
-const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.top===window.self?'<p class="ds">💡 喺 Safari 撳「分享」→「加入主畫面」，就可以好似 App 咁玩，存檔亦更穩陣。</p>':'';
+const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.top===window.self?'<p class="ds">💡 撳瀏覽器嘅「分享」→「加入主畫面」，就可以好似 App 咁全螢幕玩，存檔亦更穩陣。</p>':'';
 if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-setPix();resetRuntime();
-if(!S.seen){S.seen=1;modal(`<h2>歡迎嚟到鮨屋人生！</h2><p>你只有 ¥800 同一間殘舊嘅路邊小檔，要自己整壽司、自己送俾客人。</p><p>1. 賺錢擺多啲座位，儲人氣同錢升級店舖。<br>2. 升到「街坊小店」就可以請侍應。<br>3. 一路升到「高級料亭」，再開連鎖分店建立壽司帝國！</p><p class="ds">用滑鼠轆或者雙指放大，可以睇到廚師切魚、客人食壽司。</p>${iosTip()}`,[{t:'開檔！'}])}else offline();
+fitView();resetRuntime();
+if(!S.seen){S.seen=1;modal(`<h2>歡迎嚟到鮨屋人生！</h2><p>你只有 ¥800 同一間殘舊嘅路邊小檔，要自己整壽司、自己送俾客人。</p><p>1. 賺錢擺多啲座位，儲人氣同錢升級店舖。<br>2. 升到「街坊小店」就可以請侍應。<br>3. 一路升到「高級料亭」，再開連鎖分店建立壽司帝國！</p><p class="ds">撳底部嘅「起舖」「裝修」「餐牌」等分頁開清單。用滑鼠轆或者雙指放大，可以睇到廚師切魚、客人食壽司。</p>${iosTip()}`,[{t:'開檔！'}])}else offline();
 log('今日開檔，加油！');
 function frame(now){
  const dt=Math.min(.1,(now-last)/1000);last=now;clock+=dt;S.saved=Date.now();
