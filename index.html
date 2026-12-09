@@ -143,7 +143,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
   <div class="toast" id="toast" role="status"></div>
   <footer class="bottom" id="bottom">
     <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
-    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">目標</button><button data-t="fr">連鎖</button></nav>
+    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">熟客</button><button data-t="fr">連鎖</button></nav>
   </footer>
   <section class="sheet" id="sheet" aria-label="選單">
     <div class="shead"><span class="stitle" id="sheetTitle"></span><button class="x" id="sheetX" aria-label="關閉"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
@@ -275,7 +275,7 @@ const EN_TXT={
  names:['Ming','Mei','Keung','Kayan','Chiwai','Wingsze','Kaho','Hiulam','Chunkit','Meiling','Tszhin','Waiman','Waiyip','Hoikei','Kwokwah','Ngating','Houyin','Chingyi'],
  ev:{festival:['夏日祭典！客人 x2（2 日）','Summer festival! Guests x2 (2 days)'],rain:['大雨，客人減少（1 日）','Heavy rain, fewer guests (1 day)'],tv:['電視台前來採訪！人氣 +30，客人增加（2 日）','A TV crew visits! Fame +30, more guests (2 days)'],critic:['聽說今天會有食評家光臨……','Word is a food critic is coming today…'],market:['魚市場特價！壽司升級 7 折（1 日）','Fish market sale! Sushi upgrades 30% off (1 day)']},
  mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
- tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['目標','Goals'],fr:['連鎖','Chain']}
+ tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['熟客','Guests'],fr:['連鎖','Chain']}
 };
 SHOP.forEach((s,i)=>{s.e=EN_TXT.shop[i][0];s.de=EN_TXT.shop[i][1]});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
@@ -338,7 +338,7 @@ const localTs=S&&S.v===2?S.saved||0:0;
 S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();
 
 let cleaners=[],bars=[],cust=[],chefs=[],waiters=[],orders=[],ready=[],floats=[],occ={},logs=[];
-let regPend=false,regT=0,codex=false,doorMove=false,doorSel=false,placing=null,placeRot=1,moving=null,sel=null,hover=null,tab='build',spawnAcc=0,secAcc=0,incSec=0,critic=false,clock=0,dirty=1;
+let regPend=false,regT=0,codex=true,doorMove=false,doorSel=false,placing=null,placeRot=1,moving=null,sel=null,hover=null,tab='build',spawnAcc=0,secAcc=0,incSec=0,critic=false,clock=0,dirty=1;
 
 const SH=()=>SHOP[S.shop];
 // each shop can be extended 4 times (row, column, row, column) before moving to the next shop
@@ -541,7 +541,7 @@ const REG=[];{let si=0;RJOB.forEach((line,st)=>line.split(';').forEach(e=>{const
  if(u==='s'){const x=STARN[si++];n=x[0];ne=x[1];g=x[2]}else{n=s[0]+(g?'小姐':'先生');ne=(g?'Ms ':'Mr ')+s[1]}
  const fp=FAVP[st];REG.push({id:i,st,zh,en,u,hat,g,n,ne,fav:fp[(i*7)%fp.length]})}))}
 const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
-const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>r.st>=2?4:3;
+const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>r.st>=2?8:6;
 const favName=r=>NM(DISH.find(d=>d.k===r.fav));
 function regLook(r){const h=k=>Math.floor(hash(r.id*3.7+k,k*1.3+r.id*.9)*1000),L={body:BODY[h(1)%BODY.length],pants:PANTS[h(2)%PANTS.length],hair:HAIR[h(3)%HAIR.length],hs:r.g?[1,4,2][h(4)%3]:[0,3,2][h(4)%3],skin:SKIN[h(5)%4],eye:EYES[h(6)%6],skirt:r.g&&h(7)%2===0,glasses:h(8)%6===0};
  if(r.hat)L.hat={t:r.hat[0],c:r.hat.slice(1)||'#333'};
@@ -574,7 +574,7 @@ function regPaid(c,amt){const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(r.u==='v'&&st.v>=needV(r))unlockReg(r,'v');
  else if(r.u==='c'){const cand=S.staff.filter(s=>!s.owner);if(cand.length&&Math.random()<.4)unlockReg(r,'c',sName(pick(cand)))}}
 function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
- let h=`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('每個遊戲小時有一成機會出現熟客。成為熟客的方法各有不同：經常光顧、接受雜誌採訪、接受明星包場，或暗戀你的員工。','Each game hour there is a 10% chance a regular walks in. They become regulars in different ways: visiting often, an accepted magazine interview, a celebrity buy-out, or a crush on your staff.')}</div></div>${btn('codexX',T('返回','Back'),null,'','ghost')}</div>`;
+ let h=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('成為熟客的方法各有不同：經常光顧、接受雜誌採訪、接受明星包場，或暗戀你的員工。','Guests become regulars in different ways: visiting often, an accepted magazine interview, a celebrity buy-out, or a crush on your staff.')}</div><div class="acts">${btn('codexX',T('排名及成就','Ranking and achievements'),null,'','ghost')}</div></div>`;
  const hint={v:r=>T(`來店 ${regSt(r).v||0}/${needV(r)} 次`,`Visits ${regSt(r).v||0}/${needV(r)}`),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('似乎對某位員工有好感……','Seems to like one of your staff…')};
  for(let s=0;s<5;s++){const L=REG.filter(r=>r.st===s);h+=`<h3>${NM(SHOP[s])}（${L.filter(r=>regSt(r).u).length}/${L.length}）</h3>`;
   if(S.shop<s){h+=`<div class="ds">${T(`店舖升級至「${SHOP[s].n}」後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear once your shop reaches "${SHOP[s].e}".`)}</div>`;continue}
@@ -621,7 +621,7 @@ const CHOICES=[
 ];
 function choiceEvent(fi){const opts=fi!=null?[CHOICES[fi]]:CHOICES.filter(c=>c.ok()&&(!c.cost||S.money>=c.cost()*2));if(!opts.length)return;const c=pick(opts),arg=c.pre?c.pre():c.cost?c.cost():null;
  if(c.pre&&!arg){toast('⚠️',T('沒有合適人選','No one available'),T('這個階段已沒有未解鎖的明星。','No locked celebrity is left at this stage.'),'');return}
- modal(`<div class="cele">${c.ic}</div><h2 style="text-align:center">${T(c.t[0],c.t[1])}</h2><p>${c.b(arg)}</p><p class="ds">${c.hint(arg)}</p>`,[{t:T('接受','Accept'),fn:()=>{c.yes(arg);save();render()}},{t:T('拒絕','Decline'),fn:()=>toast(c.ic,T('已拒絕','Declined'),T('一切照常。','Business as usual.'),'')}])}
+ modal(`<div class="cele">${c.ic}</div><h2 style="text-align:center">${T(c.t[0],c.t[1])}</h2><p>${c.b(arg)}</p>`,[{t:T('接受','Accept'),fn:()=>{c.yes(arg);save();render()}},{t:T('拒絕','Decline'),fn:()=>{}}])}
 // after eating: some guests need the toilet (from the second shop on) and then wash their hands
 function complain(c,txt,revP){floats.push({x:c.x,y:c.y,z:20,txt,col:'#ff8f80',t:1.8});if(Math.random()<revP){boost(-3,-4);toast('😠',T('食客投訴','Customer complaint'),'「'+txt+'」',fxTxt(-3,-4))}}
 function afterMeal(c){
@@ -1363,7 +1363,7 @@ function render(){
  }
  if(tab==='goal'&&codex)h+=codexHtml();
  else if(tab==='goal'){
-  {const n=REG.filter(r=>regSt(r).u).length;h+=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('收集所有熟客。熟客身上會發光，並特別喜愛某款壽司，光顧時付款更多。','Collect every regular. Regulars glow, love a particular sushi and pay more.')}</div><div class="acts">${btn('codex',T('打開圖鑑','Open book'),null,'','alt')}</div></div>`}
+  {const n=REG.filter(r=>regSt(r).u).length;h+=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div><div class="ds">${T('收集所有熟客。熟客身上會發光，並特別喜愛某款壽司，光顧時付款更多。','Collect every regular. Regulars glow, love a particular sushi and pay more.')}</div><div class="acts">${btn('codex',T('返回熟客圖鑑','Back to regulars book'),null,'','alt')}</div></div>`}
   const rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(S.year-1)*((S.month-1)*MDAYS+S.day)/120})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
   h+=salesChart();
   h+=`<h3>${T(`第${S.year}年 營業額排名（即時）`,`Year ${S.year} sales ranking (live)`)}</h3><table>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}. ${r.n}</td><td class="n">¥${fmt(r.v)}</td></tr>`).join('')}</table><h3>${T('成就','Achievements')}（${Object.keys(S.ach).length}/${ACH.length}）</h3>`;
@@ -1486,7 +1486,7 @@ const onAct=e=>{
  save();render();
 };
 $('#pane').addEventListener('click',onAct);$('#placeBar').addEventListener('click',onAct);
-document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const open=$('#sheet').classList.contains('on');if(open&&tab===b.dataset.t){sheet(false);return}tab=b.dataset.t;sheet(true);$('#pane').scrollTop=0});
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const open=$('#sheet').classList.contains('on');if(open&&tab===b.dataset.t){sheet(false);return}tab=b.dataset.t;if(tab==='goal')codex=true;sheet(true);$('#pane').scrollTop=0});
 $('#sheetX').onclick=()=>sheet(false);
 if(S.speed>1)S.speed=1;
 $('#playBtn').onclick=()=>{S.speed=S.speed?0:1;hud()};
