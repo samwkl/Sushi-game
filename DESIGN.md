@@ -75,6 +75,13 @@
 ## 1n. 測試模式
 - ?test=1 → TEST=true，KEY 改為 sushi-ya-v2-test，不連雲端。testPanel()/testAct(k)。按鈕 data-tst 的值不要用 fame、trend 等字，因為 deco() 會在這些字前加圖示。
 
+### 1o. 擴建條件同通道（v34）
+
+- 擴建第 i 次（1–4）：人氣 ≥ extInfo(i).fame；`mIdx()-S.extAt ≥ 2`（遊戲月）；`S.life.served-S.extSv ≥ [40,90,150,220][i-1]×(shop+1)`；可用座位 ≥ ceil(列×行×0.2)。擴建或搬店會重設 `extAt`、`extSv`。
+- 次序：單數次加一行（DEP），雙數次加一列（COLS）。
+- `reachSet()`：由門口做 8 方向 BFS，傢俬改動先重新計。`reachOK(x,y)`：自己或上下左右有一格行得到。`useSeats()`、`facsR()` 只揀行得到嘅位。
+- `losOK` 會檢查中線同左右 0.2 格兩條線，等身體唔會擦過傢俬。
+- 選擇題：每 3 個月（`S.chM`）擲一次 20%。
 ## 2. 遊戲循環
 1. 客人入舖，揀位坐低，叫壽司。
 2. 廚師整壽司；有侍應就由侍應送，冇侍應就由廚師自己送。
