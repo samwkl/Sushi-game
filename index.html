@@ -29,7 +29,7 @@ html{background:linear-gradient(#1e2b1c 50%,#1d3557 50%)}html,body{margin:0;heig
 body{position:fixed;inset:0;overflow:hidden;color:var(--ink);font:15px/1.5 "Noto Sans HK","Microsoft JhengHei","PingFang HK",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #app{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,#4b6a4a,#1e2b1c)}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;filter:brightness(1.16) saturate(1.15)}
 #cv.drag{cursor:grabbing}#cv.pix{image-rendering:pixelated}
 /* top: two status cards */
 .hud{position:absolute;top:0;left:0;right:0;max-width:760px;margin:auto;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 6px) 0 calc(env(safe-area-inset-left) + 6px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:6px;pointer-events:none}
@@ -105,7 +105,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
     <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
   </header>
   <div class="tools" id="tools">
-    <div class="lt"><div class="grp" id="speed"><button class="ib" data-s="1" aria-label="開始">▶</button><button class="ib" data-s="0" aria-label="暫停">■</button></div><div class="savest" id="saveSt"></div></div>
+    <div class="lt"><div class="grp" id="speed"><button class="ib" id="playBtn" aria-label="暫停">■</button></div><div class="savest" id="saveSt"></div></div>
     <div class="grp"><button class="ib" id="zin" aria-label="放大">＋</button><button class="ib" id="zout" aria-label="縮細">－</button><button class="ib" id="zfit">全景</button><button class="ib" id="zset" aria-label="設定">⚙</button></div>
   </div>
   <div class="placebar" id="placeBar"></div>
@@ -449,6 +449,14 @@ function sushi(g,cx,cy,d,s=1){
 
 // ---- characters: 3/4 view, four directions (0:+x SE, 1:+y SW, 2:-x NW, 3:-y NE) ----
 function limb(g,x,y,ang,len,col,end){g.save();g.translate(x,y);g.rotate(ang);rr(g,-2.3,0,4.6,len,2.3,col,1);if(end)ell(g,0,len+.5,2.4,2.4,end,1);g.restore();return{x:x-len*Math.sin(ang),y:y+len*Math.cos(ang),dx:-Math.sin(ang),dy:Math.cos(ang)}}
+// arm with an elbow: upper arm at angle a1, forearm at absolute angle a2 (0 = straight down, negative = forward)
+function arm(g,x,y,a1,a2,col,skin,l1=5,l2=5.5){
+ const ex=x-l1*Math.sin(a1),ey=y+l1*Math.cos(a1);
+ g.save();g.translate(x,y);g.rotate(a1);rr(g,-2.4,-.5,4.8,l1+1.5,2.4,col,1);g.restore();
+ g.save();g.translate(ex,ey);g.rotate(a2);rr(g,-2.1,-.6,4.2,l2+.6,2.1,col,1);ell(g,0,l2+.6,2.4,2.4,skin,1);g.restore();
+ ell(g,ex,ey,2.1,2.1,col);
+ return{x:ex-l2*Math.sin(a2),y:ey+l2*Math.cos(a2),dx:-Math.sin(a2),dy:Math.cos(a2)};
+}
 function person(g,sx,sy,o){
  const dir=o.dir??1,front=dir<2,flip=dir===1||dir===2,p=o.moving?Math.sin(o.ph||0):0;
  ell(g,sx,sy+(o.sit?o.z||0:0),11,4.5,'rgba(0,0,0,.22)');
@@ -459,12 +467,17 @@ function person(g,sx,sy,o){
  if(!o.sit){
   for(const [lx,ph] of [[-4.5,p],[1,-p]]){const off=ph*3,lf=Math.max(0,ph)*1.8;
    rr(g,lx+off*.4,-13-lf,4.6,12,2,o.skirt?skin:pants,1);ell(g,lx+2.6+off*.6,-1.4-lf,3.7,2.1,'#2a2230',1)}
- }else if(o.low){rr(g,-8,-13,17,6,3,pants,1);ell(g,front?8:-6,-9,3.5,2,'#2a2230',1)}
- else{const lx=front?5.5:.5;rr(g,lx,-11,4.6,9,2,o.skirt?skin:pants,1);ell(g,lx+2.8,-1.6,3.7,2.1,'#2a2230',1);rr(g,-3,-14,front?12:7,5,2.5,pants,1)}
+ }else if(o.low){rr(g,-8,-13,17,6,3,pants,1);ell(g,front?8:-6,-9,3.5,2,'#2a2230',1);ell(g,front?3:-1,-8,3.5,2,'#2a2230',1)}
+ else{const leg=o.skirt?skin:pants,far=shade(leg.startsWith('#')?leg:'#3a3a4a',-.18);
+  if(front){// side-on: thighs go forward to the knee, shins hang down; far leg first
+   rr(g,-2,-15.5,12,5,2.5,shade(pants,-.18),1);rr(g,7.2,-12.5,4.4,10,2,far,1);ell(g,10.4,-2.4,3.7,2,'#2a2230',1);
+   rr(g,-4,-13.5,13,5.2,2.6,pants,1);rr(g,5,-10.5,4.6,10,2,leg,1);ell(g,8.3,-.8,3.8,2.1,'#2a2230',1)}
+  else{// from behind: two calves under the seat
+   rr(g,-4.5,-12,4.4,10,2,leg,1);rr(g,1.5,-12,4.4,10,2,leg,1);ell(g,-2.3,-1.8,3.2,1.8,'#2a2230',1);ell(g,3.7,-1.8,3.2,1.8,'#2a2230',1)}}
  let backAng=front?sw:-sw;
  if(o.eat&&!o.tbl)backAng=-1.3;
- if(o.cook==null)limb(g,-5.5,-25,backAng,10,body,skin);
- const eatArm=()=>{const h=limb(g,4.5,-25,front?-.6-lift*1.75:2.55+lift*.35,10,body,skin);const tx=h.x+h.dx*7,ty=h.y+h.dy*7;g.lineCap='round';line(g,[[h.x,h.y],[tx,ty]],'#c8743e',1.2);line(g,[[h.x+1,h.y],[tx+1.2,ty+.6]],'#c8743e',1.2);g.lineCap='butt';if(lift>.2&&front)sushi(g,tx+.5,ty,o.eat.dish,.2)};
+ if(o.cook==null)arm(g,-5.5,-25,backAng,backAng-(o.eat&&!o.tbl?.2:.4),body,skin);
+ const eatArm=()=>{const A=front?-.6-lift*1.75:2.55+lift*.35,h=arm(g,4.5,-25,A*.5,A*1.15,body,skin);const tx=h.x+h.dx*7,ty=h.y+h.dy*7;g.lineCap='round';line(g,[[h.x,h.y],[tx,ty]],'#c8743e',1.2);line(g,[[h.x+1,h.y],[tx+1.2,ty+.6]],'#c8743e',1.2);g.lineCap='butt';if(lift>.2&&front)sushi(g,tx+.5,ty,o.eat.dish,.2)};
  if(o.eat&&!front)eatArm();
  rr(g,-7.5,-27,15,16,5,body,1.2);
  if(o.skirt)poly(g,[[-8,-16],[8,-16],[10,-9],[-10,-9]],pants,1);else rr(g,-7.5,-16,15,4.5,1.5,pants,1);
@@ -473,10 +486,10 @@ function person(g,sx,sy,o){
  else if(o.kind==='waiter'){if(front){line(g,[[-2,-27],[4,-18]],'#fff',2);line(g,[[5,-27],[1,-22]],'#fff',2)}rr(g,-7.5,-17,15,3.5,1,'#c64545',.8);if(!front)ell(g,-1,-15.5,3.5,2.5,'#c64545',.8)}
  else if(front)poly(g,[[-1,-27],[5,-27],[2,-23]],'#fff',.8);
  if(o.eat&&front&&!o.tbl){const d=o.eat.dish,left=Math.ceil((1-o.eat.p)*3);ell(g,9,-20,7.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,6+i*3.2,-21.5,d,.26)}
- if(o.carry){rr(g,2,-23,11,4.6,2.3,body,1);ell(g,13,-20.5,2.4,2.4,skin,1)}
+ if(o.carry)arm(g,4.5,-25,-.25,-1.6,body,skin,5,6.5);
  else if(o.cook!=null){}
  else if(o.eat){if(front)eatArm()}
- else limb(g,4.5,-25,front?-sw:sw,10,body,skin);
+ else{const a=front?-sw:sw;arm(g,4.5,-25,a,a-.4,body,skin)}
  const hx=1,hy=-38;
  if(o.hs===1)rr(g,-10,hy-4,17,21,6,hair,1.2);
  if(o.hs===4&&front)ell(g,-11,hy+3,4,8,hair,1.2);
@@ -512,11 +525,21 @@ function person(g,sx,sy,o){
  g.restore();
 }
 
+// ---- stools get a small backrest behind the guest, so turning them shows ----
+const SEATBACK={stool:{h:20,top:16,col:'#7a4a28',pad:'#b23a3a'},pstool:{h:13,top:11,col:'#c62f2f',pad:'#e04545'}};
+function seatBack(g,it){
+ const s=SEATBACK[it.k],F=[[1,0],[0,1],[-1,0],[0,-1]][rot(it)],cx=it.x+.5-F[0]*.24,cy=it.y+.5-F[1]*.24,px=F[1]*.2,py=F[0]*.2;
+ const A=P(cx-px,cy-py),B=P(cx+px,cy+py),h=s.h;
+ g.lineCap='round';line(g,[[A.x,A.y-s.top],[A.x,A.y-s.top-h+3]],s.col,2.4);line(g,[[B.x,B.y-s.top],[B.x,B.y-s.top-h+3]],s.col,2.4);g.lineCap='butt';
+ poly(g,[[A.x,A.y-s.top-h+8],[B.x,B.y-s.top-h+8],[B.x,B.y-s.top-h],[A.x,A.y-s.top-h]],s.pad,1.1);
+}
+const ROTATES={stool:1,pstool:1,table:1,booth:1,cat:1,screen:1,aquarium:1};
 // ---- items: depth-sorted parts ----
 function itemParts(g,it,tm){
  const {k,x,y}=it,r=rot(it),ax=r%2,l=it.l||1,c=P(x+.5,y+.5),b=x+y+1,out=[];
  const add=(d,f)=>out.push({d,f});
  const shadow=(rx=22,ry=10)=>ell(g,c.x,c.y,rx,ry,'rgba(0,0,0,.16)');
+ if(SEATBACK[k])add(r<2?b-.3:b+.2,()=>seatBack(g,it));
  if(k==='pstool')add(b-.02,()=>{shadow(13,6);g.lineCap='round';for(const [dx,dy] of [[-8,-1],[8,-1],[-3,4],[4,4]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.7,c.y+dy*.7-8]],'#c62f2f',3);g.lineCap='butt';cyl(g,c.x,c.y,11,8,3,'#e04545','#a82424',1.2);ell(g,c.x,c.y-11,4,2,'#a82424')});
  else if(k==='stool')add(b-.02,()=>{shadow(15,7);g.lineCap='round';for(const [dx,dy] of [[-8,0],[8,0],[0,5]])line(g,[[c.x+dx,c.y+dy],[c.x+dx*.55,c.y+dy*.5-13]],'#4a2e18',2.6);g.lineCap='butt';
   cyl(g,c.x,c.y,12,12,4,'#c8743e','#7a4a28',1.2);ell(g,c.x,c.y-16,8.5,4.2,'#b23a3a',1);g.setLineDash([2,2]);g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.beginPath();g.ellipse(c.x,c.y-16,6,2.8,0,0,7);g.stroke();g.setLineDash([])});
@@ -643,7 +666,7 @@ function buildBg(){
  c.box=b;c.sc=sc;c.key=bgKey();return c;
 }
 const bgKey=()=>S.floor+S.wall+S.shop;
-function buildVig(){const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const v=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);v.addColorStop(0,'rgba(10,15,5,0)');v.addColorStop(1,'rgba(10,15,5,.3)');g.fillStyle=v;g.fillRect(0,0,W,H);return c}
+function buildVig(){const c=document.createElement('canvas');c.width=W*DPR;c.height=H*DPR;const g=c.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const v=g.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);v.addColorStop(0,'rgba(10,15,5,0)');v.addColorStop(1,'rgba(10,15,5,.12)');g.fillStyle=v;g.fillRect(0,0,W,H);return c}
 function kitchenParts(g){
  const out=[],lv=S.shop,cols=COLS(),un=DISH.filter(d=>S.dl[d.k]),gap=cols-1,chefTiles=new Set(chefs.map(a=>Math.floor(a.hx)));
  for(let x=0;x<cols;x++){
@@ -723,7 +746,7 @@ function cookOverlay(g,a){
   ho={x:f.x-4,y:f.y-h-8};hk={x:c.x+6,y:top-8-chop}}
  else{const k=(pr-.5)*2,b=Math.abs(Math.sin(clock*12))*1.5;ell(g,c.x,top-2.5,4,2.6,'#fffaf0',.8);if(k>.45)rr(g,c.x-4.5,top-6,9,3,1.4,d.c,.6);
   if(k>.85){g.save();g.translate(c.x+10,top-2);sushi(g,0,0,d,.3);g.restore()}ho={x:c.x-5,y:top-4-b};hk={x:c.x+5,y:top-6-b}}
- g.lineCap='round';for(const [sh,hd] of [[{x:q.x-4.5,y:q.y-24},ho],[{x:q.x+5.5,y:q.y-24},hk]]){line(g,[[sh.x,sh.y],[hd.x,hd.y]],OL,6.4);line(g,[[sh.x,sh.y],[hd.x,hd.y]],body,4.2)}
+ g.lineCap='round';g.lineJoin='round';for(const [sh,hd] of [[{x:q.x-4.5,y:q.y-24},ho],[{x:q.x+5.5,y:q.y-24},hk]]){const el={x:(sh.x+hd.x)/2+(hd.x>sh.x?-1:1)*1.2,y:Math.max(sh.y,hd.y)+3};const pts=[[sh.x,sh.y],[el.x,el.y],[hd.x,hd.y]];line(g,pts,OL,6.4);line(g,pts,body,4.2)}g.lineJoin='miter';
  if(pr<.5){line(g,[[hk.x,hk.y],[hk.x+5,hk.y-2]],'#3a2416',2.6);line(g,[[hk.x-1,hk.y+1],[hk.x-11,hk.y+5.5]],'#d8dde2',2.2)}
  g.lineCap='butt';ell(g,ho.x,ho.y,2.6,2.4,'#f7d4ae',1);ell(g,hk.x,hk.y,2.6,2.4,'#f7d4ae',1);
 }
@@ -755,11 +778,11 @@ function render(){
  $('#shopname').textContent=NM(SH());
  const R=T('轉方向','Rotate'),X=T('取消','Cancel'),need=s=>T(`要升級到「${s.n}」`,`Needs "${s.e}"`);
  let card='';
- if(moving)card+=`<div class="card"><div class="nm">${T('搬緊：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('撳地板揀新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${btn('rotM',R)}${btn('cancel',X,null,'','ghost')}</div></div>`;
+ if(moving)card+=`<div class="card"><div class="nm">${T('搬緊：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('撳地板揀新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客坐緊','Occupied');
   card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div><div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多俾 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜貼士 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
-  <div class="acts">${btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel))}${btn('rot',b?bz:R,null,b?'disabled':'','alt')}${btn('mv',b?bz:T('搬位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
- if(placing)card+=`<div class="card"><div class="nm">${T('放置緊：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('撳地板放置，可以連續擺。','Tap the floor to place. You can keep placing.')}</div><div class="acts">${btn('rotP',R)}${btn('cancel',X,null,'','ghost')}</div></div>`;
+  <div class="acts">${btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel))}${ROTATES[sel.k]?btn('rot',b?bz:R,null,b?'disabled':'','alt'):''}${btn('mv',b?bz:T('搬位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
+ if(placing)card+=`<div class="card"><div class="nm">${T('放置緊：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('撳地板放置，可以連續擺。','Tap the floor to place. You can keep placing.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}${btn('cancel',X,null,'','ghost')}</div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${SH().depth}`;
   h+=`<div class="card shop"><div class="nm">${T(`店舖：${SH().n}（${sz}）`,`Shop: ${SH().e} (${sz})`)}</div><div class="ds">${DS(SH())}</div>`+
@@ -823,7 +846,7 @@ function hud(){
  $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#today').textContent=T('今日 ¥','Today ¥')+fmt(S.dayRev||0);
  $('#hDate').textContent=dateT();
  $('#ev').textContent=S.ev?evT(S.ev):(S.speed?'':T('暫停中','Paused'));
- document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===S.speed));
+ {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
 }
 function rotateSel(it){if(busy(it))return;it.r=(rot(it)+1)%4;save();render()}
 function upgradeShop(){
@@ -863,7 +886,7 @@ $('#pane').addEventListener('click',onAct);$('#placeBar').addEventListener('clic
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{const open=$('#sheet').classList.contains('on');if(open&&tab===b.dataset.t){sheet(false);return}tab=b.dataset.t;sheet(true);$('#pane').scrollTop=0});
 $('#sheetX').onclick=()=>sheet(false);
 if(S.speed>1)S.speed=1;
-document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{S.speed=+b.dataset.s;hud()});
+$('#playBtn').onclick=()=>{S.speed=S.speed?0:1;hud()};
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
 const local=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
@@ -911,7 +934,6 @@ function applyLang(){
  $('#zfit').textContent=T('全景','Fit');
  const al={zin:['放大','Zoom in'],zout:['縮細','Zoom out'],zset:['設定','Settings'],sheetX:['關閉','Close']};
  for(const id in al)$('#'+id).setAttribute('aria-label',T(...al[id]));
- const sp=document.querySelectorAll('#speed button');sp[0].setAttribute('aria-label',T('開始','Play'));sp[1].setAttribute('aria-label',T('暫停','Pause'));
  bgC=null;dirty=1;if(cust)render();hud();
 }
 $('#pixBtn').onclick=()=>{S.pix=S.pix?0:1;setPix();save()};
