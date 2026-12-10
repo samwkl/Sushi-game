@@ -356,15 +356,15 @@ const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:15
 const RES=[
  {k:'d_kappa',n:'青瓜卷食譜',c:1},{k:'i_table',n:'二人枱',c:10},
  {k:'d_salmon',n:'三文魚壽司',c:20,req:'d_kappa'},{k:'i_bonsai',n:'盆栽',c:25},
- {k:'flyer',n:'派傳單',c:40,d:'客人 +25%'},{k:'kit1',n:'廚房擴建 I',c:50,d:'廚師枱上限 +1'},
+ {k:'flyer',n:'派傳單',c:40,d:'客人 +25%'},
  {k:'d_maguro',n:'吞拿魚壽司',c:60,req:'d_salmon'},{k:'i_bamboo',n:'竹盆栽',c:70,req:'i_bonsai'},
  {k:'rice',n:'秘製醋飯',c:120,d:'所有壽司質素 +5'},{k:'d_ebi',n:'甜蝦壽司',c:150,req:'d_maguro'},
  {k:'i_booth',n:'卡位',c:180,req:'i_table'},{k:'i_cat',n:'招財貓',c:220},
  {k:'knife',n:'名匠刀具',c:280,d:'製作壽司速度 +20%'},{k:'d_unagi',n:'鰻魚壽司',c:350,req:'d_ebi'},{k:'i_screen',n:'屏風',c:400,req:'i_bamboo'},
- {k:'kit2',n:'廚房擴建 II',c:450,req:'kit1',d:'廚師枱上限 +1'},
+
  {k:'sns',n:'社交媒體宣傳',c:700,req:'flyer',d:'客人 +40%'},{k:'i_aquarium',n:'水族箱',c:900,req:'i_bonsai'},
  {k:'d_uni',n:'海膽軍艦',c:1100,req:'d_unagi'},{k:'i_stonelamp',n:'石燈籠',c:1300,req:'i_screen'},{k:'ice',n:'急凍保鮮',c:1500,req:'knife',d:'製作壽司速度 +25%'},
- {k:'d_otoro',n:'大拖羅',c:2000,req:'d_uni'},{k:'i_koi',n:'錦鯉池',c:2300,req:'i_aquarium'},{k:'kit3',n:'廚房擴建 III',c:2600,req:'kit2',d:'廚師枱上限 +1'},
+ {k:'d_otoro',n:'大拖羅',c:2000,req:'d_uni'},{k:'i_koi',n:'錦鯉池',c:2300,req:'i_aquarium'},
  {k:'tv',n:'電視廣告',c:3200,req:'sns',d:'客人 +60%'},{k:'d_dragon',n:'龍卷',c:4000,req:'d_otoro'},
  {k:'master',n:'職人之道',c:5500,req:'rice',d:'所有壽司質素 +12'},{k:'d_omakase',n:'廚師發辦',c:8000,req:'d_dragon'},
 ];
@@ -568,10 +568,11 @@ function route(fx,fy,tx,ty){
  return pre.concat(out)}
 const has=k=>!!S.res[k];
 const rot=it=>it.r??1;
-const kits=()=>['kit1','kit2','kit3'].filter(has).length;
+// chef counters and fridges share one limit: each shop starts with room for one, every two extensions add one, and each shop level adds two
+const kLim=k=>['kcounter','fridge'].includes(BK(k)),kCount=k=>S.items.filter(i=>BK(i.k)===BK(k)).length;
 // chefs work behind chef counters: one chef per counter; how many counters you may own grows with the shop and kitchen research
 const kCounters=()=>S.items.filter(i=>BK(i.k)==='kcounter').sort((a,b)=>a.x-b.x);
-const kitMax=()=>SH().ch+kits();
+const kitMax=()=>2*S.shop+Math.min(2,1+Math.floor((S.ext||0)/2));
 const chefCap=()=>Math.max(1,kCounters().length);
 const itemOk=k=>{const d=ITEM[k];return S.shop>=d.ms&&(BASE_ITEMS.includes(k)||S.unAll||has('i_'+k))};
 const spawnMult=()=>(1+(has('flyer')?.25:0)+(has('sns')?.4:0)+(has('tv')?.6:0))*(1+S.plates*.05);
@@ -800,7 +801,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v64';
+const GAMEV='v65';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1823,9 +1824,9 @@ function render(){
   if(S.shop>=1&&!facs('toilet').length)h+=`<div class="card"><span class="unl">⚠️ ${T('客人開始需要洗手間！請放置「洗手間」，最好再加「洗手盆」，並用「假牆」分類的間隔圍起來。','Guests now need a toilet! Place a "Toilet", ideally a "Hand Sink" too, and wall it off with a partition from the "Partitions" tab.')}</span></div>`;
   h+=`<div class="cats"><button class="cat ext ${bcat==='ext'?'on':''}" data-act="bcat" data-k="ext">${T('擴建','Extend')}</button>${BCAT.map(c=>`<button class="cat ${bcat===c[0]?'on':''}" data-act="bcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div>`;
   if(bcat==='ext')h+=shopH;
-  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張；在「研究」學習「廚房擴建」或搬遷可以多放一張）。廚師枱只可以放在廚房前排，因為廚師要站在枱後工作；其他廚房設備可以放在店內任何地方，包括廚房。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef; "Kitchen Expansion" research or moving adds more). Counters go in the front row of the kitchen, since the chef stands behind them; other kitchen equipment can go anywhere in the shop, kitchen included.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
+  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每間店開頭可以各放一張，每完成兩次擴建多放一張；搬遷到新店上限更高。廚師枱只可以放在廚房前排，因為廚師要站在枱後工作；其他廚房設備可以放在店內任何地方，包括廚房。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Each shop starts with room for one of each, and every two extensions add one more; moving to a new shop raises the limit. Counters go in the front row of the kitchen, since the chef stands behind them; other kitchen equipment can go anywhere in the shop, kitchen included.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
   const eff=d=>[d.seats?T(`座位 ${d.seats}`,`Seats ${d.seats}`):'',d.cm?T(`滿意度 ${d.cm>0?'+':''}${d.cm}`,`satisfaction ${d.cm>0?'+':''}${d.cm}`):'',d.ap?T(`氣氛 +${d.ap}`,`mood +${d.ap}`):'',d.tip?T(`附近客人多付 ${Math.round(d.tip*100)}%`,`nearby guests pay +${Math.round(d.tip*100)}%`):'',d.cap?T(`每 ${d.cap} 人次後要清潔`,`needs cleaning every ${d.cap} uses`):''].filter(Boolean).join(T('｜',' · '));
-  for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=BK(k)==='kcounter'&&kCounters().length>=kitMax();
+  for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=kLim(k)&&kCount(k)>=kitMax();
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)}</div><div class="ds"><b>${eff(d)}</b></div>${ok?'':why}</div>${ok?(full?`<span class="done">${T('已達上限','At limit')}</span>`:btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`)):''}</div>`}
  }
  if(tab==='deco'){
@@ -1871,7 +1872,7 @@ function render(){
  }
  if(tab==='res'){
   h+=`<div class="ds">${T('每賣出一件壽司 +1 研究點。','Each sushi sold gives +1 research point.')}</div>`;
-  h+=`<div class="cats">${[['dish','菜式','Dishes'],['item','物品','Items']].map(c=>`<button class="cat ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):T('傢俬、廚房擴建、宣傳及各種技術。','Furniture, kitchen expansions, advertising and other skills.')}</div>`;
+  h+=`<div class="cats">${[['dish','菜式','Dishes'],['item','物品','Items']].map(c=>`<button class="cat ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):T('傢俬、宣傳及各種技術。','Furniture, advertising and other skills.')}</div>`;
   for(const r of RES){if(r.k.startsWith('d_')!==(rcat==='dish'))continue;if(!resDone(r)&&((r.ms!=null&&r.ms>S.shop+1)||(r.ext&&r.req&&!has(r.req))))continue;const done=resDone(r),ok=resOk(r),rq=r.req&&RES.find(x=>x.k===r.req),dish=r.k.startsWith('d_'),ing=resIngOk(r.k);
    h+=`<div class="row ${(ok&&ing)||done?'':'lock'}"><canvas width="96" height="96" ${dish?`data-dish="${r.k.slice(2)}"`:r.k.startsWith('i_')?`data-item="${r.k.slice(2)}"`:''}></canvas><div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}</div>${!ok&&!done?resWhy(r):''}${dish&&!done?`<div class="ds">${dishIng(r.k.slice(2)).map(i=>ingChip(i,1)).join('')}${ing?'':`<span class="unl">🔒 ${T('缺少食材：','Missing: ')}${dishIng(r.k.slice(2)).filter(i=>!haveIng(i)).map(i=>{const s=SUP.find(s=>s.ings.includes(i));return ingName(i)+T(`（${s.n}）`,` (${s.e})`)}).join(T('、',', '))}${T('，到「市場」與供應商合作後解鎖',' — sign them at "Market" to unlock')}</span>`}</div>`:''}</div>${done?`<span class="done">${T('完成','Done')}</span>`:ok&&ing?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${r.c}">${IC.bulb}${r.c}</button>`:`<span class="ds">${!ing?T('缺少食材','Need items'):''}</span>`}</div>`}
  }
@@ -2023,7 +2024,7 @@ const HELP=[
   ['🏪','市場與供應商','Market and suppliers',['不同供應商提供不同食材，在「市場」與他們合作後，就會一直供應。','新供應商會隨經營時間和人氣逐個出現，每個供應商提供一種食材，合作費用每月隨市況改變。'],['Each supplier offers different ingredients. Sign with one in "Market" and they supply you from then on.','New suppliers appear with time and fame. Fees change each month with the market.']],
   ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.']],
   ['💡','研究：菜式','Lab: dishes',['「研究」分為「菜式」和「物品」兩類。「菜式」學習新壽司，部分壽司要先學會較簡單的一款。'],['"Lab" has two groups: "Dishes" and "Items". "Dishes" teaches new sushi; some need an easier one first.']],
-  ['💡','研究：物品','Lab: items',['「物品」可以解鎖傢俬、廚房擴建、員工名額、宣傳單張、社交媒體廣告和各種廚藝技術，令生意更好。','每件可以建造的傢俬都有對應的研究，次序由便宜到昂貴；每間店可以研究 5 至 10 款枱凳。'],['"Items" unlocks furniture, kitchen expansions, flyers, social media ads and cooking skills that boost business.']]]],
+  ['💡','研究：物品','Lab: items',['「物品」可以解鎖傢俬、員工名額、宣傳單張、社交媒體廣告和各種廚藝技術，令生意更好。','每件可以建造的傢俬都有對應的研究，次序由便宜到昂貴；每間店可以研究 5 至 10 款枱凳。'],['"Items" unlocks furniture, staff slots, flyers, social media ads and cooking skills that boost business.']]]],
  ['員工','Staff',[
   ['🔪','員工職位','Roles',['開業時只有你一個人，另有一個員工名額。廚師做壽司，侍應送餐，清潔員清理垃圾和洗手間，飲品員負責飲品。','每位廚師需要一張廚師枱。第二間店起必須有一位清潔員（設有清潔專位），第三間店起必須有一位飲品員（設有飲品專位）。','轉職時，如果該職位已經有人，可以與對方交換職位。'],['You start alone, with one staff slot. Chefs make sushi, waiters serve, cleaners pick up scraps and clean the toilets, and drinks staff handle drinks.','Every chef needs a chef counter. From your second shop you must have a cleaner (there is a cleaner slot), and from your third a drinks staff member (there is a drinks slot).','When changing jobs, if someone already does that job, you can swap the two of them.']],
   ['⭐','等級與員工卡','Grades and staff cards',['每位員工有五項能力：廚藝、服務、速度、清潔和管理。','員工分為 E、D、C、B、A、S、SS 七個等級。等級越高，能力和潛能越高，月薪亦越貴；越高級的人才越難遇上。','員工越做越好，月薪亦會上升；月薪每比入職時高一截，就會晉升職位等級，由見習一路升到傳奇。','點擊員工頭像可以打開員工卡，查看性別、年齡、志願、簡介、對你的印象和現在的心情，亦可以隨時改名。'],['Each staff member has five abilities: cooking, service, speed, cleaning and management.','Staff are graded E, D, C, B, A, S or SS. Higher grades start stronger, can grow further and cost more, and the best are hard to come by.','As staff improve their wage rises, and every so often that earns them a promotion, from trainee all the way to legendary.','Tap a portrait to open the staff card: gender, age, aspiration, a short bio, what they think of you and their mood. You can rename them any time.']],
@@ -2063,9 +2064,9 @@ function renameShop(first){const sg=[...SNAME].sort(()=>Math.random()-.5).slice(
   [{t:first?T('開業！','Open shop!'):T('確定','OK'),fn:()=>{const v=$('#rnIn').value.replace(/[<>&"'`\\]/g,'').trim().slice(0,20);if(!v){if(first)renameShop(1);return}S.sname=v;save();dirty=1;render();if(first)log(T(`「${v}」正式開業！`,`${v} is open for business!`))}}].concat(first?[]:[{t:T('取消','Cancel')}]))}
 // pick a course: shows each ability, its potential and the fee
 // one chef per counter: a chef with no counter asks the boss for one
-function askCounter(s){if(roleCount('chef')<=kCounters().length)return;const full=kCounters().length>=kitMax(),tab=full?'res':'build';
- modal(`${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${full?T('老闆，廚房裏沒有空置的廚師枱，我沒法做壽司。可是廚房已經放不下更多廚師枱了，可以先在「研究」學習「廚房擴建」，再為我添置一張嗎？','Boss, there is no free chef counter, so I cannot make sushi. The kitchen has no room for another one. Could you research "Kitchen Expansion" in "Lab" and then get me a counter?'):T('老闆，廚房裏沒有空置的廚師枱，我沒法做壽司。可以在「建設」為我添置一張廚師枱嗎？','Boss, there is no free chef counter, so I cannot make sushi. Could you get me one in "Shop"?')}</p>`,
-  [{t:full?T('去研究','Go to Lab'):T('去添置','Get one'),fn:()=>{if(!full)bcat='kit';const b=document.querySelector(`#tabs [data-t="${tab}"]`);if(b&&!shOpen(tab))b.click();else render()}},{t:T('稍後','Later'),ghost:1}])}
+function askCounter(s){if(roleCount('chef')<=kCounters().length)return;const full=kCounters().length>=kitMax(),tab='build';
+ modal(`${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${full?T('老闆，廚房裏沒有空置的廚師枱，我沒法做壽司。可是廚房已經放不下更多廚師枱了，每完成兩次擴建才可以多放一張。可以先擴建，再為我添置一張嗎？','Boss, there is no free chef counter, so I cannot make sushi. The kitchen has no room for another one: every two extensions make room for one more. Could you extend the shop and then get me a counter?'):T('老闆，廚房裏沒有空置的廚師枱，我沒法做壽司。可以在「建設」為我添置一張廚師枱嗎？','Boss, there is no free chef counter, so I cannot make sushi. Could you get me one in "Shop"?')}</p>`,
+  [{t:full?T('去擴建','Go extend'):T('去添置','Get one'),fn:()=>{bcat=full?'ext':'kit';const b=document.querySelector(`#tabs [data-t="${tab}"]`);if(b&&!shOpen(tab))b.click();else render()}},{t:T('稍後','Later'),ghost:1}])}
 // pentagon chart: yellow is what the job needs, green is what this person has now
 const radarOn=()=>S.staff.length>=2||S.rdTut;
 // the first hire: the old master explains the pentagon chart, once
@@ -2262,7 +2263,7 @@ function clickAt(p,wh){
  doorSel=false;
  if((placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall)){if(!wh)return;p={x:wh.x,y:wh.y}}
  if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;syncStaff();save();render()}return}
- if(placing){const d=ITEM[placing];if(BK(placing)==='kcounter'&&kCounters().length>=kitMax()){placing=null;render();return}
+ if(placing){const d=ITEM[placing];if(kLim(placing)&&kCount(placing)>=kitMax()){placing=null;render();return}
   if(canPlace(p.x,p.y,null,placing)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placing=null;syncStaff();save();render()}return}
  sel=(wh&&wallAt(wh.x,wh.y))||itemAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
 }
