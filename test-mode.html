@@ -800,7 +800,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v62';
+const GAMEV='v63';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2081,8 +2081,10 @@ const rankName=s=>{const r=s.rk||0,t=RANKT[Math.min(r,6)];return T(`${t[0]}${ROL
 function rankCheck(){for(const s of S.staff){if(s.owner)continue;const r=rankOf(s);if(s.rk==null){s.rk=r;continue}if(r<=s.rk)continue;s.rk=r;
  modal(`<h2 style="text-align:center">${T('人事公告','Staff announcement')}</h2>${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${T(`恭喜 ${sName(s)} 晉升為「${rankName(s)}」，月薪調整至 ¥${fmt(salary(s))}。${sName(s)} 將繼續為「${shopN()}」發光發熱，助我成就壽司帝國大業！`,`Congratulations to ${sName(s)}, now a ${rankName(s)} on a wage of ¥${fmt(salary(s))}. ${sName(s)} will keep shining for ${shopN()} and help me build my sushi empire!`)}</p>`,[{t:T('恭喜！','Congratulations!')}])}}
 // letting staff go: a list of everyone but the owner, tap a row, then confirm
-// hiring: tapping Hire goes straight to making an offer
-function hireOffer(s){haggle(s)}
+// hiring: tapping Hire goes straight to making an offer, but only if there is room for one more
+const openRoles=()=>Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
+function noSlots(){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('員工名額已滿，請先騰出空位才提出 Offer。每完成兩次擴建，可以在「研究」學習「員工名額」多請一人；亦可以先辭退一位員工。','Every slot is taken, so make room before making an offer. Every two extensions you can research "Staff Slot" in "Lab" to hire one more, or let someone go first.')}</p>`,[{t:T('辭退員工','Let staff go'),fn:fireList},{t:T('確定','OK'),ghost:1}])}
+function hireOffer(s){if(!openRoles().length){noSlots();return}haggle(s)}
 // the offer: a slider from -30% to +30% of the asking wage in 5% steps. The higher the offer, the likelier they accept,
 // topping out at 80%: 60% at the asking wage, 10% at -30%. A refusal means they leave for good.
 // While the old master is still teaching, offers are always accepted so the lesson cannot get stuck.
@@ -2090,13 +2092,13 @@ const hagOdds=p=>S.tut<99?1:p>=0?.6+p/30*.2:.6+p/30*.5;
 const hagWord=p=>{const o=hagOdds(p);return o>=.75?T('很大機會接受','Very likely to accept'):o>=.55?T('頗大機會接受','Fairly likely to accept'):o>=.4?T('一半一半','Could go either way'):o>=.2?T('機會不大','Not much chance'):T('幾乎沒可能','Almost no chance')};
 function haggle(s){const base=salary(s);window.__hagP=0;
  modal(`<h2>${T(`向 ${sName(s)} 提出 Offer`,`Make ${sName(s)} an offer`)}</h2><p class="ds">${T(`期望月薪 ¥${fmt(base)}。拉動橫條決定月薪：出價越高，對方越容易接受；出價越低，越不會接受。對方拒絕的話會直接離開。`,`Asking wage ¥${fmt(base)}. Slide to set the wage: the higher the offer, the likelier they accept; the lower, the less likely. If they refuse, they leave.`)}</p><div class="hag"><div class="hagv" id="hagV"></div><input type="range" id="hagR" min="-30" max="30" step="5" value="0"><div class="hagl"><span>-30%</span><span>${T('期望月薪','Asking')}</span><span>+30%</span></div><div class="hagc" id="hagC"></div></div>`,
-  [{t:T('提出 Offer','Make offer'),fn:()=>{const p=+(window.__hagP||0),ok=Math.random()<hagOdds(p),who={n:sName(s),l:staffLook(s)};
+  [{t:T('提出 Offer','Make offer'),fn:()=>{if(!openRoles().length){noSlots();return}const p=+(window.__hagP||0),ok=Math.random()<hagOdds(p),who={n:sName(s),l:staffLook(s)};
     if(ok){s.wm=1+p/100;s.md=Math.max(0,Math.min(100,(s.md??60)+p*.6));modal(`${spkBlock(who)}<p class="bub">${p<0?T('好吧，就這個價錢，成交！','All right, that price works. Deal!'):p>0?T('這麼有誠意？太感謝了，我一定會好好做！','That generous? Thank you, I will give it my all!'):T('成交！','Deal!')}</p>`,[{t:T('繼續','Continue'),fn:()=>hireRole(s)}])}
     else{S.cands=S.cands.filter(c=>c!==s);save();render();modal(`${spkBlock(who)}<p class="bub">${p>=0?T('謝謝你的 Offer，不過我已經決定去另一間店了。','Thank you for the offer, but I have decided to join another shop.'):T('這個價錢太低了，我還是另找工作吧。','That is far too low. I will look for work elsewhere.')}</p>`,[{t:T('確定','OK')}])}}},
    {t:T('取消','Cancel')}]);
  const r=$('#hagR');if(!r)return;const up=()=>{const p=+r.value;window.__hagP=p;$('#hagV').innerHTML=`¥${fmt(Math.round(base*(1+p/100)))} <small>（${p>0?'+':''}${p}%）</small>`;$('#hagC').textContent=hagWord(p)};r.oninput=up;up()}
 // hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
-function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));if(!open.length)return;
+function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=openRoles();if(!open.length){noSlots();return}
  modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
 function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render()}},{t:T('取消','Cancel'),fn:back}])}
 function fireList(){const st=S.staff.filter(s=>!s.owner),bt=[];if(!st.length)return;
@@ -2183,7 +2185,7 @@ const onAct=e=>{
   toast('',T(ch[1],ch[2]),T(`你好，我是${ch[1]}的招聘顧問。已經收到你的委託，有消息再通知你。`,`Hi, I'm a recruiter from the ${ch[2]}. We have your request and will let you know when we hear back.`),'','recruiter');save()}}
  if(a==='sCard'){staffCard(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='hireC'){const s=S.cands.find(c=>c.id==b.dataset.id);if(!s)return;const open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
-  if(!open.length){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('員工名額已滿。每完成兩次擴建，可以在「研究」學習「員工名額」多請一人；亦可以先辭退一位員工。','Every slot is taken. Every two extensions you can research "Staff Slot" in "Lab" to hire one more, or let someone go first.')}</p>`,[{t:T('辭退員工','Let staff go'),fn:fireList},{t:T('確定','OK'),ghost:1}]);return}
+  if(!open.length){noSlots();return}
   hireOffer(s);return}
  if(a==='role'){const s=S.staff.find(s=>s.id==b.dataset.id);if(!s)return;const opts=[],as=(x,r)=>({r,owner:x.owner});
   for(const r of Object.keys(ROLES)){if(r===s.r)continue;
