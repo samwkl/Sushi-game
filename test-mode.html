@@ -818,7 +818,8 @@ function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.inn
 function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
 const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
 // the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
-function aucShow(A){const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、');
+// if another window popped up meanwhile (a month report, a review...), wait for it to close: a queued auction window would open empty
+function aucShow(A){if($('#modal').classList.contains('on')){setTimeout(()=>aucShow(A),400);return}const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、');
  modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`賣家：${aucN(A.co)}。投得的話，之後 ${LIMD} 日 ${ds} 會更多客人點，售價亦會大幅提高；輸了的話，部分客人會流向對手。`,`Seller: ${aucN(A.co)}. Win it and for ${LIMD} days ${ds} get ordered more and sell for much more. Lose and some guests go to the rival.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  aucDraw(A);aucBtns(A)}
 function aucDraw(A,typing){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(A);const l=w.querySelector('.aucl');
@@ -1052,7 +1053,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v74';
+const GAMEV='v75';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
