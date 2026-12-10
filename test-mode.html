@@ -1130,12 +1130,31 @@ EMO['👤']='<circle cx="12" cy="8" r="4.5" fill="#f1c08f" stroke="#5a3a1e" stro
 EMO['💖']='<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11Z" fill="#ff6b8a" stroke="#8a1a3a" stroke-width="1.5"/>';
 const EMO_RE=new RegExp(Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).sort((a,b)=>b.length-a.length).join('|')+'|\uFE0F','g');
 const emo=s=>String(s).replace(EMO_RE,m=>m==='\uFE0F'?'':SVGI(EMO[m]));
+// ---- every piece works on the eight squares around it ----
+// kitchen equipment lifts the abilities of a chef who stands in range; the other pieces change the mood of seats in range
+const AURA={freezer:{cook:1},freezer2:{cook:2,speed:1},fridge:{cook:1,speed:1},fridge2:{cook:2,speed:1},fridge3:{cook:3,speed:2},prep:{cook:1,speed:2},prep2:{cook:2,speed:3},
+ cabinet:{speed:1},cabinet2:{cook:1,speed:3},ksink:{speed:1},ksink2:{cook:1,speed:2},stove:{cook:2},stove2:{cook:3,speed:1}};
+const auraOf=it=>{const a=AURA[it.k],o={};if(a)for(const k in a)o[k]=Math.round(a[k]*(1+.25*((it.l||1)-1)));return o};
+const KCNA={kcounter:1,kcounter2:1,kcounter3:2,kcounter4:2,kcounter5:3};
+// mood a piece gives to the seats next to it, on top of its decor value (which also counts for the whole shop)
+const nearMood=it=>{const d=ITEM[it.k];if(d.fac==='toilet')return(it.uses||0)>looCap(it)?-3:0;
+ const b=isKC(it.k)?KCNA[it.k]||1:d.seats?(d.cm||0)>=7?1.5:(d.cm||0)>=2?1:.5:(d.fac==='sink'||BK(it.k)==='part')&&!d.ap?1:0;return b*(1+.25*((it.l||1)-1))};
+const inAura=(it,x,y)=>{const e=effP(it);return Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1};
+// everything the equipment around a counter adds to its chef
+const chefAura=kc=>{const o={cook:0,speed:0};if(kc){const [x,y]=standOf(kc);for(const i of S.items)if(AURA[i.k]&&inAura(i,x,y)){const a=auraOf(i);for(const k in a)o[k]+=a[k]}}return o};
+const N1=v=>String(+v.toFixed(1)),sg=v=>(v>=0?'+':'')+N1(v);
+const auTxt=o=>Object.keys(o).filter(k=>o[k]).map(k=>`${T(...ABN[k])} ${sg(o[k])}`).join(T('、',', '));
+const auraTxt=it=>{const d=ITEM[it.k],a=AURA[it.k];if(a)return T('周圍八格的廚師：','Chefs within 8 squares: ')+auTxt(auraOf(it));
+ if(d.fac==='toilet'&&!d.ap)return T('變髒後，周圍八格的座位：氣氛 -3','When dirty, seats within 8 squares: mood -3');
+ const m=(d.seats?0:decorAp({k:it.k,l:it.l||1}))+nearMood(it),p=d.tip?Math.round(d.tip*(1+.2*((it.l||1)-1))*100):0;
+ return T('周圍八格的座位：氣氛 ','Seats within 8 squares: mood ')+sg(m)+(p?T(`、客人多付 ${p}%`,`, guests pay +${p}%`):'')};
 const decoAp=()=>FLOORS[S.floor].ap+WALLS[S.wall].ap+SH().ap;
 const decorAp=i=>(ITEM[i.k].ap||0)*(1+.5*(i.l-1));
 // right-wall decor (y=0) counts as standing at the first dining row
 const effP=o=>ITEM[o.k].wall&&o.y===0?{x:o.x,y:2}:o;
 const near=it=>S.items.filter(o=>{if(o===it||ITEM[o.k].seats)return false;const e=effP(o);return Math.abs(e.x-it.x)<=1&&Math.abs(e.y-it.y)<=1});
-const seatAp=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+decoAp()/6;
+const seatNear=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+S.items.reduce((a,o)=>a+(o!==it&&!ITEM[o.k].wall&&inAura(o,it.x,it.y)?nearMood(o):0),0);
+const seatAp=it=>seatNear(it)+decoAp()/6;
 const seatTip=it=>near(it).reduce((a,o)=>a+(ITEM[o.k].tip||0)*(1+.2*(o.l-1)),0);
 const totalAp=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats?0:decorAp(i)),0)+decoAp();
 function seatDefs(it){const r=rot(it)%2,K=BK(it.k);
@@ -1157,7 +1176,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v85';
+const GAMEV='v86';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1587,8 +1606,8 @@ function step(dt){
   if(a.st==='idle'&&(Math.abs(a.x-H.x)>.02||Math.abs(a.y-H.y)>.02)){if(a.hk!==hk||!a.path.length){a.hk=hk;a.path=route(a.x,a.y,H.x,H.y)}if(move(a,spd,dt)){a.x=H.x;a.y=H.y;a.dir=H.dir}continue}
   if(a.st==='idle'){a.dir=H.dir;a.path=[]}
   if(a.st==='idle'&&!a.noK){while(orders.length&&!a.o){const o=orders.shift();if(!o.c.gone)a.o=o}
-   if(a.o){const kc=H.kc,kf=kc?1+(ITEM[kc.k].ksp||0)+.05*((kc.l||1)-1):1;a.st='cook';a.dir=H.dir;a.T=a.t=a.o.d.t/(cookMult()*kf*(1+abw(a.s,'cook')*.004+abw(a.s,'speed')*.002))}}
-  else if(a.st==='cook'){a.t-=dt;if(a.t<=0){a.o.x=H.ox;a.o.y=H.oy;a.o.px=H.px;a.o.py=H.py;a.o.kd=H.kd;a.o.cl=1+abw(a.s,'cook')/10;grow(a.s,'cook',.06);grow(a.s,'speed',.02);
+   if(a.o){const kc=H.kc,kf=kc?1+(ITEM[kc.k].ksp||0)+.05*((kc.l||1)-1):1;a.st='cook';a.dir=H.dir;const au=chefAura(kc);a.T=a.t=a.o.d.t/(cookMult()*kf*(1+(abw(a.s,'cook')+au.cook)*.004+(abw(a.s,'speed')+au.speed)*.002))}}
+  else if(a.st==='cook'){a.t-=dt;if(a.t<=0){a.o.x=H.ox;a.o.y=H.oy;a.o.px=H.px;a.o.py=H.py;a.o.kd=H.kd;a.o.cl=1+(abw(a.s,'cook')+chefAura(H.kc).cook)/10;grow(a.s,'cook',.06);grow(a.s,'speed',.02);
    if(waiters.length){ready.push(a.o);a.o=null;a.st='idle'}
    else{a.st='deliver';a.path=route(a.x,a.y,a.o.c.x+.32,a.o.c.y-.3)}}}
   else if(a.st==='deliver'){if(move(a,spd,dt)){serve(a.o.c,a.o,1+abw(a.s,'serve')/15);a.o=null;a.st='return';a.hk=hk;a.path=route(a.x,a.y,H.x,H.y)}}
@@ -2116,9 +2135,9 @@ function draw(){
  const bx=bgC.box;g.drawImage(bgC,bx.x0,bx.y0,bx.x1-bx.x0,bx.y1-bx.y0);
 
  const sel2=moving||sel;
- // 3x3 area that a decoration affects
- {const ak=placing||(moving&&moving.k)||(sel&&sel.k),a0=(placing||moving)?(ak&&ITEM[ak].wall?wallHover:hover):sel,at=a0&&ak&&ITEM[ak].wall?effP({k:ak,x:a0.x,y:a0.y}):a0;if(ak&&ITEM[ak].ap&&at){const a=P(at.x-1,at.y-1),b2=P(at.x+2,at.y-1),c2=P(at.x+2,at.y+2),d2=P(at.x-1,at.y+2);
-  poly(g,[[a.x,a.y],[b2.x,b2.y],[c2.x,c2.y],[d2.x,d2.y]],'rgba(255,224,138,.14)');g.setLineDash([5,4]);g.strokeStyle='rgba(255,224,138,.8)';g.lineWidth=1.5;g.stroke();g.setLineDash([])}}
+ // the 3x3 area that the piece in hand (or the selected one) works on
+ const auIt=auraItem();if(auIt){const e=effP(auIt),x0=Math.max(0,e.x-1),y0=Math.max(0,e.y-1),x1=Math.min(COLS(),e.x+2),y1=Math.min(ROWS(),e.y+2),a=P(x0,y0),b2=P(x1,y0),c2=P(x1,y1),d2=P(x0,y1);
+  poly(g,[[a.x,a.y],[b2.x,b2.y],[c2.x,c2.y],[d2.x,d2.y]],'rgba(255,214,90,.26)');g.setLineDash([5,4]);g.strokeStyle='#e0a020';g.lineWidth=2;g.stroke();g.setLineDash([])}
  // food scraps on the floor: dropped sashimi, shiso leaf, chopsticks, rice, lemon slice
  if(S.trash)for(const t of S.trash){const p=P(t.x,t.y),k=t.k%5;ell(g,p.x,p.y+1,5,2,'rgba(0,0,0,.16)');
   if(k===0){g.save();g.translate(p.x,p.y-1.5);g.rotate(-.3);rr(g,-5,-2.2,10,4.4,2,'#f58b5e',.8);line(g,[[-2,-2],[-3,2]],'#fff',.8);line(g,[[1.5,-2],[.5,2]],'#fff',.8);g.restore()}
@@ -2132,7 +2151,7 @@ function draw(){
  if(extFx&&clock>extFx.end)extFx=null;
  if(extFx){const C=COLS(),R=ROWS(),a=.25+.25*Math.sin(clock*6);g.fillStyle=`rgba(255,214,90,${a})`;g.strokeStyle='#ffd65a';g.lineWidth=2;
   if(extFx.row)for(let x=0;x<C;x++){tilePath(g,x,R-1,.04);g.fill();g.stroke()}else for(let y=2;y<R;y++){tilePath(g,C-1,y,.04);g.fill();g.stroke()}}
- const parts=kitchenParts(g);
+ const parts=kitchenParts(g);if(auIt)auraTags(g,parts,auIt);
  const wkP=(placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall);
  if(wkP&&wallHover){const h=wallHover,ok=canPlace(h.x,h.y,moving),RW=h.y===0,q=t=>RW?P(h.x+t,0):P(0,h.y+t),a=q(0),b=q(1);
   poly(g,[[a.x,a.y-8],[b.x,b.y-8],[b.x,b.y-88],[a.x,a.y-88]],ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)');
@@ -2140,6 +2159,8 @@ function draw(){
  const kcP=!wkP&&(placing||moving)&&isKC(placing||moving.k);// chef counters use a preview that stays where you tapped
  // while placing, every square you can use is tinted light green
  if(!wkP&&(placing||moving)){g.fillStyle='rgba(80,220,120,.3)';for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(canPlace(x,y,moving)){tilePath(g,x,y,.06);g.fill()}
+ // a gold dot marks the squares from which this piece would reach a chef or a seat
+ const ak=placing||moving.k,tg=auraTargets(ak,moving);if(tg.length)for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(tg.some(t=>Math.abs(t[0]-x)<=1&&Math.abs(t[1]-y)<=1&&!(t[0]===x&&t[1]===y))&&canPlace(x,y,moving)){const q=P(x+.5,y+.5);ell(g,q.x,q.y,4,2.4,'#f2c14e',.8)}
  // empty squares that must stay clear (the door, or the only way to something) are tinted red with a bar
  for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if((!itemAt(x,y)||itemAt(x,y)===moving)&&!canPlace(x,y,moving)){tilePath(g,x,y,.06);
   // a counter would fit here if it were turned: yellow
@@ -2215,6 +2236,20 @@ function cookOverlay(g,a){
 }
 const TBL={table:14,booth:15};
 for(const k in ITEM){const v=ITEM[k].v;if(v){if(ROTATES[v])ROTATES[k]=ROTATES[v];if(TBL[v]!=null)TBL[k]=TBL[v]}}
+// the piece whose range is shown: the one in hand (preview, pointer, or the one just put down), else the selected one
+function auraItem(){const k=placing||(moving&&moving.k);if(!k)return sel;
+ const at=isKC(k)?ghost:ITEM[k].wall?wallHover:hover&&inRoom(hover.x,hover.y)?hover:null;if(at)return{id:moving?moving.id:Infinity,k,x:at.x,y:at.y,l:moving?moving.l:1,r:isKC(k)?placeRot:moving?rot(moving):placeRot};
+ return moving||(lastPut&&S.items.includes(lastPut)?lastPut:null)}
+// where the chefs (for kitchen equipment) or the seats (for decor and the rest) are that this kind of piece works on
+function auraTargets(k,mv){if(AURA[k])return S.items.filter(i=>isKC(i.k)&&i!==mv).map(standOf);
+ const d=ITEM[k];return d.ap&&!d.seats&&!isKC(k)?S.items.filter(i=>ITEM[i.k].seats&&i!==mv).map(i=>[i.x,i.y]):[]}
+function auraTag(g,x,y,t,bad){g.font='900 8px "Noto Sans HK",sans-serif';const w=g.measureText(t).width+10;rr(g,x-w/2,y-9,w,13,6,bad?'#c8402a':'#2f7a3e',1);g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+.8)}
+// labels over everything in range: what it gets from this piece
+function auraTags(g,parts,it){const put=(x,y,z,t,bad)=>parts.push({d:2e6,f:()=>{const q=P(x,y);auraTag(g,q.x,q.y-z,t,bad)}});
+ if(AURA[it.k]){for(const c of S.items)if(isKC(c.k)&&c!==moving){const [x,y]=standOf(c);if(inAura(it,x,y))put(x+.5,y+.5,66,auTxt(auraOf(it)))}return}
+ // a counter also shows what its chef gets from the equipment around
+ if(isKC(it.k)){const [x,y]=standOf(it);for(const o of S.items)if(AURA[o.k]&&inAura(o,x,y))put(o.x+.5,o.y+.5,BK(o.k)==='fridge'?66:44,auTxt(auraOf(o)))}
+ const d=ITEM[it.k],m=(d.seats?0:decorAp({k:it.k,l:it.l||1}))+nearMood(it);if(m)for(const o of S.items)if(ITEM[o.k].seats&&o.id!==it.id&&o!==moving&&inAura(it,o.x,o.y))put(o.x+.5,o.y+.5,30,T('氣氛 ','Mood ')+sg(m),m<0)}
 // a see-through chef on the standing place of a counter, so you can see which way it faces; red when nobody can stand there
 function ghostChef(g,parts,it,ok){const [x,y]=standOf(it),f=DV[rot(it)],px=it.x+.5-f[0]*.65,py=it.y+.5-f[1]*.65,q=P(px,py);
  if(inRoom(x,y)){tilePath(g,x,y,.08);g.fillStyle=ok?'rgba(80,220,120,.45)':'rgba(230,70,60,.5)';g.fill();g.lineWidth=2;g.strokeStyle=ok?'#2fa35a':'#d63a3a';g.setLineDash([5,4]);g.stroke();g.setLineDash([])}
@@ -2225,7 +2260,9 @@ function nameTag(g,x,y,t){g.font='700 6px "Noto Sans HK",sans-serif';const w=g.m
 // every floor square of the shop, kitchen included
 const inRoom=(x,y)=>y>=0&&y<ROWS()&&x>=0&&x<COLS();
 // why a free-looking square is refused; also flashes the furniture that would be cut off
-let placeMsg='',placeN=0,ghost=null;
+let placeMsg='',placeN=0,ghost=null,lastPut=null;
+// kitchen equipment that was just put down: the chefs in range get a little "+1"
+function auraPop(it){if(!AURA[it.k])return;for(const a of chefs)if(a.H&&a.H.kc){const [x,y]=standOf(a.H.kc);if(inAura(it,x,y))floats.push({x:a.x,y:a.y,z:60,txt:auTxt(auraOf(it)),col:'#ffe08a',t:1.8})}}
 // counters: start the preview on the first square that works, then explain the preview again after every tap or turn
 function firstSpot(){for(const r of [1,0,2,3])for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(!itemAt(x,y)){placeRot=r;if(canPlace(x,y,null,placing))return{x,y}}placeRot=1;return null}
 function ghostCheck(){placeMsg='';if(ghost&&!canPlace(ghost.x,ghost.y,moving))whyNot(ghost.x,ghost.y,moving);else render()}
@@ -2313,9 +2350,9 @@ function render(){
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
  if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${isKC(moving.k)?KCTIP():T('點擊淺綠色的格子選擇新位置。紅色格子要留空，讓人走路。','Tap a light green square. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(moving.k)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y,moving)?'':'disabled')+btn('rotM',R,null,'','alt'):ROTATES[moving.k]?btn('rotM',R):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=needsWay(sel)&&!itemOK(sel);
-  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${isKC(sel.k)?turnOK(sel.x,sel.y,sel.k,sel)?T('這個方向廚師沒有位置站，不能在這裏工作。請按「轉向」換另一邊。','The chef has no room to stand on this side and cannot work here. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站。請把廚師枱移位，或者移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Move this counter, or move the furniture around it.'):T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜小費 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
+  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${isKC(sel.k)?turnOK(sel.x,sel.y,sel.k,sel)?T('這個方向廚師沒有位置站，不能在這裏工作。請按「轉向」換另一邊。','The chef has no room to stand on this side and cannot work here. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站。請把廚師枱移位，或者移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Move this counter, or move the furniture around it.'):T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`)+T(`｜從附近得到氣氛 ${sg(seatNear(sel))}`,` · mood from around ${sg(seatNear(sel))}`):isKC(sel.k)?T('廚師從附近設備得到：','The chef gets from nearby equipment: ')+(auTxt(chefAura(sel))||T('暫時沒有','nothing yet')):''}</div><div class="ds"><b>${auraTxt(sel)}</b>${AURA[sel.k]&&!S.items.some(c=>isKC(c.k)&&inAura(sel,...standOf(c)))?`<br><span style="color:#e8a33a">${T('黃色範圍內沒有廚師。移近廚師站的格子，才會加能力。','No chef stands in the yellow area. Move it next to a chef to get the bonus.')}</span>`:''}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
- if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}</div><div class="ds">${isKC(placing)?KCTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}</div><div class="ds">${isKC(placing)?KCTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」${SH().n}（${sz}）`,`${shopN()} · ${SH().e} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${DS(SH())}</div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -2332,10 +2369,10 @@ function render(){
   if(S.shop>=1&&!facs('toilet').length)h+=`<div class="card"><span class="unl">⚠️ ${T('客人開始需要洗手間！請放置「洗手間」，最好再加「洗手盆」，並用「假牆」分類的間隔圍起來。','Guests now need a toilet! Place a "Toilet", ideally a "Hand Sink" too, and wall it off with a partition from the "Partitions" tab.')}</span></div>`;
   h+=`<div class="cats"><button class="cat ext ${bcat==='ext'?'on':''}" data-act="bcat" data-k="ext">${T('擴建','Extend')}</button>${BCAT.map(c=>`<button class="cat ${bcat===c[0]?'on':''}" data-act="bcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div>`;
   if(bcat==='ext')h+=shopH;
-  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每完成兩次擴建多放一張；店舖升格後上限更高。所有廚房設備（包括廚師枱）都可以放在店內任何位置；並且可以轉向。廚師只會站在廚師枱後的一格，那一格要有路走得到。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Every two extensions add one more, and the limit rises when the shop moves up a rank. All kitchen equipment, chef counters included, can go anywhere in the shop and be turned. A chef stands only on the square behind the counter, so keep that square reachable.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
-  const eff=d=>[d.seats?T(`座位 ${d.seats}`,`Seats ${d.seats}`):'',d.cm?T(`滿意度 ${d.cm>0?'+':''}${d.cm}`,`satisfaction ${d.cm>0?'+':''}${d.cm}`):'',d.ap?T(`氣氛 +${d.ap}`,`mood +${d.ap}`):'',d.tip?T(`附近客人多付 ${Math.round(d.tip*100)}%`,`nearby guests pay +${Math.round(d.tip*100)}%`):'',d.cap?T(`每 ${d.cap} 人次後要清潔`,`needs cleaning every ${d.cap} uses`):''].filter(Boolean).join(T('｜',' · '));
+  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每完成兩次擴建多放一張；店舖升格後上限更高。所有廚房設備（包括廚師枱）都可以放在店內任何位置；並且可以轉向。廚師只會站在廚師枱後的一格，那一格要有路走得到。冷凍櫃、雪櫃、備料枱等設備放在廚師周圍八格，會增加他的廚藝和速度。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Every two extensions add one more, and the limit rises when the shop moves up a rank. All kitchen equipment, chef counters included, can go anywhere in the shop and be turned. A chef stands only on the square behind the counter, so keep that square reachable. Freezers, fridges, prep counters and the like raise the cooking and speed of a chef standing within the 8 squares around them.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
+  const eff=d=>[d.seats?T(`座位 ${d.seats}`,`Seats ${d.seats}`):'',d.cm?T(`滿意度 ${d.cm>0?'+':''}${d.cm}`,`satisfaction ${d.cm>0?'+':''}${d.cm}`):'',d.cap?T(`每 ${d.cap} 人次後要清潔`,`needs cleaning every ${d.cap} uses`):''].filter(Boolean).join(T('｜',' · '));
   for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=kLim(k)&&kCount(k)>=kitMax();
-   h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)}</div><div class="ds"><b>${eff(d)}</b></div>${ok?'':why}</div>${ok?(full?`<span class="done">${T('已達上限','At limit')}</span>`:btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`)):''}</div>`}
+   h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)}</div><div class="ds"><b>${[eff(d),auraTxt({k,l:1})].filter(Boolean).join('<br>')}</b></div>${ok?'':why}</div>${ok?(full?`<span class="done">${T('已達上限','At limit')}</span>`:btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`)):''}</div>`}
  }
  if(tab==='deco'){
   h+=`<div class="ds">${T('更換地板和牆身可提升整間店的氣氛。店舖升級後會解鎖更高級的裝修。','New floors and walls add mood to the whole shop. Upgrading the shop unlocks fancier styles.')}</div><h3>${T('地板','Floors')}</h3>`;
@@ -2366,9 +2403,9 @@ function render(){
   h+=`
    <div class="slots"><div class="sl"><b>${slotUse()}／${genCap()}</b><span>${T('員工名額','Staff slots')}</span></div><div class="sl"><b>${roleCount('chef')}／${chefCap()}</b><span>${T('廚師／廚師枱','Chefs / counters')}</span></div>${dedClean()?`<div class="sl"><b>${Math.min(1,roleCount('clean'))}／1</b><span>${T('清潔專位','Cleaner slot')}</span></div>`:''}${dedBar()?`<div class="sl"><b>${Math.min(1,roleCount('bar'))}／1</b><span>${T('飲品專位','Drinks slot')}</span></div>`:''}</div><div class="ds">${T('店主不佔名額；每完成兩次擴建，可以在「研究」多開一個。','You take no slot. Every two extensions, research one more in "Lab".')}</div>
    <div class="ds">🧹 ${T('清潔度','Cleanliness')} <b>${cl}%</b></div>`;
-  for(const s of S.staff){const main=ROLES[s.r][3],tw=trainWait(s),full=ABK.every(k=>ab(s,k)>=potOf(s,k));
+  for(const s of S.staff){const main=ROLES[s.r][3],tw=trainWait(s),full=ABK.every(k=>ab(s,k)>=potOf(s,k)),ca=chefs.find(a=>a.s===s),au=ca&&ca.H&&ca.H.kc?chefAura(ca.H.kc):null;
    h+=`<div class="row"><button class="pcard" data-act="sCard" data-id="${s.id}" aria-label="${T('員工卡','Staff card')}">${icon('staff',s.id)}</button><div><div class="nm">${sName(s)}${grTag(s)}${s.el?`<span class="pg" style="background:#b8862a">${T('名廚','Star')}</span>`:''}<button class="pen" data-act="rnS" data-id="${s.id}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${ROLES[s.r][2]} ${s.owner?roleN(s.r):rankName(s)}${s.mgr?` · <b style="color:#e8b84a">⭐ ${T('店長','Manager')}</b>`:''}${s.owner?'':T('｜月薪 ¥',' · wage ¥')+fmt(salary(s))}</div>
-    <div class="abs">${ABK.map(k=>`<div class="ab"><span>${T(...ABN[k])}</span><b>${Math.floor(ab(s,k))}${s.mx&&s.mx[k]?' <em class="mx">Max</em>':''}</b><i><u style="width:${ab(s,k)/1.5}%"></u></i></div>`).join('')}</div>
+    <div class="abs">${ABK.map(k=>`<div class="ab"><span>${T(...ABN[k])}</span><b>${Math.floor(ab(s,k))}${au&&au[k]?` <em style="color:#6fd36a;font-style:normal">+${au[k]}</em>`:''}${s.mx&&s.mx[k]?' <em class="mx">Max</em>':''}</b><i><u style="width:${ab(s,k)/1.5}%"></u></i></div>`).join('')}</div>
     ${promoOk(s)?`<div class="ds">${T('能力總和達 400 及管理達 60，可以升為店長。','Total ability 400+ and management 60+: ready to become manager.')}</div>`:''}</div>
     <div style="display:flex;gap:6px;flex-direction:column;align-items:stretch">${btn('trainM',T('培訓','Train'),null,`data-id="${s.id}"`)}${btn('role',T('轉職','Role'),null,`data-id="${s.id}"`,'alt')}${promoOk(s)?btn('promo',T('升店長 ¥','Promote ¥')+fmt(promoCost()),promoCost(),`data-id="${s.id}"`):''}${s.owner?'':btn('fire',T('辭退','Fire'),null,`data-id="${s.id}"`,'ghost')}</div></div>`}
   h+=`<h3>${T('招聘','Recruit')}</h3><div class="ds">${T('選擇招聘渠道，每次會有 1 至 4 位應徵者。再次招聘會取代現有應徵者。','Pick a channel: each brings 1 to 4 candidates. Recruiting again replaces the current ones.')}</div>`;
@@ -2565,6 +2602,7 @@ const HELP=[
   ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。每一款都要先在「研究」學習才可以建造。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Each one must be researched in "Lab" before you can build it.']],
   ['🚽','洗手間','Toilets',['升級至「街坊小店」後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From the "Neighbourhood Shop", guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
   ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
+  ['⭐','效果範圍','Effect range',['每件傢俬都會影響周圍八格。點擊傢俬，或者放置的時候，就會看到黃色範圍和影響了誰。','廚房設備（冷凍櫃、雪櫃、備料枱、廚具櫃、鋅盤、爐灶）會增加範圍內廚師的廚藝和速度；裝飾、座位等會改變範圍內座位的氣氛。傢俬升級後效果更大。','變髒的洗手間會令周圍的座位氣氛下降，記得保持清潔。'],['Every piece works on the 8 squares around it. Tap it, or place it, to see the yellow area and who it reaches.','Kitchen equipment raises the cooking and speed of chefs in range. Decor, seats and the rest change the mood of seats in range. Upgrades make the effect stronger.','A dirty toilet lowers the mood of the seats around it, so keep it clean.']],
   ['🖼️','裝飾與氣氛','Decor and mood',['擺放在地上的裝飾會為附近 3×3 範圍內的座位增加氣氛，氣氛越高，客人越滿意。','招財貓、「福」字掛軸等還會令附近客人多付錢。'],['Floor decor adds mood to seats within its 3×3 area. More mood means happier guests.','Lucky cats, the fortune scroll and similar items also make nearby guests pay more.']],
   ['🖼️','牆上裝飾與假牆','Wall decor and partitions',['牆上裝飾掛在左面或右面牆上，同樣為附近座位增加氣氛。','假牆用來分隔地方，例如圍起洗手間。'],['Wall decor hangs on the left or right wall and adds mood to nearby seats.','Partitions divide the floor, for example around the toilet.']],
   ['🔨','擴建與升級','Extending and upgrading',['「建設」頁頂部列出擴建進度和條件。每次擴建會加大店面，但租金亦會增加。','店舖會一直在原址擴建，一行一列地加大；每擴建四次，下一次擴建會令店舖升格（例如由「路邊小攤」升格為「街坊小店」），解鎖更多傢俬和功能。擴建到最大之後，就可以開設連鎖分店。'],['The top of "Shop" shows extension progress and conditions. Each extension makes the shop bigger but raises the rent.','The shop grows on the same site, a row or a column at a time. After every four extensions, the next one lifts the shop to a new rank (say from "Roadside Stall" to "Neighbourhood Shop") and unlocks more furniture and features. Once it is as big as it gets, you can open branches.']],
@@ -2801,7 +2839,7 @@ const onAct=e=>{
  if(a==='regP'){regProfile(REG[+k]);return}
  if(a==='shop')upgradeShop();
  if(a==='ext')extendShop();
- if(a==='place'){placing=k;sel=null;moving=null;placeMsg='';placeN=0;if(ITEM[k].cat==='kit')placeRot=1;ghost=isKC(k)?firstSpot():null}
+ if(a==='place'){placing=k;sel=null;moving=null;placeMsg='';placeN=0;lastPut=null;if(ITEM[k].cat==='kit')placeRot=1;ghost=isKC(k)?firstSpot():null}
  if(a==='cancel'){placing=null;moving=null;ghost=null}
  if(a==='put'&&ghost){if(moving)putMoved(ghost);else if(placing)putNew(ghost);return}
  if(a==='desel')sel=null;
@@ -2887,10 +2925,10 @@ $('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小�
 // turn whatever is being placed or moved
 function turnPlan(){const kc=isKC(placing||moving.k);if(placing||kc)placeRot=(placeRot+1)%4;else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck()}
 function putMoved(p){if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
- moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();save();render()}
+ moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();auraPop(sel);save();render()}
 function putNew(p){const d=ITEM[placing];if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
  if(S.money<d.cost)return;
- S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placeN++;placeMsg='';hover=null;wallHover=null;ghost=null;syncStaff();reroute();
+ S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placeN++;placeMsg='';hover=null;wallHover=null;ghost=null;lastPut=S.items[S.items.length-1];syncStaff();reroute();auraPop(lastPut);
  // stay in placing mode for the next one, unless the money or the counter limit has run out (or a lesson is waiting for its next step)
  if(S.money<d.cost||(kLim(placing)&&kCount(placing)>=kitMax())||S.tut<99||S.gOn){if(S.money<d.cost)log(T('資金不足，暫時不能再放置','Not enough money to place another'));placing=null}
  else if(isKC(placing))ghost=firstSpot();
