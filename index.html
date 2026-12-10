@@ -158,6 +158,7 @@ h3{margin:16px 0 4px;font-size:17px}
 @keyframes upfl{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}35%{transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
 .uprow{animation:uprow .7s ease-out}@keyframes uprow{0%{background:rgba(255,215,90,.55)}100%{background:transparent}}
 .btn,.trow{transition:transform .08s,filter .08s}.btn:not(:disabled):active,.trow:not(:disabled):active{transform:scale(.93);filter:brightness(1.12)}
+.extbar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin:4px 0 2px;overflow:hidden}.extbar i{display:block;height:100%;background:linear-gradient(90deg,#6ecf6e,#f2c14e)}
 .upbtn{animation:upbtn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes upbtn{0%{transform:scale(.85)}50%{transform:scale(1.12);box-shadow:0 0 0 5px rgba(255,215,90,.55)}100%{transform:scale(1)}}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
@@ -353,7 +354,7 @@ Object.assign(ITEM,{
  glass:{n:'玻璃間隔',e:'Glass Partition',v:'part',cost:5000,ap:4,ms:3,mo:20,pat:'glass',c1:'rgba(190,230,245,.45)',c2:'#9aa3ab',c3:'#9aa3ab',d:'通透的磨砂玻璃',de:'Clear frosted glass.'}});
 // kitchen furniture, plus more seats so every shop level has 5 to 10 kinds to research
 Object.assign(ITEM,{
- kcounter:{n:'廚師枱',e:'Chef Counter',cost:600,kz:1,cat:'kit',ms:0,d:'廚師站在枱後製作壽司，每張枱容納一位廚師。只可以放在廚房前排',de:'A chef makes sushi behind it; one chef per counter. Goes in the front row of the kitchen.'},
+ kcounter:{n:'廚師枱',e:'Chef Counter',cost:600,kz:1,cat:'kit',ms:0,d:'廚師站在枱旁製作壽司，每張枱容納一位廚師。可以放在店內任何位置，旁邊留一格空位給廚師站',de:'A chef makes sushi beside it; one chef per counter. Goes anywhere in the shop: leave a free square next to it for the chef.'},
  freezer:{n:'冷凍櫃',e:'Freezer',cost:400,kz:0,cat:'kit',ms:0,d:'保存急凍海鮮',de:'Keeps seafood frozen.'},
  prep:{n:'備料枱',e:'Prep Counter',cost:500,kz:0,cat:'kit',ms:0,kq:1,d:'切魚備料用的木工作枱，壽司質素 +1',de:'A wooden counter for prepping fish. Sushi quality +1.'},
  cabinet:{n:'廚具櫃',e:'Utensil Cabinet',cost:450,kz:0,cat:'kit',ms:0,kq:1,d:'收納刀具和碗碟的木櫃，壽司質素 +1',de:'A wooden cabinet for knives and dishes. Sushi quality +1.'},
@@ -450,7 +451,7 @@ const resDone=r=>has(r.k)||(r.k.startsWith('d_')&&!!S.dl[r.k.slice(2)]);
 const extTot=()=>S.shop*4+(S.ext||0);
 const resOk=r=>(!r.req||has(r.req))&&(r.ms==null||S.shop>=r.ms)&&(!r.ext||extTot()>=r.ext);
 function resWhy(r){const w=[];if(r.req&&!has(r.req)){const q=RES.find(x=>x.k===r.req);w.push(T(`須先研究「${q.n}」`,`Research "${q.e}" first`))}
- if(r.ms!=null&&S.shop<r.ms)w.push(T(`搬遷至「${SHOP[r.ms].n}」後才可以研究`,`Move to "${SHOP[r.ms].e}" first`));
+ if(r.ms!=null&&S.shop<r.ms)w.push(T(`店舖升格為「${SHOP[r.ms].n}」後才可以研究`,`Reach "${SHOP[r.ms].e}" first`));
  if(r.ext&&extTot()<r.ext)w.push(T(`累計完成 ${r.ext} 次擴建（現在 ${extTot()} 次）`,`Finish ${r.ext} extensions in total (now ${extTot()})`));
  return w.map(s=>`<span class="unl">🔒 ${s}</span>`).join('')}
 const monthsNow=()=>(S.year-1)*12+(S.month-1);
@@ -525,7 +526,7 @@ const PANTS=['#3a3a4a','#2f4a6e','#5a4a3a','#4a3a5a','#2a2a2a','#7a3b3b'];
 const HAIR=['#2b2118','#5a3b22','#1b1b1b','#8c5a2b','#c49a6c','#3b3b5a'];
 const SKIN=['#f7d4ae','#f1c08f','#e2a97a','#c98d5e'];
 
-const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
+const fresh=(keep={})=>({v:2,fg:{},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
  res:{},dl:{},nid:10,ext:0,trash:[],hist:[],newsCd:0,sup:{grocer:1},supSeen:{grocer:1,veg:1},mktIdx:1,
  items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:1,y:0,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
@@ -535,7 +536,7 @@ const fresh=(keep={})=>({v:2,shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 const localTs=S&&S.v===2?S.saved||0:0;
-S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);
+const fgOld=!!(S&&S.v===2&&!S.fg);S=S&&S.v===2?Object.assign(fresh(),{lang:'zh'},S):fresh(TEST?{lang:(()=>{try{return JSON.parse(localStorage.getItem('sushi-ya-v2')).lang||'zh'}catch(e){return 'zh'}})()}:undefined);migrateSup();migrateStaff();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);if(fgOld)S.fgInit=1;
 
 let cleaners=[],bars=[],cust=[],chefs=[],waiters=[],orders=[],ready=[],floats=[],occ={},logs=[];
 let regPend=false,regT=0,codex=true,doorMove=false,doorSel=false,placing=null,placeRot=1,moving=null,sel=null,hover=null,tab='build',spawnAcc=0,secAcc=0,incSec=0,critic=false,clock=0,dirty=1;
@@ -546,6 +547,8 @@ const COLS=()=>SH().cols+Math.floor((S.ext||0)/2),DEP=()=>SH().depth+Math.ceil((
 function extInfo(i){const cur=SH(),nx=SHOP[S.shop+1],ref=nx||{cost:cur.cost*1.5,fame:cur.fame*1.6};
  return{cost:Math.round(ref.cost*[.12,.16,.2,.25][i-1]/50)*50,fame:Math.round(cur.fame+(ref.fame-cur.fame)*i/5),row:i%2===1}}
 const mIdx=()=>(S.year-1)*12+S.month;
+// one long run of extensions on the same site: every fifth one also lifts the shop to the next rank
+const extN=()=>S.shop*5+(S.ext||0),EXTMAX=(SHOP.length-1)*5+4;
 // each extension also needs: fame, 2 months since the last building work, guests served since then, and a well-used floor
 function extReq(i){const x=extInfo(i),gone=mIdx()-(S.extAt??-99),sv=S.life.served-(S.extSv??0),needSv=[40,90,150,220][i-1]*(S.shop+1),seat=useSeats().length,needSeat=Math.ceil(COLS()*DEP()*.2);
  return[{ok:S.fame>=x.fame,t:T(`人氣達到 ${x.fame}（現在 ${Math.floor(S.fame)}）`,`Fame ${x.fame} (now ${Math.floor(S.fame)})`)},
@@ -574,7 +577,7 @@ let blockWarnT=0,reachK='',reachS=null,reachBad=0;
 const DIR8=[[1,0],[-1,0],[0,1],[0,-1]];// people walk square by square: up, down, left, right only
 // every floor tile a person can walk to from the door (cached until furniture or the door changes)
 function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall&&!PASS(i.k)).map(i=>i.x+'.'+i.y).join('|')+'#'+S.items.filter(i=>PASS(i.k)).map(i=>i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
- const free=(x,y)=>x>=0&&x<C&&y>=1&&y<R&&!blockedT(x,y),I=doorIn(D),sx=clamp(Math.floor(I.x),0,C-1),sy=clamp(Math.floor(I.y),1,R-1),seen=new Set(),q=[];
+ const free=(x,y)=>x>=0&&x<C&&y>=0&&y<R&&!blockedT(x,y),I=doorIn(D),sx=clamp(Math.floor(I.x),0,C-1),sy=clamp(Math.floor(I.y),0,R-1),seen=new Set(),q=[];
  if(free(sx,sy)){seen.add(sy*C+sx);q.push([sx,sy])}
  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy;if(!free(nx,ny)||seen.has(ny*C+nx))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;seen.add(ny*C+nx);q.push([nx,ny])}}
  reachK=k;reachS=seen;
@@ -582,20 +585,22 @@ function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'
  if(bad>reachBad&&S.items.length)toast('⚠️',T('有座位被封住了！','Some seats are blocked!'),T(`老闆，有 ${bad} 件傢俬被其他傢俬圍住了，客人和我們都走不進去，客人不會使用它們。不如移開一些傢俬，留一條通道？`,`Boss, ${bad} pieces of furniture are boxed in. Guests and staff cannot reach them, so guests will not use them. Shall we move some to open a path?`),'');
  reachBad=bad;return seen}
 // a seat or toilet is usable if a walkable tile from the door touches it
-function reachOK(x,y){const s=reachS,C=COLS(),R=ROWS();for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<C&&ny>=1&&ny<R&&s.has(ny*C+nx))return true}return false}
+function reachOK(x,y){const s=reachS,C=COLS(),R=ROWS();for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<C&&ny>=0&&ny<R&&s.has(ny*C+nx))return true}return false}
 const canReach=(x,y)=>(reachSet(),reachOK(x,y));
 function losOK(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L*.2,ny=(b.x-a.x)/L*.2;return losL(a,b,0,0)&&losL(a,b,nx,ny)&&losL(a,b,-nx,-ny)}
 function losL(a,b,ox,oy){const ax=Math.floor(a.x),ay=Math.floor(a.y),bx=Math.floor(b.x),by=Math.floor(b.y),d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.12);for(let i=1;i<n;i++){const t=i/n,x=Math.floor(a.x+ox+(b.x-a.x)*t),y=Math.floor(a.y+oy+(b.y-a.y)*t);if(!(x===ax&&y===ay)&&!(x===bx&&y===by)&&blockedT(x,y))return false}return true}
 function route(fx,fy,tx,ty){
- const C=COLS(),R=ROWS(),pre=[],tile=(x,y)=>[clamp(Math.floor(x),0,C-1),clamp(Math.floor(y),1,R-1)];
- let sx=fx,sy=fy;if(fx>=C){pre.push({x:C-.5,y:fy});sx=C-.5}else if(fy>=R){pre.push({x:fx,y:R-.5});sy=R-.5}else if(fy<1){pre.push({x:fx,y:1.3});sy=1.3}
- const [ax,ay]=tile(sx,sy),[bx,by]=tile(tx,ty),key=(x,y)=>y*C+x,prev=new Map([[key(ax,ay),-1]]),q=[[ax,ay]];
-
- while(q.length){const [x,y]=q.shift();if(x===bx&&y===by)break;
-  for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy;if(nx<0||nx>=C||ny<1||ny>=R||prev.has(key(nx,ny)))continue;
-   if(blockedT(nx,ny)&&!(nx===bx&&ny===by))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;prev.set(key(nx,ny),key(x,y));q.push([nx,ny])}}
- if(!prev.has(key(bx,by))){if(performance.now()-blockWarnT>15000){blockWarnT=performance.now();toast('⚠️',T('通道被堵塞！','A path is blocked!'),T('老闆，傢俬把通道封住了，客人和我們都走不過去。請移開部分傢俬，留出通道。','Boss, furniture is blocking the way, so guests and staff cannot get through. Please move some to open a path.'),'')}return pre.concat({x:tx,y:ty})}
- const cells=[];for(let k=key(bx,by);k!==-1;k=prev.get(k))cells.unshift({x:k%C+.5,y:Math.floor(k/C)+.5});
+ const C=COLS(),R=ROWS(),pre=[],tile=(x,y)=>[clamp(Math.floor(x),0,C-1),clamp(Math.floor(y),0,R-1)];
+ let sx=fx,sy=fy;if(fx>=C){pre.push({x:C-.5,y:fy});sx=C-.5}else if(fy>=R){pre.push({x:fx,y:R-.5});sy=R-.5}
+ const [ax,ay]=tile(sx,sy),[bx,by]=tile(tx,ty),key=(x,y)=>y*C+x;
+ // search over (square, heading): each step costs 1 and each turn a little extra, so of all the shortest ways the straightest one wins (no needless zig-zags)
+ const NS=C*R*5,dist=new Float64Array(NS).fill(Infinity),prv=new Int32Array(NS).fill(-1),s0=key(ax,ay)*5+4,open=[s0];dist[s0]=0;let end=-1;
+ while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(dist[open[i]]<dist[open[bi]])bi=i;const s=open[bi];open[bi]=open[open.length-1];open.pop();
+  const c=Math.floor(s/5),h=s%5,x=c%C,y=Math.floor(c/C);if(x===bx&&y===by){end=s;break}
+  for(let d=0;d<4;d++){const nx=x+DIR8[d][0],ny=y+DIR8[d][1];if(nx<0||nx>=C||ny<0||ny>=R)continue;if(blockedT(nx,ny)&&!(nx===bx&&ny===by))continue;
+   const ns=key(nx,ny)*5+d,nd=dist[s]+1+(h!==4&&h!==d?.05:0);if(nd<dist[ns]){if(dist[ns]===Infinity)open.push(ns);dist[ns]=nd;prv[ns]=s}}}
+ if(end<0){if(performance.now()-blockWarnT>15000){blockWarnT=performance.now();toast('⚠️',T('通道被堵塞！','A path is blocked!'),T('老闆，傢俬把通道封住了，客人和我們都走不過去。請移開部分傢俬，留出通道。','Boss, furniture is blocking the way, so guests and staff cannot get through. Please move some to open a path.'),'')}return pre.concat({x:tx,y:ty})}
+ const cells=[];for(let s=end;s!==-1;s=prv[s]){const k=Math.floor(s/5);cells.unshift({x:k%C+.5,y:Math.floor(k/C)+.5})}
  // follow the squares: turn corners at right angles, never cut across diagonally
  const raw=[{x:sx,y:sy},...cells.slice(1,-1),{x:tx,y:ty}],pts=[raw[0]],E=(a,b)=>Math.abs(a-b)<1e-6;
  for(let i=1;i<raw.length;i++){const a=pts[pts.length-1],b=raw[i];if(!E(a.x,b.x)&&!E(a.y,b.y))pts.push({x:b.x,y:a.y});pts.push(b)}
@@ -948,7 +953,7 @@ function applyTabs(){let ch=0;document.querySelectorAll('#tabs button').forEach(
 function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;if(k==='goal'&&S.acc)continue;if(k==='goal')S.acc=1;tabNews(k)}if(applyTabs()||n)fitView()}
 function tabNews(k){const tn=T(...EN_TXT.tabs[k]),M={
  mkt:[who('supplier',{n:T('菜攤婆婆','Grandma from the veg stall'),l:{body:'#8a6a9a',pants:'#4a3a3a',hair:'#c8c8c8',hs:4,skirt:1}}),T('年輕人，你的小攤生意不錯啊！我在附近開菜攤，青瓜很新鮮。想合作的話，就到「市場」找我吧。','Young one, your stall is doing well! I run the veg stall nearby, and my cucumbers are lovely and fresh. Come and find me at the "Market" if you want to work together.')],
- deco:[who('builder'),T('老闆，新店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls in your new place can be changed now. If you want it to look nicer, find me in "Decor"!')],
+ deco:[who('builder'),T('老闆，店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls in your new place can be changed now. If you want it to look nicer, find me in "Decor"!')],
  goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支、營業額排名和成就，都放在「營運」頁給你參考。','Boss, your first month of accounts is ready. Monthly income, the sales ranking and achievements are all in "Biz".')],
  fr:[who('consultant'),T('你的店已經頗具規模了。只要有一位能幹的店長，就可以考慮開設連鎖分店，詳情請看「連鎖」頁。','Your shop has grown a lot. With a capable manager, you could open a branch. See "Chain" for details.')],
  reg:[who('helper'),T('老闆，我們終於有第一位熟客了！熟客的資料我都記在「熟客」頁。','Boss, we finally have our first regular! I have written everything about them in "Regulars".')]}[k];
@@ -1059,7 +1064,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v78';
+const GAMEV='v79';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1073,7 +1078,14 @@ function modal(html,btns=[{t:T('確定','OK')}]){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));window.__lsOK=1}catch(e){window.__lsOK=0}try{window.__cs&&window.__cs()}catch(e){}}
 
 // a chef without a counter waits at the far end of the kitchen and cannot cook
-const chefHome=i=>{const c=kCounters()[i];return c?c.x+.5:Math.max(.5,COLS()-1.5-(i-kCounters().length))};
+// a counter can stand anywhere: the chef works from a free square beside it (behind it if possible), and the plate waits on another free side for the waiter
+const DV=[[1,0],[0,1],[-1,0],[0,-1]],walkT=(x,y)=>x>=0&&x<COLS()&&y>=0&&y<ROWS()&&!blockedT(x,y);
+function kSpot(kc){const f=DV[rot(kc)],back=[-f[0],-f[1]],sides=[back,[f[1],-f[0]],[-f[1],f[0]],f],cx=kc.x+.5,cy=kc.y+.5;
+ const st=sides.find(([dx,dy])=>walkT(kc.x+dx,kc.y+dy))||back,pk=[f,...sides].find(([dx,dy])=>(dx!==st[0]||dy!==st[1])&&walkT(kc.x+dx,kc.y+dy))||st;
+ return{x:cx+st[0]*.65,y:cy+st[1]*.65,dir:DV.findIndex(v=>v[0]===-st[0]&&v[1]===-st[1]),fx:-st[0],fy:-st[1],px:cx+pk[0]*.65,py:cy+pk[1]*.65,ox:cx+pk[0]*.17,oy:cy+pk[1]*.17,kd:kc.x+kc.y+1,kc}}
+// a chef without a counter waits on a free square at the back of the shop and cannot cook
+function chefSpot(i){const kc=kCounters()[i];if(kc)return kSpot(kc);let n=i-kCounters().length;
+ for(let y=0;y<ROWS();y++)for(let x=COLS()-1;x>=0;x--)if(walkT(x,y)&&n--<=0)return{x:x+.5,y:y+.5,dir:1,fx:0,fy:1,kd:x+y+1};return{x:.5,y:.5,dir:1,fx:0,fy:1,kd:1}}
 function syncStaff(){
  chefs=chefs.filter(a=>{if(S.staff.includes(a.s))return true;if(a.o)orders.unshift(a.o);return false});
  waiters=waiters.filter(a=>{if(S.staff.includes(a.s)&&a.s.r==='waiter')return true;if(a.o)ready.unshift(a.o);return false});
@@ -1086,7 +1098,7 @@ function syncStaff(){
   if(s.r==='bar'&&!bars.find(a=>a.s===s))bars.push({s,x:COLS()-.5,y:2.6,dir:2,mix:0});
  });
  bars.forEach((a,i)=>{a.x=COLS()-.5;a.y=2.6+i*.8});
- chefs.forEach((a,i)=>{a.hx=chefHome(i);if(a.st==='idle'||a.st==='cook'){a.x=a.hx;a.y=.85}});
+ chefs.forEach((a,i)=>{const H=chefSpot(i);a.H=H;if(a.st==='idle'||a.st==='cook'){a.x=H.x;a.y=H.y;a.path=[];a.dir=H.dir}});
  waiters.forEach((a,i)=>{a.hx=.5;a.hy=2.5+i*.8});
 }
 function resetRuntime(){cleaners=[];bars=[];cust=[];chefs=[];waiters=[];orders=[];ready=[];floats=[];occ={};placing=null;moving=null;sel=null;syncStaff();bgC=null;fitCam()}
@@ -1336,7 +1348,7 @@ function newsEvent(){const sh=shopN(),m=pick(MAGS),opts=[['reporter',T('飲食�
  const o=pick(opts);boost(o[3],o[4]);toast('',o[1],o[2],fxTxt(o[3],o[4]),who(o[0],o[5]?{n:o[5]}:null))}
 const toastQ=[];let toastOn=false;
 // w: who says it, a speaker key or {n,l}; without one, the icon picks the speaker
-function toast(icon,title,text,fx,w){if(S.tut<99)return;if(!w||typeof w==='string')w=who(w||ICOSPK[icon]||'neighbour');toastQ.push({title,text,fx,w});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
+function toast(icon,title,text,fx,w){if(S.tut<99&&!S.gOn)return;if(!w||typeof w==='string')w=who(w||ICOSPK[icon]||'neighbour');toastQ.push({title,text,fx,w});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
 function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
  el.innerHTML=`${spkCv(t.w.l)}<div class="tb"><div class="tn">${t.w.n}<span>｜${deco(t.title)}</span></div><div class="tx bub">${deco(t.text)}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
  el.querySelectorAll('canvas[data-spk]').forEach(paintSpk);
@@ -1393,7 +1405,7 @@ function endMonth(){
  S.hist=S.hist||[];S.hist.push({y:S.year,m:S.month,inc,cost:total});if(S.hist.length>10)S.hist.shift();
  log(T(`${mon}結算：收入 <span class="inc">¥${fmt(inc)}</span>，開支 <span class="cost">¥${fmt(total)}</span>`,`${mon}: income <span class="inc">¥${fmt(inc)}</span>, costs <span class="cost">¥${fmt(total)}</span>`));
  const row=(a,b,neg)=>`<tr><td>${a}</td><td class="n ${neg?'cost':'inc'}">${neg?'−':'+'}¥${fmt(b)}</td></tr>`;
- if(!(S.tut<99))modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2><table>
+ if(!(S.tut<99)||S.gOn)modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2><table>
   <tr><td><b>${T('本月收入','Income this month')}</b></td><td class="n inc"><b>+¥${fmt(inc)}</b></td></tr>
   ${div?row(T(`分店分紅（${S.branches.length} 間）`,`Branch dividends (${S.branches.length})`),div,0):''}
   ${row(T(`員工薪金（${S.staff.length-1} 人）`,`Staff wages (${S.staff.length-1})`),sal,1)}
@@ -1439,23 +1451,23 @@ function step(dt){
   else if(c.st==='out'){if(move(c,2.4,dt))c.del=1}
  }
  cust=cust.filter(c=>!c.del);
- const gap=COLS()-.5;
  for(const [ci,a] of chefs.entries()){
-  const spd=2.2*(1+abw(a.s,'speed')*.006);a.hx=chefHome(ci);a.noK=ci>=kCounters().length;
-  if(a.st==='idle'&&Math.abs(a.x-a.hx)>.02){const st=spd*dt;a.dir=a.hx>a.x?0:2;a.x+=clamp(a.hx-a.x,-st,st);a.y=.85;continue}
+  const spd=2.2*(1+abw(a.s,'speed')*.006),H=chefSpot(ci),hk=H.x+','+H.y;a.H=H;a.noK=ci>=kCounters().length;
+  if(a.st==='idle'&&(Math.abs(a.x-H.x)>.02||Math.abs(a.y-H.y)>.02)){if(a.hk!==hk||!a.path.length){a.hk=hk;a.path=route(a.x,a.y,H.x,H.y)}if(move(a,spd,dt)){a.x=H.x;a.y=H.y;a.dir=H.dir}continue}
+  if(a.st==='idle'){a.dir=H.dir;a.path=[]}
   if(a.st==='idle'&&!a.noK){while(orders.length&&!a.o){const o=orders.shift();if(!o.c.gone)a.o=o}
-   if(a.o){const kc=kCounters()[ci],kf=kc?1+(ITEM[kc.k].ksp||0)+.05*((kc.l||1)-1):1;a.st='cook';a.dir=1;a.T=a.t=a.o.d.t/(cookMult()*kf*(1+abw(a.s,'cook')*.004+abw(a.s,'speed')*.002))}}
-  else if(a.st==='cook'){a.t-=dt;if(a.t<=0){a.o.x=a.x;a.o.cl=1+abw(a.s,'cook')/10;grow(a.s,'cook',.06);grow(a.s,'speed',.02);
+   if(a.o){const kc=kCounters()[ci],kf=kc?1+(ITEM[kc.k].ksp||0)+.05*((kc.l||1)-1):1;a.st='cook';a.dir=H.dir;a.T=a.t=a.o.d.t/(cookMult()*kf*(1+abw(a.s,'cook')*.004+abw(a.s,'speed')*.002))}}
+  else if(a.st==='cook'){a.t-=dt;if(a.t<=0){a.o.x=H.ox;a.o.y=H.oy;a.o.px=H.px;a.o.py=H.py;a.o.kd=H.kd;a.o.cl=1+abw(a.s,'cook')/10;grow(a.s,'cook',.06);grow(a.s,'speed',.02);
    if(waiters.length){ready.push(a.o);a.o=null;a.st='idle'}
-   else{a.st='deliver';a.path=[{x:gap,y:.85},{x:gap,y:2.3},...route(gap,2.3,a.o.c.x+.32,a.o.c.y-.3)]}}}
-  else if(a.st==='deliver'){if(move(a,spd,dt)){serve(a.o.c,a.o,1+abw(a.s,'serve')/15);a.o=null;a.st='return';a.path=[...route(a.x,a.y,gap,2.3),{x:gap,y:.85},{x:a.hx,y:.85}]}}
-  else if(a.st==='return'){if(move(a,spd,dt)){a.st='idle';a.dir=1}}
+   else{a.st='deliver';a.path=route(a.x,a.y,a.o.c.x+.32,a.o.c.y-.3)}}}
+  else if(a.st==='deliver'){if(move(a,spd,dt)){serve(a.o.c,a.o,1+abw(a.s,'serve')/15);a.o=null;a.st='return';a.hk=hk;a.path=route(a.x,a.y,H.x,H.y)}}
+  else if(a.st==='return'){if(a.hk!==hk){a.hk=hk;a.path=route(a.x,a.y,H.x,H.y)}if(move(a,spd,dt)){a.st='idle';a.dir=H.dir}}
  }
  for(const w of waiters){
   const spd=2.4*(1+abw(w.s,'speed')*.006);
   if((w.st==='idle'||w.st==='back')&&ready.length){
    while(ready.length&&!w.o){const o=ready.shift();if(!o.c.gone)w.o=o}
-   if(w.o){w.st='pick';w.path=route(w.x,w.y,w.o.x,2.15)}
+   if(w.o){w.st='pick';w.path=route(w.x,w.y,w.o.px??w.o.x,w.o.py??2.15)}
   }
   if(w.st==='idle'&&!w.path.length&&(w.x!==w.hx||w.y!==w.hy))w.path=route(w.x,w.y,w.hx,w.hy);
   if(!move(w,spd,dt))continue;
@@ -1695,7 +1707,7 @@ function kitDraw(g,it){const {x,y}=it,k=BK(it.k),V=ITEM[it.k];
   {const T2=(u,v)=>{const p=P(x+u,y+v);return[p.x,p.y-h-.5]};poly(g,[T2(.12,.32),T2(.62,.32),T2(.62,.72),T2(.12,.72)],'#f6ead0',.8);line(g,[T2(.7,.42),T2(.86,.66)],'#c9d0d6',2);line(g,[T2(.7,.42),T2(.74,.48)],'#4a3424',2.4)}
   if(V.glass){const a=P(x,y+.88),bb=P(x+1,y+.88);for(let i=1;i<4;i++){const t=i/4;line(g,[[a.x+(bb.x-a.x)*t,a.y+(bb.y-a.y)*t-2],[a.x+(bb.x-a.x)*t,a.y+(bb.y-a.y)*t-21]],'rgba(0,0,0,.18)',1)}}
   if(V.trim){const a=P(x,y+.88),bb=P(x+1,y+.88);line(g,[[a.x,a.y-h],[bb.x,bb.y-h]],V.trim,1.6)}
-  if(chefs.some(a=>Math.floor(a.hx)===x&&a.st!=='deliver'&&a.st!=='return')){const s=P(x+.75,y+.62);ell(g,s.x,s.y-h-1,3,1.5,'#7fb84a',.5);return}
+  if(chefs.some(a=>a.H&&a.H.kc&&a.H.kc.x===x&&a.H.kc.y===y&&a.st!=='deliver'&&a.st!=='return')){const s=P(x+.75,y+.62);ell(g,s.x,s.y-h-1,3,1.5,'#7fb84a',.5);return}
   const un=DISH.filter(d=>S.dl[d.k]),d=un.length?un[Math.abs(x)%un.length]:null,q=P(x+.5,y+.3);if(d)sushi(g,q.x,q.y-h-5,d,.45);
   if(V.glass)boxC(g,x,y+.14,1,.3,24,11,'rgba(225,245,255,.3)','rgba(205,235,255,.38)','rgba(185,220,245,.38)',.6)}
  else if(k==='prep'){const c1=V.c1||'#c9a46e';boxC(g,x,y+.04,1,.26,0,22,c1,shade(c1,-.2),shade(c1,-.32),1);const q=P(x+.5,y+.17),un=DISH.filter(d=>S.dl[d.k]);rr(g,q.x-8,q.y-26,16,6,2,'#c8a06a',.8);if(un.length)sushi(g,q.x,q.y-27,un[Math.abs(x)%un.length],.4)}
@@ -1997,8 +2009,8 @@ function draw(){
    if(a.st==='deliver'){const fx=(a.dir===1||a.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,a.o.d,.55);if(primeD(a.o.d))primeSpark(g,q.x+fx,q.y-28,11)}
    if(cooking){rr(g,q.x-14,q.y-76,28,6,3,'rgba(0,0,0,.35)');rr(g,q.x-14,q.y-76,28*(1-a.t/a.T),6,3,'#6fd36a')}
    if(tags)nameTag(g,q.x,q.y-(a.s.owner?64:80)-(cooking?8:0),sName(a.s))}});
-  if(a.st==='cook')parts.push({d:Math.floor(a.x)+2.03,f:()=>cookOverlay(g,a)});}
- for(const o of ready)if(!o.c.gone)parts.push({d:Math.floor(o.x)+2.01,f:()=>{const q=P(o.x,1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6);if(primeD(o.d))primeSpark(g,q.x,q.y-29,12)}});
+  if(a.st==='cook')parts.push({d:(a.H?a.H.kd:Math.floor(a.x)+1)+1.03,f:()=>cookOverlay(g,a)});}
+ for(const o of ready)if(!o.c.gone)parts.push({d:(o.kd??Math.floor(o.x)+1)+1.01,f:()=>{const q=P(o.x,o.y??1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6);if(primeD(o.d))primeSpark(g,q.x,q.y-29,12)}});
  for(const c of cust){if(c.st==='eat'&&TBL[c.seat.it.k]!=null){const it=c.seat.it,F=[[1,0],[0,1],[-1,0],[0,-1]][c.seat.f],px=c.seat.x+F[0]*.24,py=c.seat.y+F[1]*.24,hh=TBL[it.k],left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
   parts.push({d:it.x+it.y+1-.005,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9);if(c.drink){rr(g,m.x+8,m.y-hh-10,5,8,1.5,c.drink.c,.8)}}})}
   if(c.st==='inLoo'){parts.push({d:c.x+c.y+.02,f:()=>looPerson(g,c)});continue}
@@ -2034,10 +2046,11 @@ function draw(){
  g.setTransform(DPR,0,0,DPR,0,0);g.drawImage(vig,0,0,W,H);
 }
 function cookOverlay(g,a){
- const h=S.shop?24:22,pr=1-a.t/a.T,d=a.o?a.o.d:DISH[0],q=P(a.x,.85),body=a.s.owner?'#5a6b7a':'#f7f7f7';
- boxC(g,a.x-.34,1.17,.6,.32,h,2.5,'#f0d6a8','#c9a46e','#a8854f',.8);
- const c=P(a.x-.04,1.33),top=c.y-h-2.5;let hk,ho;
- if(pr<.5){const chop=Math.abs(Math.sin(clock*22))*4,f=P(a.x-.22,1.3);rr(g,f.x-7,f.y-h-9,12,6,2,d.c,.8);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(f.x-5,f.y-h-8,8,1.2);
+ const H=a.H||{fx:0,fy:1},bx=a.x+H.fx*.48,by=a.y+H.fy*.48;
+ const h=S.shop?24:22,pr=1-a.t/a.T,d=a.o?a.o.d:DISH[0],q=P(a.x,a.y),body=a.s.owner?'#5a6b7a':'#f7f7f7';
+ boxC(g,bx-.34,by-.16,.6,.32,h,2.5,'#f0d6a8','#c9a46e','#a8854f',.8);
+ const c=P(bx-.04,by),top=c.y-h-2.5;let hk,ho;
+ if(pr<.5){const chop=Math.abs(Math.sin(clock*22))*4,f=P(bx-.22,by-.03);rr(g,f.x-7,f.y-h-9,12,6,2,d.c,.8);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(f.x-5,f.y-h-8,8,1.2);
   for(let i=0;i<Math.floor(pr*10);i++)rr(g,c.x+2+i*1.8,top-3,1.8,3.2,.6,d.c,.4);
   ho={x:f.x-4,y:f.y-h-8};hk={x:c.x+6,y:top-8-chop}}
  else{const k=(pr-.5)*2,b=Math.abs(Math.sin(clock*12))*1.5;ell(g,c.x,top-2.5,4,2.6,'#fffaf0',.8);if(k>.45)rr(g,c.x-4.5,top-6,9,3,1.4,d.c,.6);
@@ -2053,8 +2066,8 @@ function nameTag(g,x,y,t){g.font='700 6px "Noto Sans HK",sans-serif';const w=g.m
 const inRoom=(x,y)=>y>=0&&y<ROWS()&&x>=0&&x<COLS();
 function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;
  // chef counters stay in the front row so the chef can stand behind them; everything else goes on any floor square, kitchen included
- if(key&&ITEM[key].kz===1){const it=itemAt(x,y);return y===1&&x>=0&&x<COLS()&&(!it||it===mv)}
- if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=2&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
+ // every floor square takes furniture (chef counters included) and every wall square takes wall decor
+ if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=0&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
  const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)}
 
 // ================= UI =================
@@ -2131,11 +2144,11 @@ function render(){
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」${SH().n}（${sz}）`,`${shopN()} · ${SH().e} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${DS(SH())}</div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
-  h+=`<div class="ds" style="margin-top:6px"><b>${T('擴建進度','Extensions')}</b> ${[0,1,2,3].map(i=>i<e?'🟩':'⬜').join('')} ${e}/4</div>`;
+  h+=`<div class="ds" style="margin-top:6px"><b>${T('擴建進度','Extensions')}</b> ${extN()}/${EXTMAX}　${T(`距離升格 ${[0,1,2,3].map(i=>i<e?'🟩':'⬜').join('')}`,`To next rank ${[0,1,2,3].map(i=>i<e?'🟩':'⬜').join('')}`)}</div><div class="extbar"><i style="width:${extN()/EXTMAX*100}%"></i></div>`;
   if(e<4){const x=extInfo(e+1),nc=COLS()+(x.row?0:1),nd=DEP()+(x.row?1:0),rq=extReq(e+1),okF=rq.every(r=>r.ok);
    h+=`<div class="ds">${T(`下一次擴建：${x.row?'加一行':'加一列'}，店面變成 ${nc}×${nd}，租金增加 15%。`,`Next extension: one more ${x.row?'row':'column'}, floor becomes ${nc}×${nd}, rent +15%.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div>${rq.map(r=>`<div class="ds" style="color:${r.ok?'#43a95a':'#e0554a'}">${r.ok?'✓':'✗'} ${r.t}</div>`).join('')}<div class="acts">${okF?btn('ext',T('擴建 ¥','Extend ¥')+fmt(x.cost),x.cost):''}</div></div>`}
   else h+=
-   (nx?`<div class="ds" style="margin-top:6px">${T(`已擴建至最大。可以搬遷到新店址「${nx.n}」：店面 ${nx.cols}×${nx.depth}，廚師 ${nx.ch}、侍應 ${nx.wt} 個位，每月租金 ¥${fmt(RENT[S.shop+1])}。`,`Fully extended. You can move to a new place, "${nx.e}": ${nx.cols}×${nx.depth} floor, ${nx.ch} chef and ${nx.wt} waiter slots, rent ¥${fmt(RENT[S.shop+1])}/month.`)}</div>${S.fame<nx.fame?`<span class="unl">🔒 ${T(`人氣達到 ${nx.fame} 後解鎖（現在 ${Math.floor(S.fame)}）`,`Unlocks at ${nx.fame} fame (now ${Math.floor(S.fame)})`)}</span>`:''}<div class="acts">${S.fame>=nx.fame?btn('shop',T('搬遷 ¥','Move ¥')+fmt(nx.cost),nx.cost):''}</div>`:`<div class="ds" style="margin-top:6px">${T('已達最高級！前往「連鎖」開設分店，建立壽司帝國。','Top level! Open branches in "Chain" to build an empire.')}</div>`)+`</div>`;
+   (nx?`<div class="ds" style="margin-top:6px">${T(`下一次擴建：加一列，店面變成 ${nx.cols}×${nx.depth}，店舖同時升格為「${nx.n}」，每月租金變為 ¥${fmt(RENT[S.shop+1])}。店內傢俬全部保留在原位。`,`Next extension: one more column, floor becomes ${nx.cols}×${nx.depth}, and the shop moves up to "${nx.e}". Rent becomes ¥${fmt(RENT[S.shop+1])}/month. All your furniture stays where it is.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div><div class="ds" style="color:${S.fame>=nx.fame?'#43a95a':'#e0554a'}">${S.fame>=nx.fame?'✓':'✗'} ${T(`人氣達到 ${nx.fame}（現在 ${Math.floor(S.fame)}）`,`Fame ${nx.fame} (now ${Math.floor(S.fame)})`)}</div><div class="acts">${S.fame>=nx.fame?btn('shop',T('擴建並升格 ¥','Extend & rank up ¥')+fmt(nx.cost),nx.cost):''}</div>`:`<div class="ds" style="margin-top:6px">${T('店舖已經擴建到最大！下一步可以前往「連鎖」開設分店，建立壽司帝國。','Your shop is as big as it gets! Next, open branches in "Chain" to build an empire.')}</div>`)+`</div>`;
 
   // the shop card (rent, extension progress and requirements) only shows under the yellow Extend category
   const shopI=h.lastIndexOf('<div class="card shop">'),shopH=h.slice(shopI);h=h.slice(0,shopI);
@@ -2144,7 +2157,7 @@ function render(){
   if(S.shop>=1&&!facs('toilet').length)h+=`<div class="card"><span class="unl">⚠️ ${T('客人開始需要洗手間！請放置「洗手間」，最好再加「洗手盆」，並用「假牆」分類的間隔圍起來。','Guests now need a toilet! Place a "Toilet", ideally a "Hand Sink" too, and wall it off with a partition from the "Partitions" tab.')}</span></div>`;
   h+=`<div class="cats"><button class="cat ext ${bcat==='ext'?'on':''}" data-act="bcat" data-k="ext">${T('擴建','Extend')}</button>${BCAT.map(c=>`<button class="cat ${bcat===c[0]?'on':''}" data-act="bcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div>`;
   if(bcat==='ext')h+=shopH;
-  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每間店開頭可以各放一張，每完成兩次擴建多放一張；搬遷到新店上限更高。廚師枱只可以放在廚房前排，因為廚師要站在枱後工作；其他廚房設備可以放在店內任何地方，包括廚房。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Each shop starts with room for one of each, and every two extensions add one more; moving to a new shop raises the limit. Counters go in the front row of the kitchen, since the chef stands behind them; other kitchen equipment can go anywhere in the shop, kitchen included.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
+  if(bcat!=='ext')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每完成兩次擴建多放一張；店舖升格後上限更高。所有廚房設備（包括廚師枱）都可以放在店內任何位置；廚師枱旁邊要留一格空位給廚師站，最好再留一格給侍應取餐。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Every two extensions add one more, and the limit rises when the shop moves up a rank. All kitchen equipment, chef counters included, can go anywhere in the shop; leave a free square beside each counter for the chef, and ideally one more for the waiter to collect plates.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('第二間店起客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From your second shop guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
   const eff=d=>[d.seats?T(`座位 ${d.seats}`,`Seats ${d.seats}`):'',d.cm?T(`滿意度 ${d.cm>0?'+':''}${d.cm}`,`satisfaction ${d.cm>0?'+':''}${d.cm}`):'',d.ap?T(`氣氛 +${d.ap}`,`mood +${d.ap}`):'',d.tip?T(`附近客人多付 ${Math.round(d.tip*100)}%`,`nearby guests pay +${Math.round(d.tip*100)}%`):'',d.cap?T(`每 ${d.cap} 人次後要清潔`,`needs cleaning every ${d.cap} uses`):''].filter(Boolean).join(T('｜',' · '));
   for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=kLim(k)&&kCount(k)>=kitMax();
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)}</div><div class="ds"><b>${eff(d)}</b></div>${ok?'':why}</div>${ok?(full?`<span class="done">${T('已達上限','At limit')}</span>`:btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`)):''}</div>`}
@@ -2164,7 +2177,7 @@ function render(){
  }
  if(tab==='menu'){const op=S.shop>=2,hb=bars.length>0;
   h+=`<h3>🍸 ${T('飲品','Drinks')}</h3><div class="ds">${op?(hb?T('客人有機會加點飲品，飲品員能力越高，客人越常點，收入亦越高。','Guests may add a drink. The better your drinks staff, the more often they order and the more they pay.'):T('要先在「員工」聘請或調派一位飲品員，客人才會點飲品。','Hire or assign drinks staff in "Staff" before guests can order drinks.')):''}</div>`;
-  for(const d of DRINK)h+=`<div class="row ${op?'':'lock'}"><div class="supic" style="font-size:22px"><span style="display:inline-block;width:14px;height:24px;border-radius:3px;background:${d.c};border:2px solid rgba(0,0,0,.4)"></span></div><div><div class="nm">${NM(d)}</div><div class="ds">${T('售價 ¥','Price ¥')}${d.p}</div>${op?'':`<span class="unl">🔒 ${T(`搬遷至「${SHOP[2].n}」後解鎖`,`Unlocks when you move to "${SHOP[2].e}"`)}</span>`}</div><span></span></div>`}
+  for(const d of DRINK)h+=`<div class="row ${op?'':'lock'}"><div class="supic" style="font-size:22px"><span style="display:inline-block;width:14px;height:24px;border-radius:3px;background:${d.c};border:2px solid rgba(0,0,0,.4)"></span></div><div><div class="nm">${NM(d)}</div><div class="ds">${T('售價 ¥','Price ¥')}${d.p}</div>${op?'':`<span class="unl">🔒 ${T(`店舖升格為「${SHOP[2].n}」後解鎖`,`Unlocks when you reach "${SHOP[2].e}"`)}</span>`}</div><span></span></div>`}
  if(tab==='mkt'){
   const mi=S.mktIdx||1,ml=mi<.9?T('便宜','cheap'):mi>1.1?T('偏貴','pricey'):T('正常','normal');
   h+=`<div class="ds">${T(`新供應商會隨時間和人氣出現。與他們合作即可獲得新食材，集齊食材後便可在「研究」學習新壽司。本月市況：<b>${ml}</b>`,`New suppliers appear over time and as your fame grows. Sign one to get its ingredients; once a dish has all its ingredients you can learn it in "Lab". Market this month: <b>${ml}</b>`)}</div>`;
@@ -2185,7 +2198,7 @@ function render(){
     <div style="display:flex;gap:6px;flex-direction:column;align-items:stretch">${btn('trainM',T('培訓','Train'),null,`data-id="${s.id}"`)}${btn('role',T('轉職','Role'),null,`data-id="${s.id}"`,'alt')}${promoOk(s)?btn('promo',T('升店長 ¥','Promote ¥')+fmt(promoCost()),promoCost(),`data-id="${s.id}"`):''}${s.owner?'':btn('fire',T('辭退','Fire'),null,`data-id="${s.id}"`,'ghost')}</div></div>`}
   h+=`<h3>${T('招聘','Recruit')}</h3><div class="ds">${T('選擇招聘渠道，每次會有 1 至 4 位應徵者。再次招聘會取代現有應徵者。','Pick a channel: each brings 1 to 4 candidates. Recruiting again replaces the current ones.')}</div>`;
   for(const k in CHANNEL){const ch=CHANNEL[k],c=chanCost(k),[a,b]=ch[4];
-   const lk=S.shop<CHMS[k];h+=`<div class="row ${lk?'lock':''}"><div class="supic">${ch[0]}</div><div><div class="nm">${T(ch[1],ch[2])}</div><div class="ds">${T(`${a===b?a:a+' 至 '+b} 位應徵者｜${ch[6]}`,`${a===b?a:a+' to '+b} candidates · ${ch[7]}`)}</div>${lk?`<span class="unl">🔒 ${T(`搬遷至「${SHOP[CHMS[k]].n}」後解鎖`,`Unlocks when you move to "${SHOP[CHMS[k]].e}"`)}</span>`:''}</div>${lk?'':S.pendRec?(S.pendRec.k===k?`<span class="done">${T('等候回覆','Waiting')}</span>`:''):btn('recruit',T('招聘 ¥','Post ¥')+fmt(c),c,`data-k="${k}"`)}</div>`}
+   const lk=S.shop<CHMS[k];h+=`<div class="row ${lk?'lock':''}"><div class="supic">${ch[0]}</div><div><div class="nm">${T(ch[1],ch[2])}</div><div class="ds">${T(`${a===b?a:a+' 至 '+b} 位應徵者｜${ch[6]}`,`${a===b?a:a+' to '+b} candidates · ${ch[7]}`)}</div>${lk?`<span class="unl">🔒 ${T(`店舖升格為「${SHOP[CHMS[k]].n}」後解鎖`,`Unlocks when you reach "${SHOP[CHMS[k]].e}"`)}</span>`:''}</div>${lk?'':S.pendRec?(S.pendRec.k===k?`<span class="done">${T('等候回覆','Waiting')}</span>`:''):btn('recruit',T('招聘 ¥','Post ¥')+fmt(c),c,`data-k="${k}"`)}</div>`}
   if(S.cands.length){h+=`<h3>${T('應徵者','Candidates')}</h3>`;
    for(const s of S.cands){const sal=salary(s);
     h+=`<div class="row">${icon('staff','cand'+s.id)}<div><div class="nm">${sName(s)}${grTag(s)}${s.el?`<span class="pg" style="background:#b8862a">${T('名廚','Star')}</span>`:''}</div><div class="ds">${T('期望月薪 ¥','Wants ¥')}${fmt(sal)}${T('',' /month')}</div><div class="abs">${ABK.map(k=>`<div class="ab"><span>${T(...ABN[k])}</span><b>${ab(s,k)}</b><i><u style="width:${ab(s,k)/1.5}%"></u></i></div>`).join('')}</div></div>${btn('hireC',T('聘請 ¥','Hire ¥')+fmt(sal),sal,`data-id="${s.id}"`)}</div>`}}
@@ -2288,22 +2301,68 @@ TUT.push(
  {t:()=>['做得好！點擊員工頭像可以看員工卡，亦可以為員工報讀培訓。每完成兩次擴建，可以在「研究」多開一個員工名額。我先走了，加油！','Well done! Tap a portrait to see the staff card, and sign staff up for training. Every two extensions you can research one more staff slot in "Lab". I will be off now. Good luck!'],btn:['謝謝師傅！','Thank you, Master!'],end:1});
 function hireTutCheck(){if(S.tut===99&&!S.htut&&!S.hired&&S.staff.length===1&&gDay()>=(S.tutEnd==null?-99:S.tutEnd)+4&&S.money>=chanCost('news')+400){S.htut=1;S.tut=MAIN_N;save();tutTick()}}
 let tutShown='',tutScr=-1,tutEl=null,tutLb='';
-function tutEnd(){if(S.htut===1)S.htut=2;else S.tutEnd=gDay();S.tut=99;save();tutTick()}
+function tutEnd(){if(S.gOn)S.gOn=0;else if(S.htut===1)S.htut=2;else S.tutEnd=gDay();S.tut=99;save();tutTick()}
+// ---- new feature guides: whenever something new opens up, the old master comes back and points at it ----
+const HIRE_END=TUT.length,TG=(zh,en)=>()=>[zh,en],GOT=['明白了','Got it'],TEACH=['好，請教我','Show me'];
+const hasToilet=()=>facs('toilet').length>0,nxShop=()=>SHOP[S.shop+1];
+const GUIDES=[
+ {k:'deco',ok:()=>!!S.tabs.deco,s:[
+  {t:TG('老闆，店舖升格了，現在可以裝修！我帶你去看看。','Boss, the shop has moved up a rank, so you can redecorate now! Let me show you.'),btn:TEACH},
+  {t:TG('先到「裝修」。','First, go to "Decor".'),lb:['點擊「裝修」','Tap "Decor"'],sel:[TT('deco')],ok:()=>shOpen('deco')},
+  {t:TG('揀一款地板或牆身購買，全店的氣氛都會提升。買過的款式可以隨時換回。','Buy a floor or wall style and the whole shop gets more mood. You can switch back to styles you own at any time.'),lb:['購買','Buy'],sel:['[data-act="buyF"]','[data-act="buyW"]'],btn:GOT,end:1}]},
+ {k:'loo',ok:()=>S.shop>=1,s:[
+  {t:TG('老闆，店舖大了，客人開始需要洗手間。我教你放一個。','Boss, now that the shop is bigger, guests need a toilet. Let me show you how to add one.'),btn:TEACH},
+  {t:TG('先到「建設」。','First, go to "Shop".'),lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')||hasToilet()},
+  {t:TG('點擊「衛生」分類。','Tap the "Hygiene" group.'),lb:['衛生','Hygiene'],sel:['[data-act="bcat"][data-k="hyg"]'],ok:()=>(bcat==='hyg'&&shOpen('build'))||hasToilet()},
+  {t:TG('買一個洗手間。','Buy a toilet.'),lb:['洗手間','Toilet'],sel:['[data-act="place"][data-k="toilet"]'],ok:()=>(placing&&BK(placing)==='toilet')||hasToilet()},
+  {t:TG('點擊店內淺綠色的格子放下。之後可以用「假牆」把洗手間圍起來，客人會更自在。','Tap a light green square in the shop to put it down. Later, wall it off with "Partitions" so guests feel at ease.'),ok:hasToilet},
+  {t:TG('做得好！洗手間用得多會變髒，記得聘請清潔員打理。','Well done! Toilets get dirty with use, so remember to hire a cleaner.'),btn:GOT,end:1}]},
+ {k:'ext',ok:()=>(S.ext||0)<4&&extReq((S.ext||0)+1).every(r=>r.ok),s:[
+  {t:TG('老闆，擴建的條件都達到了，店舖可以加大！','Boss, you meet the conditions to extend: the shop can grow!'),btn:TEACH},
+  {t:TG('先到「建設」。','First, go to "Shop".'),lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')},
+  {t:TG('點擊黃色的「擴建」分類。','Tap the yellow "Extend" group.'),lb:['擴建','Extend'],sel:['[data-act="bcat"][data-k="ext"]'],ok:()=>bcat==='ext'&&shOpen('build')},
+  {t:TG('這裏寫明下一次擴建會加一行還是一列、費用和條件。儲夠錢就按「擴建」，店舖會在原址加大，傢俬全部保留在原位。','This shows whether the next extension adds a row or a column, what it costs and what it needs. Once you have the money, tap "Extend": the shop grows where it stands and all furniture stays put.'),lb:['擴建','Extend'],sel:['[data-act="ext"]','.card.shop'],btn:GOT,end:1}]},
+ {k:'rank',ok:()=>(S.ext||0)>=4&&!!nxShop()&&S.fame>=nxShop().fame,s:[
+  {t:()=>[`老闆，再擴建一次，店舖就會升格為「${nxShop()?nxShop().n:''}」，解鎖新傢俬、員工名額和新功能！`,`Boss, one more extension and the shop becomes a "${nxShop()?nxShop().e:''}", with new furniture, staff slots and features!`],btn:TEACH},
+  {t:TG('先到「建設」。','First, go to "Shop".'),lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')},
+  {t:TG('點擊黃色的「擴建」分類。','Tap the yellow "Extend" group.'),lb:['擴建','Extend'],sel:['[data-act="bcat"][data-k="ext"]'],ok:()=>bcat==='ext'&&shOpen('build')},
+  {t:TG('儲夠錢就按「擴建並升格」。店舖不用搬，傢俬全部保留。','Once you have the money, tap "Extend & rank up". You do not move anywhere, and all furniture stays.'),lb:['擴建並升格','Extend & rank up'],sel:['[data-act="shop"]','.card.shop'],btn:GOT,end:1}]},
+ {k:'goal',ok:()=>!!S.tabs.goal,s:[
+  {t:TG('「營運」頁開放了。每月收支、營業額排名和成就都在這裏。','The "Biz" tab is open. Monthly accounts, the sales ranking and achievements are all here.'),lb:['點擊「營運」','Tap "Biz"'],sel:[TT('goal')],ok:()=>shOpen('goal')},
+  {t:TG('完成成就可以得到研究點，有空就來看看吧。','Achievements give research points, so drop by now and then.'),btn:GOT,end:1}]},
+ {k:'reg',ok:()=>!!S.tabs.reg,s:[
+  {t:TG('有熟客了！「熟客」頁記下每位熟客的喜好。','You have a regular! The "Regulars" tab notes what each one likes.'),lb:['點擊「熟客」','Tap "Regulars"'],sel:[TT('reg')],ok:()=>shOpen('reg')},
+  {t:TG('招呼好熟客，他們會越來越常來，還會介紹朋友。','Treat regulars well and they will come more often and bring friends.'),btn:GOT,end:1}]},
+ {k:'fr',ok:()=>!!S.tabs.fr,s:[
+  {t:TG('「連鎖」頁開放了，這裏可以開設分店。','The "Chain" tab is open: this is where you open branches.'),lb:['點擊「連鎖」','Tap "Chain"'],sel:[TT('fr')],ok:()=>shOpen('fr')},
+  {t:TG('先把一位能幹的員工升為店長，分店就由店長接手，每月為你帶來分紅。','First promote a capable staff member to manager. A manager takes over the shop when you branch out and sends you a share each month.'),btn:GOT,end:1}]},
+ {k:'promo',ok:()=>S.staff.some(promoOk),s:[
+  {t:TG('老闆，有員工的能力已經足夠當店長了！','Boss, one of your staff is now good enough to be manager!'),btn:TEACH},
+  {t:TG('先到「員工」。','First, go to "Staff".'),lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.staff.some(s=>s.mgr)},
+  {t:TG('按「升為店長」。店長令全店收入增加，有店長才可以開設分店。','Tap "Promote". A manager raises the whole shop\'s income, and you need one to open branches.'),lb:['升為店長','Promote'],sel:['[data-act="promo"]'],btn:GOT,end:1,ok:()=>S.staff.some(s=>s.mgr)}]},
+ {k:'drink',ok:()=>S.shop>=2,s:[
+  {t:TG('店舖升格為「壽司屋」，可以賣飲品了！客人加點飲品會付更多錢。','The shop is now a "Sushi-ya", so you can sell drinks! Guests who add a drink pay more.'),btn:TEACH},
+  {t:TG('先到「員工」聘請一位飲品員，飲品就會開始供應。','Go to "Staff" and hire a drinks staff member to start serving drinks.'),lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||bars.length>0},
+  {t:TG('在「餐牌」可以看到所有飲品和售價。','You can see every drink and its price in "Menu".'),btn:GOT,end:1}]}];
+const G_AT={};for(const g of GUIDES){g.a=TUT.length;TUT.push(...g.s);g.b=TUT.length;G_AT[g.k]=g}
+function guideCheck(){if(!S||S.tut!==99||!S.sname||$('#modal').classList.contains('on')||$('#aucFx'))return;S.fg=S.fg||{};
+ if(S.fgInit){for(const g of GUIDES)if(g.ok())S.fg[g.k]=1;delete S.fgInit;save();return}
+ for(const g of GUIDES)if(!S.fg[g.k]&&g.ok()){S.fg[g.k]=1;S.gOn=g.k;S.tut=g.a;save();tutTick();return}}
 function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
  document.querySelectorAll('.tutgl').forEach(e=>e.classList.remove('tutgl'));document.body.classList.toggle('tuton',!!on);tutEl=null;
  const box=$('#coach');if(!on){if(tutShown){box.classList.remove('on');tutShown=''}return}
- while(S.tut<TUT.length&&TUT[S.tut].ok&&TUT[S.tut].ok()){S.tut++;save()}
+ while(S.tut<TUT.length&&TUT[S.tut].ok&&TUT[S.tut].ok()){S.tut++;save();if(S.gOn&&G_AT[S.gOn]&&S.tut>=G_AT[S.gOn].b)return tutEnd()}
  if(S.tut>=TUT.length){return tutEnd()}
  const st=TUT[S.tut],tx=T(...st.t()),key=S.tut+'|'+tx;
  if(tutShown!==key){tutShown=key;
-  box.innerHTML=deco(`${spkCv(MENTOR.l)}<div class="ct"><b>${T(...MENTOR.n)}</b><p>${tx}</p>${st.btn?`<div class="acts"><button data-tut="next">${T(...st.btn)}</button>${S.tut===0?`<button class="gh" data-tut="skip">${T('不用了，我自己來','No thanks, I will work it out')}</button>`:''}</div>`:''}<div class="cst">${S.tut<MAIN_N?T(`教學 ${S.tut+1}／${MAIN_N}`,`Tutorial ${S.tut+1}/${MAIN_N}`):T(`請人教學 ${S.tut-MAIN_N+1}／${TUT.length-MAIN_N}`,`Hiring ${S.tut-MAIN_N+1}/${TUT.length-MAIN_N}`)}</div></div>${S.tut?`<button class="x" data-tut="skip">${T('跳過教學','Skip')}</button>`:''}`);
+  box.innerHTML=deco(`${spkCv(MENTOR.l)}<div class="ct"><b>${T(...MENTOR.n)}</b><p>${tx}</p>${st.btn?`<div class="acts"><button data-tut="next">${T(...st.btn)}</button>${S.tut===0?`<button class="gh" data-tut="skip">${T('不用了，我自己來','No thanks, I will work it out')}</button>`:''}</div>`:''}<div class="cst">${S.tut<MAIN_N?T(`教學 ${S.tut+1}／${MAIN_N}`,`Tutorial ${S.tut+1}/${MAIN_N}`):S.gOn&&G_AT[S.gOn]?T(`新功能教學 ${S.tut-G_AT[S.gOn].a+1}／${G_AT[S.gOn].b-G_AT[S.gOn].a}`,`New feature ${S.tut-G_AT[S.gOn].a+1}/${G_AT[S.gOn].b-G_AT[S.gOn].a}`):T(`請人教學 ${S.tut-MAIN_N+1}／${HIRE_END-MAIN_N}`,`Hiring ${S.tut-MAIN_N+1}/${HIRE_END-MAIN_N}`)}</div></div>${S.tut?`<button class="x" data-tut="skip">${T('跳過教學','Skip')}</button>`:''}`);
   box.querySelectorAll('canvas[data-spk]').forEach(paintSpk);box.classList.add('on')}
  const mo=$('#modal').classList.contains('on');box.style.visibility=mo?'hidden':'';
  if(st.sel&&!mo){const so=$('#sheet').classList.contains('on');let e=null;
   for(const q of st.sel){const c=document.querySelector(q);if(c&&(!c.closest('#pane')||so)){e=c;break}}
   if(e){e.classList.add('tutgl');tutEl=e;tutLb=e.matches(st.sel[0])&&st.lb?T(...st.lb):e.closest('#tabs')||e.matches('.cat')?T(`點擊「${e.textContent}」`,`Tap "${e.textContent}"`):T('點擊這裏','Tap here');
    if(tutScr!==S.tut&&so&&e.closest('#pane')){tutScr=S.tut;setTimeout(()=>e.isConnected&&e.scrollIntoView({block:'center',behavior:'smooth'}),300)}}}}
-$('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b.dataset.tut==='skip')tutEnd();else{const st=TUT[S.tut];S.tut++;save();if(st.end||S.tut>=TUT.length)tutEnd();else tutTick()}};
+$('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b.dataset.tut==='skip')tutEnd();else{const st=TUT[S.tut];S.tut++;save();if(st.end||S.tut>=TUT.length||(S.gOn&&G_AT[S.gOn]&&S.tut>=G_AT[S.gOn].b))tutEnd();else tutTick()}};
 // the arrow follows its button every frame, so it stays put while the list scrolls
 {const arw=document.createElement('div');arw.id='tutArw';arw.innerHTML='<span></span><svg viewBox="0 0 40 48" width="40" height="48"><path d="M20 46 4 26h10V2h12v24h10z" fill="#f2a33a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';document.body.appendChild(arw);
  const lbl=arw.firstChild;
@@ -2312,7 +2371,7 @@ $('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b
    const w=arw.offsetWidth,h=arw.offsetHeight,x=Math.max(4,Math.min(innerWidth-w-4,r.left+r.width/2-w/2));
    arw.style.left=x+'px';arw.style.top=(up?r.top-h-4:r.bottom+4)+'px';arw.querySelector('svg').style.marginLeft=(r.left+r.width/2-x-w/2)*2+'px'}else arw.style.display='none'}else arw.style.display='none';
   requestAnimationFrame(loop)})()}
-setInterval(()=>{if(S)tutTick()},400);window.tutR=1;
+setInterval(()=>{if(S){guideCheck();tutTick()}},400);window.tutR=1;
 // ---- "How to play": a small manual. Each page: icon, title, Chinese paragraphs, English paragraphs ----
 const HELP=[
  ['入門','Getting started',[
@@ -2334,7 +2393,7 @@ const HELP=[
   ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
   ['🖼️','裝飾與氣氛','Decor and mood',['擺放在地上的裝飾會為附近 3×3 範圍內的座位增加氣氛，氣氛越高，客人越滿意。','招財貓、「福」字掛軸等還會令附近客人多付錢。'],['Floor decor adds mood to seats within its 3×3 area. More mood means happier guests.','Lucky cats, the fortune scroll and similar items also make nearby guests pay more.']],
   ['🖼️','牆上裝飾與假牆','Wall decor and partitions',['牆上裝飾掛在左面或右面牆上，同樣為附近座位增加氣氛。','假牆用來分隔地方，例如圍起洗手間。'],['Wall decor hangs on the left or right wall and adds mood to nearby seats.','Partitions divide the floor, for example around the toilet.']],
-  ['🔨','擴建與升級','Extending and upgrading',['「建設」頁頂部列出擴建進度和條件。每次擴建會加大店面，但租金亦會增加。','完成擴建並達到人氣和資金要求後，可以搬遷到更高級的店舖。'],['The top of "Shop" shows extension progress and conditions. Each extension makes the shop bigger but raises the rent.','Once fully extended, with enough fame and money, you can move to a better shop.']],
+  ['🔨','擴建與升級','Extending and upgrading',['「建設」頁頂部列出擴建進度和條件。每次擴建會加大店面，但租金亦會增加。','店舖會一直在原址擴建，一行一列地加大；每擴建四次，下一次擴建會令店舖升格（例如由「路邊小攤」升格為「街坊小店」），解鎖更多傢俬和功能。擴建到最大之後，就可以開設連鎖分店。'],['The top of "Shop" shows extension progress and conditions. Each extension makes the shop bigger but raises the rent.','The shop grows on the same site, a row or a column at a time. After every four extensions, the next one lifts the shop to a new rank (say from "Roadside Stall" to "Neighbourhood Shop") and unlocks more furniture and features. Once it is as big as it gets, you can open branches.']],
   ['⭐','店舖等級','Shop levels',['店舖共分五級：路邊小攤、街坊小店、壽司屋、人氣名店、高級料亭。','每升一級，店面更大、可以聘請更多員工，亦會開放新傢俬和新功能，但租金更高。'],['There are five levels: Roadside Stall, Neighbourhood Shop, Sushi-ya, Popular Restaurant and Grand Ryotei.','Each level brings a bigger floor, more staff slots, new furniture and features, and higher rent.']],
   ['🔨','門口','The door',['門口可以移到最前一行或最左一列的空位，客人會從新門口出入。點擊門口就可以選擇移動或旋轉。'],['The door can move to any free spot on the front row or left column, and guests use the new door. Tap the door, or "Move door" in "Shop".']],
   ['🖼️','裝修','Decor tab',['升級店舖後會開放「裝修」頁，可以更換地板和牆身，為全店增加氣氛。'],['After upgrading, the "Decor" tab opens. Change the floor and walls to add mood to the whole shop.']]]],
@@ -2349,7 +2408,7 @@ const HELP=[
  ['員工','Staff',[
   ['🔪','員工職位','Roles',['開業時只有你一個人，另有一個員工名額。廚師做壽司，侍應送餐，清潔員清理垃圾和洗手間，飲品員負責飲品。','每位廚師需要一張廚師枱。第二間店起必須有一位清潔員（設有清潔專位），第三間店起必須有一位飲品員（設有飲品專位）。','轉職時，如果該職位已經有人，可以與對方交換職位。'],['You start alone, with one staff slot. Chefs make sushi, waiters serve, cleaners pick up scraps and clean the toilets, and drinks staff handle drinks.','Every chef needs a chef counter. From your second shop you must have a cleaner (there is a cleaner slot), and from your third a drinks staff member (there is a drinks slot).','When changing jobs, if someone already does that job, you can swap the two of them.']],
   ['⭐','等級與員工卡','Grades and staff cards',['每位員工有五項能力：廚藝、服務、速度、清潔和管理。','員工分為 E、D、C、B、A、S、SS 七個等級。等級越高，能力和潛能越高，月薪亦越貴；越高級的人才越難遇上。','員工越做越好，月薪亦會上升；月薪每比入職時高一截，就會晉升職位等級，由見習一路升到傳奇。','點擊員工頭像可以打開員工卡，查看性別、年齡、志願、簡介、對你的印象和現在的心情，亦可以隨時改名。'],['Each staff member has five abilities: cooking, service, speed, cleaning and management.','Staff are graded E, D, C, B, A, S or SS. Higher grades start stronger, can grow further and cost more, and the best are hard to come by.','As staff improve their wage rises, and every so often that earns them a promotion, from trainee all the way to legendary.','Tap a portrait to open the staff card: gender, age, aspiration, a short bio, what they think of you and their mood. You can rename them any time.']],
-  ['📰','招聘','Hiring',['在「員工」選擇招聘渠道：報紙招聘只有 E、D 級新手；搬遷至「街坊小店」後開放網上招聘（D、C 級為主），「壽司屋」開放獵頭公司（C 至 A 級），「人氣名店」開放星級人才中介（A、S 級，偶爾有 SS 級）。刊登招聘後，大約一天就會收到求職申請。按「聘請」要向對方提出 Offer：出價越高越容易成功，但總有機會被拒絕；對方拒絕的話會直接離開。','員工名額：每完成兩次擴建（各間店累計），可以在「研究」學習「員工名額」多聘請一人。第一次請人時，老師傅會回來教你。'],['Pick a channel in "Staff": newspaper ads only bring E and D grade beginners. Moving to the second shop opens online posts (mostly D and C), the third opens headhunters (C to A), and the fourth opens the star talent agency (A and S, now and then SS). Applications come in about a day after you post. Tapping "Hire" means making an offer: the higher it is, the likelier they accept, but they can always say no, and then they leave.','Staff slots: every two extensions (counted across all your shops) you can research "Staff Slot" in "Lab" to hire one more person. The old master comes back to help with your first hire.']],
+  ['📰','招聘','Hiring',['在「員工」選擇招聘渠道：報紙招聘只有 E、D 級新手；店舖升格為「街坊小店」後開放網上招聘（D、C 級為主），「壽司屋」開放獵頭公司（C 至 A 級），「人氣名店」開放星級人才中介（A、S 級，偶爾有 SS 級）。刊登招聘後，大約一天就會收到求職申請。按「聘請」要向對方提出 Offer：出價越高越容易成功，但總有機會被拒絕；對方拒絕的話會直接離開。','員工名額：每完成兩次擴建（各間店累計），可以在「研究」學習「員工名額」多聘請一人。第一次請人時，老師傅會回來教你。'],['Pick a channel in "Staff": newspaper ads only bring E and D grade beginners. Moving to the second shop opens online posts (mostly D and C), the third opens headhunters (C to A), and the fourth opens the star talent agency (A and S, now and then SS). Applications come in about a day after you post. Tapping "Hire" means making an offer: the higher it is, the likelier they accept, but they can always say no, and then they leave.','Staff slots: every two extensions (counted across all your shops) you can research "Staff Slot" in "Lab" to hire one more person. The old master comes back to help with your first hire.']],
   ['💡','培訓','Training',['在「員工」按「培訓」報讀課程，培訓甚麼能力，就會提升甚麼能力，上完課不用休息。','課程頁有五角形能力圖：黃色是職位需要的能力，綠色是員工現在的能力。','每項能力都有看不見的極限。當培訓再也沒有任何進步，就代表到了盡頭，該項能力會顯示「Max」。極限要靠你自己發掘。'],['Tap "Train" in "Staff" to pick a course. A course raises the ability it trains, and no rest is needed.','The course page shows a pentagon chart: yellow is what the job needs, green is what the person has now.','Every ability has a hidden limit. When a course brings no gain at all, that ability has peaked and shows "Max". Finding the limits is up to you.']],
   ['🧹','清潔','Cleanliness',['客人吃完會留下食物殘渣，清潔度下降會令客人不滿。清潔員會自動清理，你亦可以點擊垃圾親手清理。'],['Guests leave scraps, and low cleanliness upsets guests. Cleaners tidy up automatically, or tap rubbish to pick it up yourself.']],
   ['⭐','店長','Manager',['能力總和達 400 及管理達 60 的員工可以升為店長。店長令收入增加，亦是開設連鎖分店的條件。'],['A worker with 400+ total ability and 60+ management can be promoted to manager. A manager raises income and is needed to open a branch.']]]],
@@ -2484,14 +2543,14 @@ function upgradeShop(){
  if(S.shop===1){S.ownF.wood=1;S.ownW.wood=1;S.floor='wood';S.wall='wood'}
  syncStaff();bgC=null;fitCam();log(T(`店舖升級為「${nx.n}」！`,`Shop upgraded to "${nx.e}"!`));
  const newIt=Object.keys(ITEM).filter(k=>ITEM[k].ms===S.shop&&itemOk(k)).map(k=>NM(ITEM[k])),newDeco=[...Object.values(FLOORS),...Object.values(WALLS)].filter(f=>f.ms===S.shop).map(NM);
- celebrate('🚚',T(`搬遷到「${nx.n}」！`,`Moved to "${nx.e}"!`),
-  DS(nx)+'<br>'+T(`新店址店面 ${COLS()}×${DEP()}，員工名額 ${genCap()}${S.shop===1?'，另設一個清潔專位':S.shop===2?'，另設一個飲品專位':''}。每月租金變為 ¥${fmt(rentNow())}。`,`New floor ${COLS()}×${DEP()}. Staff slots ${genCap()}${S.shop===1?', plus a cleaner slot':S.shop===2?', plus a drinks slot':''}. Rent is now ¥${fmt(rentNow())}/month.`)
+ celebrate('🔨',T(`擴建完成！店舖升格為「${nx.n}」`,`Extended! Now a "${nx.e}"`),
+  DS(nx)+'<br>'+T(`店面加了一列，現在是 ${COLS()}×${DEP()}，員工名額 ${genCap()}${S.shop===1?'，另設一個清潔專位':S.shop===2?'，另設一個飲品專位':''}。每月租金變為 ¥${fmt(rentNow())}。`,`The floor gained a column and is now ${COLS()}×${DEP()}. Staff slots ${genCap()}${S.shop===1?', plus a cleaner slot':S.shop===2?', plus a drinks slot':''}. Rent is now ¥${fmt(rentNow())}/month.`)
   +(newIt.length?'<br>'+T('新傢俬：','New furniture: ')+newIt.join(T('、',', ')):'')+(newDeco.length?'<br>'+T('新裝修：','New decor: ')+newDeco.join(T('、',', ')):''),
-  [T('完成 4 次擴建','Finished all 4 extensions'),T(`人氣達到 ${nx.fame}`,`Reached ${nx.fame} fame`),T(`儲足 ¥${fmt(nx.cost)} 搬遷`,`Saved ¥${fmt(nx.cost)} to move`)]);
+  [T('完成 4 次擴建','Finished all 4 extensions'),T(`人氣達到 ${nx.fame}`,`Reached ${nx.fame} fame`),T(`支付 ¥${fmt(nx.cost)} 工程費`,`Paid ¥${fmt(nx.cost)} for the work`)]);
 }
 function extendShop(){const e=S.ext||0;if(e>=4)return;const x=extInfo(e+1);if(S.money<x.cost||!extReq(e+1).every(r=>r.ok))return;S.extAt=mIdx();S.extSv=S.life.served;
- S.money-=x.cost;S.ext=e+1;bgC=null;streetC=null;fitCam();extFx={end:clock+6,row:x.row};log(T(`店面擴建完成（${S.ext}/4）`,`Shop extended (${S.ext}/4)`));
- celebrate('🔨',T('擴建完成！','Extension done!'),T(`店面${x.row?'加了一行':'加了一列'}，現在是 ${COLS()}×${DEP()}。每月租金變為 ¥${fmt(rentNow())}。`,`Your shop gained a ${x.row?'row':'column'} and is now ${COLS()}×${DEP()}. Rent is now ¥${fmt(rentNow())}/month.`)+(S.ext>=4?'<br>'+T('已擴建至最大，可以準備搬遷到更大的新店址！','Fully extended: get ready to move to a bigger place!'):''),
+ S.money-=x.cost;S.ext=e+1;bgC=null;streetC=null;fitCam();extFx={end:clock+6,row:x.row};log(T(`店面擴建完成（${extN()}/${EXTMAX}）`,`Shop extended (${extN()}/${EXTMAX})`));
+ celebrate('🔨',T('擴建完成！','Extension done!'),T(`店面${x.row?'加了一行':'加了一列'}，現在是 ${COLS()}×${DEP()}。每月租金變為 ¥${fmt(rentNow())}。`,`Your shop gained a ${x.row?'row':'column'} and is now ${COLS()}×${DEP()}. Rent is now ¥${fmt(rentNow())}/month.`)+(S.ext>=4?'<br>'+T('下一次擴建會令店舖升格，解鎖更多傢俬和功能！','The next extension lifts the shop to a new rank, with more furniture and features!'):''),
   [T(`人氣達到 ${x.fame}`,`Reached ${x.fame} fame`),T('上次工程後已營業 2 個月','2 months since the last works'),T('招待了足夠的客人，座位亦已善用','Served enough guests and used the seats well'),T(`支付 ¥${fmt(x.cost)} 擴建費`,`Paid ¥${fmt(x.cost)} for the work`),T('新的地方會閃動數秒','The new floor flashes for a few seconds')])}
 const sheet=on=>{$('#sheet').classList.toggle('on',on);render()};
 const onAct=e=>{
@@ -2722,7 +2781,7 @@ setTimeout(async()=>{try{
  const snap=await Promise.race([doc.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){saveSt(T('⚠️ 未能讀取雲端存檔，暫時存於本機','⚠️ Could not read the cloud save. Saving on this device for now.'));return}
  if(snap.exists){const d=snap.data();let cs=null;try{cs=JSON.parse(d.json)}catch(e){}
-  if(cs&&cs.v===2&&(d.ts||0)>localTs){S=Object.assign(fresh(),{lang:'zh'},cs);migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();offline();save();render();if(!S.sname)renameShop(1);log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
+  if(cs&&cs.v===2&&(d.ts||0)>localTs){const fo=!cs.fg;S=Object.assign(fresh(),{lang:'zh'},cs);if(fo)S.fgInit=1;migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();offline();save();render();if(!S.sname)renameShop(1);log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
  cdoc=doc;await cloudSave();if(!cLast)saveSt('☁️ 雲端存檔已開');
 }catch(e){saveSt(T('⚠️ 雲端存檔無法使用（','⚠️ Cloud save unavailable (')+String(e&&e.message||e).slice(0,40)+T('）',')'))}},0);render();requestAnimationFrame(frame);
 }
