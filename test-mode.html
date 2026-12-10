@@ -153,6 +153,11 @@ h3{margin:16px 0 4px;font-size:17px}
 .row:has(.pg.prime){box-shadow:inset 0 0 0 2px #f2c14e,0 0 14px rgba(242,193,78,.45);animation:primeRow 1.8s ease-in-out infinite}
 @keyframes primeRow{50%{box-shadow:inset 0 0 0 2px #ffe27a,0 0 22px rgba(255,226,122,.75)}}
 .burst{position:fixed;width:0;height:0;pointer-events:none;z-index:9999}.burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:2px;background:var(--c);animation:bst .8s ease-out forwards}
+.upfl{position:fixed;transform:translate(-50%,0);pointer-events:none;z-index:9999;font-weight:900;font-size:18px;color:#ffd75a;text-shadow:0 2px 0 #7a4a00,0 0 8px rgba(255,200,60,.8);white-space:nowrap;text-align:center;animation:upfl 1.05s cubic-bezier(.2,.9,.3,1) forwards}
+.upfl small{display:block;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}.upfl.big{font-size:26px}
+@keyframes upfl{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}35%{transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+.uprow{animation:uprow .7s ease-out}@keyframes uprow{0%{background:rgba(255,215,90,.55)}100%{background:transparent}}
+.upbtn{animation:upbtn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes upbtn{0%{transform:scale(.85)}50%{transform:scale(1.12);box-shadow:0 0 0 5px rgba(255,215,90,.55)}100%{transform:scale(1)}}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
 .btn.shine{position:relative;overflow:hidden;box-shadow:0 0 14px rgba(242,193,78,.75)}.btn.shine::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shn 1.6s ease-in-out infinite}@keyframes shn{to{left:130%}}
@@ -1053,7 +1058,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v76';
+const GAMEV='v77';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2456,6 +2461,13 @@ function renameStaff(s,first){const sg=staffSugs(s);
  renameBox(first?T('為新員工命名','Name your new staff member'):T('重新命名員工','Rename staff member'),s.owner?T('這是你在遊戲中的名字。','This is your name in the game.'):T(`職位：${s.r==='chef'?'廚師':'侍應'}`,`Role: ${s.r==='chef'?'Chef':'Waiter'}`),sName(s),sg,v=>{if(v)s.cn=v;else delete s.cn},first)}
 function celebrate(icon,title,body,why,w){modal(`${w?spkBlock(w):`<div class="cele">${icon}</div>`}<h2 style="text-align:center">${title}</h2><p${w?' class="bub"':''}>${body}</p>${why&&why.length?`<div class="why"><b>${T('你完成了：','What you did:')}</b><ul>${why.map(w=>`<li>✅ ${w}</li>`).join('')}</ul></div>`:''}`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.35,26),60)}
 // unlocking something: a burst of confetti from the button, so it feels like a reward
+function dishFx(b,d,l){const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,big=l===10||l===DMAX;
+ burstAt(x,y,big?28:12);if(big)setTimeout(()=>burstAt(x,y-20,20),180);
+ const up=price(d,l)-price(d,l-1),f=document.createElement('div');f.className='upfl'+(big?' big':'');f.style.left=x+'px';f.style.top=(r.top-4)+'px';
+ f.innerHTML=`Lv${l}${big?'！':''}<small>+¥${fmt(up)}</small>`;document.body.appendChild(f);setTimeout(()=>f.remove(),1100);
+ try{navigator.vibrate&&navigator.vibrate(big?[20,40,30]:15)}catch(e){}
+ setTimeout(()=>{const nb=document.querySelector(`[data-act="dish"][data-k="${d.k}"]`),row=(nb||document.querySelector(`[data-act="rnD"][data-k="${d.k}"]`))?.closest('.row');
+  if(row){row.classList.remove('uprow');void row.offsetWidth;row.classList.add('uprow')}if(nb){nb.classList.remove('upbtn');void nb.offsetWidth;nb.classList.add('upbtn')}},0)}
 function burstAt(x,y,n=16){const d=document.createElement('div');d.className='burst';d.style.left=x+'px';d.style.top=y+'px';const C=['#f2c14e','#f07a5a','#6ecf6e','#7ab8f0','#fff'];
  for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.4,r=40+Math.random()*50,e=document.createElement('i');e.style.cssText=`--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--c:${C[i%5]}`;d.appendChild(e)}
  document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
@@ -2502,7 +2514,7 @@ const onAct=e=>{
  if(a==='useF')S.floor=k;
  if(a==='buyW'&&S.money>=WALLS[k].cost){S.money-=WALLS[k].cost;S.ownW[k]=1;S.wall=k;log(T(`換上新牆身：${WALLS[k].n}`,`New walls: ${WALLS[k].e}`))}
  if(a==='useW')S.wall=k;
- if(a==='dish'){const d=DISH.find(d=>d.k===k),c=dishCost(d,S.dl[k]);if(S.dl[k]<DMAX&&S.money>=c){S.money-=c;S.dl[k]++;if(S.dl[k]===10)log(T(`${d.n} 到 Lv${S.dl[k]}，售價翻倍！`,`${d.e} hit Lv${S.dl[k]}: price doubled!`))}}
+ if(a==='dish'){const d=DISH.find(d=>d.k===k),c=dishCost(d,S.dl[k]);if(S.dl[k]<DMAX&&S.money>=c){S.money-=c;S.dl[k]++;dishFx(b,d,S.dl[k]);if(S.dl[k]===10)log(T(`${d.n} 到 Lv${S.dl[k]}，售價翻倍！`,`${d.e} hit Lv${S.dl[k]}: price doubled!`))}}
  if(a==='rnD'){renameDish(k);return}
  if(a==='rnS'){renameStaff(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='rnShop'){renameShop();return}
