@@ -1554,9 +1554,9 @@ function buildBg(){
  for(let x=-1;x<=cols;x++)floorTile(g,x,rows,'street');
  wallSpace(g,'L',len=>wallPaint(g,S.wall,len,1));
  wallSpace(g,'R',len=>wallPaint(g,S.wall,len,0));
- for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)floorTile(g,x,y,y<1||(y===1&&x===cols-1)?'kitchen':S.floor);
- // a bright edge around the floor you can build on, so it stands out from the street outside
- {const q=[P(0,1),P(cols-1,1),P(cols-1,2),P(cols,2),P(cols,rows),P(0,rows)];g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.strokeStyle='rgba(255,236,170,.85)';g.lineWidth=3;g.stroke()}
+ for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)floorTile(g,x,y,S.floor);
+ // a bright edge around the whole floor you can build on, kitchen included, so it stands out from the street outside
+ {const q=[P(0,0),P(cols,0),P(cols,rows),P(0,rows)];g.beginPath();q.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y));g.closePath();g.strokeStyle='rgba(255,236,170,.85)';g.lineWidth=3;g.stroke()}
  const d=P(DOOR().x+.5,DOOR().y+.5);[[-8,4,9],[8,-2,8],[0,-8,7]].forEach(s=>ell(g,d.x+s[0],d.y+s[1],s[2],s[2]*.5,lv?'#b9b3a6':'#7d786f',1));
  if(lv>=1)for(let lx=1.5;lx<cols;lx+=3.5){const q=P(lx,2+DEP()/2),p=g.createRadialGradient(q.x,q.y,4,q.x,q.y,100);p.addColorStop(0,'rgba(255,230,170,.18)');p.addColorStop(1,'rgba(255,230,170,0)');g.fillStyle=p;g.fillRect(q.x-110,q.y-60,220,120)}
  c.box=b;c.sc=sc;c.key=bgKey();return c;
@@ -1721,12 +1721,13 @@ function cookOverlay(g,a){
 const TBL={table:14,booth:15};
 for(const k in ITEM){const v=ITEM[k].v;if(v){if(ROTATES[v])ROTATES[k]=ROTATES[v];if(TBL[v]!=null)TBL[k]=TBL[v]}}
 function nameTag(g,x,y,t){g.font='700 6px "Noto Sans HK",sans-serif';const w=g.measureText(t).width+6;rr(g,x-w/2,y-6,w,9,4.5,'rgba(20,25,30,.75)');g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+.8)}
-const inRoom=(x,y)=>y>=1&&y<ROWS()&&x>=0&&x<COLS()&&!(y===1&&x===COLS()-1);
+// every floor square of the shop, kitchen included
+const inRoom=(x,y)=>y>=0&&y<ROWS()&&x>=0&&x<COLS();
 function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;
  // chef counters stay in the front row so the chef can stand behind them; everything else goes on any floor square, kitchen included
- if(key&&ITEM[key].kz===1){const it=itemAt(x,y);return y===1&&x>=0&&x<COLS()-1&&(!it||it===mv)}
+ if(key&&ITEM[key].kz===1){const it=itemAt(x,y);return y===1&&x>=0&&x<COLS()&&(!it||it===mv)}
  if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=2&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
- const it=itemAt(x,y),D=DOOR();return(inRoom(x,y)||(y===0&&x>=0&&x<COLS()-1))&&!(x===D.x&&y===D.y)&&(!it||it===mv)}
+ const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)}
 
 // ================= UI =================
 const icon=(t,k)=>`<canvas width="96" height="96" data-${t}="${k}"></canvas>`;
