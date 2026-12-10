@@ -160,6 +160,8 @@ h3{margin:16px 0 4px;font-size:17px}
 .btn,.trow{transition:transform .08s,filter .08s}.btn:not(:disabled):active,.trow:not(:disabled):active{transform:scale(.93);filter:brightness(1.12)}
 .extbar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin:4px 0 2px;overflow:hidden}.extbar i{display:block;height:100%;background:linear-gradient(90deg,#6ecf6e,#f2c14e)}
 .slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 4px}.sl{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 6px;text-align:center}.sl b{display:block;font-size:24px;line-height:1.2;color:#f2c14e}.sl span{font-size:13px;opacity:.85}
+.cmap{width:100%;display:block;margin:8px 0;border-radius:12px}.cmap .pin .pulse{animation:mpul 1.4s ease-out infinite;transform-origin:center}@keyframes mpul{from{opacity:1;r:16}to{opacity:0;r:26}}
+.maprow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)}.maprow>i{width:12px;height:12px;border-radius:50%}.maprow b{display:block}.maprow small{opacity:.75;font-size:12px}.maprow .btn{min-height:36px}
 .upbtn{animation:upbtn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes upbtn{0%{transform:scale(.85)}50%{transform:scale(1.12);box-shadow:0 0 0 5px rgba(255,215,90,.55)}100%{transform:scale(1)}}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
@@ -480,12 +482,64 @@ const EN_TXT={
 };
 SHOP.forEach((s,i)=>{s.e=EN_TXT.shop[i][0];s.de=EN_TXT.shop[i][1]});
 Object.assign(EN_TXT.dish,{inari:'Inari Sushi',kani:'Crab Stick Nigiri',saba:'Mackerel Nigiri',cali:'California Roll',ika:'Squid Nigiri',tekka:'Tuna Roll',tako:'Octopus Nigiri',hotate:'Scallop Nigiri'});
+// ---- chain districts: each branch area has its own fusion cuisine, market and regulars; the plain sushi basics stay everywhere ----
+const LOC={
+ home:{n:['總店','Main shop'],x:160,y:128,rent:1,col:'#c8423a'},
+ biz:{n:['金融寫字樓區','Office district'],fz:['意式','Italian'],x:250,y:60,rent:1.6,col:'#3a6ea5',d:['高樓林立，上班族午飯時間特別多，喜歡新潮的意式 fusion 壽司。租金最貴。','Towers full of office workers, busiest at lunch. They love trendy Italian fusion sushi. The dearest rent.']},
+ sub:{n:['郊野小鎮','Countryside town'],fz:['中華','Chinese'],x:62,y:58,rent:.6,col:'#4f9a3e',d:['山邊的小鎮，村民和行山客都愛中式口味的壽司。租金最便宜。','A hillside town. Villagers and hikers love sushi with Chinese flavours. The cheapest rent.']},
+ res:{n:['住宅屋邨區','Housing estate'],fz:['咖喱','Curry'],x:70,y:186,rent:.9,col:'#d9a020',d:['大型屋邨，一家大小都喜歡香濃惹味的咖喱 fusion 壽司。租金適中。','A big housing estate. Families love rich, spicy curry fusion sushi. Fair rent.']},
+ sea:{n:['海濱旅遊區','Harbourfront'],fz:['韓式','Korean'],x:250,y:186,rent:1.3,col:'#c0392b',d:['遊客如鯽的海旁，年輕人和遊客最愛韓式 fusion 壽司。租金偏貴。','A busy waterfront packed with tourists. Young people love Korean fusion sushi. Rent on the high side.']}};
+const BASEDISH=['tamago','kappa','inari','kani','salmon','maguro','tekka','ebi','ika','cali'],BASESUP=['grocer','veg','tofu','frozen','salmon','fruit','deep','shell','squid'];
+DISH.push(
+ {k:'tomroll',n:'番茄芝士卷',p:130,t:4.6,c:'#e04a3a',roll:1,loc:'biz',acc:'#f3d36b',e:'Tomato Cheese Roll'},
+ {k:'pestoebi',n:'青醬甜蝦壽司',p:180,t:5,c:'#f7a39a',loc:'biz',acc:'#5a9a3a',e:'Pesto Shrimp Nigiri'},
+ {k:'cheeseroll',n:'芝士焗三文魚卷',p:230,t:5.5,c:'#f3d36b',roll:1,loc:'biz',acc:'#f58b5e',e:'Baked Cheese Salmon Roll'},
+ {k:'carpaccio',n:'生牛肉薄片壽司',p:320,t:6,c:'#b8323a',loc:'biz',acc:'#5a9a3a',e:'Beef Carpaccio Nigiri'},
+ {k:'chukagun',n:'中華沙律軍艦',p:110,t:4.2,c:'#8cc04a',gun:1,loc:'sub',acc:'#f2d36b',e:'Chuka Salad Gunkan'},
+ {k:'charsiu',n:'叉燒壽司',p:150,t:4.6,c:'#b8402a',loc:'sub',acc:'#f2c14e',e:'Char Siu Nigiri'},
+ {k:'malaika',n:'麻辣魷魚壽司',p:190,t:5,c:'#f2efe6',loc:'sub',acc:'#c0281a',e:'Mala Squid Nigiri'},
+ {k:'gooseroll',n:'燒鵝卷',p:280,t:5.8,c:'#8a4a1a',roll:1,loc:'sub',acc:'#e0a040',e:'Roast Goose Roll'},
+ {k:'currygun',n:'咖喱飯軍艦',p:100,t:4,c:'#d9a020',gun:1,loc:'res',acc:'#7a4a22',e:'Curry Rice Gunkan'},
+ {k:'cocosal',n:'椰汁咖喱三文魚壽司',p:160,t:4.8,c:'#f58b5e',loc:'res',acc:'#d9a020',e:'Coconut Curry Salmon Nigiri'},
+ {k:'curryebi',n:'咖喱炸蝦卷',p:210,t:5.4,c:'#e0b060',roll:1,loc:'res',acc:'#d9a020',e:'Curry Fried Shrimp Roll'},
+ {k:'tandoori',n:'印度烤雞壽司',p:260,t:5.8,c:'#d0602a',loc:'res',acc:'#f4efe6',e:'Tandoori Chicken Nigiri'},
+ {k:'gochuika',n:'辣醬魷魚軍艦',p:120,t:4.4,c:'#c02a2a',gun:1,loc:'sea',acc:'#f2efe6',e:'Spicy Squid Gunkan'},
+ {k:'kimroll',n:'泡菜豬肉卷',p:160,t:4.8,c:'#e05a3a',roll:1,loc:'sea',acc:'#f2d6c0',e:'Kimchi Pork Roll'},
+ {k:'chickroll',n:'韓式炸雞卷',p:220,t:5.4,c:'#c98a3a',roll:1,loc:'sea',acc:'#c02a2a',e:'Korean Fried Chicken Roll'},
+ {k:'hanwoo',n:'韓牛壽司',p:340,t:6.2,c:'#a8303a',loc:'sea',acc:'#f2efe6',e:'Hanwoo Beef Nigiri'});
+DISH.forEach(d=>{if(d.loc)EN_TXT.dish[d.k]=d.e});
+Object.assign(ING,{tomato:['番茄','Tomatoes','#e04a3a'],cheese:['芝士','Cheese','#f3d36b'],pesto:['青醬','Pesto','#5a9a3a'],beef:['生牛肉','Raw beef','#b8323a'],
+ chuka:['中華沙律','Chuka salad','#8cc04a'],charsiu:['叉燒','Char siu','#b8402a'],mala:['麻辣醬','Mala sauce','#c0281a'],goose:['燒鵝','Roast goose','#8a4a1a'],
+ curry:['咖喱','Curry','#d9a020'],coconut:['椰汁','Coconut milk','#f4efe6'],panko:['麵包糠','Panko','#e0b060'],tandoori:['印度烤雞','Tandoori chicken','#d0602a'],
+ gochu:['韓式辣醬','Gochujang','#c02a2a'],kimchi:['泡菜','Kimchi','#e05a3a'],friedchk:['韓式炸雞','Korean fried chicken','#c98a3a'],hanwoo:['韓牛','Hanwoo beef','#a8303a']});
+Object.assign(DISH_ING,{tomroll:['rice','nori','tomato','cheese'],pestoebi:['rice','shrimp','pesto'],cheeseroll:['rice','nori','salmon','cheese'],carpaccio:['rice','beef'],
+ chukagun:['rice','nori','chuka'],charsiu:['rice','charsiu'],malaika:['rice','squid','mala'],gooseroll:['rice','nori','goose'],
+ currygun:['rice','nori','curry'],cocosal:['rice','salmon','curry','coconut'],curryebi:['rice','nori','shrimp','panko','curry'],tandoori:['rice','tandoori'],
+ gochuika:['rice','nori','squid','gochu'],kimroll:['rice','nori','kimchi'],chickroll:['rice','nori','friedchk','gochu'],hanwoo:['rice','hanwoo']});
+SUP.push(
+ {k:'z_tomato',n:'意式番茄農莊',e:'Italian Tomato Farm',ings:['tomato'],cost:2000,at:0,fame:0,loc:'biz'},{k:'z_cheese',n:'芝士專門店',e:'Cheese Shop',ings:['cheese'],cost:4000,at:0,fame:0,loc:'biz'},
+ {k:'z_pesto',n:'意大利雜貨行',e:'Italian Deli',ings:['pesto'],cost:6000,at:0,fame:0,loc:'biz'},{k:'z_beef',n:'頂級肉食行',e:'Prime Butcher',ings:['beef'],cost:12000,at:0,fame:0,loc:'biz'},
+ {k:'z_chuka',n:'新界菜園',e:'Village Veg Garden',ings:['chuka'],cost:1500,at:0,fame:0,loc:'sub'},{k:'z_charsiu',n:'燒味老字號',e:'Old Roast Meat Shop',ings:['charsiu'],cost:3000,at:0,fame:0,loc:'sub'},
+ {k:'z_mala',n:'川味醬料坊',e:'Sichuan Sauce Shop',ings:['mala'],cost:5000,at:0,fame:0,loc:'sub'},{k:'z_goose',n:'鄉村燒鵝舖',e:'Village Roast Goose',ings:['goose'],cost:9000,at:0,fame:0,loc:'sub'},
+ {k:'z_curry',n:'香料雜貨店',e:'Spice Store',ings:['curry'],cost:1500,at:0,fame:0,loc:'res'},{k:'z_coconut',n:'南洋椰汁行',e:'Nanyang Coconut Co.',ings:['coconut'],cost:3500,at:0,fame:0,loc:'res'},
+ {k:'z_panko',n:'麵包工場',e:'Bakery Workshop',ings:['panko'],cost:5000,at:0,fame:0,loc:'res'},{k:'z_tandoori',n:'印度烤爐坊',e:'Tandoor Kitchen',ings:['tandoori'],cost:9000,at:0,fame:0,loc:'res'},
+ {k:'z_gochu',n:'韓國醬料店',e:'Korean Sauce Shop',ings:['gochu'],cost:2000,at:0,fame:0,loc:'sea'},{k:'z_kimchi',n:'泡菜大嬸',e:'Kimchi Auntie',ings:['kimchi'],cost:3500,at:0,fame:0,loc:'sea'},
+ {k:'z_friedchk',n:'韓式炸雞店',e:'Korean Chicken Shop',ings:['friedchk'],cost:6000,at:0,fame:0,loc:'sea'},{k:'z_hanwoo',n:'韓牛直送',e:'Hanwoo Direct',ings:['hanwoo'],cost:14000,at:0,fame:0,loc:'sea'});
+// the basic stalls go by local names in each district
+const SUPN={
+ biz:{grocer:['寫字樓超級市場','Office Supermarket'],veg:['有機蔬菜店','Organic Greengrocer'],tofu:['精品豆品店','Boutique Tofu'],frozen:['進口凍肉公司','Import Frozen Foods'],salmon:['魚生專門店','Sashimi Fish Shop'],fruit:['進口生果店','Imported Fruit'],deep:['吞拿魚專門店','Tuna Specialist'],shell:['甜蝦進口商','Shrimp Importer'],squid:['海鮮批發行','Seafood Wholesaler']},
+ sub:{grocer:['村口士多','Village Store'],veg:['農場菜檔','Farm Veg Stall'],tofu:['鄉村豆腐坊','Village Tofu Mill'],frozen:['墟市凍肉檔','Market-day Frozen Stall'],salmon:['漁村魚檔','Fishing Village Stall'],fruit:['果園直送','Orchard Direct'],deep:['遠洋漁船','Ocean Trawler'],shell:['漁塘蝦場','Pond Shrimp Farm'],squid:['漁民海產檔','Fisherfolk Seafood']},
+ res:{grocer:['屋邨士多','Estate Store'],veg:['街市菜檔','Wet Market Greens'],tofu:['豆腐花店','Tofu Pudding Shop'],frozen:['屋邨凍肉舖','Estate Frozen Meat'],salmon:['屋邨魚檔','Estate Fish Stall'],fruit:['街市生果檔','Wet Market Fruit'],deep:['吞拿魚批發','Tuna Wholesale'],shell:['海鮮蝦檔','Shrimp Stall'],squid:['街市海產檔','Wet Market Seafood']},
+ sea:{grocer:['海濱便利店','Harbour Mini-mart'],veg:['碼頭菜檔','Pier Veg Stall'],tofu:['海旁豆品店','Seaside Tofu'],frozen:['碼頭凍肉倉','Pier Cold Store'],salmon:['碼頭魚市','Pier Fish Market'],fruit:['熱帶生果檔','Tropical Fruit Stall'],deep:['遠洋拍賣行','Ocean Auction'],shell:['海濱蝦場','Seaside Shrimp Farm'],squid:['碼頭海產檔','Pier Seafood']}};
+SUP.forEach(s=>{s.n0=s.n;s.e0=s.e});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
 Object.assign(EN_TXT.item,{toilet:['Toilet','Required from your second shop. Gets dirty after 20 uses and needs a cleaner'],sink:['Hand Sink','Some guests wash their hands after the toilet. Never gets dirty'],part:['Partition Wall','Wall off the toilet so guests feel comfortable'],
  wclock:['Wall Clock','Hangs on a wall'],wpaint:['Mt Fuji Painting','Hangs on a wall'],wscroll:['Calligraphy Scroll','Hangs on a wall'],wfan:['Golden Fan','Hangs on a wall']});
 for(const k in ITEM)if(EN_TXT.item[k]){ITEM[k].e=EN_TXT.item[k][0];ITEM[k].de=EN_TXT.item[k][1]}
 for(const k in FLOORS)FLOORS[k].e=EN_TXT.floor[k];
 for(const k in WALLS)WALLS[k].e=EN_TXT.wall[k];
+{const fc={tomroll:30,chukagun:25,currygun:25,gochuika:30,pestoebi:70,charsiu:60,cocosal:60,kimroll:65,cheeseroll:140,malaika:120,curryebi:130,chickroll:140,carpaccio:280,gooseroll:250,tandoori:240,hanwoo:300};
+ DISH.filter(d=>d.loc).forEach(d=>RES.push({k:'d_'+d.k,n:d.n,c:fc[d.k],d:'解鎖'+d.n}));RES.sort((a,b)=>a.c-b.c)}
 RES.forEach(r=>{const o=EN_TXT.res[r.k]||[],base=r.k.startsWith('d_')?EN_TXT.dish[r.k.slice(2)]:r.k.startsWith('i_')?(EN_TXT.item[r.k.slice(2)]||[ITEM[r.k.slice(2)].e])[0]:'';r.e=o[0]||base;r.de=o[1]||'Unlocks '+(base||r.e);if(r.en){r.e=r.en[0];r.de=r.en[1]}});
 const EN=()=>!!S&&S.lang==='en';
 const T=(zh,en)=>EN()?en:zh;
@@ -514,10 +568,10 @@ const ACH=[
  ['sh4','高級料亭','升級為高級料亭',()=>S.shop>=4,1000],
  ['l10','熟能生巧','任何壽司升至 Lv10',()=>Object.values(S.dl).some(v=>v>=10),40],
  ['l25','爐火純青','任何壽司升至 Lv20（滿級）',()=>Object.values(S.dl).some(v=>v>=20),200],
- ['l50','壽司之神','所有壽司升至 Lv20（滿級）',()=>DISH.every(d=>(S.dl[d.k]||0)>=20),1000],
+ ['l50','壽司之神','所有壽司升至 Lv20（滿級）',()=>DISH.filter(d=>!d.loc).every(d=>(S.dl[d.k]||0)>=20),1000],
  ['st6','大家庭','同時擁有 6 名員工',()=>S.staff.length>=6,60],
  ['deco','室內設計師','換上木以外的地板和牆身',()=>!['concrete','wood'].includes(S.floor)&&!['shabby','wood'].includes(S.wall),100],
- ['all','全餐牌','解鎖所有壽司',()=>DISH.every(d=>S.dl[d.k]),500],
+ ['all','全餐牌','解鎖所有壽司',()=>DISH.filter(d=>!d.loc).every(d=>S.dl[d.k]),500],
  ['fr1','第一間分店','首次開設連鎖分店',()=>S.fr>=1,500],
 ];
 const RIVALS=[['鮨大將',90000],['海鮮丸',55000],['魚河岸',30000],['迴轉一番',15000]];
@@ -557,7 +611,8 @@ function extReq(i){const x=extInfo(i),gone=mIdx()-(S.extAt??-99),sv=S.life.serve
   {ok:sv>=needSv,t:T(`上次工程後招待 ${needSv} 位客人（現在 ${Math.min(sv,needSv)}）`,`Serve ${needSv} guests since the last works (now ${Math.min(sv,needSv)})`)},
   {ok:seat>=needSeat,t:T(`店內有 ${needSeat} 個可用座位（現在 ${seat}）`,`Have ${needSeat} usable seats (now ${seat})`)}]}
 let extFx=null;// new tiles flash after an extension
-const rentNow=()=>Math.round(RENT[S.shop]*(1+.15*(S.ext||0)));
+const curLoc=()=>(S&&S.chain&&S.chain.cur)||'home',dishHere=k=>{const d=DISH.find(x=>x.k===k);if(!d)return false;const l=curLoc();return l==='home'?!d.loc:(d.loc===l||BASEDISH.includes(k))},supHere=s=>{const l=curLoc();return l==='home'?!s.loc:(s.loc===l||BASESUP.includes(s.k))};
+const rentNow=()=>Math.round(RENT[S.shop]*(1+.15*(S.ext||0))*(LOC[curLoc()]||LOC.home).rent);
 // the door sits on the front row (side 0) or the right-hand column (side 1)
 const DOOR=()=>(S.doorSide?{x:COLS()-1,y:clamp(S.doorY??ROWS()-1,3,ROWS()-1),s:1}:{x:clamp(S.doorX??1,0,COLS()-1),y:ROWS()-1,s:0});
 const doorOut=(D=DOOR())=>D.s?{x:COLS()+.8,y:D.y+.5}:{x:D.x+.5,y:ROWS()+.8};
@@ -1065,7 +1120,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v81';
+const GAMEV='v82';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1138,11 +1193,45 @@ const GNF='美玲:Mei-ling,嘉欣:Ka-yan,詠詩:Wing-sze,曉彤:Hiu-tung,慧敏:
 const NICKM=[['鱷魚先生','Mr Crocodile'],['芥末王子','Wasabi Prince'],['三文魚先生','Mr Salmon'],['眼鏡博士','Dr Specs'],['鰻魚大叔','Uncle Eel'],['單車俠','The Cycling Hero'],['雨傘先生','Mr Umbrella'],['咖啡先生','Mr Coffee'],['紅帽先生','Mr Red Hat'],['西裝先生','Mr Suit'],['壽司狂人','Sushi Maniac'],['大胃王','The Big Eater'],['夜貓子','Night Owl'],['醬油達人','Soy Sauce Master'],['鬍子先生','Mr Beard'],['拉麵哥','Ramen Bro']];
 const NICKF=[['吞拿魚小姐','Miss Tuna'],['甜蝦公主','Sweet Shrimp Princess'],['書蟲小姐','Miss Bookworm'],['貓奴小姐','Miss Cat Lover'],['玉子小姐','Miss Tamago'],['微笑小姐','Miss Smiles'],['珍珠小姐','Miss Pearl'],['早起鳥','Early Bird'],['芥末勇者','Wasabi Warrior'],['草莓小姐','Miss Strawberry'],['紅鞋小姐','Miss Red Shoes'],['星星小姐','Miss Starlight'],['蝴蝶結小姐','Miss Ribbon'],['雨天小姐','Miss Rainy Day'],['海鹽小姐','Miss Sea Salt'],['櫻花小姐','Miss Sakura']];
 const NICKJ={'文員':['高級文員','Senior Clerk'],'模特兒':['時裝模特兒','Fashion Model'],'健身教練':['肌肉教練','Muscle Coach'],'消防員':['火焰英雄','Fire Hero']};
-const REG=[];{let si=0,mi=0,fi=0,km=0,kf=0;RJOB.forEach((line,st)=>line.split(';').forEach(e=>{const [zh,en,u,hat]=e.split('|'),i=REG.length,s=SUR[i%50];let g=(i+Math.floor(i/50))%2,n,ne,full,fe,nick=0;
- if(u==='s'){const x=STARN[si++];n=full=x[0];ne=fe=x[1];g=x[2]}
+// each district has its own regulars: built the same way, from its own jobs, favourite dishes and celebrities
+function mkREG(rjob,favp,starn,o){const R=[];let si=0,mi=o,fi=o,km=o,kf=o;rjob.forEach((line,st)=>line.split(';').forEach(e=>{const [zh,en,u,hat]=e.split('|'),i=R.length,s=SUR[(i+o)%50];let g=(i+Math.floor(i/50)+o)%2,n,ne,full,fe,nick=0;
+ if(u==='s'){const x=starn[si++%starn.length];n=full=x[0];ne=fe=x[1];g=x[2]}
  else{const gn=g?GNF[fi++%GNF.length]:GNM[mi++%GNM.length];full=s[0]+gn[0]+(g?'小姐':'先生');fe=(g?'Ms ':'Mr ')+s[1]+' '+gn[1];n=full;ne=fe;
   const nk=NICKJ[zh]||(i%3===1?(g?NICKF[kf++%NICKF.length]:NICKM[km++%NICKM.length]):null);if(nk){n=nk[0];ne=nk[1];nick=1}}
- const fp=FAVP[st];REG.push({id:i,st,zh,en,u,hat,g,n,ne,full,fe,nick,fav:fp[(i*7)%fp.length]})}))}
+ const fp=favp[st];R.push({id:i,st,zh,en,u,hat,g,n,ne,full,fe,nick,fav:fp[(i*7)%fp.length]})}));return R}
+const REGS={home:mkREG(RJOB,FAVP,STARN,0),
+ biz:mkREG(['寫字樓文員|Office clerk|v;速遞員|Courier|v|C#f26b2a;大廈保安|Building guard|v|C#1d2a40;實習生|Intern|v;茶水阿姐|Tea lady|v;影印舖老闆|Print shop owner|v',
+  '銀行職員|Bank teller|v;程式員|Programmer|v;秘書|Secretary|c;保險經紀|Insurance agent|v;人事主任|HR officer|v;財經記者|Finance reporter|m',
+  '基金經理|Fund manager|v;律師|Lawyer|v;投資分析師|Investment analyst|v;公關總監|PR director|m;管理顧問|Consultant|c;財經主播|Finance anchor|s',
+  '投資銀行家|Investment banker|v|T#1b1b1b;上市公司總裁|CEO|v;私人銀行家|Private banker|c;財經作家|Business author|m;商會會長|Chamber president|v;明星基金經理|Star fund manager|s',
+  '金融大亨|Finance tycoon|v|T#2a2a2a;外國大使|Ambassador|v;國際食評家|International critic|m;慈善家|Philanthropist|c;央行行長|Central bank governor|v;國際巨星|Global star|s'],
+  [['tamago','kappa','tomroll'],['salmon','tomroll','pestoebi'],['pestoebi','cheeseroll','maguro'],['cheeseroll','carpaccio','ebi'],['carpaccio','cheeseroll','maguro']],
+  [['方卓言','Fong Cheuk-yin',0],['施樂兒','Lokie Sze',1],['甘雨晴','Rainy Kam',1]],7),
+ sub:mkREG(['農夫|Farmer|v|H#c8a050;行山人士|Hiker|v|C#3fa34d;單車手|Cyclist|v|H#f2c12e;村長|Village chief|v;漁民|Fisherman|v|C#2a3a4a;小學生家長|School parent|v',
+  '果園主人|Orchard owner|v;露營客|Camper|v|C#c62828;鄉郊教師|Village teacher|v;攝影愛好者|Photo hobbyist|m;騎師|Jockey|c|H#d62828;茶園主人|Tea grower|v',
+  '民宿老闆|Guesthouse owner|v;生態導賞員|Nature guide|v|C#4a7a3a;陶藝家|Potter|c;旅遊作家|Travel writer|m;退休將軍|Retired general|v;鄉郊歌手|Folk singer|s',
+  '酒莊莊主|Winery owner|v;地產發展商|Property developer|v;電影導演|Film director|s|B#2a2a2a;美食節目主持|Food show host|m;馬主|Racehorse owner|c|T#3a2a1a;園藝大師|Garden master|v',
+  '鄉議局主席|Rural council chair|v;隱世富豪|Hidden billionaire|c|T#2a2a2a;國寶級廚師|National treasure chef|m;古老家族後人|Old family heir|v|K;影帝|Film king|s;探險家|Explorer|v|H#f2f2f2'],
+  [['tamago','inari','chukagun'],['chukagun','charsiu','salmon'],['charsiu','malaika','ika'],['malaika','gooseroll','maguro'],['gooseroll','charsiu','ebi']],
+  [['簡山','Shan Kan',0],['伍清泉','Spring Ng',1],['黎天恩','Grace Lai',1]],14),
+ res:mkREG(['屋邨主婦|Estate housewife|v;中學生|Secondary student|v;小巴司機|Minibus driver|v|C#2a7a4a;街市菜販|Market vendor|v;外賣員|Delivery rider|v|C#f26b2a;退休伯伯|Retired uncle|v|B#7a6a55',
+  '社工|Social worker|v;護士|Nurse|v;補習老師|Tutor|v;健身教練|Fitness coach|c;議員助理|Councillor\'s aide|v;美食頻道主|Food vlogger|m',
+  '小學校長|Headteacher|v;中醫師|Chinese medicine doctor|v;舞蹈老師|Dance teacher|c;社區報記者|Community reporter|m;消防隊長|Fire captain|v|H#c62828;兒童節目主持|Kids show host|s',
+  '連鎖藥房老闆|Pharmacy chain owner|v;廚藝世家傳人|Chef family heir|m;地產經紀天后|Top estate agent|c;足球教練|Football coach|v;電台主持|Radio host|s;區內富商|Local tycoon|v|T#3a2a1a',
+  '屋邨出身巨星|Estate-born superstar|s;慈善基金主席|Charity chair|v;國際名廚|International chef|m;奧運金牌得主|Olympic champion|s;科學家|Scientist|v;神秘食家|Mystery gourmet|m'],
+  [['tamago','kani','currygun'],['currygun','cocosal','salmon'],['cocosal','curryebi','tekka'],['curryebi','tandoori','ebi'],['tandoori','curryebi','maguro']],
+  [['馬可兒','Coco Ma',1],['游子健','Kin Yau',0],['范晴天','Clear Fan',1],['龐建峰','Fung Pong',0]],21),
+ sea:mkREG(['旅客|Tourist|v|C#d62828;導遊|Tour guide|v|C#f2c12e;碼頭工人|Dock worker|v|H#f2c12e;小販|Street vendor|v;街頭藝人|Busker|v;渡輪船員|Ferry crew|v|C#1d3557',
+  '背包客|Backpacker|v|C#3fa34d;酒店接待員|Hotel receptionist|v;滑浪教練|Surf coach|c;旅遊博客|Travel blogger|m;遊艇水手|Yacht sailor|v|C#f2f2f2;交換生|Exchange student|v',
+  '郵輪船長|Cruise captain|v|C#1d2a40;酒店經理|Hotel manager|v;韓劇演員|K-drama actor|s;美食雜誌編輯|Food magazine editor|m;潛水教練|Diving coach|c;海洋學家|Marine biologist|v',
+  '遊艇會會長|Yacht club president|v|C#f2f2f2;韓國偶像|K-pop idol|s;旅遊節目主持|Travel show host|m;酒店集團繼承人|Hotel heir|c;郵輪公司老闆|Cruise line owner|v;電影監製|Film producer|v',
+  '海外王室成員|Foreign royal|s|K;巡迴歌手|World tour singer|s;環球美食家|Global gourmet|m;航運大亨|Shipping magnate|c|T#1b1b1b;國際影后|International film queen|s;太空人|Astronaut|v|H#f2f2f2'],
+  [['tamago','cali','gochuika'],['gochuika','kimroll','salmon'],['kimroll','chickroll','ika'],['chickroll','hanwoo','ebi'],['hanwoo','chickroll','maguro']],
+  [['韓智允','Ji-yun Han',1],['金海俊','Hae-jun Kim',0],['柏雅','Ya Pak',1],['黎詠恩','Wing Lai',1],['卓海','Hoi Cheuk',0]],28)};
+let REG=REGS.home;
+// switch the regulars and the market names to the district of the shop you are running
+function applyLoc(){const l=curLoc();REG=REGS[l]||REGS.home;const N=SUPN[l]||{};SUP.forEach(s=>{const o=N[s.k];s.n=o?o[0]:s.n0;s.e=o?o[1]:s.e0})}
+applyLoc();
 const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
 // visits needed before the story pops up: counted quietly, 20 to 30 per guest
 const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>20+(r.id*7)%11;
@@ -1365,7 +1454,7 @@ function newDay(){
  if(!quiet())S.newsCd=(S.newsCd||0)+1;
  if(!quiet()&&(S.newsCd>=8||Math.random()<.1+(S.trend>40?.05:0))){newsEvent();S.newsCd=0}
  if(S.buyout){if(S.buyout.on){if(S.buyout.done&&!cust.some(c=>c.star&&!c.gone))S.buyout=null}else if(--S.buyout.wait<=0){S.buyout.on=1;const r=REG[S.buyout.reg];toast('⭐',T('今日包場','Buy-out today'),T(`早晨！今天${r.n}包場。請先讓店內的客人結帳離開，等全店清空後${r.n}才會進場。${r.n}會逗留一整天，品嚐最少十款不同的壽司，請好好招待！`,`Good morning! ${r.ne} has the shop today. Let the guests inside finish and pay first; ${r.ne} comes in once the shop is empty, stays the whole day and tries at least ten different dishes. Please look after them!`),'',who('agent',{n:T(`${r.n}的經理人`,`${r.ne}'s manager`)}))}}
- for(const s of SUP)if(!quiet()&&!S.supSeen[s.k]&&supOpen(s)){S.supSeen[s.k]=1;dirty=1;
+ for(const s of SUP)if(supHere(s)&&!quiet()&&!S.supSeen[s.k]&&supOpen(s)){S.supSeen[s.k]=1;dirty=1;
   celebrate('🏪',T('新供應商出現！','A new supplier appears!'),T(`你好，我們是「${s.n}」。我們可以供應${s.ings.map(ingName).join('、')}，想合作的話，請到「市場」找我們簽約！`,`Hello, we're ${s.e}. We can supply ${s.ings.map(ingName).join(', ')}. If you'd like to work together, come and sign with us at the "Market"!`),supWhy(s),who('supplier',{n:T(s.n,s.e)}))}
  if(S.ev&&--S.ev.days<=0)S.ev=null;
  if(S.day>MDAYS){S.day=1;endMonth();S.month++;if(S.month>12){S.month=1;endYear();S.year++}
@@ -1390,7 +1479,7 @@ function newDay(){
 // monthly bills by shop level: rent, electricity, water and gas
 const RENT=[200,1800,6000,18000,42000],POWER=[50,200,500,1200,2500],WATER=[30,150,350,800,1600];
 // last 10 months: income (green) vs costs (red), plus change from last month
-function salesChart(small){const h=S.hist||[];if(!h.length)return`<p class="ds">${T('完成第一個月後，這裏會顯示每月銷售走勢。','Monthly sales trends appear here after your first month.')}</p>`;
+function salesChart(small,hh){const h=hh||S.hist||[];if(!h.length)return`<p class="ds">${T('完成第一個月後，這裏會顯示每月銷售走勢。','Monthly sales trends appear here after your first month.')}</p>`;
  const W=300,H=small?110:130,mx=Math.max(1,...h.map(r=>Math.max(r.inc,r.cost))),gw=W/10,bw=gw*.34;
  let bars='';h.forEach((r,i)=>{const x=i*gw+gw*.14,hi=r.inc/mx*(H-26),hc=r.cost/mx*(H-26);
   bars+=`<rect x="${x}" y="${H-16-hi}" width="${bw}" height="${hi}" rx="2" fill="#43a95a"/><rect x="${x+bw+1}" y="${H-16-hc}" width="${bw}" height="${hc}" rx="2" fill="#e0554a"/><text x="${x+bw}" y="${H-3}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${r.m}${T('月','')}</text>`});
@@ -1416,7 +1505,7 @@ function endMonth(){
   ${salesChart(1)}
   <p>${T(`已從戶口扣除 ¥${fmt(total)}。戶口結餘：¥${fmt(S.money)}`,`¥${fmt(total)} was paid from your account. Balance: ¥${fmt(S.money)}`)}</p>
   ${S.money<0?`<p style="color:#c0392b"><b>${T('戶口透支！請盡快賺回資金。','Your account is overdrawn! Earn it back fast.')}</b></p>`:''}`);
- S.monthRev=0;S.monthIng=0;S.monthServed=0;
+ S.monthRev=0;S.monthIng=0;S.monthServed=0;chainMonth();
 }
 function endYear(){
  const y=S.year,rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(y-1)})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
@@ -1440,7 +1529,7 @@ function step(dt){
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
  if(S.limWin&&(S.limWin.t-=dt)<=0&&!$('#modal').classList.contains('on')){const o=S.limWin;S.limWin=null;limWinPop(o)}
  for(const c of cust){if(c.star)c.inT=(c.inT||0)+dt;
-  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d));return P.length&&(!O.length||Math.random()<.4)?pick(P):pick(O.length?O:L)})();orders.push({c,d:c.dish});
+  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d)),F=O.filter(d=>d.loc);return P.length&&(!O.length||Math.random()<.4)?pick(P):F.length&&Math.random()<.5?pick(F):pick(O.length?O:L)})();orders.push({c,d:c.dish});
    if(bars.length&&Math.random()<.3+Math.max(...bars.map(a=>abw(a.s,'serve')))*.002){c.drink=pick(DRINK);const b=pick(bars);b.mix=2.2}}}
   else if(c.st==='wait'){c.wait+=dt;if(c.wait>(c.star?150:45))leave(c,1)}
   else if(c.st==='eat'){c.eatT-=dt;if(c.eatT<=0)afterMeal(c)}
@@ -1533,6 +1622,8 @@ function sushi(g,cx,cy,d,s=1){
   if(d.k==='salmon'||d.k==='otoro'){g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1;g.beginPath();for(let i=-6;i<=4;i+=4){g.moveTo(i,-6);g.lineTo(i+3,0)}g.stroke()}
   if(d.k==='ebi'){g.fillStyle='rgba(255,255,255,.6)';for(let i=-6;i<=6;i+=4)g.fillRect(i,-6,1.5,6)}
   if(d.k==='unagi'){rr(g,-1.5,-6,3,13,1,'#1f2b1f');g.fillStyle='rgba(255,220,150,.35)';g.fillRect(-9,-5,18,1.5)}}
+ // fusion dishes: a sprinkle of their sauce or topping on top
+ if(d.acc){g.fillStyle=d.acc;const yy=d.gun?-5:d.roll?0:-4;for(const [ax,ay,r] of [[-4,0,1.6],[1,-1.2,1.3],[4.5,.5,1.5],[-1,1.4,1]]){g.beginPath();g.arc(ax,yy+ay,r,0,7);g.fill()}}
  g.restore();
 }
 
@@ -2171,7 +2262,7 @@ function render(){
  }
  if(tab==='menu'){
   h+=`<div class="ds">${T(`客人期望質素 ${expect().toFixed(0)}｜人氣越高，客人越挑剔。升至 Lv10 售價翻倍，最高 Lv20。每款新菜式都比上一款稍為值錢。`,`Guests expect quality ${expect().toFixed(0)} · more fame means pickier guests. Price doubles at Lv10; max Lv20. Each new dish is worth a little more than the one before.`)}</div>`;
-  for(const d of [...DISH].sort((a,b)=>a.p-b.p)){const l=S.dl[d.k];
+  for(const d of DISH.filter(d=>dishHere(d.k)).sort((a,b)=>a.p-b.p)){const l=S.dl[d.k];
    if(!l){h+=`<div class="row lock">${icon('dish',d.k)}<div><div class="nm">${NM(d)}</div><div class="ds">${dishIng(d.k).map(i=>ingChip(i,1)).join('')}</div><span class="unl">🔒 ${resIngOk('d_'+d.k)?T('食材已齊，在「研究」學會即可解鎖','Ingredients ready: unlocks once learned in "Lab"'):T('集齊食材並在「研究」學會後解鎖','Unlocks once you have every ingredient and learn it in "Lab"')}</span></div><span></span></div>`;continue}
    const c=dishCost(d,l),nm=l<10?10:0;
    h+=`<div class="row">${icon('dish',d.k)}<div><div class="nm">${NM(d)} Lv${l}<button class="pen" data-act="rnD" data-k="${d.k}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${T(`售價 ¥${fmt(price(d,l))}｜${d.t} 秒`,`Price ¥${fmt(price(d,l))} · ${d.t}s`)}${seasonTag(d.k)}${nm?T(`｜Lv${nm} 售價 x2`,` · Lv${nm} price x2`):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${l>=DMAX?`<span class="done">${T('已滿級','Max level')}</span>`:btn('dish',T('升級 ¥','Upgrade ¥')+fmt(c),c,`data-k="${d.k}"`)}</div></div>`}
@@ -2182,7 +2273,7 @@ function render(){
  if(tab==='mkt'){
   const mi=S.mktIdx||1,ml=mi<.9?T('便宜','cheap'):mi>1.1?T('偏貴','pricey'):T('正常','normal');
   h+=`<div class="ds">${T(`新供應商會隨時間和人氣出現。與他們合作即可獲得新食材，集齊食材後便可在「研究」學習新壽司。本月市況：<b>${ml}</b>`,`New suppliers appear over time and as your fame grows. Sign one to get its ingredients; once a dish has all its ingredients you can learn it in "Lab". Market this month: <b>${ml}</b>`)}</div>`;
-  for(const s of SUP){const own=S.sup[s.k],open=supOpen(s),cost=supCost(s),y=Math.floor(s.at/12)+1,m=s.at%12+1;
+  for(const s of SUP){if(!supHere(s))continue;const own=S.sup[s.k],open=supOpen(s),cost=supCost(s),y=Math.floor(s.at/12)+1,m=s.at%12+1;
    const conds=[[monthsNow()>=s.at,T(`經營至第${y}年${m}月`,`Reach Year ${y} · ${EN_TXT.mon[m-1]}`)]];if(s.fame)conds.push([S.fame>=s.fame,T(`人氣達到 ${s.fame}（現在 ${Math.floor(S.fame)}）`,`Reach ${s.fame} fame (now ${Math.floor(S.fame)})`)]);
    const why=`<span class="unl">🔒 ${T('解鎖條件：','To unlock:')}</span>`+conds.map(c=>`<div class="ds">${c[0]?'✅':'⬜'} ${c[1]}</div>`).join('');
    h+=`<div class="row ${own||open?'':'lock'}">${icon('sup',s.k)}<div><div class="nm">${NM(s)}</div><div class="ds">${s.ings.map(i=>ingChip(i)).join('')}</div>${!own&&!open?why:''}</div>${own?`<span class="done">${T('已合作','Signed')}</span>`:open?btn('sup',T('合作 ¥','Sign ¥')+fmt(cost),cost,`data-k="${s.k}"`):''}</div>`}
@@ -2207,7 +2298,7 @@ function render(){
  if(tab==='res'){
   h+=`<div class="ds">${T('每賣出一件壽司 +1 研究點。','Each sushi sold gives +1 research point.')}</div>`;
   h+=`<div class="cats">${[['dish','菜式','Dishes'],['item','物品','Items']].map(c=>`<button class="cat ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):T('傢俬、宣傳及各種技術。','Furniture, advertising and other skills.')}</div>`;
-  for(const r of RES){if(r.k.startsWith('d_')!==(rcat==='dish'))continue;if(!resDone(r)&&((r.ms!=null&&r.ms>S.shop+1)||(r.ext&&r.req&&!has(r.req))))continue;const done=resDone(r),ok=resOk(r),rq=r.req&&RES.find(x=>x.k===r.req),dish=r.k.startsWith('d_'),ing=resIngOk(r.k);
+  for(const r of RES){if(r.k.startsWith('d_')!==(rcat==='dish'))continue;if(r.k.startsWith('d_')&&!dishHere(r.k.slice(2)))continue;if(!resDone(r)&&((r.ms!=null&&r.ms>S.shop+1)||(r.ext&&r.req&&!has(r.req))))continue;const done=resDone(r),ok=resOk(r),rq=r.req&&RES.find(x=>x.k===r.req),dish=r.k.startsWith('d_'),ing=resIngOk(r.k);
    h+=`<div class="row ${(ok&&ing)||done?'':'lock'}"><canvas width="96" height="96" ${dish?`data-dish="${r.k.slice(2)}"`:r.k.startsWith('i_')?`data-item="${r.k.slice(2)}"`:''}></canvas><div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}</div>${!ok&&!done?resWhy(r):''}${dish&&!done?`<div class="ds">${dishIng(r.k.slice(2)).map(i=>ingChip(i,1)).join('')}${ing?'':`<span class="unl">🔒 ${T('缺少食材：','Missing: ')}${dishIng(r.k.slice(2)).filter(i=>!haveIng(i)).map(i=>{const s=SUP.find(s=>s.ings.includes(i));return ingName(i)+T(`（${s.n}）`,` (${s.e})`)}).join(T('、',', '))}${T('，到「市場」與供應商合作後解鎖',' — sign them at "Market" to unlock')}</span>`}</div>`:''}</div>${done?`<span class="done">${T('完成','Done')}</span>`:ok&&ing?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${r.c}">${IC.bulb}${r.c}</button>`:`<span class="ds">${!ing?T('缺少食材','Need items'):''}</span>`}</div>`}
  }
  if(tab==='reg')h+=codexHtml();
@@ -2218,14 +2309,13 @@ function render(){
   for(const a of ACH)h+=`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${achN(a)}</div><div class="ds">${achD(a)}${T('｜獎勵 ',' · reward ')}${a[4]}${T(' 研究點',' research pts')}</div></div>${S.ach[a[0]]?`<span class="done">${T('達成','Done')}</span>`:`<span class="ds">${T('未達成','Not yet')}</span>`}</div>`;
   h+=`<h3>${T('總紀錄','All-time records')}</h3><div class="ds">${T(`總共服務 ${fmt(S.life.served)} 位客人｜總收入 ¥${fmt(S.life.earned)}｜開設過 ${S.fr} 間分店`,`Guests served ${fmt(S.life.served)} · total income ¥${fmt(S.life.earned)} · branches opened ${S.fr}`)}</div>`;
  }
- if(tab==='fr'){
-  const gain=Math.floor(Math.sqrt(S.runEarned/30000)),mgr=S.staff.find(s=>s.mgr),can=S.runEarned>=3e5&&!!mgr;
-  if(S.branches.length)h+=`<h3 style="margin-top:0">${T('你的分店','Your branches')}</h3>`+S.branches.map(b=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${b.shop}</div><div class="ds">${T('店長：','Manager: ')}${b.n}</div></div><span class="inc">+¥${fmt(b.div)}${T('/月','/mo')}</span></div>`).join('');
-  h+=`<div class="ds">${mgr?'✅':'⬜'} ${T('有一位店長接手這間店','A manager to take over this shop')}${mgr?`（${sName(mgr)}）`:T('（在「員工」把能力總和 400 以上、管理 60 以上的員工升為店長）',' (promote a staff member with 400+ total ability and 60+ management in "Staff")')}</div><div class="ds">${S.runEarned>=3e5?'✅':'⬜'} ${T(`今次經營累積收入 ¥${fmt(3e5)}`,`Earn ¥${fmt(3e5)} this run`)}</div>`;
-  h+=`<div class="card"><div class="nm">${T(`金盤：${S.plates} 個｜分店：${S.fr} 間`,`Gold plates: ${S.plates} · Branches: ${S.fr}`)}</div><div class="ds">${T('每個金盤永久：收入 +10%、客人 +5%、開舖資金 +¥1,000','Each gold plate, forever: income +10%, guests +5%, starting cash +¥1,000')}</div><div class="ds">${T('現在加成：收入 +','Current bonus: income +')}${S.plates*10}%</div></div>
-  <p>${T('開設連鎖分店會將此店交給店長管理（每月為你帶來分紅），你將在新地點由路邊小攤重新開始：資金、人氣、店舖等級、研究、餐牌、傢俬、裝修、員工全部重設。成就和金盤會保留。','Opening a branch hands this shop to your manager (who sends you monthly dividends), and you start again from a roadside stall somewhere new. Money, fame, shop level, research, menu, furniture, decor and staff all reset. Achievements and gold plates are kept.')}</p>
-  <p>${T(`今次經營累積收入 ¥${fmt(S.runEarned)}，開設分店可獲得 <b>${gain}</b> 個金盤。${can?'':`（要累積收入 ¥${fmt(3e5)} 才可開設）`}`,`You have earned ¥${fmt(S.runEarned)} this run. A branch now gives <b>${gain}</b> gold plates.${can?'':` (You need ¥${fmt(3e5)} earned to open one.)`}`)}</p>
-  <button class="btn" data-act="fr" ${can?'':'disabled'}>${T(`開設連鎖分店（+${gain} 金盤）`,`Open branch (+${gain} gold plates)`)}</button>`;
+ if(tab==='fr'){const C=chainOf(),n=1+Object.keys(C.shops).length,rq=brReq();
+  h+=`<div class="slots"><div class="sl"><b>${n}</b><span>${T('店舖數目','Shops')}</span></div><div class="sl"><b>${S.plates}</b><span>${T('金盤','Gold plates')}</span></div><div class="sl"><b>¥${fmt(Math.round(Object.values(C.shops).reduce((a,o)=>a+(o.bank||0),0)))}</b><span>${T('各店未取收入','Uncollected')}</span></div></div>
+  <div class="ds">${T(`每個金盤永久令收入 +10%、客人 +5%（現在收入 +${S.plates*10}%）。`,`Each gold plate gives income +10% and guests +5% forever (now income +${S.plates*10}%).`)}</div>
+  <button class="btn shine" data-act="map" style="width:100%;margin:8px 0">${T('打開分店地圖','Open the branch map')}</button>
+  <div class="ds">${T('在地圖可以巡視和管理每間店、提取店長代管期間的收入、查看圖表，或者在新地區開設分店。開設分店時，現在這間店交給店長代管；資金、人氣、研究和成就全部保留。','On the map you can visit and manage each shop, collect what managers earned, see charts, or open a branch in a new district. When you open one, this shop goes to its manager; money, fame, research and achievements all carry over.')}</div>
+  <h3>${T('開設下一間分店的條件','To open the next branch')}</h3>${reqH(rq)}`;
+  if(S.branches.length)h+=`<h3>${T('舊分店分紅','Older branch dividends')}</h3>`+S.branches.map(b=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${b.shop}</div><div class="ds">${T('店長：','Manager: ')}${b.n}</div></div><span class="inc">+¥${fmt(b.div)}${T('/月','/mo')}</span></div>`).join('');
  }
  // only rebuild when something changed, so a tap is never lost to a redraw
  const ph=deco(h),pc=deco(card);if(ph!==paneH){paneH=ph;$('#pane').innerHTML=ph;paintIcons()}if(pc!==barH){barH=pc;$('#placeBar').innerHTML=pc}$('#placeBar').classList.toggle('on',!!card);refresh();
@@ -2422,9 +2512,9 @@ const HELP=[
   ['📰','營運頁','Biz tab',['第一個月結算後開放「營運」頁，可以查看每月收支走勢、全年營業額排名和成就。'],['After the first month, "Biz" opens: monthly trends, the yearly sales ranking and achievements.']],
   ['✅','成就','Achievements',['達成成就可以得到研究點，例如服務指定人數、累積收入、升級店舖或把壽司升至滿級。'],['Achievements give research points: serve a number of guests, earn a total, upgrade the shop, max out a dish and more.']]]],
  ['連鎖分店','Branches',[
-  ['🏪','開設分店','Opening a branch',['本店累積收入達 ¥30 萬並有店長時，可以在「連鎖」開設分店。之後你會在新地點由路邊小攤重新開始。'],['With ¥300K earned in this shop and a manager, you can open a branch in "Chain". You then start again from a roadside stall somewhere new.']],
-  ['⭐','金盤','Gold plates',['開分店會得到金盤。金盤越多，收入越高、客人越多，開局資金亦越多。'],['Opening a branch gives gold plates. The more plates, the more income, guests and starting money you get.']],
-  ['🏪','分店收入','Branch income',['開設的分店由店長管理，每月都會為你帶來收入。'],['Each branch is run by its manager and pays you every month.']]]],
+  ['🏪','開設分店','Opening a branch',['上次開分店後累積收入達 ¥15 萬，而這間店有店長接手，就可以在「連鎖」打開地圖，在新地區開設分店。資金、人氣、研究和成就全部保留。','新分店由「街坊小店」大小開始。每個地區有自己的 fusion 菜式（意式、中華、咖喱、韓式）、市場和熟客，三文魚、吞拿魚等基本壽司則會保留。'],['Once you have earned ¥150K since your last branch and this shop has a manager to take over, open the map in "Chain" and open a branch in a new district. Money, fame, research and achievements all carry over.','A new branch starts as a Neighbourhood Shop. Each district has its own fusion dishes (Italian, Chinese, curry or Korean), market and regulars, while basics like salmon and tuna stay.']],
+  ['⭐','金盤','Gold plates',['開分店會得到金盤。金盤越多，收入越高、客人越多。'],['Opening a branch gives gold plates. The more plates, the more income and guests you get.']],
+  ['🗺️','分店地圖','Branch map',['地圖就像一個中轉站：點擊其他店舖可以巡視（親自回去經營）、提取店長代管期間存下的收入，或者查看銷售圖表。','你不在的店舖由店長代管，每月存下平時約五成半至八成的利潤；沒有店長就只有約三成。'],['The map is your hub: tap another shop to visit it and run it yourself, collect what its manager banked, or see its sales chart.','Shops you are away from are run by their managers, who bank roughly 55% to 80% of the usual profit each month; without a manager it is about 30%.']]]],
  ['小貼士','Tips',[
   ['💡','開店初期','Early days',['先學玉子壽司，再添置座位和升級菜式；儲夠錢就與菜攤婆婆合作，學做青瓜卷。','升級至「街坊小店」後，盡快聘請員工，你便不用一個人做晒所有事。'],['Learn Tamago Nigiri first, then add seats and upgrade dishes. Save up to sign with the vegetable stall and learn the Cucumber Roll.','Once you reach the "Neighbourhood Shop", hire staff quickly so you are not doing everything alone.']],
   ['⚠️','沒有客人？','No guests?',['請檢查是否已學會至少一款壽司，以及店內有沒有空位。下雨天客人亦會較少。'],['Check that you know at least one sushi and have free seats. Rainy days bring fewer guests too.']],
@@ -2553,6 +2643,69 @@ function extendShop(){const e=S.ext||0;if(e>=4)return;const x=extInfo(e+1);if(S.
  S.money-=x.cost;S.ext=e+1;bgC=null;streetC=null;fitCam();extFx={end:clock+6,row:x.row};log(T(`店面擴建完成（${extN()}/${EXTMAX}）`,`Shop extended (${extN()}/${EXTMAX})`));
  celebrate('🔨',T('擴建完成！','Extension done!'),T(`店面${x.row?'加了一行':'加了一列'}，現在是 ${COLS()}×${DEP()}。每月租金變為 ¥${fmt(rentNow())}。`,`Your shop gained a ${x.row?'row':'column'} and is now ${COLS()}×${DEP()}. Rent is now ¥${fmt(rentNow())}/month.`)+(S.ext>=4?'<br>'+T('下一次擴建會令店舖升格，解鎖更多傢俬和功能！','The next extension lifts the shop to a new rank, with more furniture and features!'):''),
   [T(`人氣達到 ${x.fame}`,`Reached ${x.fame} fame`),T('上次工程後已營業 2 個月','2 months since the last works'),T('招待了足夠的客人，座位亦已善用','Served enough guests and used the seats well'),T(`支付 ¥${fmt(x.cost)} 擴建費`,`Paid ¥${fmt(x.cost)} for the work`),T('新的地方會閃動數秒','The new floor flashes for a few seconds')])}
+// ===== chain: every shop sits on one map; you run one at a time, and managers keep the others going =====
+const SHARED=new Set(['v','fg','fgInit','money','fame','rp','day','month','year','t','res','nid','plates','fr','ach','life','speed','saved','seen','acc','pix','tabs','lang','tut','tutEnd','htut','hired','tutTr','chain','gOn','yearRev','runEarned','newsCd','mktIdx','branches','dname','aucM','aucMs','ev']);
+const BR_NEED=150000,chainOf=()=>S.chain||(S.chain={cur:'home',shops:{}}),ownedLoc=k=>curLoc()===k||!!chainOf().shops[k],locN=k=>T(...LOC[k].n);
+const shopLabel=k=>k===curLoc()?shopN():((chainOf().shops[k]||{}).sname||locN(k));
+const awayRate=o=>{const m=(o.staff||[]).find(s=>s.mgr);return m?.55+ab(m,'mgmt')/600:.3};
+const histBase=h=>{const l=(h||[]).filter(e=>!e.away).slice(-3);return l.length?Math.max(0,l.reduce((a,e)=>a+e.inc-e.cost,0)/l.length):0};
+// managers bank part of each other shop's usual monthly profit for you to collect from the map
+function chainMonth(){const C=chainOf();for(const k in C.shops){const o=C.shops[k],earn=Math.round((o.base||0)*awayRate(o));o.bank=(o.bank||0)+earn;o.hist=o.hist||[];o.hist.push({y:S.year,m:S.month,inc:earn,cost:0,away:1});if(o.hist.length>10)o.hist.shift()}}
+function goShop(k,fresh){const C=chainOf();if(k===C.cur&&!fresh)return 0;
+ const ow=S.staff.find(s=>s.owner);S.staff=S.staff.filter(s=>!s.owner);
+ const me={};for(const key of Object.keys(S))if(!SHARED.has(key)){me[key]=S[key];delete S[key]}
+ me.base=histBase(me.hist);C.shops[C.cur]=me;
+ const tg=fresh||C.shops[k];delete C.shops[k];Object.assign(S,tg);C.cur=k;if(ow)S.staff.unshift(ow);
+ const bk=Math.round(S.bank||0);S.bank=0;S.money+=bk;
+ applyLoc();migrateSup();migrateStaff();migrate2();applyTabs();resetRuntime();streetC=null;bgC=null;fitCam();save();render();return bk}
+// a new branch starts as a small neighbourhood shop: the basic dishes you already know come along, the local fusion dishes must be learned
+function newShop(){const f=fresh(),o={};for(const key in f)if(!SHARED.has(key))o[key]=f[key];
+ const dl={};for(const b of BASEDISH)if(S.dl[b])dl[b]=S.dl[b];if(!dl.tamago)dl.tamago=1;
+ let id=S.nid;const it=(kk,x,y,r=1)=>({id:id++,k:kk,x,y,l:1,r});
+ Object.assign(o,{shop:1,ext:0,extAt:mIdx(),extSv:S.life.served,dl,sup:{grocer:1},supSeen:{grocer:1},staff:[],cands:[],hist:[],reg:{},trend:25,sname:'',bank:0,doorX:4,m48:1,m49:1,
+  floor:'wood',wall:'wood',ownF:{concrete:1,wood:1},ownW:{shabby:1,wood:1},
+  items:[it('kcounter',2,1),it('freezer',0,0),it('fridge',5,0),it('stool',1,4),it('stool',2,4),it('stool',3,4),it('stool',5,4),it('toilet',6,2),it('sink',6,3)]});
+ S.nid=id;return o}
+const brReq=()=>{const m=S.staff.find(s=>s.mgr);return[{ok:!!m,t:m?T(`店長${sName(m)}會接手這間店`,`Manager ${sName(m)} takes over this shop`):T('這間店要有一位店長接手（在「員工」把能力總和 400 以上、管理 60 以上的員工升為店長）','This shop needs a manager to take over (promote someone with 400+ total ability and 60+ management in "Staff")')},
+ {ok:S.runEarned>=BR_NEED,t:T(`上次開分店後累積收入 ¥${fmt(BR_NEED)}（現在 ¥${fmt(Math.min(S.runEarned,BR_NEED))}）`,`Earn ¥${fmt(BR_NEED)} since your last new branch (now ¥${fmt(Math.min(S.runEarned,BR_NEED))})`)}]};
+const reqH=r=>r.map(x=>`<div class="ds" style="color:${x.ok?'#43a95a':'#e0554a'}">${x.ok?'✓':'✗'} ${x.t}</div>`).join('');
+function mapSVG(){const cur=curLoc();let s=`<svg class="cmap" viewBox="0 0 320 240" role="img" aria-label="${T('分店地圖','Branch map')}">
+ <rect width="320" height="240" rx="12" fill="#dbe8c2"/>
+ <path d="M180 240 C200 214 236 200 320 176 L320 240Z" fill="#7ec3e6"/><path d="M214 226q8-4 16 0M250 212q8-4 16 0M282 200q8-4 16 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>
+ <path d="M0 0H120C104 26 70 40 0 44Z" fill="#a9cf8c"/><path d="M14 40 34 14 54 40ZM40 36 64 6 88 36Z" fill="#6fa85a"/><path d="M34 14 30 20 38 20ZM64 6 59 13 69 13Z" fill="#fff" opacity=".8"/>
+ <path d="M62 58 L160 128 L250 60 M160 128 L70 186 M160 128 L250 186" stroke="#b9b2a2" stroke-width="9" fill="none" stroke-linecap="round"/>
+ <path d="M62 58 L160 128 L250 60 M160 128 L70 186 M160 128 L250 186" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 6" fill="none"/>
+ <g fill="#8a98a8"><rect x="262" y="16" width="14" height="34"/><rect x="280" y="8" width="16" height="42"/><rect x="226" y="24" width="12" height="26"/></g>
+ <g fill="#c7b59a"><rect x="20" y="196" width="18" height="30"/><rect x="42" y="204" width="16" height="22"/><rect x="100" y="200" width="16" height="26"/></g>
+ <path d="M282 220h22l-4 6h-14Z" fill="#fff"/><path d="M292 220v-12l8 10Z" fill="#f2c14e"/>`;
+ for(const k in LOC){const L=LOC[k],own=ownedLoc(k),me=k===cur;
+  s+=`<g class="pin${me?' me':''}" data-map="${k}" transform="translate(${L.x} ${L.y})" style="cursor:pointer">${me?'<circle r="20" class="pulse" fill="none" stroke="#f2c14e" stroke-width="3"/>':''}
+   <circle r="14" fill="${L.col}" stroke="${own?'#f2c14e':'#fff'}" stroke-width="3"/>${own?'<path d="M-7 1 0-6 7 1V7H-7Z" fill="#fff"/><rect x="-2" y="2" width="4" height="5" fill="'+L.col+'"/>':'<path d="M-6 0H6M0-6V6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'}
+   <rect x="-40" y="17" width="80" height="15" rx="7" fill="rgba(20,25,30,.8)"/><text y="28" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${(own?shopLabel(k):locN(k)).slice(0,10)}</text></g>`}
+ return s+'</svg>'}
+function openMap(){$('#modal').classList.remove('on');const C=chainOf(),cur=curLoc();
+ const rows=Object.keys(LOC).map(k=>{const L=LOC[k],own=ownedLoc(k),o=C.shops[k];
+  const sub=k===cur?T('你正在經營這間店','You are running this shop'):own?T(`未取收入 ¥${fmt(Math.round(o.bank||0))}`,`Uncollected ¥${fmt(Math.round(o.bank||0))}`):T(`${L.fz[0]} fusion｜租金 x${L.rent}`,`${L.fz[1]} fusion · rent x${L.rent}`);
+  return`<div class="maprow"><i style="background:${L.col}"></i><div><b>${own?shopLabel(k):locN(k)}</b><small>${own&&k!=='home'||k==='home'?locN(k)+'｜':''}${sub}</small></div><button class="btn${own?' alt':''}" data-map="${k}">${k===cur?T('目前所在','Here'):own?T('管理','Manage'):T('開設分店','Open')}</button></div>`}).join('');
+ modal(`<h2>${T('分店地圖','Branch map')}</h2><div class="ds">${T('點擊地圖上的地點：可以巡視和管理已開的店舖、提取收入，或者在新地區開設分店。','Tap a place on the map: visit and manage your shops, collect their income, or open a branch in a new district.')}</div>${mapSVG()}<div class="maprows">${rows}</div>`,[{t:T('關閉','Close'),ghost:1}])}
+function mapPick(k){$('#modal').classList.remove('on');const C=chainOf(),L=LOC[k],back={t:T('返回地圖','Back to map'),fn:openMap,cls:'alt'};
+ if(k===curLoc()){modal(`<h2>${shopN()}</h2><p>${T(`你正在經營位於「${locN(k)}」的這間店。`,`You are running this shop in ${locN(k)}.`)}</p>`,[back]);return}
+ if(ownedLoc(k)){const o=C.shops[k],m=(o.staff||[]).find(s=>s.mgr),est=Math.round((o.base||0)*awayRate(o)),bk=Math.round(o.bank||0);
+  modal(`<h2>${shopLabel(k)}</h2><div class="ds">${locN(k)}${L.fz?T(`｜${L.fz[0]} fusion`,` · ${L.fz[1]} fusion`):''}</div>
+   <div class="slots"><div class="sl"><b>¥${fmt(bk)}</b><span>${T('未取收入','Uncollected')}</span></div><div class="sl"><b>¥${fmt(est)}</b><span>${T('每月預計收入','Expected a month')}</span></div></div>
+   <div class="ds">${m?T(`店長：${sName(m)}`,`Manager: ${sName(m)}`):T('這間店沒有店長，只能賺到平時三成左右的利潤。','No manager here, so it makes only about 30% of its usual profit.')}</div>`,
+   [{t:T('巡視店舖','Visit shop'),fn:()=>{const b=goShop(k);toast('',T('巡視店舖','Shop visit'),T(`老闆，歡迎回到「${shopN()}」！${b?`店長已把這段時間的收入 ¥${fmt(b)} 交給你。`:''}`,`Welcome back to ${shopN()}, boss!${b?` The manager handed you ¥${fmt(b)} earned while you were away.`:''}`),'',m?{n:sName(m),l:staffLook(m)}:undefined)}},
+    {t:T(`提取收入 ¥${fmt(bk)}`,`Collect ¥${fmt(bk)}`),fn:()=>{S.money+=bk;o.bank=0;if(bk)upFx(`+¥${fmt(bk)}`,shopLabel(k),bk>=50000);save();render();mapPick(k)}},
+    {t:T('查看圖表','Charts'),fn:()=>{modal(`<h2>${shopLabel(k)}</h2>${salesChart(0,o.hist||[])}<div class="ds">${T('店長代管的月份只計店長交給你的收入。','Months run by the manager only count what the manager hands you.')}</div>`,[{t:T('返回','Back'),fn:()=>mapPick(k)}])}},back]);return}
+ const rq=brReq(),ok=rq.every(r=>r.ok),gain=Math.floor(Math.sqrt(S.runEarned/30000));
+ modal(`<h2>${locN(k)}</h2><p>${T(...L.d)}</p><div class="ds">${T(`特色：${L.fz[0]} fusion 壽司（亦會保留三文魚、吞拿魚等基本壽司）｜租金是總店的 ${L.rent} 倍`,`Speciality: ${L.fz[1]} fusion sushi (basics like salmon and tuna stay on the menu) · rent ${L.rent}x the main shop`)}</div>
+  <div class="ds">${T('新分店由「街坊小店」大小開始。你已學會的基本壽司會沿用，當地的 fusion 菜式、市場和熟客都是全新的。','A new branch starts as a Neighbourhood Shop. Basic sushi you know comes along; the local fusion dishes, market and regulars are all new.')}</div>
+  <div class="ds" style="margin-top:6px"><b>${T('開設條件：','Requirements:')}</b></div>${reqH(rq)}${ok?`<div class="ds">${T(`開設後可獲得 ${gain} 個金盤。`,`Opening it gives ${gain} gold plates.`)}</div>`:''}`,
+  (ok?[{t:T('開設分店','Open branch'),cls:'shine',fn:()=>openBranch(k)}]:[]).concat([back]))}
+function openBranch(k){const m=S.staff.find(s=>s.mgr);if(!m||S.runEarned<BR_NEED||ownedLoc(k))return;const gain=Math.floor(Math.sqrt(S.runEarned/30000)),from=shopN();
+ S.plates+=gain;S.fr++;S.runEarned=0;goShop(k,newShop());log(T(`「${locN(k)}」分店開張！`,`New branch in ${locN(k)}!`));
+ celebrate('',T(`「${locN(k)}」分店開張！`,`New branch in ${locN(k)}!`),T(`店長${sName(m)}會替你打理「${from}」，每月收入會存起來，隨時可以在地圖提取。新分店由街坊小店開始，到「研究」學習當地的 ${LOC[k].fz[0]} fusion 壽司，再到「市場」與當地供應商合作吧！`,`Manager ${sName(m)} will run ${from}; its monthly income is banked for you to collect from the map. The new branch starts as a Neighbourhood Shop: learn the local ${LOC[k].fz[1]} fusion sushi in "Lab", then sign the local suppliers in "Market"!`),[T(`獲得 ${gain} 個金盤`,`Got ${gain} gold plates`)],who('consultant'));renameShop(1)}
+document.addEventListener('click',e=>{const b=e.target.closest('#mbox [data-map]');if(b){e.stopPropagation();mapPick(b.dataset.map)}},true);
 const sheet=on=>{$('#sheet').classList.toggle('on',on);render()};
 const onAct=e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,k=b.dataset.k;
@@ -2609,7 +2762,7 @@ const onAct=e=>{
   if(k.startsWith('d_')){const dk=k.slice(2),d=DISH.find(x=>x.k===dk),sups=[...new Set(dishIng(dk).map(i=>SUP.find(s=>s.ings.includes(i))).filter(s=>s&&s.cost))];
    setTimeout(()=>renameDish(dk,1));celebrate('🍣',T(`新菜式推出：「${d.n}」！`,`New dish: ${d.e}!`),T(`「${d.n}」正式加入餐牌，客人會開始點這款壽司。到「餐牌」升級可提高售價。`,`${d.e} is now on the menu and guests will start ordering it. Upgrade it in "Menu" to raise its price.`),
     [T(`集齊食材：${dishIng(dk).map(ingName).join('、')}`,`Got every ingredient: ${dishIng(dk).map(ingName).join(', ')}`)].concat(sups.map(s=>T(`與「${s.n}」合作`,`Signed with ${s.e}`))).concat(r.c?[T(`使用了 ${r.c} 研究點`,`Spent ${r.c} research points`)]:[]))}}}
- if(a==='fr'){const gain=Math.floor(Math.sqrt(S.runEarned/30000));modal(T(`<h2>開設連鎖分店？</h2><p>你將獲得 ${gain} 個金盤，然後在新地點由路邊小攤重新開始。</p>`,`<h2>Open a branch?</h2><p>You get ${gain} gold plates, then start again from a roadside stall somewhere new.</p>`),[{t:T('開分店','Open branch'),fn:()=>{const m=S.staff.find(s=>s.mgr);if(!m)return;const br=S.branches.concat({n:sName(m),shop:shopN(),div:Math.round(S.runEarned*.002)});S=fresh({plates:S.plates+gain,fr:S.fr+1,ach:S.ach,reg:S.reg,life:S.life,seen:1,pix:S.pix,lang:S.lang,branches:br,tabs:S.tabs});resetRuntime();log(T(`新分店開張！金盤共 ${S.plates} 隻`,`New branch open! ${S.plates} gold plates in total`));save();render();renameShop(1)}},{t:T('稍後再說','Not yet')}]);return}
+ if(a==='map'){openMap();return}
  save();render();
 };
 $('#pane').addEventListener('click',onAct);$('#placeBar').addEventListener('click',onAct);
