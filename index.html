@@ -1064,7 +1064,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v79';
+const GAMEV='v80';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2508,7 +2508,7 @@ function radarSVG(s){const main=(ROLES[s.r]||[])[3]||[],cur=ABK.map(k=>ab(s,k)),
 function trainBox(s){if(!s)return;radarTalk();const rows=[],bt=[];s.mx=s.mx||{};
  // one row per ability: tap a row to sign up for that course
  for(const k of ABK){const v=Math.floor(ab(s,k)),c=courseCost(s,k),mx=s.mx[k],ok=!mx&&S.money>=c,i=bt.length;
-  bt.push({hide:1,fn:()=>doTrain(s,k)});
+  bt.push({hide:1,fn:()=>{doTrain(s,k);trainBox(s)}});
   rows.push(`<button class="trow"${ok?` data-m="${i}"`:' disabled'}><span><b>${T(...COURSE[k])}</b><small>${T(...ABN[k])} ${v}</small></span><span>${mx?'<em class="mx">Max</em>':`¥${fmt(c)}`}</span></button>`)}
  modal(`<h2>${ICO_C} ${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2>${radarOn()?`<div class="ds" style="margin-top:6px">${ICO_R} ${T('能力圖','Ability chart')}</div>`+radarSVG(s):''}<div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
 function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||{};if(S.money<c||s.mx[k])return;S.money-=c;
