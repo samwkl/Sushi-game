@@ -132,6 +132,10 @@ h3{margin:16px 0 4px;font-size:17px}
 .am i{font-style:normal;font-size:.75em;opacity:.75;margin:0 4px 2px}
 .am span{background:#fff8ea;color:#2a2018;border-radius:12px;padding:5px 10px;max-width:85%}
 .am.me span{background:#f0705a;color:#fff}
+.am .typing b{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#8a7a68;animation:tdot 1s infinite}
+.am .typing b:nth-child(2){animation-delay:.2s}.am .typing b:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+.aucacts{flex-wrap:wrap;gap:6px}
 .pg.prime{background:linear-gradient(110deg,#b8860b 20%,#ffe27a 45%,#b8860b 70%);background-size:250% 100%;animation:primeSh 1.6s linear infinite;color:#2a1a00}
 @keyframes primeSh{from{background-position:120% 0}to{background-position:-130% 0}}
 .row:has(.pg.prime){box-shadow:inset 0 0 0 2px #f2c14e,0 0 14px rgba(242,193,78,.45);animation:primeRow 1.8s ease-in-out infinite}
@@ -714,35 +718,45 @@ function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots
  aucSay(A,T('拍賣官','Auctioneer'),aucF(AUC_CALL[0],{f:ingName(i),p:fmt(base)}));
  const c=aucCrew();if(c)aucSay(A,sName(c),T(`老闆，聽說${rv.map(r=>T(...r)).join('和')}都來了，我們要小心。`,`Boss, I hear ${rv.map(r=>T(...r)).join(' and ')} are here too. Careful.`));
  aucShow(A)}
-function aucLogHtml(A){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?' me':''}"><i>${m.w}</i><span>${m.txt}</span></div>`).join('')}</div>`}
-function aucShow(A){const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、'),next=A.lead?A.P+A.step:A.P;
- modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`投得的話，這個月 ${ds} 的售價會大幅提高。`,`Win it and ${ds} sell for much more this month.`)}</p>
- ${aucLogHtml(A)}<p class="ds">${T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)}`)}${A.lead?T(`（${A.lead==='you'?'你':T(...A.lead)}領先）`,` (${A.lead==='you'?'you':T(...A.lead)} leading)`):''}</p>`,
- [{t:T(`出價 ¥${fmt(next)}`,`Bid ¥${fmt(next)}`),cls:'shine',fn:()=>{if(S.money<next){toast('',T('錢不夠','Not enough money'),T('現在的錢不夠出這個價。','You cannot afford that bid.'));aucLose(A,1);return}
-   A.P=next;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(A.P)}！`,`¥${fmt(A.P)}!`),1);
-   const up=A.rv.filter(r=>r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7));if(!up.length){aucWin(A);return}
-   const r=pick(up),jump=Math.random()<.2?2:1;A.P+=A.step*jump;A.lead=r.n;A.round++;
-   aucSay(A,T(...r.n),jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
-   if(A.round>A.mR){aucLose(A);return}
-   if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)aucSay(A,sName(c),T(`老闆，我覺得${T(...r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${T(...r.n)} is just pushing the price up. Do not go too high.`))}
-   aucSay(A,T('拍賣官','Auctioneer'),A.round===A.mR?T(`${T(...r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${T(...r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Any higher?`));
-   // one or two of your staff urge you on
-   const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
-   crew.forEach((c,j)=>aucSay(A,sName(c),aucF(A.round===A.mR&&j===crew.length-1?AUC_STF[4]:lines[j],{r:T(...r.n),f:nm})));
-   aucShow(A)}},
-  {t:T('放棄','Pass'),ghost:1,fn:()=>aucLose(A,1)}]);
- setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
+function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div>`).join("")}</div>`}
+const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
+// the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
+function aucShow(A){const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、');
+ modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`投得的話，這個月 ${ds} 的售價會大幅提高。`,`Win it and ${ds} sell for much more this month.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
+ aucDraw(A);aucBtns(A)}
+function aucDraw(A,typing){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(A);const l=w.querySelector('.aucl');
+ if(typing)l.insertAdjacentHTML('beforeend',`<div class="am"><i>${typing}</i><span class="typing"><b></b><b></b><b></b></span></div>`);l.scrollTop=1e6;
+ $('#aucSt').innerHTML=deco(T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)}`)+(A.lead?T(`（${A.lead==='you'?'你':T(...A.lead)}領先）`,` (${A.lead==='you'?'you':T(...A.lead)} leading)`):''))}
+// three ways to raise: the minimum, a firm raise and a big jump that may scare the others off
+function aucBtns(A){const b=$('#aucB');if(!b)return;const first=A.lead?A.P+A.step:A.P,opts=[[first,T('跟價','Match')],[first+A.step,T('加碼','Raise')],[first+A.step*3,T('大手加價','Big jump')]];
+ b.innerHTML=opts.map((o,i)=>`<button class="btn ${i?'ghost':'shine'}" data-ab="${o[0]}"${S.money<o[0]?' disabled style="opacity:.4"':''}>${deco(`${o[1]} ¥${fmt(o[0])}`)}</button>`).join('')+`<button class="btn ghost" data-ab="0">${T('放棄','Pass')}</button>`;
+ b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>{const v=+x.dataset.ab;if(x.disabled)return;b.innerHTML='';if(!v){aucLose(A,1);return}aucBid(A,v)})}
+async function aucBid(A,v){const nm=ingName(A.i);A.P=v;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(v)}！`,`¥${fmt(v)}!`),1);
+ aucDraw(A,T('對手考慮中','Rivals thinking'));await aucWait(2000);if(!$('#aucW'))return;
+ const up=A.rv.filter(r=>r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7));
+ if(!up.length){aucSay(A,T('拍賣官','Auctioneer'),T(`¥${fmt(A.P)}，還有人出價嗎？……`,`¥${fmt(A.P)}, any more bids?…`));aucDraw(A,T('拍賣官','Auctioneer'));await aucWait(1500);if(!$('#aucW'))return;aucWin(A);return}
+ const r=pick(up),jump=Math.random()<.2?2:1;A.P+=A.step*jump;A.lead=r.n;A.round++;
+ aucSay(A,T(...r.n),jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
+ if(A.round>A.mR){aucDraw(A);await aucWait(1200);if(!$('#aucW'))return;aucLose(A);return}
+ aucDraw(A,T('拍賣官','Auctioneer'));await aucWait(900);if(!$('#aucW'))return;
+ aucSay(A,T('拍賣官','Auctioneer'),A.round===A.mR?T(`${T(...r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${T(...r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Any higher?`));
+ // your staff speak up, one after another
+ const say=[];if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)say.push([sName(c),T(`老闆，我覺得${T(...r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${T(...r.n)} is just pushing the price up. Do not go too high.`)])}
+ const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
+ crew.forEach((c,j)=>say.push([sName(c),aucF(A.round===A.mR&&j===crew.length-1?AUC_STF[4]:lines[j],{r:T(...r.n),f:nm})]));
+ for(const s of say){aucDraw(A,s[0]);await aucWait(800);if(!$('#aucW'))return;aucSay(A,s[0],s[1])}
+ aucDraw(A);aucBtns(A)}
+function aucEnd(title,A,btns){$('#modal').classList.remove('on');modal(`<h2>${title}</h2>${aucLogHtml(A,1)}`+(A.tail||''),btns);setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
 function aucWin(A){S.money-=A.P;S.lim={i:A.i,m:monthsNow()};S.fame+=10;save();render();
  const sh=A.rv.find(r=>r.sh&&A.P>r.max);if(sh)aucSay(A,T(...sh.n),T('哼，算你狠……','Hmph. You win this one…'));
- aucSay(A,T('拍賣官','Auctioneer'),T(`¥${fmt(A.P)}，沒有人再出價……成交！`,`¥${fmt(A.P)}, no more bids… Sold!`));
+ aucSay(A,T('拍賣官','Auctioneer'),T(`成交！極上${ingName(A.i)}由你以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to you for ¥${fmt(A.P)}!`));
  const c=aucCrew();if(c)aucSay(A,sName(c),T('太好了，老闆！今個月一定大賣！','Brilliant, boss! This month will be a hit!'));
- modal(`<h2>${T('成功投得！','You won the lot!')}</h2>${aucLogHtml(A)}<p>${T(`你以 ¥${fmt(A.P)} 投得極上${ingName(A.i)}。這個月用它做的壽司會標示「極上」，售價大幅提高，人氣 +10。`,`You won prime ${ingName(A.i)} for ¥${fmt(A.P)}. This month, sushi made with it is marked "Prime" and sells for much more. Fame +10.`)}</p>`,[{t:T('太好了','Great'),cls:'shine'}]);
- setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
-function aucLose(A,quit){if(quit&&!A.lead)return;const r=A.lead&&A.lead!=='you'?A.lead:A.rv[0].n;
+ A.tail=`<p>${T(`這個月用${ingName(A.i)}做的壽司會標示「極上」，售價大幅提高，人氣 +10。`,`This month, sushi made with ${ingName(A.i)} is marked "Prime" and sells for much more. Fame +10.`)}</p>`;
+ aucEnd(T('成功投得！','You won the lot!'),A,[{t:T('太好了','Great'),cls:'shine'}])}
+function aucLose(A,quit){if(quit&&!A.lead){$('#modal').classList.remove('on');if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}return}const r=A.lead&&A.lead!=='you'?A.lead:A.rv[0].n;
  aucSay(A,T('拍賣官','Auctioneer'),T(`成交！極上${ingName(A.i)}由${T(...r)}以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to ${T(...r)} for ¥${fmt(A.P)}!`));
  const c=aucCrew();if(c)aucSay(A,sName(c),T('唉，可惜……下個月再來吧，老闆。','Oh, what a pity… Next month, boss.'));
- modal(`<h2>${T('拍賣結束','Auction over')}</h2>${aucLogHtml(A)}`,[{t:T('確定','OK')}]);
- setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
+ aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK')}])}
 function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md=moodOf(s),L=a=>T(a[0],a[1]),row=(a,b)=>`<div class="ds"><b>${a}</b>　${b}</div>`;
  const body=s.owner?row(T('身份','Role'),T('店主','Owner'))+row(T('職位','Job'),ROLES[s.r][2]+' '+roleN(s.r))+row(T('志願','Aspiration'),T('做出全城最好吃的壽司','Make the best sushi in town'))+row(T('簡介','About'),T('拿着家人給的 ¥800 開了這間小店，決心要好好經營。','Opened this little shop with ¥800 from the family, set on running it well.'))
   :row(T('等級','Grade'),grTag(s)||'—')+(P0?row(T('性別','Gender'),P0.fem?T('女','Female'):T('男','Male'))+row(T('年齡','Age'),P0.age+T(' 歲','')):'')+row(T('職位','Job'),ROLES[s.r][2]+' '+rankName(s))
@@ -888,7 +902,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v69';
+const GAMEV='v70';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
