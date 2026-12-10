@@ -800,7 +800,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v63';
+const GAMEV='v64';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2100,7 +2100,20 @@ function haggle(s){const base=salary(s);window.__hagP=0;
 // hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
 function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=openRoles();if(!open.length){noSlots();return}
  modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
-function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render()}},{t:T('取消','Cancel'),fn:back}])}
+function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render();farewell(s)}},{t:T('取消','Cancel'),fn:back}])}
+// parting words: an unhappy worker is more likely to leave angry, a happy one sad or hopeful
+const FAREWELL=[
+ [['怨恨','Resentful'],'#c0392b',m=>m<40?4:1,[['你一定會後悔的！沒有我幫你，你的壽司帝國很快就會倒閉！','You will regret this! Without me, your sushi empire will go under in no time!'],['記住今天。總有一天，我會開一間比這裏好十倍的店，把你的客人全部搶走！','Remember this day. One day I will open a shop ten times better than this and take every one of your guests!']]],
+ [['憤怒','Angry'],'#e0554a',m=>m<50?3:1,[['我為這間店付出了這麼多，你竟然就這樣把我辭退？太過分了！','I gave this shop so much, and you just throw me out? This is outrageous!'],['好！我走！這種老闆，我也不想再跟了！','Fine! I am going! I never wanted to work for a boss like you anyway!']]],
+ [['哀傷','Sad'],'#6a8fc0',m=>m>60?3:1,[['我還以為可以一直在這裏工作下去……原來是我想多了。','I thought I could keep working here forever… I suppose I was wrong.'],['我會想念這裏的每一位客人。請保重。','I will miss every guest here. Take care.']]],
+ [['擔憂','Worried'],'#c08a10',m=>2,[['你把我辭退了，我還可以到哪裏找工作？下個月的租金怎麼辦……','If you let me go, where will I ever find work? How will I pay next month\'s rent…'],['家裏還等着我的薪金……我該怎樣向家人交代？','My family is counting on my wages… How do I explain this to them?']]],
+ [['慚愧','Ashamed'],'#9a7ab0',m=>1,[['我也知道自己能力不夠，拖累了大家。對不起。','I know I was not good enough and held everyone back. I am sorry.'],['是我做得不好，怪不得你。我會努力改進的。','I did a poor job, so I cannot blame you. I will work on myself.']]],
+ [['開心','Happy'],'#43a95a',m=>m<60?2:1,[['辭退我也沒所謂，我早就在找另一份工作了。','Firing me is no loss to me. I was already looking for another job.'],['太好了！其實我早就收到另一間店的聘書，正愁不知道怎樣開口。','Perfect! I already had an offer from another shop and did not know how to tell you.']]],
+ [['滿懷希望','Hopeful'],'#3aa6a0',m=>m>60?2:1,[['這也許是一個新的開始。我會去學更多東西，將來再見！','Maybe this is a fresh start. I will go and learn more. See you again someday!'],['謝謝你這段日子的照顧。我會繼續努力，總有一天會成為出色的師傅。','Thank you for looking after me. I will keep at it, and one day I will be a fine chef.']]],
+ [['早有預感','Saw it coming'],'#8a8a8a',m=>1,[['看見生意這麼差，我早就知道自己會被辭退了。','With business this slow, I knew I would be let go sooner or later.'],['我早就猜到了。這幾天你看我的眼神，已經不一樣。','I guessed as much. The way you have looked at me these past few days said it all.']]]];
+function farewell(s){const m=s.md??60,w=FAREWELL.map(f=>f[2](m)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;while(r>=w[i]){r-=w[i];i++}
+ const f=FAREWELL[i],line=f[3][Math.floor(Math.random()*f[3].length)];
+ modal(`${spkBlock({n:sName(s),l:staffLook(s)})}<div style="text-align:center;margin:-2px 0 6px"><span class="pg" style="background:${f[1]}">${T(...f[0])}</span></div><p class="bub">${T(...line)}</p>`,[{t:T('再見','Goodbye')}])}
 function fireList(){const st=S.staff.filter(s=>!s.owner),bt=[];if(!st.length)return;
  const rows=st.map(s=>{const i=bt.length;bt.push({hide:1,fn:()=>fireAsk(s,fireList)});return`<button class="trow" data-m="${i}"><span><b>${sName(s)}</b><small>${rankName(s)}${T('｜月薪 ¥',' · wage ¥')}${fmt(salary(s))}</small></span><span class="cost">${T('辭退','Fire')}</span></button>`});
  modal(`<h2>${T('辭退員工','Let staff go')}</h2><p class="ds">${T('選擇要辭退的員工，對方會立即離開。','Pick who to let go. They leave right away.')}</p><div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel')}]))}
