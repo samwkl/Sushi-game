@@ -651,7 +651,7 @@ function fits(list){const c=r=>list.filter(s=>s.r===r).length;return c('chef')>=
 function moodDay(){for(const s of S.staff){if(s.owner)continue;s.md=clamp((s.md??60)+(Math.random()*14-7)+(65-(s.md??60))*.08,5,100);s.snk=Math.random()<.08?1:0}}
 function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md=moodOf(s),L=a=>T(a[0],a[1]),row=(a,b)=>`<div class="ds"><b>${a}</b>　${b}</div>`;
  const body=s.owner?row(T('身份','Role'),T('店主','Owner'))+row(T('職位','Job'),ROLES[s.r][2]+' '+roleN(s.r))+row(T('志願','Aspiration'),T('做出全城最好吃的壽司','Make the best sushi in town'))+row(T('簡介','About'),T('拿着家人給的 ¥800 開了這間小店，決心要好好經營。','Opened this little shop with ¥800 from the family, set on running it well.'))
-  :row(T('等級','Grade'),grTag(s)||'—')+(P0?row(T('性別','Gender'),P0.fem?T('女','Female'):T('男','Male'))+row(T('年齡','Age'),P0.age+T(' 歲','')):'')+row(T('職位','Job'),ROLES[s.r][2]+' '+roleN(s.r))
+  :row(T('等級','Grade'),grTag(s)||'—')+(P0?row(T('性別','Gender'),P0.fem?T('女','Female'):T('男','Male'))+row(T('年齡','Age'),P0.age+T(' 歲','')):'')+row(T('職位','Job'),ROLES[s.r][2]+' '+rankName(s))
    +(P0?row(T('志願','Aspiration'),L(ASP[P0.asp]))+row(T('簡介','About'),L(BIO[P0.bio]))+row(T('對老闆的印象','What they think of you'),L(IMP[P0.imp]))+row(T('對老闆的態度','Attitude to you'),L(ATT[P0.att])):'')
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
  modal(`<div class="prof"><canvas class="icon" data-staff="${s.id}" width="96" height="96"></canvas><h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
@@ -794,6 +794,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
+const GAMEV='v60';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2071,6 +2072,11 @@ const rankOf=s=>{if(s.sb==null)s.sb=salary(s);return Math.max(0,Math.floor((sala
 const rankName=s=>{const r=s.rk||0,t=RANKT[Math.min(r,6)];return T(`${t[0]}${ROLES[s.r][0]}`,`${t[1]} ${ROLES[s.r][1].toLowerCase()}`)+(r>6?` +${r-6}`:'')};
 function rankCheck(){for(const s of S.staff){if(s.owner)continue;const r=rankOf(s);if(s.rk==null){s.rk=r;continue}if(r<=s.rk)continue;s.rk=r;
  modal(`<h2 style="text-align:center">${T('人事公告','Staff announcement')}</h2>${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${T(`恭喜 ${sName(s)} 晉升為「${rankName(s)}」，月薪調整至 ¥${fmt(salary(s))}。${sName(s)} 將繼續為「${shopN()}」發光發熱，助我成就壽司帝國大業！`,`Congratulations to ${sName(s)}, now a ${rankName(s)} on a wage of ¥${fmt(salary(s))}. ${sName(s)} will keep shining for ${shopN()} and help me build my sushi empire!`)}</p>`,[{t:T('恭喜！','Congratulations!')}])}}
+// letting staff go: a list of everyone but the owner, tap a row, then confirm
+function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render()}},{t:T('取消','Cancel'),fn:back}])}
+function fireList(){const st=S.staff.filter(s=>!s.owner),bt=[];if(!st.length)return;
+ const rows=st.map(s=>{const i=bt.length;bt.push({hide:1,fn:()=>fireAsk(s,fireList)});return`<button class="trow" data-m="${i}"><span><b>${sName(s)}</b><small>${rankName(s)}${T('｜月薪 ¥',' · wage ¥')}${fmt(salary(s))}</small></span><span class="cost">${T('辭退','Fire')}</span></button>`});
+ modal(`<h2>${T('辭退員工','Let staff go')}</h2><p class="ds">${T('選擇要辭退的員工，對方會立即離開。','Pick who to let go. They leave right away.')}</p><div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel')}]))}
 function radarSVG(s){const main=(ROLES[s.r]||[])[3]||[],cur=ABK.map(k=>ab(s,k)),need=ABK.map(k=>main.includes(k)?100:40),M=Math.max(100,...cur)*1.08,cx=150,cy=110,R=72,
  pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI*2/5,r=R*v/M;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]},poly=vs=>vs.map((v,i)=>pt(i,v).map(n=>n.toFixed(1)).join(',')).join(' ');
  let h='<svg class="radar" viewBox="0 0 300 222">';
@@ -2147,7 +2153,7 @@ const onAct=e=>{
   toast('',T(ch[1],ch[2]),T(`你好，我是${ch[1]}的招聘顧問。已經收到你的委託，有消息再通知你。`,`Hi, I'm a recruiter from the ${ch[2]}. We have your request and will let you know when we hear back.`),'','recruiter');save()}}
  if(a==='sCard'){staffCard(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='hireC'){const s=S.cands.find(c=>c.id==b.dataset.id);if(!s)return;const fee=salary(s),open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
-  if(!open.length){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('員工名額已滿。每完成兩次擴建，可以在「研究」學習「員工名額」多請一人；亦可以先辭退一位員工。','Every slot is taken. Every two extensions you can research "Staff Slot" in "Lab" to hire one more, or let someone go first.')}</p>`);return}
+  if(!open.length){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('員工名額已滿。每完成兩次擴建，可以在「研究」學習「員工名額」多請一人；亦可以先辭退一位員工。','Every slot is taken. Every two extensions you can research "Staff Slot" in "Lab" to hire one more, or let someone go first.')}</p>`,[{t:T('辭退員工','Let staff go'),fn:fireList},{t:T('確定','OK'),ghost:1}]);return}
   modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]));return}
  if(a==='role'){const s=S.staff.find(s=>s.id==b.dataset.id);if(!s)return;const opts=[],as=(x,r)=>({r,owner:x.owner});
   for(const r of Object.keys(ROLES)){if(r===s.r)continue;
@@ -2158,7 +2164,7 @@ const onAct=e=>{
   modal(`<h2>${T(`${sName(s)} 轉職為：`,`Move ${sName(s)} to:`)}</h2><p class="ds">${T('如果該職位已經有人，可以選擇與對方交換職位。轉職後能力保持不變；在新職位工作會提升新職位的能力。','If someone already does that job, you can swap the two of them. Abilities stay the same; working the new job raises its abilities.')}</p>`,opts.concat([{t:T('取消','Cancel')}]));return}
  if(a==='promo'){const s=S.staff.find(s=>s.id==b.dataset.id),c=promoCost();if(s&&promoOk(s)&&S.money>=c){S.money-=c;s.mgr=1;
   celebrate('⭐',T(`${sName(s)} 升為店長！`,`${sName(s)} is now manager!`),T('店長令全店收入增加 5% 至 15%（管理能力越高越多），月薪增加 50%。有店長才可以開設連鎖分店，屆時由店長接手這間店，每月為你帶來分紅。','A manager adds 5% to 15% income to the shop (more with higher management), and their wage rises 50%. You need a manager to open a branch: they take over this shop and send you monthly dividends.'),[T('能力總和達到 400，管理達到 60','Total ability reached 400 and management 60'),T(`支付 ¥${fmt(c)} 晉升費`,`Paid ¥${fmt(c)} promotion fee`)])}}
- if(a==='fire'){const s=S.staff.find(s=>s.id==b.dataset.id);modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);syncStaff();render()}},{t:T('不要','Keep')}]);return}
+ if(a==='fire'){fireAsk(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='hire'){const r=b.dataset.r,c=hireCost(r),capN=r==='chef'?chefCap():genCap();if(S.money>=c&&S.staff.filter(s=>s.r===r).length<capN){S.money-=c;const used=S.staff.map(s=>s.n);const s={id:S.nid++,r,n:pick(NAMES.filter(n=>!used.includes(n)))||'新人',l:1,c:Math.floor(Math.random()*6)};S.staff.push(s);syncStaff();log(T(`${s.n} 加入成為${r==='chef'?'廚師':'侍應'}！`,`${sName(s)} joined as a ${r==='chef'?'chef':'waiter'}!`));renameStaff(s,1)}}
  if(a==='sup'){const s=SUP.find(s=>s.k===k),c=supCost(s);if(s&&!S.sup[k]&&supOpen(s)&&S.money>=c){S.money-=c;S.sup[k]=1;log(T(`與「${s.n}」達成合作！`,`Signed with ${s.e}!`));const can=DISH.filter(d=>!S.dl[d.k]&&resIngOk('d_'+d.k)).map(NM);toast('🏪',T('新供應商','New supplier'),T(`合作愉快！以後由我們供應${s.ings.map(ingName).join('、')}。`,`A pleasure doing business! From now on we supply ${s.ings.map(ingName).join(', ')}.`)+(can.length?T(`現在可以到「研究」學習：${can.join('、')}。`,` You can now learn in "Lab": ${can.join(', ')}.`):''),'',who('supplier',{n:T(s.n,s.e)}))}}
  if(a==='res'){const r=RES.find(r=>r.k===k);if(S.rp>=r.c&&!resDone(r)&&resIngOk(k)&&resOk(r)){S.rp-=r.c;S.res[k]=1;if(k.startsWith('d_'))S.dl[k.slice(2)]=S.dl[k.slice(2)]||1;log(T(`研究完成：${r.n}`,`Research done: ${r.e}`));if(k.startsWith('kit'))syncStaff();
@@ -2201,7 +2207,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>'),[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
+$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>')+`<p class="ds">${T('版本','Version')} ${GAMEV}</p>`,[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
 function clickAt(p,wh){
  hover=p;wallHover=wh||null;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);doorMove=false;doorSel=false;save();render()}return}
