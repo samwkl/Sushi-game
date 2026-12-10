@@ -157,6 +157,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .upfl small{display:block;font-size:12px;color:#fff;text-shadow:0 1px 2px #000}.upfl.big{font-size:26px}
 @keyframes upfl{0%{opacity:0;transform:translate(-50%,6px) scale(.6)}20%{opacity:1;transform:translate(-50%,-14px) scale(1.25)}35%{transform:translate(-50%,-18px) scale(1)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
 .uprow{animation:uprow .7s ease-out}@keyframes uprow{0%{background:rgba(255,215,90,.55)}100%{background:transparent}}
+.btn,.trow{transition:transform .08s,filter .08s}.btn:not(:disabled):active,.trow:not(:disabled):active{transform:scale(.93);filter:brightness(1.12)}
 .upbtn{animation:upbtn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes upbtn{0%{transform:scale(.85)}50%{transform:scale(1.12);box-shadow:0 0 0 5px rgba(255,215,90,.55)}100%{transform:scale(1)}}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
@@ -1058,7 +1059,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v77';
+const GAMEV='v78';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2420,7 +2421,7 @@ function haggle(s){const base=salary(s);window.__hagP=0;
  const r=$('#hagR');if(!r)return;const up=()=>{const p=+r.value;window.__hagP=p;$('#hagV').innerHTML=`¥${fmt(Math.round(base*(1+p/100)))} <small>（${p>0?'+':''}${p}%）</small>`;$('#hagC').textContent=hagWord(p)};r.oninput=up;up()}
 // hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
 function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=openRoles();if(!open.length){noSlots();return}
- modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
+ modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;upFx(T('新員工！','New hire!'),sName(s),0);radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
 function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render();farewell(s)}},{t:T('取消','Cancel'),fn:back}])}
 // parting words: an unhappy worker is more likely to leave angry, a happy one sad or hopeful
 const FAREWELL=[
@@ -2453,7 +2454,7 @@ function trainBox(s){if(!s)return;radarTalk();const rows=[],bt=[];s.mx=s.mx||{};
  modal(`<h2>${ICO_C} ${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2>${radarOn()?`<div class="ds" style="margin-top:6px">${ICO_R} ${T('能力圖','Ability chart')}</div>`+radarSVG(s):''}<div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
 function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||{};if(S.money<c||s.mx[k])return;S.money-=c;
  const roll=1+Math.floor(Math.random()*10),gain=Math.max(0,Math.min(roll,Math.floor(p-o)));
- if(gain>0){s.ab[k]=o+gain;s.md=Math.min(100,(s.md??60)+4)}else s.mx[k]=1;
+ if(gain>0){s.ab[k]=o+gain;s.md=Math.min(100,(s.md??60)+4);upFx(`+${gain}`,T(...ABN[k]),gain>=8)}else{s.mx[k]=1;upFx('Max',T(...ABN[k]),0)}
  log(T(`${sName(s)} 完成${COURSE[k][0]}`,`${sName(s)} finished the ${COURSE[k][1]}`));
  toast('',T('培訓完成','Course done'),gain>0?T(`我完成了「${COURSE[k][0]}」！${ABN[k][0]}由 ${Math.floor(o)} 提升到 ${Math.floor(o+gain)}（+${gain}）。`,`I finished the ${COURSE[k][1]}! ${ABN[k][1]} went from ${Math.floor(o)} to ${Math.floor(o+gain)} (+${gain}).`):T(`我完成了「${COURSE[k][0]}」，但${ABN[k][0]}一點進步也沒有……看來已經到了我的極限（Max）。`,`I finished the ${COURSE[k][1]}, but my ${ABN[k][1]} did not improve at all… I think I have hit my limit (Max).`),'',{n:sName(s),l:staffLook(s)});save();render()}
 function staffSugs(s){const used=S.staff.map(o=>o.cn||o.n),pool=EN()?EN_TXT.names:NAMES;return pool.filter(n=>!used.includes(n)).sort(()=>Math.random()-.5).slice(0,4)}
@@ -2461,11 +2462,15 @@ function renameStaff(s,first){const sg=staffSugs(s);
  renameBox(first?T('為新員工命名','Name your new staff member'):T('重新命名員工','Rename staff member'),s.owner?T('這是你在遊戲中的名字。','This is your name in the game.'):T(`職位：${s.r==='chef'?'廚師':'侍應'}`,`Role: ${s.r==='chef'?'Chef':'Waiter'}`),sName(s),sg,v=>{if(v)s.cn=v;else delete s.cn},first)}
 function celebrate(icon,title,body,why,w){modal(`${w?spkBlock(w):`<div class="cele">${icon}</div>`}<h2 style="text-align:center">${title}</h2><p${w?' class="bub"':''}>${body}</p>${why&&why.length?`<div class="why"><b>${T('你完成了：','What you did:')}</b><ul>${why.map(w=>`<li>✅ ${w}</li>`).join('')}</ul></div>`:''}`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.35,26),60)}
 // unlocking something: a burst of confetti from the button, so it feels like a reward
-function dishFx(b,d,l){const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,big=l===10||l===DMAX;
+let lastP=[innerWidth/2,innerHeight/2];document.addEventListener('pointerdown',e=>{lastP=[e.clientX,e.clientY]},true);
+// shared "level up" feedback: confetti, a rising gold label and a short buzz
+function upFx(main,sub,big,el){let x=lastP[0],y=lastP[1],top=y-24;const r=el&&el.getBoundingClientRect();if(r&&r.width){x=r.left+r.width/2;y=r.top+r.height/2;top=r.top-4}
  burstAt(x,y,big?28:12);if(big)setTimeout(()=>burstAt(x,y-20,20),180);
- const up=price(d,l)-price(d,l-1),f=document.createElement('div');f.className='upfl'+(big?' big':'');f.style.left=x+'px';f.style.top=(r.top-4)+'px';
- f.innerHTML=`Lv${l}${big?'！':''}<small>+¥${fmt(up)}</small>`;document.body.appendChild(f);setTimeout(()=>f.remove(),1100);
- try{navigator.vibrate&&navigator.vibrate(big?[20,40,30]:15)}catch(e){}
+ const f=document.createElement('div');f.className='upfl'+(big?' big':'');f.style.left=Math.max(50,Math.min(innerWidth-50,x))+'px';f.style.top=Math.max(10,top)+'px';
+ f.innerHTML=`${main}${sub?`<small>${sub}</small>`:''}`;document.body.appendChild(f);setTimeout(()=>f.remove(),1100);
+ try{navigator.vibrate&&navigator.vibrate(big?[20,40,30]:15)}catch(e){}}
+function popEl(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e){e.classList.remove('upbtn');void e.offsetWidth;e.classList.add('upbtn')}},0)}
+function dishFx(b,d,l){const big=l===10||l===DMAX;upFx(`Lv${l}${big?'！':''}`,`+¥${fmt(price(d,l)-price(d,l-1))}`,big,b);
  setTimeout(()=>{const nb=document.querySelector(`[data-act="dish"][data-k="${d.k}"]`),row=(nb||document.querySelector(`[data-act="rnD"][data-k="${d.k}"]`))?.closest('.row');
   if(row){row.classList.remove('uprow');void row.offsetWidth;row.classList.add('uprow')}if(nb){nb.classList.remove('upbtn');void nb.offsetWidth;nb.classList.add('upbtn')}},0)}
 function burstAt(x,y,n=16){const d=document.createElement('div');d.className='burst';d.style.left=x+'px';d.style.top=y+'px';const C=['#f2c14e','#f07a5a','#6ecf6e','#7ab8f0','#fff'];
@@ -2507,7 +2512,7 @@ const onAct=e=>{
  if(a==='rotM'&&moving){moving.r=nextRot(moving.k,rot(moving));return}
  if(a==='rot'&&sel){rotateSel(sel);return}
  if(a==='mv'&&sel&&!busy(sel)){moving=sel;sel=null;placing=null}
- if(a==='up'&&sel.l<5&&S.money>=itemCost(sel)){S.money-=itemCost(sel);sel.l++;log(T(`${ITEM[sel.k].n} 升至 Lv${sel.l}`,`${ITEM[sel.k].e} is now Lv${sel.l}`))}
+ if(a==='up'&&sel.l<5&&S.money>=itemCost(sel)){S.money-=itemCost(sel);sel.l++;upFx(`Lv${sel.l}${sel.l===5?'！':''}`,T(ITEM[sel.k].n,ITEM[sel.k].e),sel.l===5,b);popEl('[data-act="up"]');log(T(`${ITEM[sel.k].n} 升至 Lv${sel.l}`,`${ITEM[sel.k].e} is now Lv${sel.l}`))}
  if(a==='sell'){if(BK(sel.k)==='kcounter'&&(kCounters().length<=1||roleCount('chef')>kCounters().length-1)){modal(`<h2>${T('不能賣出','Cannot sell')}</h2><p>${kCounters().length<=1?T('廚房最少要有一張廚師枱，否則沒有人可以製作壽司。','The kitchen needs at least one chef counter, or nobody can make sushi.'):T('每位廚師都需要一張廚師枱。請先在「員工」把一位廚師轉職，才可以賣出這張枱。','Every chef needs a counter. Move a chef to another role in "Staff" first, then sell it.')}</p>`);return}
   S.money+=ITEM[sel.k].cost/2;S.items=S.items.filter(i=>i!==sel);sel=null;syncStaff()}
  if(a==='buyF'&&S.money>=FLOORS[k].cost){S.money-=FLOORS[k].cost;S.ownF[k]=1;S.floor=k;log(T(`換上新地板：${FLOORS[k].n}`,`New floor: ${FLOORS[k].e}`))}
@@ -2538,7 +2543,7 @@ const onAct=e=>{
  if(a==='promo'){const s=S.staff.find(s=>s.id==b.dataset.id),c=promoCost();if(s&&promoOk(s)&&S.money>=c){S.money-=c;s.mgr=1;
   celebrate('⭐',T(`${sName(s)} 升為店長！`,`${sName(s)} is now manager!`),T('店長令全店收入增加 5% 至 15%（管理能力越高越多），月薪增加 50%。有店長才可以開設連鎖分店，屆時由店長接手這間店，每月為你帶來分紅。','A manager adds 5% to 15% income to the shop (more with higher management), and their wage rises 50%. You need a manager to open a branch: they take over this shop and send you monthly dividends.'),[T('能力總和達到 400，管理達到 60','Total ability reached 400 and management 60'),T(`支付 ¥${fmt(c)} 晉升費`,`Paid ¥${fmt(c)} promotion fee`)])}}
  if(a==='fire'){fireAsk(S.staff.find(s=>s.id==b.dataset.id));return}
- if(a==='hire'){const r=b.dataset.r,c=hireCost(r),capN=r==='chef'?chefCap():genCap();if(S.money>=c&&S.staff.filter(s=>s.r===r).length<capN){S.money-=c;const used=S.staff.map(s=>s.n);const s={id:S.nid++,r,n:pick(NAMES.filter(n=>!used.includes(n)))||'新人',l:1,c:Math.floor(Math.random()*6)};S.staff.push(s);syncStaff();log(T(`${s.n} 加入成為${r==='chef'?'廚師':'侍應'}！`,`${sName(s)} joined as a ${r==='chef'?'chef':'waiter'}!`));renameStaff(s,1)}}
+ if(a==='hire'){const r=b.dataset.r,c=hireCost(r),capN=r==='chef'?chefCap():genCap();if(S.money>=c&&S.staff.filter(s=>s.r===r).length<capN){S.money-=c;const used=S.staff.map(s=>s.n);const s={id:S.nid++,r,n:pick(NAMES.filter(n=>!used.includes(n)))||'新人',l:1,c:Math.floor(Math.random()*6)};S.staff.push(s);syncStaff();upFx(T('新員工！','New hire!'),sName(s),0,b);log(T(`${s.n} 加入成為${r==='chef'?'廚師':'侍應'}！`,`${sName(s)} joined as a ${r==='chef'?'chef':'waiter'}!`));renameStaff(s,1)}}
  if(a==='sup'){const s=SUP.find(s=>s.k===k),c=supCost(s);if(s&&!S.sup[k]&&supOpen(s)&&S.money>=c){S.money-=c;S.sup[k]=1;log(T(`與「${s.n}」達成合作！`,`Signed with ${s.e}!`));const can=DISH.filter(d=>!S.dl[d.k]&&resIngOk('d_'+d.k)).map(NM);toast('🏪',T('新供應商','New supplier'),T(`合作愉快！以後由我們供應${s.ings.map(ingName).join('、')}。`,`A pleasure doing business! From now on we supply ${s.ings.map(ingName).join(', ')}.`)+(can.length?T(`現在可以到「研究」學習：${can.join('、')}。`,` You can now learn in "Lab": ${can.join(', ')}.`):''),'',who('supplier',{n:T(s.n,s.e)}))}}
  if(a==='res'){const r=RES.find(r=>r.k===k);if(S.rp>=r.c&&!resDone(r)&&resIngOk(k)&&resOk(r)){S.rp-=r.c;S.res[k]=1;if(k.startsWith('d_'))S.dl[k.slice(2)]=S.dl[k.slice(2)]||1;log(T(`研究完成：${r.n}`,`Research done: ${r.e}`));if(k.startsWith('kit'))syncStaff();
   if(k.startsWith('d_')){const dk=k.slice(2),d=DISH.find(x=>x.k===dk),sups=[...new Set(dishIng(dk).map(i=>SUP.find(s=>s.ings.includes(i))).filter(s=>s&&s.cost))];
