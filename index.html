@@ -1176,7 +1176,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v86';
+const GAMEV='v87';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2571,7 +2571,8 @@ function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
  const mo=$('#modal').classList.contains('on');box.style.visibility=mo?'hidden':'';
  if(st.sel&&!mo){const so=$('#sheet').classList.contains('on');let e=null;
   for(const q of st.sel){const c=document.querySelector(q);if(c&&(!c.closest('#pane')||so)){e=c;break}}
-  if(e){e.classList.add('tutgl');tutEl=e;tutLb=e.matches(st.sel[0])&&st.lb?T(...st.lb):e.closest('#tabs')||e.matches('.cat')?T(`點擊「${e.textContent}」`,`Tap "${e.textContent}"`):T('點擊這裏','Tap here');
+  // the arrow only points at things that can be tapped right now; anything else just gets the ring
+  if(e){e.classList.add('tutgl');tutEl=e.matches('button,[data-act]')&&!e.disabled?e:null;tutLb=e.matches(st.sel[0])&&st.lb?T(...st.lb):e.closest('#tabs')||e.matches('.cat')?T(`點擊「${e.textContent}」`,`Tap "${e.textContent}"`):T('點擊這裏','Tap here');
    if(tutScr!==S.tut&&so&&e.closest('#pane')){tutScr=S.tut;setTimeout(()=>e.isConnected&&e.scrollIntoView({block:'center',behavior:'smooth'}),300)}}}}
 $('#coach').onclick=e=>{const b=e.target.closest('[data-tut]');if(!b)return;if(b.dataset.tut==='skip')tutEnd();else{const st=TUT[S.tut];S.tut++;save();if(st.end||S.tut>=TUT.length||(S.gOn&&G_AT[S.gOn]&&S.tut>=G_AT[S.gOn].b))tutEnd();else tutTick()}};
 // the arrow follows its button every frame, so it stays put while the list scrolls
