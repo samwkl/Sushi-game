@@ -122,6 +122,12 @@ h3{margin:16px 0 4px;font-size:17px}
 .ab i{position:relative}.ab s{position:absolute;left:0;top:0;bottom:0;background:rgba(240,160,50,.7);text-decoration:none}.ab u{position:relative}
 .mx{font-style:normal;font-weight:900;color:#e0932a;font-size:11px}
 .trows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#mbox .acts,#coach .acts{flex-direction:row-reverse;justify-content:flex-start}
+.burst{position:fixed;width:0;height:0;pointer-events:none;z-index:9999}.burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:2px;background:var(--c);animation:bst .8s ease-out forwards}
+@keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
+.popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
+.btn.shine{position:relative;overflow:hidden;box-shadow:0 0 14px rgba(242,193,78,.75)}.btn.shine::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shn 1.6s ease-in-out infinite}@keyframes shn{to{left:130%}}
+.hag{margin:12px 0 4px;text-align:center}.hagv{font-size:22px;font-weight:900}.hag input{width:100%;accent-color:#f2c14e;margin:10px 0 2px}.hagl{display:flex;justify-content:space-between;font-size:12px;color:#cfc6b8}.hagc{margin-top:8px;font-weight:700}
 .radar{display:block;width:100%;max-width:300px;margin:4px auto 0}.rleg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfc6b8}.rleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
 .mbox,.card{position:relative}.xcl{position:absolute;right:4px;top:4px;z-index:2}.mbox:has(>.xcl)>h2:first-of-type,.card:has(.xcl) .nm{padding-right:40px}
 .pcard{border:0;background:none;padding:0;cursor:pointer;display:block}
@@ -608,7 +614,7 @@ const roleN=r=>T(ROLES[r][0],ROLES[r][1]);
 const roleCap=r=>r==='chef'?chefCap():genCap();
 const roleCount=r=>S.staff.filter(s=>s.r===r).length;
 const trainCost=s=>Math.round((300+roleMain(s)**1.6*3)/10)*10;
-const salary=s=>s.owner?0:Math.round((100+absum(s)*1.5)*(s.mgr?1.5:1)*(s.g!=null?GRW[s.g]:s.el?2.5:1));
+const salary=s=>s.owner?0:Math.round((100+absum(s)*1.5)*(s.mgr?1.5:1)*(s.g!=null?GRW[s.g]:s.el?2.5:1)*(s.wm||1));
 const CHANNEL={news:['📰','報紙招聘','Newspaper ad',200,[2,3],[0,0],'只有 E、D 級新手','Only E and D grade beginners'],web:['💻','網上招聘','Online job post',600,[2,3],[0,0],'以 D、C 級為主','Mostly D and C grades'],hunt:['🕵️','獵頭公司','Headhunter',2500,[2,3],[0,0],'C 至 A 級的人才','C to A grade talent'],star:['⭐','星級人才中介','Star talent agency',6000,[1,2],[0,0],'A、S 級，偶爾有 SS 級名廚','A and S grades, now and then an SS master']};
 const chanCost=k=>CHANNEL[k][3]*(1+S.shop);
 const promoOk=s=>!s.owner&&!s.mgr&&absum(s)>=400&&ab(s,'mgmt')>=60;
@@ -794,13 +800,13 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v60';
+const GAMEV='v61';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
  // a "Cancel" choice becomes the close cross in the top-right corner
  const isX=b=>b.t===T('取消','Cancel'),xi=btns.findIndex(isX);
- $('#mbox').innerHTML=(xi>=0?`<button class="x xcl" data-m="${xi}" aria-label="${T('關閉','Close')}">${XSVG}</button>`:'')+deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide||isX(b)?'':`<button class="btn ${i||b.ghost?'ghost':''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
+ $('#mbox').innerHTML=(xi>=0?`<button class="x xcl" data-m="${xi}" aria-label="${T('關閉','Close')}">${XSVG}</button>`:'')+deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide||isX(b)?'':`<button class="btn ${i||b.ghost?'ghost':''} ${b.cls||''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
  $('#mbox').querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f();if(!$('#modal').classList.contains('on')&&mq.length){const [h,bs]=mq.shift();modal(h,bs)}};
@@ -2020,9 +2026,9 @@ const HELP=[
   ['💡','研究：物品','Lab: items',['「物品」可以解鎖傢俬、廚房擴建、員工名額、宣傳單張、社交媒體廣告和各種廚藝技術，令生意更好。','每件可以建造的傢俬都有對應的研究，次序由便宜到昂貴；每間店可以研究 5 至 10 款枱凳。'],['"Items" unlocks furniture, kitchen expansions, flyers, social media ads and cooking skills that boost business.']]]],
  ['員工','Staff',[
   ['🔪','員工職位','Roles',['開業時只有你一個人，另有一個員工名額。廚師做壽司，侍應送餐，清潔員清理垃圾和洗手間，飲品員負責飲品。','每位廚師需要一張廚師枱。第二間店起必須有一位清潔員（設有清潔專位），第三間店起必須有一位飲品員（設有飲品專位）。','轉職時，如果該職位已經有人，可以與對方交換職位。'],['You start alone, with one staff slot. Chefs make sushi, waiters serve, cleaners pick up scraps and clean the toilets, and drinks staff handle drinks.','Every chef needs a chef counter. From your second shop you must have a cleaner (there is a cleaner slot), and from your third a drinks staff member (there is a drinks slot).','When changing jobs, if someone already does that job, you can swap the two of them.']],
-  ['⭐','等級與員工卡','Grades and staff cards',['每位員工有五項能力：廚藝、服務、速度、清潔和管理，每項最高 150。','員工分為 E、D、C、B、A、S、SS 七個等級，全城共有 80 人：SS 級只有 5 人，S 級 10 人，等級越低人數越多。等級越高，能力和潛能越高，月薪亦越貴。','點擊員工頭像可以打開員工卡，查看性別、年齡、志願、簡介、對你的印象和現在的心情，亦可以隨時改名。'],['Each staff member has five abilities: cooking, service, speed, cleaning and management, each up to 150.','Staff are graded E, D, C, B, A, S or SS, and there are 80 in town: only 5 are SS and 10 are S, with more at each lower grade. Higher grades start stronger, can grow further and cost more.','Tap a portrait to open the staff card: gender, age, aspiration, a short bio, what they think of you and their mood. You can rename them any time.']],
-  ['📰','招聘','Hiring',['在「員工」選擇招聘渠道：報紙招聘只有 E、D 級新手；搬遷至「街坊小店」後開放網上招聘（D、C 級為主），「壽司屋」開放獵頭公司（C 至 A 級），「人氣名店」開放星級人才中介（A、S 級，偶爾有 SS 級）。刊登招聘後，大約一天就會收到求職申請。','員工名額：每完成兩次擴建（各間店累計），可以在「研究」學習「員工名額」多聘請一人。第一次請人時，老師傅會回來教你。'],['Pick a channel in "Staff": newspaper ads only bring E and D grade beginners. Moving to the second shop opens online posts (mostly D and C), the third opens headhunters (C to A), and the fourth opens the star talent agency (A and S, now and then SS). Applications come in about a day after you post.','Staff slots: every two extensions (counted across all your shops) you can research "Staff Slot" in "Lab" to hire one more person. The old master comes back to help with your first hire.']],
-  ['💡','培訓','Training',['培訓甚麼能力，就會提升甚麼能力，每次隨機 +1 至 +10，上完課不用休息。','每項能力都有看不見的極限。當培訓再也沒有任何進步，就代表到了盡頭，該項能力會顯示「Max」。極限要靠你自己發掘。'],['A course raises the ability it trains by a random +1 to +10, and no rest is needed.','Every ability has a hidden limit. When a course brings no gain at all, that ability has peaked and shows "Max". Finding the limits is up to you.']],
+  ['⭐','等級與員工卡','Grades and staff cards',['每位員工有五項能力：廚藝、服務、速度、清潔和管理。','員工分為 E、D、C、B、A、S、SS 七個等級。等級越高，能力和潛能越高，月薪亦越貴；越高級的人才越難遇上。','員工越做越好，月薪亦會上升；月薪每比入職時高一截，就會晉升職位等級，由見習一路升到傳奇。','點擊員工頭像可以打開員工卡，查看性別、年齡、志願、簡介、對你的印象和現在的心情，亦可以隨時改名。'],['Each staff member has five abilities: cooking, service, speed, cleaning and management.','Staff are graded E, D, C, B, A, S or SS. Higher grades start stronger, can grow further and cost more, and the best are hard to come by.','As staff improve their wage rises, and every so often that earns them a promotion, from trainee all the way to legendary.','Tap a portrait to open the staff card: gender, age, aspiration, a short bio, what they think of you and their mood. You can rename them any time.']],
+  ['📰','招聘','Hiring',['在「員工」選擇招聘渠道：報紙招聘只有 E、D 級新手；搬遷至「街坊小店」後開放網上招聘（D、C 級為主），「壽司屋」開放獵頭公司（C 至 A 級），「人氣名店」開放星級人才中介（A、S 級，偶爾有 SS 級）。刊登招聘後，大約一天就會收到求職申請。按「聘請」時可以跟隨期望月薪，亦可以講價；壓價越多，對方越可能拒絕並離開。','員工名額：每完成兩次擴建（各間店累計），可以在「研究」學習「員工名額」多聘請一人。第一次請人時，老師傅會回來教你。'],['Pick a channel in "Staff": newspaper ads only bring E and D grade beginners. Moving to the second shop opens online posts (mostly D and C), the third opens headhunters (C to A), and the fourth opens the star talent agency (A and S, now and then SS). Applications come in about a day after you post. When you tap "Hire" you can pay the asking wage or negotiate; the harder you push, the likelier they walk away.','Staff slots: every two extensions (counted across all your shops) you can research "Staff Slot" in "Lab" to hire one more person. The old master comes back to help with your first hire.']],
+  ['💡','培訓','Training',['在「員工」按「培訓」報讀課程，培訓甚麼能力，就會提升甚麼能力，上完課不用休息。','課程頁有五角形能力圖：黃色是職位需要的能力，綠色是員工現在的能力。','每項能力都有看不見的極限。當培訓再也沒有任何進步，就代表到了盡頭，該項能力會顯示「Max」。極限要靠你自己發掘。'],['Tap "Train" in "Staff" to pick a course. A course raises the ability it trains, and no rest is needed.','The course page shows a pentagon chart: yellow is what the job needs, green is what the person has now.','Every ability has a hidden limit. When a course brings no gain at all, that ability has peaked and shows "Max". Finding the limits is up to you.']],
   ['🧹','清潔','Cleanliness',['客人吃完會留下食物殘渣，清潔度下降會令客人不滿。清潔員會自動清理，你亦可以點擊垃圾親手清理。'],['Guests leave scraps, and low cleanliness upsets guests. Cleaners tidy up automatically, or tap rubbish to pick it up yourself.']],
   ['⭐','店長','Manager',['能力總和達 400 及管理達 60 的員工可以升為店長。店長令收入增加，亦是開設連鎖分店的條件。'],['A worker with 400+ total ability and 60+ management can be promoted to manager. A manager raises income and is needed to open a branch.']]]],
  ['經營','Running the business',[
@@ -2035,7 +2041,7 @@ const HELP=[
   ['✅','成就','Achievements',['達成成就可以得到研究點，例如服務指定人數、累積收入、升級店舖或把壽司升至滿級。'],['Achievements give research points: serve a number of guests, earn a total, upgrade the shop, max out a dish and more.']]]],
  ['連鎖分店','Branches',[
   ['🏪','開設分店','Opening a branch',['本店累積收入達 ¥30 萬並有店長時，可以在「連鎖」開設分店。之後你會在新地點由路邊小攤重新開始。'],['With ¥300K earned in this shop and a manager, you can open a branch in "Chain". You then start again from a roadside stall somewhere new.']],
-  ['⭐','金盤','Gold plates',['開分店會得到金盤。每個金盤令收入增加 10%、客人增加 5%，開局資金亦多 ¥1,000。'],['Opening a branch gives gold plates. Each plate adds 10% income, 5% more guests and ¥1,000 starting money.']],
+  ['⭐','金盤','Gold plates',['開分店會得到金盤。金盤越多，收入越高、客人越多，開局資金亦越多。'],['Opening a branch gives gold plates. The more plates, the more income, guests and starting money you get.']],
   ['🏪','分店收入','Branch income',['開設的分店由店長管理，每月都會為你帶來收入。'],['Each branch is run by its manager and pays you every month.']]]],
  ['小貼士','Tips',[
   ['💡','開店初期','Early days',['先學玉子壽司，再添置座位和升級菜式；儲夠錢就與菜攤婆婆合作，學做青瓜卷。','升級至「街坊小店」後，盡快聘請員工，你便不用一個人做晒所有事。'],['Learn Tamago Nigiri first, then add seats and upgrade dishes. Save up to sign with the vegetable stall and learn the Cucumber Roll.','Once you reach the "Neighbourhood Shop", hire staff quickly so you are not doing everything alone.']],
@@ -2065,7 +2071,9 @@ const radarOn=()=>S.staff.length>=2||S.rdTut;
 // the first hire: the old master explains the pentagon chart, once
 function radarTalk(){if(S.rdTut||S.staff.length<2)return;S.rdTut=1;save();
  modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T('老闆，你已經開始請人了，從今天起，有人要靠你吃飯。用人很重要，看人更重要。讓我教你怎樣看員工的能力。','Boss, you have started hiring. From today, someone depends on you for a living. Hiring well matters, and judging people matters even more. Let me show you how to read a staff member.')}</p>`,
-  [{t:T('請教我','Please do'),fn:()=>modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T('在「員工」按「培訓」，會看到一個五角形能力圖。<br><br><b style="color:#c08a10">黃色</b>是這個職位需要的能力，例如廚師最需要廚藝和速度。<br><b style="color:#2e9a48">綠色</b>是員工現在的能力。<br><br>綠色越接近黃色，員工就越能勝任；培訓時，先提升黃色突出的能力吧！','Tap "Train" in "Staff" and you will see a pentagon chart.<br><br><b style="color:#c08a10">Yellow</b> is what the job needs: a chef needs Cooking and Speed most.<br><b style="color:#2e9a48">Green</b> is what this person has now.<br><br>The closer green gets to yellow, the better they do the job. When training, raise the abilities that stick out in yellow first!')}</p>`,[{t:T('明白','Got it')}])}])}
+  [{t:T('請教我','Please do'),fn:()=>modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T(`在「員工」按「${ICO_C}培訓」報讀課程，會看到一個${ICO_R}五角形能力圖，就像下面這個例子。<br><br>`+'<b style="color:#c08a10">黃色</b>是這個職位需要的能力，例如廚師最需要廚藝和速度。<br><b style="color:#2e9a48">綠色</b>是員工現在的能力。<br><br>綠色越接近黃色，員工就越能勝任；培訓時，先提升黃色突出的能力吧！',`Tap "${ICO_C}Train" in "Staff" to pick a course, and you will see a ${ICO_R}pentagon chart like the example below.<br><br>`+'<b style="color:#c08a10">Yellow</b> is what the job needs: a chef needs Cooking and Speed most.<br><b style="color:#2e9a48">Green</b> is what this person has now.<br><br>The closer green gets to yellow, the better they do the job. When training, raise the abilities that stick out in yellow first!')}</p><div class="demo">${radarSVG({r:'chef',ab:{cook:45,serve:22,speed:38,clean:25,mgmt:15}})}</div>`,[{t:T('明白','Got it')}])}])}
+const ICO_R='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 21.5 9.4 17.9 20.5H6.1L2.5 9.4Z" fill="none" stroke="#f2c14e" stroke-width="2"/><path d="M12 8 16.5 11.2 14.8 16H9.2L7.5 11.2Z" fill="#6ecf6e"/></svg>';
+const ICO_C='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14 22.5 9Z" fill="#f2c14e" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 11.5V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5L12 14.5Z" fill="#e8a92e"/><path d="M21 9.5V15" stroke="#7a5a12" stroke-width="1.6"/></svg>';
 // job rank: every ¥200 the monthly wage has risen since hiring is one rank up
 const RANKT=[['見習','Trainee'],['初級','Junior'],['中級','Mid-level'],['高級','Senior'],['資深','Veteran'],['首席','Head'],['傳奇','Legendary']];
 const rankOf=s=>{if(s.sb==null)s.sb=salary(s);return Math.max(0,Math.floor((salary(s)-s.sb)/200))};
@@ -2073,6 +2081,23 @@ const rankName=s=>{const r=s.rk||0,t=RANKT[Math.min(r,6)];return T(`${t[0]}${ROL
 function rankCheck(){for(const s of S.staff){if(s.owner)continue;const r=rankOf(s);if(s.rk==null){s.rk=r;continue}if(r<=s.rk)continue;s.rk=r;
  modal(`<h2 style="text-align:center">${T('人事公告','Staff announcement')}</h2>${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${T(`恭喜 ${sName(s)} 晉升為「${rankName(s)}」，月薪調整至 ¥${fmt(salary(s))}。${sName(s)} 將繼續為「${shopN()}」發光發熱，助我成就壽司帝國大業！`,`Congratulations to ${sName(s)}, now a ${rankName(s)} on a wage of ¥${fmt(salary(s))}. ${sName(s)} will keep shining for ${shopN()} and help me build my sushi empire!`)}</p>`,[{t:T('恭喜！','Congratulations!')}])}}
 // letting staff go: a list of everyone but the owner, tap a row, then confirm
+// hiring step 1: pay the asking wage, or haggle
+function hireOffer(s){const base=salary(s);
+ modal(`<h2>${T(`聘請 ${sName(s)}`,`Hire ${sName(s)}`)}</h2><p class="ds">${T(`期望月薪 ¥${fmt(base)}。你可以跟隨期望月薪，或者與對方講價。`,`Asking wage ¥${fmt(base)}. Pay what they ask, or try to negotiate.`)}</p>`,
+  [{t:T(`跟隨期望月薪 ¥${fmt(base)}`,`Pay ¥${fmt(base)}`),fn:()=>hireRole(s)},{t:T('講價','Negotiate'),ghost:1,fn:()=>haggle(s)},{t:T('取消','Cancel')}])}
+// haggling: a slider from -30% to +30% of the asking wage in 5% steps; the lower the offer, the likelier they walk away for good
+const hagOdds=p=>p>=0?1:1+p*3/100;
+const hagWord=p=>p>0?T('對方一定會接受，而且會更開心','They will surely accept, and be happier for it'):p===0?T('對方一定會接受','They will surely accept'):p>=-5?T('對方很可能接受','They will very likely accept'):p>=-15?T('有機會接受','They might accept'):p>=-25?T('機會不大','Not much chance'):T('幾乎沒可能','Almost no chance');
+function haggle(s){const base=salary(s);window.__hagP=0;
+ modal(`<h2>${T('講價','Negotiate')}</h2><p class="ds">${T(`${sName(s)} 期望月薪 ¥${fmt(base)}。拉動橫條提出你的 Offer；壓價太多，對方可能會拒絕並離開。`,`${sName(s)} asks for ¥${fmt(base)}. Slide to make your offer. Push too low and they may turn you down and leave.`)}</p><div class="hag"><div class="hagv" id="hagV"></div><input type="range" id="hagR" min="-30" max="30" step="5" value="0"><div class="hagl"><span>-30%</span><span>${T('期望月薪','Asking')}</span><span>+30%</span></div><div class="hagc" id="hagC"></div></div>`,
+  [{t:T('提出 Offer','Make offer'),fn:()=>{const p=+(window.__hagP||0),ok=Math.random()<hagOdds(p),who={n:sName(s),l:staffLook(s)};
+    if(ok){s.wm=1+p/100;s.md=Math.max(0,Math.min(100,(s.md??60)+p*.6));modal(`${spkBlock(who)}<p class="bub">${p<0?T('好吧，就這個價錢，成交！','All right, that price works. Deal!'):p>0?T('這麼有誠意？太感謝了，我一定會好好做！','That generous? Thank you, I will give it my all!'):T('成交！','Deal!')}</p>`,[{t:T('繼續','Continue'),fn:()=>hireRole(s)}])}
+    else{S.cands=S.cands.filter(c=>c!==s);save();render();modal(`${spkBlock(who)}<p class="bub">${T('這個價錢太低了，我還是另找工作吧。','That is far too low. I will look for work elsewhere.')}</p>`,[{t:T('確定','OK')}])}}},
+   {t:T('取消','Cancel'),fn:()=>hireOffer(s)}]);
+ const r=$('#hagR');if(!r)return;const up=()=>{const p=+r.value;window.__hagP=p;$('#hagV').innerHTML=`¥${fmt(Math.round(base*(1+p/100)))} <small>（${p>0?'+':''}${p}%）</small>`;$('#hagC').textContent=hagWord(p)};r.oninput=up;up()}
+// hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
+function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));if(!open.length)return;
+ modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
 function fireAsk(s,back){if(!s)return;modal(T(`<h2>辭退${sName(s)}？</h2><p class="ds">對方會立即離開。</p>`,`<h2>Fire ${sName(s)}?</h2><p class="ds">They will leave right away.</p>`),[{t:T('辭退','Fire'),fn:()=>{S.staff=S.staff.filter(o=>o!==s);log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));syncStaff();save();render()}},{t:T('取消','Cancel'),fn:back}])}
 function fireList(){const st=S.staff.filter(s=>!s.owner),bt=[];if(!st.length)return;
  const rows=st.map(s=>{const i=bt.length;bt.push({hide:1,fn:()=>fireAsk(s,fireList)});return`<button class="trow" data-m="${i}"><span><b>${sName(s)}</b><small>${rankName(s)}${T('｜月薪 ¥',' · wage ¥')}${fmt(salary(s))}</small></span><span class="cost">${T('辭退','Fire')}</span></button>`});
@@ -2089,7 +2114,7 @@ function trainBox(s){if(!s)return;radarTalk();const rows=[],bt=[];s.mx=s.mx||{};
  for(const k of ABK){const v=Math.floor(ab(s,k)),c=courseCost(s,k),mx=s.mx[k],ok=!mx&&S.money>=c,i=bt.length;
   bt.push({hide:1,fn:()=>doTrain(s,k)});
   rows.push(`<button class="trow"${ok?` data-m="${i}"`:' disabled'}><span><b>${T(...COURSE[k])}</b><small>${T(...ABN[k])} ${v}</small></span><span>${mx?'<em class="mx">Max</em>':`¥${fmt(c)}`}</span></button>`)}
- modal(`<h2>${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2>${radarOn()?radarSVG(s):''}<div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
+ modal(`<h2>${ICO_C} ${T(`為 ${sName(s)} 報讀課程`,`Pick a course for ${sName(s)}`)}</h2>${radarOn()?`<div class="ds" style="margin-top:6px">${ICO_R} ${T('能力圖','Ability chart')}</div>`+radarSVG(s):''}<div class="trows">${rows.join('')}</div>`,bt.concat([{t:T('取消','Cancel'),ghost:1}]))}
 function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||{};if(S.money<c||s.mx[k])return;S.money-=c;
  const roll=1+Math.floor(Math.random()*10),gain=Math.max(0,Math.min(roll,Math.floor(p-o)));
  if(gain>0){s.ab[k]=o+gain;s.md=Math.min(100,(s.md??60)+4)}else s.mx[k]=1;
@@ -2098,7 +2123,12 @@ function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||
 function staffSugs(s){const used=S.staff.map(o=>o.cn||o.n),pool=EN()?EN_TXT.names:NAMES;return pool.filter(n=>!used.includes(n)).sort(()=>Math.random()-.5).slice(0,4)}
 function renameStaff(s,first){const sg=staffSugs(s);
  renameBox(first?T('為新員工命名','Name your new staff member'):T('重新命名員工','Rename staff member'),s.owner?T('這是你在遊戲中的名字。','This is your name in the game.'):T(`職位：${s.r==='chef'?'廚師':'侍應'}`,`Role: ${s.r==='chef'?'Chef':'Waiter'}`),sName(s),sg,v=>{if(v)s.cn=v;else delete s.cn},first)}
-function celebrate(icon,title,body,why,w){modal(`${w?spkBlock(w):`<div class="cele">${icon}</div>`}<h2 style="text-align:center">${title}</h2><p${w?' class="bub"':''}>${body}</p>${why&&why.length?`<div class="why"><b>${T('你完成了：','What you did:')}</b><ul>${why.map(w=>`<li>✅ ${w}</li>`).join('')}</ul></div>`:''}`,[{t:T('太好了！','Great!')}])}
+function celebrate(icon,title,body,why,w){modal(`${w?spkBlock(w):`<div class="cele">${icon}</div>`}<h2 style="text-align:center">${title}</h2><p${w?' class="bub"':''}>${body}</p>${why&&why.length?`<div class="why"><b>${T('你完成了：','What you did:')}</b><ul>${why.map(w=>`<li>✅ ${w}</li>`).join('')}</ul></div>`:''}`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.35,26),60)}
+// unlocking something: a burst of confetti from the button, so it feels like a reward
+function burstAt(x,y,n=16){const d=document.createElement('div');d.className='burst';d.style.left=x+'px';d.style.top=y+'px';const C=['#f2c14e','#f07a5a','#6ecf6e','#7ab8f0','#fff'];
+ for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.4,r=40+Math.random()*50,e=document.createElement('i');e.style.cssText=`--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--c:${C[i%5]}`;d.appendChild(e)}
+ document.body.appendChild(d);setTimeout(()=>d.remove(),900)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||!['res','sup','ext','shop'].includes(b.dataset.act))return;const r=b.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2);b.classList.add('popb')},true);
 function supWhy(s){const y=Math.floor(s.at/12)+1,m=s.at%12+1,w=[];if(s.at)w.push(T(`經營至第${y}年${m}月`,`Kept the shop running until Year ${y} · ${EN_TXT.mon[m-1]}`));if(s.fame)w.push(T(`人氣達到 ${s.fame}`,`Reached ${s.fame} fame`));return w}
 function upgradeShop(){
  const nx=SHOP[S.shop+1];if(!nx||S.money<nx.cost||S.fame<nx.fame||(S.ext||0)<4)return;
@@ -2152,9 +2182,9 @@ const onAct=e=>{
  if(a==='recruit'){const c=chanCost(k);if(S.money>=c&&!S.pendRec){S.money-=c;const ch=CHANNEL[k];S.pendRec={k,d:gDay()};S.cands=[];
   toast('',T(ch[1],ch[2]),T(`你好，我是${ch[1]}的招聘顧問。已經收到你的委託，有消息再通知你。`,`Hi, I'm a recruiter from the ${ch[2]}. We have your request and will let you know when we hear back.`),'','recruiter');save()}}
  if(a==='sCard'){staffCard(S.staff.find(s=>s.id==b.dataset.id));return}
- if(a==='hireC'){const s=S.cands.find(c=>c.id==b.dataset.id);if(!s)return;const fee=salary(s),open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
+ if(a==='hireC'){const s=S.cands.find(c=>c.id==b.dataset.id);if(!s)return;const open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
   if(!open.length){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('員工名額已滿。每完成兩次擴建，可以在「研究」學習「員工名額」多請一人；亦可以先辭退一位員工。','Every slot is taken. Every two extensions you can research "Staff Slot" in "Lab" to hire one more, or let someone go first.')}</p>`,[{t:T('辭退員工','Let staff go'),fn:fireList},{t:T('確定','OK'),ghost:1}]);return}
-  modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]));return}
+  hireOffer(s);return}
  if(a==='role'){const s=S.staff.find(s=>s.id==b.dataset.id);if(!s)return;const opts=[],as=(x,r)=>({r,owner:x.owner});
   for(const r of Object.keys(ROLES)){if(r===s.r)continue;
    if(fits(S.staff.map(x=>x===s?as(x,r):x)))opts.push({t:ROLES[r][2]+' '+roleN(r),fn:()=>{s.r=r;syncStaff();log(T(`${sName(s)} 轉職為${ROLES[r][0]}`,`${sName(s)} is now a ${ROLES[r][1]}`));render();if(r==='chef')askCounter(s)}});
