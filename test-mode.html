@@ -712,8 +712,8 @@ const seasonMult=k=>(dishIng(k).some(inSeason)?1.1:1)*(limOn()&&dishIng(k).inclu
 const primeD=d=>!!(d&&limOn()&&dishIng(d.k).includes(S.lim.i));
 const seasonTag=k=>(dishIng(k).some(inSeason)?`<span class="pg" style="background:#2e9a48">${T('當造','In season')}</span>`:'')+(limOn()&&dishIng(k).includes(S.lim.i)?`<span class="pg prime">${T('極上','Prime')}</span>`:'');
 // gold twinkles around prime sushi on the map
-function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y,r*1.3);gr.addColorStop(0,"rgba(255,215,90,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.3,0,7);g.fill()}for(let i=0;i<3;i++){const a=clock*2+i*2.1,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.6,s=3+2.4*Math.abs(Math.sin(clock*5+i*1.7));
- g.globalAlpha=.6+.4*Math.abs(Math.sin(clock*4+i));g.fillStyle="#fff6c0";g.strokeStyle="#e0a800";g.lineWidth=1;g.beginPath();g.moveTo(px,py-s*1.8);g.lineTo(px+s*.4,py-s*.4);g.lineTo(px+s*1.8,py);g.lineTo(px+s*.4,py+s*.4);g.lineTo(px,py+s*1.8);g.lineTo(px-s*.4,py+s*.4);g.lineTo(px-s*1.8,py);g.lineTo(px-s*.4,py-s*.4);g.closePath();g.fill();g.stroke()}g.restore()}
+function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y,r*1.3);gr.addColorStop(0,"rgba(255,215,90,.32)");gr.addColorStop(1,"rgba(255,226,122,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.3,0,7);g.fill()}for(let i=0;i<3;i++){const a=clock*2+i*2.1,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.6,s=2.2+1.6*Math.abs(Math.sin(clock*5+i*1.7));
+ g.globalAlpha=.3+.35*Math.abs(Math.sin(clock*4+i));g.fillStyle="#fff6c0";g.strokeStyle="#e0a800";g.lineWidth=1;g.beginPath();g.moveTo(px,py-s*1.8);g.lineTo(px+s*.4,py-s*.4);g.lineTo(px+s*1.8,py);g.lineTo(px+s*.4,py+s*.4);g.lineTo(px,py+s*1.8);g.lineTo(px-s*.4,py+s*.4);g.lineTo(px-s*1.8,py);g.lineTo(px-s*.4,py-s*.4);g.closePath();g.fill();g.stroke()}g.restore()}
 // the fish market auction: a prime lot of something you already buy, bid against two to four rival shops
 const AUC_RV=[['海鮮亭','Kaisen-tei','#c0392b'],['鮨政','Sushi Masa','#2c6e9b'],['魚河岸食堂','Riverside Diner','#2e8b57'],['潮見屋','Shiomi-ya','#8e44ad'],['銀鱗壽司','Ginrin Sushi','#5d6d7e'],['一心鮨','Isshin Sushi','#d35400']];
 function aucLots(){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));
@@ -747,14 +747,41 @@ function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots
  sayCo(A,aucF(pick(AUC_CALL),{f:ingName(i),p:fmt(base)}));
  const c=aucCrew();if(c)sayStf(A,c,T(`老闆，今天${rv.map(r=>aucN(r)).join('、')}都來了，我們要小心。`,`Boss, ${rv.map(r=>aucN(r)).join(', ')} are all here today. Careful.`));
  // wait for any open window to close, then walk into the market before the bidding starts
- const go=()=>{if($('#modal').classList.contains('on')||$('#aucFx')){setTimeout(go,500);return}aucIntro(A,()=>aucShow(A))};go()}
+ S.aucM=monthsNow();save();
+ // a member of staff runs in with the news first; the trip to the market starts when you set off
+ const go=()=>{if($('#modal').classList.contains('on')||$('#aucFx')){setTimeout(go,500);return}const s=aucCrew(),w=s?{n:sName(s),l:staffLook(s)}:who('helper');
+  modal(`${spkBlock(w)}<h2>${T('魚市場競投','Fish market auction')}</h2><p class="bub">${T(`老闆！${aucN(A.co)}的極上${ingName(A.i)}競投開始了！聽說${A.rv.map(r=>aucN(r.n)).join('、')}都去了，我們快點出發吧！`,`Boss! ${aucN(A.co)} has opened bidding on prime ${ingName(A.i)}! ${A.rv.map(r=>aucN(r.n)).join(', ')} are on their way. Let us hurry!`)}</p><p class="ds">${T('不去的話，對手會投得這批貨，部分客人亦會流向對手。','If we stay away, a rival gets the lot and some guests go to them.')}</p>`,
+   [{t:T('出發','Set off'),cls:'shine',fn:()=>aucIntro(A,()=>aucShow(A))},{t:T('今次不去','Skip this one'),ghost:1,fn:()=>aucSkip(A)}])};go()}
+function aucSkip(A){const r=A.rv[0].n;S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();limLostPop(A,r)}
+// auctions come two to five times a year, never within a month of the last one
+function aucDue(){if(!aucLots().length)return false;if(S.aucY!==S.year){S.aucY=S.year;const n=2+Math.floor(Math.random()*4);let ms=[];for(let k=0;k<300;k++){ms=[...Array(12)].map((_,i)=>i+1).sort(()=>Math.random()-.5).slice(0,n).sort((a,b)=>a-b);if(ms.every((m,i)=>!i||m-ms[i-1]>=2))break}S.aucMs=ms}
+ return (S.aucMs||[]).includes(S.month)&&monthsNow()-(S.aucM??-99)>=2}
 // a short scene of walking into the fish market at dawn; tap to skip
 function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.innerHTML=`<canvas></canvas><div class="fxt"><b>${T('清晨・魚市場','Dawn · Fish market')}</b><span>${T(`今天的賣家：${aucN(A.co)}`,`Today's seller: ${aucN(A.co)}`)}</span><i>${T('輕按略過','Tap to skip')}</i></div>`;document.body.appendChild(d);
  const c=d.querySelector('canvas'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;
- const t0=performance.now(),DUR=3200;let done=0;const fin=()=>{if(done)return;done=1;d.remove();cb()};d.onclick=fin;
+ const t0=performance.now(),DUR=10000;let done=0;const fin=()=>{if(done)return;done=1;d.remove();cb()};d.onclick=fin;
  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ // scene one: the harbour at sunrise, boats coming in and the catch being unloaded
+ const boat=(x,y,s,k)=>{g.fillStyle='rgba(255,255,255,.45)';for(let j=1;j<4;j++)g.fillRect(x+s*(.8+j*.25),y+s*.08-j,s*.2,1.5);
+  g.fillStyle=['#b8322a','#2c6e9b','#2e8b57'][k%3];g.beginPath();g.moveTo(x-s,y-s*.25);g.lineTo(x+s,y-s*.3);g.lineTo(x+s*.75,y+s*.12);g.lineTo(x-s*.8,y+s*.12);g.closePath();g.fill();
+  R(x-s*.2,y-s*.72,s*.6,s*.44,'#f2efe6');R(x-s*.08,y-s*.62,s*.13,s*.13,'#6aa0c8');R(x+s*.16,y-s*.62,s*.13,s*.13,'#6aa0c8');
+  g.strokeStyle='#2a2020';g.lineWidth=2;g.beginPath();g.moveTo(x-s*.6,y-s*.28);g.lineTo(x-s*.6,y-s*1.25);g.stroke();R(x-s*.6,y-s*1.25,s*.32,s*.16,'#ffd34d')};
+ const harbor=t=>{const hz=H*.42,sy=hz-t*H*.025;let gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#141c36');gr.addColorStop(.6,'#c9705a');gr.addColorStop(1,'#f4b878');R(0,0,W,hz,gr);
+  gr=g.createRadialGradient(W*.3,sy,0,W*.3,sy,W*.4);gr.addColorStop(0,'rgba(255,240,180,1)');gr.addColorStop(.1,'rgba(255,228,150,.9)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.fillRect(0,0,W,hz);
+  gr=g.createLinearGradient(0,hz,0,H*.8);gr.addColorStop(0,'#3d5f80');gr.addColorStop(1,'#1a2c44');R(0,hz,W,H*.38,gr);
+  g.fillStyle='rgba(255,220,160,.45)';for(let k=0;k<12;k++){const y=hz+5+k*H*.025,w=W*(.18-k*.01)*(1+.3*Math.sin(t*3+k));g.fillRect(W*.3-w/2+Math.sin(t*2+k)*6,y,w,2)}
+  g.strokeStyle='#2a2030';g.lineWidth=2;for(let k=0;k<4;k++){const x=((W*(.15+k*.25)+t*50)%(W*1.1))-W*.05,y=hz*(.3+.12*k)+Math.sin(t*3+k)*4,s=7+k*2,f=Math.sin(t*9+k)*3;g.beginPath();g.moveTo(x-s,y-f);g.quadraticCurveTo(x-s/2,y-s/2,x,y);g.quadraticCurveTo(x+s/2,y-s/2,x+s,y-f);g.stroke()}
+  for(let k=0;k<3;k++){const s=W*(.07+k*.025),x=W*(1.05+k*.25)-t*W*(.12+k*.05),y=hz+H*(.06+k*.09)+Math.sin(t*2.2+k)*3;boat(x,y,s,k)}
+  const pz=H*.8;R(0,pz,W,H-pz,'#6b4a2e');g.fillStyle='rgba(0,0,0,.2)';for(let k=0;k<6;k++)g.fillRect(0,pz+k*H*.035,W,1.5);for(let k=0;k<5;k++)R(W*(.1+k*.2),pz-H*.02,W*.025,H*.03,'#4a321e');
+  for(let k=0;k<5;k++){const x=W*(.52+k*.09),n=1+(k*7)%3;for(let j=0;j<n;j++){R(x,pz+H*.03-j*H*.035,W*.08,H*.032,'#e9eef2');R(x,pz+H*.03-j*H*.035,W*.08,H*.007,'#3a7ac0')}}
+  for(let k=0;k<2;k++){const ph=(t*.35+k*.5)%1,x=W*(.12+.32*(ph<.5?ph*2:2-ph*2)),y=pz+H*.12,u=W*.035,b=Math.abs(Math.sin(t*6+k))*2;g.fillStyle='#120c10';
+   R(x-u*.5,y-H*.05,u*.4,H*.05,'#120c10');R(x+u*.1,y-H*.05,u*.4,H*.05,'#120c10');g.beginPath();g.ellipse(x,y-H*.08-b,u*.75,H*.04,0,0,7);g.fill();g.beginPath();g.arc(x,y-H*.13-b,u*.5,0,7);g.fill();
+   if(ph<.5){R(x-u*.9,y-H*.15-b,u*1.8,H*.03,'#e9eef2');R(x-u*.9,y-H*.15-b,u*1.8,H*.006,'#3a7ac0')}}
+  g.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<3;k++){g.beginPath();g.ellipse(((k*W*.4+t*20)%(W*1.4))-W*.2,hz+H*.02,W*.35,H*.02,0,0,7);g.fill()}};
+ const CAP=[[.4,3.5,T('清晨・漁港','Dawn · Harbour'),T('漁船陸續靠岸，送來今天的漁獲','Boats come in with the morning catch')],[4.4,7,T('魚市場','Fish market'),T(`今天的賣家：${aucN(A.co)}`,`Today's seller: ${aucN(A.co)}`)],[7.3,9.5,T('競投即將開始','Bidding is about to start'),T(`${aucN(A.co)}的極上${ingName(A.i)}`,`${aucN(A.co)}'s prime ${ingName(A.i)}`)]];let capI=-1;
  (function fr(now){if(done)return;const t=(now-t0)/1000;if(t*1000>=DUR){fin();return}
-  g.setTransform(dpr,0,0,dpr,0,0);const e=Math.min(1,t/2.9),z=1+.45*e*e*(3-2*e);g.translate(W/2,H*.56);g.scale(z,z);g.translate(-W/2,-H*.56);
+  g.setTransform(dpr,0,0,dpr,0,0);
+  if(t<4)harbor(t);else{const tm=t-4,e=Math.min(1,tm/5.6),z=1+.5*e*e*(3-2*e);g.translate(W/2,H*.56);g.scale(z,z);g.translate(-W/2,-H*.56);
   const hz=H*.36;let gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#1b2340');gr.addColorStop(.65,'#d9825a');gr.addColorStop(1,'#f6c27a');R(-W,-H,W*3,hz+H,gr);
   gr=g.createRadialGradient(W*.78,hz,0,W*.78,hz,W*.3);gr.addColorStop(0,'rgba(255,230,160,.9)');gr.addColorStop(.25,'rgba(255,214,130,.6)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(W*.78,hz,W*.3,0,7);g.fill();
   R(-W,hz,W*3,H*.08,'#2c4a6a');g.fillStyle='rgba(255,220,160,.35)';for(let k=0;k<6;k++){const y=hz+4+k*H*.012,x=((k*97+t*30)%(W*.6))+W*.45;g.fillRect(x,y,W*.12,2)}
@@ -783,8 +810,10 @@ function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.inn
    for(let f=0;f<3;f++){const fx=x+cw*(.22+f*.28),fy=y+ch*.42;g.fillStyle=row?'#c8d2dc':'#9fb0c0';g.beginPath();g.ellipse(fx,fy,cw*.12,ch*.13,0,0,7);g.fill();g.beginPath();g.moveTo(fx+cw*.1,fy);g.lineTo(fx+cw*.16,fy-ch*.12);g.lineTo(fx+cw*.16,fy+ch*.12);g.fill()}}
   // morning mist
   g.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<4;k++){g.beginPath();g.ellipse(((k*W*.35+t*25)%(W*1.4))-W*.2,fl-H*.02+k*8,W*.3,H*.03,0,0,7);g.fill()}
-  {const tx=d.querySelector('.fxt'),o=t<.5?0:t<1?(t-.5)/.5:t<2.7?1:Math.max(0,1-(t-2.7)/.4);tx.style.opacity=o;tx.style.transform=`translateY(${(1-Math.min(1,o))*10}px)`}
-  g.setTransform(dpr,0,0,dpr,0,0);const fa=t<.5?1-t/.5:t>2.7?(t-2.7)/.5:0;if(fa>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fa)})`;g.fillRect(0,0,W,H)}
+  }
+  {const tx=d.querySelector('.fxt'),i=CAP.findIndex(c=>t>=c[0]&&t<c[1]),c=CAP[i];if(i!==capI&&i>=0){capI=i;tx.querySelector('b').textContent=c[2];tx.querySelector('span').textContent=c[3]}
+   const o=c?Math.min(1,(t-c[0])/.4,(c[1]-t)/.4):0;tx.style.opacity=o;tx.style.transform=`translateY(${(1-o)*10}px)`}
+  g.setTransform(dpr,0,0,dpr,0,0);const fa=t<.5?1-t/.5:t>3.5&&t<4?(t-3.5)/.5:t>=4&&t<4.5?1-(t-4)/.5:t>9.5?(t-9.5)/.5:0;if(fa>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fa)})`;g.fillRect(0,0,W,H)}
   requestAnimationFrame(fr)})(t0)}
 function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
 const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -833,14 +862,15 @@ function aucLose(A,quit){const r=A.lead&&A.lead!=='you'?A.lead:(A.rv.find(x=>!x.
  S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();
  aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK'),fn:()=>limLostPop(A,r)}])}
 function limLostPop(A,r){const nm=ingName(A.i),c=aucCrew();
- modal(`<h2>${T('客人流失','Guests are leaving')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，${aucN(r)}到處宣傳他們的極上${nm}，好些熟客都跑過去吃了……`,`Boss, ${aucN(r)} is advertising their prime ${nm} everywhere. A lot of our regulars went over there…`)}</p>`:''}<p>${T(`由於我們沒有投得極上${nm}，平時光顧我們的客人有一成跑到${aucN(r)}吃壽司。之後 ${LIMD} 日（至 ${gDate(S.limL.d-1)}），客人會比平時少。`,`Because we lost the prime ${nm}, a tenth of our usual guests are eating at ${aucN(r)} instead. For ${LIMD} days (until ${gDate(S.limL.d-1)}), fewer guests will come.`)}</p>`,[{t:T('知道了','Understood')}])}
+ modal(`<h2>${T('客人流失','Guests are leaving')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，${aucN(r)}到處宣傳他們的極上${nm}，好些熟客都跑過去吃了……`,`Boss, ${aucN(r)} is advertising their prime ${nm} everywhere. A lot of our regulars went over there…`)}</p>`:''}<p>${T(`由於我們沒有投得極上${nm}，平時光顧我們的客人有 10% 跑到${aucN(r)}吃壽司。之後 ${LIMD} 日（至 ${gDate(S.limL.d-1)}），客人會比平時少。`,`Because we lost the prime ${nm}, 10% of our usual guests are eating at ${aucN(r)} instead. For ${LIMD} days (until ${gDate(S.limL.d-1)}), fewer guests will come.`)}</p>`,[{t:T('知道了','Understood')}])}
 // the prime lot arrives: a picture of the crate, what it does, for how long, and the new prices
 function limArrive(A){const nm=ingName(A.i),L=DISH.filter(d=>S.dl[d.k]&&dishIng(d.k).includes(A.i));
  const rows=L.map(d=>{const p0=price(d,S.dl[d.k]),m=seasonMult(d.k);return `<div class="limr"><span class="pg prime">${T('極上','Prime')}</span><b>${T('極上','Prime ')}${NM(d)}</b><span class="limp"><s>¥${fmt(p0)}</s> → ¥${fmt(p0*m)}</span></div>`}).join('');
- modal(`<canvas class="limart" data-own="1" width="640" height="320"></canvas><h2>${T(`極上${nm}到貨！`,`Prime ${nm} has arrived!`)}</h2><p>${T(`${aucN(A.co)}已把極上${nm}送到店裏。由今天起 ${LIMD} 日內（至 ${gDate(S.lim.d-1)}）：`,`${aucN(A.co)} delivered the prime ${nm} to the shop. For the next ${LIMD} days (until ${gDate(S.lim.d-1)}):`)}</p><ul class="limu"><li>${T(`用${nm}做的菜式會冠上「極上」，在餐牌上閃閃發亮`,`Dishes made with ${nm} are marked "Prime" and sparkle on the menu`)}</li><li>${T('更多客人會點這些菜式','More guests will order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li><li>${T('製作、上菜和進食時，壽司都會閃閃發光','The sushi sparkles while made, carried and eaten')}</li><li>${T('人氣 +10','Fame +10')}</li></ul>${rows}`,[{t:T('開始售賣','Start selling'),cls:'shine',fn:()=>limWinPop(A)}]);
+ modal(`<canvas class="limart" data-own="1" width="640" height="320"></canvas><h2>${T(`極上${nm}到貨！`,`Prime ${nm} has arrived!`)}</h2><p>${T(`${aucN(A.co)}已把極上${nm}送到店裏。由今天起 ${LIMD} 日內（至 ${gDate(S.lim.d-1)}）：`,`${aucN(A.co)} delivered the prime ${nm} to the shop. For the next ${LIMD} days (until ${gDate(S.lim.d-1)}):`)}</p><ul class="limu"><li>${T(`用${nm}做的菜式會冠上「極上」，在餐牌上閃閃發亮`,`Dishes made with ${nm} are marked "Prime" and sparkle on the menu`)}</li><li>${T('更多客人會點這些菜式','More guests will order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li><li>${T('製作、上菜和進食時，壽司都會閃閃發光','The sushi sparkles while made, carried and eaten')}</li><li>${T('人氣 +10','Fame +10')}</li></ul>${rows}`,[{t:T('開始售賣','Start selling'),cls:'shine',fn:()=>{S.limWin={i:A.i,rv:A.rv.map(r=>[r.n[0],r.n[1]]),t:DAY/2};save()}}]);
  const cv=document.querySelector('#mbox canvas.limart');if(cv)limArt(cv,A)}
-function limWinPop(A){const nm=ingName(A.i),c=aucCrew(),rv=A.rv.map(r=>aucN(r.n)).join('、');
- modal(`<h2>${T('生意好轉！','Business is up!')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，街上的人都在談論我們的極上${nm}，門口開始排隊了！`,`Boss, everyone on the street is talking about our prime ${nm}. A queue is forming outside!`)}</p>`:''}<p>${T(`因為極上${nm}由我們投得，${rv}的客人有一成被我們搶了過來。之後 ${LIMD} 日（至 ${gDate(S.lim.d-1)}），客人會比平時多。`,`Because we won the prime ${nm}, we took a tenth of the business from ${rv}. For ${LIMD} days (until ${gDate(S.lim.d-1)}), more guests will come.`)}</p>`,[{t:T('太好了','Great'),cls:'shine'}])}
+// half a day after the prime lot goes on sale, word gets round and guests start coming over from the rivals
+function limWinPop(o){const nm=ingName(o.i),c=aucCrew(),rv=o.rv.map(aucN).join('、');
+ modal(`<h2>${T('生意好轉！','Business is up!')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，街上的人都在談論我們的極上${nm}，門口開始排隊了！`,`Boss, everyone on the street is talking about our prime ${nm}. A queue is forming outside!`)}</p>`:''}<p>${T(`因為極上${nm}由我們投得，${rv}的生意有 10% 被我們搶了過來。之後 ${LIMD} 日（至 ${gDate(S.lim.d-1)}），客人會比平時多。`,`Because we won the prime ${nm}, we took 10% of the business from ${rv}. For ${LIMD} days (until ${gDate(S.lim.d-1)}), more guests will come.`)}</p>`,[{t:T('太好了','Great'),cls:'shine'}])}
 // guest flow from the last auction: +10% while our prime lot lasts, -10% while a rival has it
 const aucFlow=()=>limOn()&&S.lim.w?1.1:S.limL&&gDay()<S.limL.d?.9:1;
 // the arrival picture: a crate on ice at the harbour at dawn, with gold twinkles, redrawn while it is on screen
@@ -1022,7 +1052,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v73';
+const GAMEV='v74';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1321,7 +1351,7 @@ function newDay(){
   if(!quiet()){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));const sz=[...own].filter(inSeason);
    if(sz.length)toast('',T('當造食材','In season'),T(`老闆，這個月${sz.map(ingName).join('、')}當造，用它們做的壽司售價會提高。`,`Boss, ${sz.map(ingName).join(', ')} ${sz.length>1?'are':'is'} in season this month. Sushi made with ${sz.length>1?'them':'it'} sells for more.`))
    // the fish market auction runs on some months, once you buy from a few suppliers
-   if(aucLots().length&&Math.random()<.6)setTimeout(auction,2200)}}
+   if(aucDue())setTimeout(auction,2200)}}
  if(!S.ev&&!quiet()&&Math.random()<.12){const e=pick(['festival','rain','tv','critic','market']);
   const days={festival:2,rain:1,tv:2,critic:1,market:1}[e];
   S.ev={k:e,days,t:EN_TXT.ev[e][0]};log(evT(S.ev));
@@ -1382,8 +1412,9 @@ function step(dt){
  // a buy-out clears the shop first: guests mid-meal pay and go, the rest leave, and the star walks in once it is empty
  if(S.buyout&&S.buyout.on){if(!S.buyout.done){for(const c of cust)if(!c.gone){if(c.st==='eat')pay(c);leave(c)}if(!cust.length){S.buyout.done=1;spawn({star:S.buyout.reg})}}}
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
+ if(S.limWin&&(S.limWin.t-=dt)<=0&&!$('#modal').classList.contains('on')){const o=S.limWin;S.limWin=null;limWinPop(o)}
  for(const c of cust){if(c.star)c.inT=(c.inT||0)+dt;
-  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d));return P.length&&(!O.length||Math.random()<.3)?pick(P):pick(O.length?O:L)})();orders.push({c,d:c.dish});
+  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d));return P.length&&(!O.length||Math.random()<.4)?pick(P):pick(O.length?O:L)})();orders.push({c,d:c.dish});
    if(bars.length&&Math.random()<.3+Math.max(...bars.map(a=>abw(a.s,'serve')))*.002){c.drink=pick(DRINK);const b=pick(bars);b.mix=2.2}}}
   else if(c.st==='wait'){c.wait+=dt;if(c.wait>(c.star?150:45))leave(c,1)}
   else if(c.st==='eat'){c.eatT-=dt;if(c.eatT<=0)afterMeal(c)}
@@ -1981,7 +2012,7 @@ function draw(){
   if(lv===0){g.save();g.translate(b.x+10,b.y-30);g.rotate(.08);rr(g,-12,-9,26,18,1,'#c9a67a',.8);g.fillStyle='#2a1d14';g.font='700 7px "Noto Sans HK",sans-serif';g.fillText(T('營業中','OPEN'),1,3);g.restore()}}});
  parts.sort((a,b)=>a.d-b.d).forEach(p=>p.f());
  for(const c of cust){const q=P(c.x,c.y),zz=c.seat.z;
-  if(c.st==='wait'){const hot=c.wait>25,x=q.x+(hot?Math.sin(clock*30)*1.2:0),y=q.y-zz-59,col=hot?'#ffd2cc':'#fff';poly(g,[[x-4,y+7],[x+4,y+7],[x,y+13]],col,1.2);rr(g,x-14,y-11,28,20,8,col,1.2);sushi(g,x,y,c.dish,.6)}}
+  if(c.st==='wait'){const hot=c.wait>25,x=q.x+(hot?Math.sin(clock*30)*1.2:0),y=q.y-zz-59,col=hot?'#ffd2cc':primeD(c.dish)?'#ffd75a':'#fff';poly(g,[[x-4,y+7],[x+4,y+7],[x,y+13]],col,1.2);rr(g,x-14,y-11,28,20,8,col,1.2);sushi(g,x,y,c.dish,.6)}}
  g.textAlign='center';g.font='900 13px "Noto Sans HK",sans-serif';g.lineJoin='round';
  for(const f of floats){g.globalAlpha=Math.min(1,f.t*2);const q=P(f.x,f.y),y=q.y-f.z-52;
   if(f.txt==='♥')heart(g,q.x,y,f.col);else{let x=q.x;if(f.coin){const w=g.measureText(f.txt).width,cx=x-w/2-3;x+=6;
@@ -2503,8 +2534,8 @@ $('#sheetX').onclick=()=>sheet(false);
 $('#shopname').onclick=()=>renameShop();
 if(S.speed>1)S.speed=1;
 $('#playBtn').onclick=()=>{S.speed=S.speed?0:1;hud()};
-$('#limSt').onclick=()=>{if(limOn()){const nm=ingName(S.lim.i),ds=DISH.filter(d=>S.dl[d.k]&&dishIng(d.k).includes(S.lim.i)).map(d=>T('極上','Prime ')+NM(d)).join('、');modal(`<h2>${T(`極上${nm}活動`,`Prime ${nm} event`)}</h2><p>${T(`活動至 ${gDate(S.lim.d-1)}，還有 ${S.lim.d-gDay()} 日。`,`Runs until ${gDate(S.lim.d-1)}, ${S.lim.d-gDay()} days left.`)}</p><ul class="limu"><li>${ds}</li><li>${T('更多客人會點這些菜式','More guests order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li>${S.lim.w?`<li>${T('搶回對手一成生意，客人比平時多','A tenth of the rivals\' business is ours: more guests than usual')}</li>`:''}</ul>`)}
- else if(S.limL&&gDay()<S.limL.d)modal(`<h2>${T('客人流失','Guests are leaving')}</h2><p>${T(`${T(...S.limL.r)}投得了極上${ingName(S.limL.i)}，一成客人跑了過去。至 ${gDate(S.limL.d-1)} 為止，還有 ${S.limL.d-gDay()} 日。`,`${T(...S.limL.r)} won the prime ${ingName(S.limL.i)} and a tenth of our guests went there. Until ${gDate(S.limL.d-1)}, ${S.limL.d-gDay()} days left.`)}</p>`)};
+$('#limSt').onclick=()=>{if(limOn()){const nm=ingName(S.lim.i),ds=DISH.filter(d=>S.dl[d.k]&&dishIng(d.k).includes(S.lim.i)).map(d=>T('極上','Prime ')+NM(d)).join('、');modal(`<h2>${T(`極上${nm}活動`,`Prime ${nm} event`)}</h2><p>${T(`活動至 ${gDate(S.lim.d-1)}，還有 ${S.lim.d-gDay()} 日。`,`Runs until ${gDate(S.lim.d-1)}, ${S.lim.d-gDay()} days left.`)}</p><ul class="limu"><li>${ds}</li><li>${T('更多客人會點這些菜式','More guests order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li>${S.lim.w?`<li>${T('搶回對手 10% 生意，客人比平時多','10% of the rivals\' business is ours: more guests than usual')}</li>`:''}</ul>`)}
+ else if(S.limL&&gDay()<S.limL.d)modal(`<h2>${T('客人流失','Guests are leaving')}</h2><p>${T(`${T(...S.limL.r)}投得了極上${ingName(S.limL.i)}，10% 客人跑了過去。至 ${gDate(S.limL.d-1)} 為止，還有 ${S.limL.d-gDay()} 日。`,`${T(...S.limL.r)} won the prime ${ingName(S.limL.i)} and 10% of our guests went there. Until ${gDate(S.limL.d-1)}, ${S.limL.d-gDay()} days left.`)}</p>`)};
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
 const local=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
