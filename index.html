@@ -845,7 +845,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v66';
+const GAMEV='v67';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2370,6 +2370,8 @@ function testPanel(){const B=(k,zh,en)=>`<button class="btn alt" data-tst="${k}"
  <h3>${T('店舖','Shop')}</h3>${G([0,1,2,3,4].map(i=>B('shop'+i,`${i+1}. ${SHOP[i].n}`,`${i+1}. ${SHOP[i].e}`)).concat(B('ext','擴建 +1','Extend +1'),B('all','解鎖全部研究及供應商','Unlock all research and suppliers'),B('staff','員工能力全滿','Max staff abilities'),B('items','解鎖全部傢俬','Unlock all furniture')))}
  <h3>${T('事件','Events')}</h3>${G(CHOICES.map((c,i)=>B('ch'+i,c.t[0],c.t[1])).concat(B('buyNow','今日立即包場','Buy-out today'),B('critic','食評家到店','Critic visits'),B('news','新聞報道','News story')))}
  <h3>${T('熟客','Regulars')}</h3>${G([B('reg','熟客到店','A regular visits'),B('regU','解鎖一位熟客','Unlock one regular'),B('regAll','解鎖全部熟客','Unlock all regulars'),B('regReset','重設熟客圖鑑','Reset regulars book')])}
+ <h3>${T('員工心情','Staff mood')}</h3>${G([B('mdHi','全員心情最好（幹勁十足）','Everyone at top mood'),B('mdMid','全員心情普通','Everyone at okay mood'),B('mdLo','全員心情最差','Everyone at worst mood'),B('poach','立即出現挖角消息','Poaching tip-off now')])}
+ <h3>${T('時令與拍賣','Seasons and auction')}</h3>${G([B('mon','轉到下個月份（不結算）','Next month (no settlement)'),B('szn','查看時令表','Season chart'),B('auc','立即舉行魚市拍賣','Fish auction now'),B('limX','取消本月極上食材','Clear this month\'s prime lot')])}
  <h3>${T('清潔','Cleaning')}</h3>${G([B('loo','洗手間全部堵塞','Clog all toilets'),B('trash','地上加垃圾','Drop food scraps')])}
  <h3>${T('時間','Time')}</h3>${G([B('day','下一日','Next day'),B('month','跳到月尾結算','Jump to month end'),B('sp1','正常速度','Normal speed'),B('sp5','5 倍速度','5× speed')])}
  <h3>${T('存檔','Save')}</h3>${G([B('reset','重設測試存檔','Reset test save')])}`,[{t:T('關閉','Close')}])}
@@ -2393,6 +2395,14 @@ function testAct(k){const closeP=()=>$('#modal').classList.remove('on');let msg=
  if(k==='day'){closeP();newDay();save();render();return}
  if(k==='month'){closeP();S.day=MDAYS;newDay();save();render();return}
  if(k==='sp1')S.speed=1;if(k==='sp5')S.speed=5;
+ {const crew=S.staff.filter(s=>!s.owner);
+  if(['mdHi','mdMid','mdLo','poach'].includes(k)&&!crew.length)msg=T('請先聘請員工','Hire someone first');
+  else{if(k==='mdHi')crew.forEach(s=>{s.md=100;s.lowD=0});if(k==='mdMid')crew.forEach(s=>{s.md=60;s.lowD=0});if(k==='mdLo')crew.forEach(s=>{s.md=10});
+   if(k==='poach'){closeP();const s=pick(crew);s.pchM=monthsNow();poach(s);return}}}
+ if(k==='mon'){S.month=S.month%12+1;const sz=Object.keys(SEASON).filter(inSeason).map(ingName);msg=T(`現在是 ${S.month} 月。當造：${sz.join('、')||'沒有'}`,`Now month ${S.month}. In season: ${sz.join(', ')||'none'}`)}
+ if(k==='szn'){closeP();modal(`<h2>${T('時令表','Season chart')}</h2><p class="ds">${T(`現在是 ${S.month} 月，綠色是當造。`,`It is month ${S.month}; green is in season.`)}</p>${Object.keys(SEASON).map(i=>`<div class="ds">${inSeason(i)?`<b style="color:#2e9a48">${ingName(i)}</b>`:ingName(i)}　${T(SEASON[i].join('、')+' 月','months '+SEASON[i].join(', '))}</div>`).join('')}`,[{t:T('關閉','Close')}]);return}
+ if(k==='auc'){if(!aucLots().length)msg=T('請先與魚類供應商合作，並學會用到該魚的菜式','Sign a fish supplier and learn a dish that uses it first');else{closeP();auction();return}}
+ if(k==='limX')S.lim=null;
  if(k==='reset'){closeP();S=fresh({lang:S.lang,seen:1,acc:S.acc});migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);resetRuntime();save();render();renameShop(1);return}
  dirty=1;save();render();toast('💡',T('測試','Test'),msg,'')}
 if(TEST){const b=document.createElement('button');b.className='ib';b.id='ztest';b.textContent=T('測試','Test');$('#zset').after(b);b.onclick=testPanel;
