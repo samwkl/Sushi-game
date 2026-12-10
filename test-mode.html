@@ -128,11 +128,22 @@ h3{margin:16px 0 4px;font-size:17px}
 .aucbox{background:rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;margin:8px 0}
 .aucbox b{color:#f2c14e}
 .aucl{max-height:42vh;overflow:auto;background:rgba(255,255,255,.05);border-radius:10px;padding:8px;margin:8px 0}
-.am{display:flex;flex-direction:column;align-items:flex-start;margin:6px 0}
-.am.me{align-items:flex-end}
-.am i{font-style:normal;font-size:.75em;opacity:.75;margin:0 4px 2px}
-.am span{background:#fff8ea;color:#2a2018;border-radius:12px;padding:5px 10px;max-width:85%}
-.am.me span{background:#f0705a;color:#fff}
+.am{display:flex;gap:6px;align-items:flex-end;margin:7px 0}
+.am.me{flex-direction:row-reverse}
+.amb{display:flex;flex-direction:column;align-items:flex-start;max-width:80%}.am.me .amb{align-items:flex-end}
+.amb>i{font-style:normal;font-size:.75em;opacity:.75;margin:0 4px 2px}
+.amb>span{background:#fff8ea;color:#2a2018;border-radius:12px;padding:5px 10px}
+.am.me .amb>span{background:#f0705a;color:#fff}
+.aic{width:30px;height:30px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;box-shadow:0 0 0 2px rgba(255,255,255,.75)}canvas.aic{background:#f3e6cf}
+.limart{display:block;width:100%;height:auto;border-radius:12px;margin:-4px 0 8px}
+.limst{pointer-events:auto;display:flex;flex-direction:column;align-items:flex-start;border:0;border-radius:10px;padding:5px 9px;background:linear-gradient(135deg,#ffe28a,#f2b33d);color:#4a3000;font:inherit;font-size:12px;line-height:1.3;box-shadow:0 2px 6px rgba(0,0,0,.3),0 0 10px rgba(255,210,90,.7);animation:limglow 1.6s ease-in-out infinite}
+.limst i{font-style:normal;font-size:11px;opacity:.8}.limst:empty{display:none}
+.limst.bad{background:linear-gradient(135deg,#e05a48,#a8322a);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:none}
+@keyframes limglow{50%{box-shadow:0 2px 6px rgba(0,0,0,.3),0 0 18px rgba(255,220,110,1)}}
+#aucFx{position:fixed;inset:0;z-index:9999;background:#000;cursor:pointer}#aucFx canvas{width:100%;height:100%;display:block}
+#aucFx .fxt{position:absolute;left:0;right:0;bottom:16%;text-align:center;color:#fff;text-shadow:0 2px 8px #000;opacity:0}
+#aucFx .fxt b{display:block;font-size:26px;letter-spacing:4px}#aucFx .fxt span{display:block;font-size:15px;margin-top:6px}#aucFx .fxt i{display:block;font-style:normal;font-size:11px;opacity:.6;margin-top:14px}
+
 .am .typing b{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#8a7a68;animation:tdot 1s infinite}
 .am .typing b:nth-child(2){animation-delay:.2s}.am .typing b:nth-child(3){animation-delay:.4s}
 @keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
@@ -194,7 +205,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
     <div class="hcard"><div class="hmoney" id="hMoney">¥0</div><div class="hsmall"><span id="hTrend"></span><span id="hRp">研究點 0</span><span id="hPlates">金盤 0</span></div></div>
   </header>
   <div class="tools" id="tools">
-    <div class="lt"><div class="grp" id="speed"><button class="ib" id="playBtn" aria-label="暫停">■</button></div><div class="savest" id="saveSt"></div></div>
+    <div class="lt"><div class="grp" id="speed"><button class="ib" id="playBtn" aria-label="暫停">■</button></div><button class="limst" id="limSt"></button><div class="savest" id="saveSt"></div></div>
     <div class="grp"><button class="ib" id="zin" aria-label="放大">＋</button><button class="ib" id="zout" aria-label="縮小">－</button><button class="ib" id="zfit">全景</button><button class="ib" id="zset" aria-label="設定"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
   </div>
   <div class="placebar" id="placeBar"></div>
@@ -703,67 +714,169 @@ const seasonTag=k=>(dishIng(k).some(inSeason)?`<span class="pg" style="backgroun
 // gold twinkles around prime sushi on the map
 function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y,r*1.3);gr.addColorStop(0,"rgba(255,215,90,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.3,0,7);g.fill()}for(let i=0;i<3;i++){const a=clock*2+i*2.1,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.6,s=3+2.4*Math.abs(Math.sin(clock*5+i*1.7));
  g.globalAlpha=.6+.4*Math.abs(Math.sin(clock*4+i));g.fillStyle="#fff6c0";g.strokeStyle="#e0a800";g.lineWidth=1;g.beginPath();g.moveTo(px,py-s*1.8);g.lineTo(px+s*.4,py-s*.4);g.lineTo(px+s*1.8,py);g.lineTo(px+s*.4,py+s*.4);g.lineTo(px,py+s*1.8);g.lineTo(px-s*.4,py+s*.4);g.lineTo(px-s*1.8,py);g.lineTo(px-s*.4,py-s*.4);g.closePath();g.fill();g.stroke()}g.restore()}
-// the fish market auction: a prime lot of something you already buy, bid against two rival shops over up to 3 rounds
-const AUC_RV=[['海鮮亭','Kaisen-tei'],['鮨政','Sushi Masa'],['魚河岸食堂','Riverside Diner'],['潮見屋','Shiomi-ya']];
+// the fish market auction: a prime lot of something you already buy, bid against two to four rival shops
+const AUC_RV=[['海鮮亭','Kaisen-tei','#c0392b'],['鮨政','Sushi Masa','#2c6e9b'],['魚河岸食堂','Riverside Diner','#2e8b57'],['潮見屋','Shiomi-ya','#8e44ad'],['銀鱗壽司','Ginrin Sushi','#5d6d7e'],['一心鮨','Isshin Sushi','#d35400']];
 function aucLots(){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));
  return [...own].filter(i=>!['rice','egg','nori','gold','cucumber','tofu','crab','avocado'].includes(i)&&Object.keys(S.dl).some(k=>S.dl[k]&&dishIng(k).includes(i)))}
-// the auction plays out as a conversation: the auctioneer, the rival shops and your own staff, with every bid on record
-const AUC_CO=[['北港漁業','North Harbour Fisheries'],['豐洋水產','Hoyo Marine Produce'],['中央魚市場','Central Fish Market'],['黑潮漁業公司','Kuroshio Fishing Co.'],['大漁丸水產','Tairyo-maru Seafood']];
-const AUC_CALL=[['各位早晨！我們今天捕獲了一批極上{f}，起價 ¥{p}！有人出價嗎？','Good morning! Today we landed a lot of prime {f}. Opening at ¥{p}! Do I hear a bid?']];
-const AUC_RVL=[['¥{p}！這批{f}我們要定了！','¥{p}! That {f} is ours!'],['¥{p}。年輕人，別跟我們搶。','¥{p}. Back off, newcomer.'],['我們出 ¥{p}！','We bid ¥{p}!'],['¥{p}！我們的客人等着吃呢。','¥{p}! Our guests are waiting for it.']];
-const AUC_STF=[['老闆，{r}又加價了！再不出手就沒了！','Boss, {r} raised again! Bid now or we lose it!'],['老闆快點！這批{f}真的很靚，錯過就可惜了！','Hurry, boss! This {f} is gorgeous. It would be a shame to miss it!'],['他們在虛張聲勢，我們再加一點就贏了！','They are bluffing. One more raise and it is ours!'],['老闆，客人一定會為這批{f}排隊的，加價吧！','Boss, guests would queue for this {f}. Raise it!'],['只剩最後機會了，老闆！','This is our last chance, boss!']];
-const aucF=(a,o)=>T(...a).replace(/\{(\w)\}/g,(_,k)=>o[k]);
+// the auction plays out as a conversation: the seller company, the rival shops and your own staff, each with an icon
+const AUC_CO=[['北港漁業','North Harbour Fisheries','#1f5f8b'],['豐洋水產','Hoyo Marine Produce','#16708a'],['中央魚市場','Central Fish Market','#7a4a1f'],['黑潮漁業公司','Kuroshio Fishing Co.','#22313f'],['大漁丸水產','Tairyo-maru Seafood','#a8322a']];
+const AUC_CALL=[['各位早晨！我們今天捕獲了一批極上{f}，起價 ¥{p}！有人出價嗎？','Good morning! Today we landed a lot of prime {f}. Opening at ¥{p}! Do I hear a bid?'],['今早剛靠岸的極上{f}，肉質一流！起價 ¥{p}，請出價！','Prime {f}, landed this morning, top quality! Opening at ¥{p}. Bids, please!'],['這批{f}是今季最好的一批，我們只拿出一箱。起價 ¥{p}！','This {f} is the best of the season, and there is only one crate. Opening at ¥{p}!'],['各位老闆久等了！極上{f}，起價 ¥{p}，價高者得！','Thank you for waiting! Prime {f}, opening at ¥{p}. Highest bid wins!']];
+const AUC_RVL=[['¥{p}！這批{f}我們要定了！','¥{p}! That {f} is ours!'],['¥{p}。新來的，量力而為吧。','¥{p}. Know your limits, newcomer.'],['我們出 ¥{p}！','We bid ¥{p}!'],['¥{p}！我們的客人等着吃呢。','¥{p}! Our guests are waiting for it.'],['¥{p}。這點錢，對我們來說不算甚麼。','¥{p}. Pocket change for us.'],['嗯……¥{p} 吧。','Hmm… ¥{p}, then.'],['¥{p}！今晚我們的貴賓要吃最好的。','¥{p}! Our VIPs tonight deserve the best.'],['老規矩，¥{p}。','Same as always. ¥{p}.'],['¥{p}，不能再讓了。','¥{p}. We will not give way.'],['哈哈，¥{p}！誰怕誰？','Ha! ¥{p}! Who is scared?'],
+ ['¥{p}。我們做了三十年，不會輸給你。','¥{p}. Thirty years in this trade. We will not lose to you.'],['¥{p}！這批{f}配我們的師傅剛剛好。','¥{p}! This {f} is made for our chef.'],['……¥{p}。','…¥{p}.'],['¥{p}，請記下。','¥{p}, please note it down.'],['¥{p}！別以為加一點點就能嚇走我們。','¥{p}! A tiny raise will not scare us off.'],['老闆說了，¥{p} 也要買下來！','The boss said buy it even at ¥{p}!'],['¥{p}。你們的店，坐得滿嗎？','¥{p}. Can your shop even fill its seats?'],['我們的熟客點名要{f}。¥{p}！','Our regulars asked for {f} by name. ¥{p}!'],['¥{p}！哼，有本事就跟。','¥{p}! Hmph. Follow if you dare.'],['我出 ¥{p}，這是誠意價。','I offer ¥{p}. A fair price.'],
+ ['¥{p}。這行不是誰都做得來的。','¥{p}. Not everyone is cut out for this trade.'],['¥{p}！大家給點面子嘛。','¥{p}! Come on, give us some face.'],['¥{p}。我們很久沒輸過了。','¥{p}. We have not lost in a long time.'],['¥{p}！今天我心情好，就玩到底！','¥{p}! I am in a good mood. Let us go all the way!'],['唉，又是你們……¥{p}。','Sigh, you again… ¥{p}.'],['¥{p}。下個月的菜單都定好了，非要不可。','¥{p}. Next month\'s menu is set. We need it.'],['¥{p}！錢不是問題。','¥{p}! Money is no object.'],['¥{p}，這次我們志在必得。','¥{p}. This time it is ours for sure.'],['小店也想試試，¥{p}。','Our little shop would like a try. ¥{p}.'],['¥{p}！聽說你們最近生意不錯嘛。','¥{p}! I hear business is good for you lately.'],
+ ['¥{p}。別逼我們出手太重。','¥{p}. Do not make us go too hard.'],['¥{p}！為了開張十周年，拼了！','¥{p}! For our tenth anniversary, all in!'],['我們的師傅說，沒有這批{f}就不開工。¥{p}！','Our chef says no {f}, no work. ¥{p}!'],['¥{p}。冷靜，冷靜……','¥{p}. Stay calm, stay calm…'],['¥{p}！這種貨色，錯過一次要等很久。','¥{p}! Miss a lot like this and you wait a long time.'],['¥{p}，再加我就不客氣了。','¥{p}. Raise again and I will not be polite.'],['¥{p}！哈，你們跟得上嗎？','¥{p}! Ha, can you keep up?'],['¥{p}。我們的雜誌專訪就靠這批了。','¥{p}. Our magazine feature depends on this lot.'],['¥{p}……好吧，豁出去了。','¥{p}… Fine, here goes everything.'],['¥{p}！店長在電話裏叫我一定要贏。','¥{p}! The manager told me on the phone to win.'],
+ ['¥{p}。年年都是我們買的，今年也一樣。','¥{p}. We buy it every year. This year too.'],['¥{p}！這批{f}的油脂真漂亮。','¥{p}! Look at the marbling on that {f}.'],['¥{p}。你們確定付得起嗎？','¥{p}. Are you sure you can pay for it?'],['¥{p}！客人已經預訂了，不能空手回去。','¥{p}! Guests have booked. I cannot go back empty-handed.'],['¥{p}。慢慢來，我們有的是時間。','¥{p}. Take your time. We have all day.'],['¥{p}！今天誰也別想跟我搶！','¥{p}! Nobody takes this from me today!'],['¥{p}，這是我們最後的底線……大概吧。','¥{p}. Our final limit… probably.'],['¥{p}。我欣賞你的勇氣，不過還是放棄吧。','¥{p}. I admire your nerve, but give it up.'],['¥{p}！我們的招牌菜就差這一味。','¥{p}! Our signature dish needs just this.'],['¥{p}。這價錢，你們要賣多少碟才賺得回？','¥{p}. How many plates must you sell to earn that back?'],
+ ['¥{p}！嘿嘿，嚇到了吧？','¥{p}! Heh, scared you, did I?'],['¥{p}。就當交學費給你。','¥{p}. Call it a lesson for you.'],['¥{p}！我們的老主顧都等着這一天。','¥{p}! Our old patrons have waited for this day.'],['¥{p}。好貨就要配好店。','¥{p}. Fine goods belong in a fine shop.'],['¥{p}！說好了，誰退出誰請喝茶。','¥{p}! Whoever drops out buys the tea.']];
+const AUC_OUT=[['太貴了，我們不跟了。','Too rich for us. We are out.'],['算了，留給你們吧。','Forget it. You can have it.'],['這價錢做不了生意，退出。','No business at that price. Out.'],['哼，瘋了……我們走。','Hmph, madness… We are leaving.'],['今次就讓一讓吧。','We will let this one go.'],['老闆不批，對不起了。','The boss will not approve. Sorry.'],['下次再跟你們算帳。','We will settle this next time.'],['不划算，不划算。','Not worth it. Not worth it.'],['好吧，祝你們生意興隆。','All right. May business treat you well.'],['我們還是買普通貨算了。','We will stick to the regular stuff.']];
+const AUC_STF=[['老闆，{r}又加價了！再不出手就沒了！','Boss, {r} raised again! Bid now or we lose it!'],['老闆快點！這批{f}真的很靚，錯過就可惜了！','Hurry, boss! This {f} is gorgeous. It would be a shame to miss it!'],['他們在虛張聲勢，我們再加一點就贏了！','They are bluffing. One more raise and it is ours!'],['老闆，客人一定會為這批{f}排隊的，加價吧！','Boss, guests would queue for this {f}. Raise it!'],['老闆，{r}好像胸有成竹，我們要小心。','Boss, {r} looks very sure of themselves. Careful.'],['看！{r}的人手在發抖，他們快撐不住了！','Look! {r}\'s buyer is shaking. They are about to crack!'],['老闆，快點抬高價錢吧，嚇一嚇他們！','Boss, push the price up and give them a scare!'],['{r}那副嘴臉真討厭，老闆一定要贏他們！','{r} is so smug. Boss, we have to beat them!'],['聽說{r}上次也是這樣把價錢抬上去的。','I heard {r} pushed the price up like this last time too.'],['老闆，{r}剛剛打了個電話，可能在問夠不夠錢。','Boss, {r} just made a call. Maybe checking if they have the money.'],
+ ['這批{f}拿回去，廚房的人一定很高興！','Bring this {f} home and the kitchen will be thrilled!'],['老闆，別讓{r}看扁我們！','Boss, do not let {r} look down on us!'],['他們出價越來越慢了，再推一把！','Their bids are getting slower. One more push!'],['老闆，大手加價吧，一口氣把他們嚇走！','Boss, make a big jump and scare them off in one go!'],['{r}的老闆在笑……他們一定還有餘力。','{r}\'s boss is smiling… they must have more to give.'],['老闆，冷靜一點，別被他們激到出太高。','Boss, stay calm. Do not let them goad you into overpaying.'],['如果輸了，我們的熟客可能會跑到{r}那邊去……','If we lose, our regulars might go over to {r}…'],['老闆，我手心都出汗了！','Boss, my palms are sweating!'],['這批{f}的光澤，我從來沒見過這麼好的！','I have never seen {f} with a shine like this!'],['{r}好像在跟旁邊的人說悄悄話，不知在盤算甚麼。','{r} is whispering to someone. Who knows what they are planning.']];
+const AUC_LAST=['只剩最後機會了，老闆！','This is our last chance, boss!'];
+const aucF=(a,o)=>T(a[0],a[1]).replace(/\{(\w)\}/g,(_,k)=>o[k]);
+const aucN=r=>T(r[0],r[1]);
 function aucCrew(){const c=S.staff.filter(s=>!s.owner);return c.length?pick(c):null}
-function aucSay(A,w,txt,me){A.log.push({w,txt,me})}
+// icons: a coloured crest for each company, the staff member's own face for your crew
+const aucIc=a=>`<b class="aic" style="background:${a[2]}">${aucN(a).slice(0,1)}</b>`;
+const stfIc=s=>`<canvas class="aic" data-staff="${s.id}" width="96" height="96"></canvas>`;
+const meIc=()=>{const o=S.staff.find(s=>s.owner);return o?stfIc(o):`<b class="aic" style="background:#f0705a">${T('你','Y')}</b>`};
+function aucSay(A,w,txt,me,ic){A.log.push({w,txt,me,ic:ic||''})}
+const sayCo=(A,txt)=>aucSay(A,aucN(A.co),txt,0,aucIc(A.co)),sayRv=(A,r,txt)=>aucSay(A,aucN(r.n),txt,0,aucIc(r.n)),sayStf=(A,s,txt)=>aucSay(A,sName(s),txt,0,stfIc(s));
 function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots),h=S.hist||[],inc=h.length?h[h.length-1].inc:0;
- const base=Math.max(200,Math.round(inc*.12/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,2);
+ const nR=2+Math.floor(Math.random()*3),base=Math.max(200,Math.round(inc*.12/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,nR);
  // 5 to 10 rounds; sometimes one rival is only there to push the price up, and bids past what it would really pay
  const mR=5+Math.floor(Math.random()*6),A={co:pick(AUC_CO),i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[]};
- aucSay(A,T(...A.co),aucF(AUC_CALL[0],{f:ingName(i),p:fmt(base)}));
- const c=aucCrew();if(c)aucSay(A,sName(c),T(`老闆，聽說${rv.map(r=>T(...r)).join('和')}都來了，我們要小心。`,`Boss, I hear ${rv.map(r=>T(...r)).join(' and ')} are here too. Careful.`));
- aucShow(A)}
-function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div>`).join("")}</div>`}
+ sayCo(A,aucF(pick(AUC_CALL),{f:ingName(i),p:fmt(base)}));
+ const c=aucCrew();if(c)sayStf(A,c,T(`老闆，今天${rv.map(r=>aucN(r)).join('、')}都來了，我們要小心。`,`Boss, ${rv.map(r=>aucN(r)).join(', ')} are all here today. Careful.`));
+ // wait for any open window to close, then walk into the market before the bidding starts
+ const go=()=>{if($('#modal').classList.contains('on')||$('#aucFx')){setTimeout(go,500);return}aucIntro(A,()=>aucShow(A))};go()}
+// a short scene of walking into the fish market at dawn; tap to skip
+function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.innerHTML=`<canvas></canvas><div class="fxt"><b>${T('清晨・魚市場','Dawn · Fish market')}</b><span>${T(`今天的賣家：${aucN(A.co)}`,`Today's seller: ${aucN(A.co)}`)}</span><i>${T('輕按略過','Tap to skip')}</i></div>`;document.body.appendChild(d);
+ const c=d.querySelector('canvas'),g=c.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;c.width=W*dpr;c.height=H*dpr;
+ const t0=performance.now(),DUR=3200;let done=0;const fin=()=>{if(done)return;done=1;d.remove();cb()};d.onclick=fin;
+ const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+ (function fr(now){if(done)return;const t=(now-t0)/1000;if(t*1000>=DUR){fin();return}
+  g.setTransform(dpr,0,0,dpr,0,0);const e=Math.min(1,t/2.9),z=1+.45*e*e*(3-2*e);g.translate(W/2,H*.56);g.scale(z,z);g.translate(-W/2,-H*.56);
+  const hz=H*.36;let gr=g.createLinearGradient(0,0,0,hz);gr.addColorStop(0,'#1b2340');gr.addColorStop(.65,'#d9825a');gr.addColorStop(1,'#f6c27a');R(-W,-H,W*3,hz+H,gr);
+  gr=g.createRadialGradient(W*.78,hz,0,W*.78,hz,W*.3);gr.addColorStop(0,'rgba(255,230,160,.9)');gr.addColorStop(.25,'rgba(255,214,130,.6)');gr.addColorStop(1,'rgba(255,200,120,0)');g.fillStyle=gr;g.beginPath();g.arc(W*.78,hz,W*.3,0,7);g.fill();
+  R(-W,hz,W*3,H*.08,'#2c4a6a');g.fillStyle='rgba(255,220,160,.35)';for(let k=0;k<6;k++){const y=hz+4+k*H*.012,x=((k*97+t*30)%(W*.6))+W*.45;g.fillRect(x,y,W*.12,2)}
+  g.strokeStyle='#2a2030';g.lineWidth=2;for(let k=0;k<3;k++){const x=((W*(.1+k*.3)+t*45)%(W*1.1))-W*.05,y=hz*(.35+.14*k)+Math.sin(t*3+k)*4,s=7+k*2,f=Math.sin(t*9+k)*3;g.beginPath();g.moveTo(x-s,y-f);g.quadraticCurveTo(x-s/2,y-s/2,x,y);g.quadraticCurveTo(x+s/2,y-s/2,x+s,y-f);g.stroke()}
+  // the market hall
+  const L=W*.04,Rr=W*.96,top=H*.27,eave=H*.4;g.fillStyle='#4a2e22';g.beginPath();g.moveTo(L-W*.04,eave);g.lineTo(W*.2,top);g.lineTo(W*.8,top);g.lineTo(Rr+W*.04,eave);g.closePath();g.fill();
+  g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=1.5;for(let k=1;k<12;k++){const f=k/12;g.beginPath();g.moveTo(W*.2+(W*.6)*f,top);g.lineTo(L-W*.04+(Rr-L+W*.08)*f,eave);g.stroke()}
+  R(L-W*.04,eave,Rr-L+W*.08,H*.025,'#2e1c14');R(L,eave+H*.025,Rr-L,H*.32,'#241a22');
+  // stalls glow inside
+  for(let k=0;k<4;k++){const x=L+(Rr-L)*(k+.5)/4;gr=g.createRadialGradient(x,eave+H*.12,0,x,eave+H*.12,W*.18);gr.addColorStop(0,'rgba(255,190,110,.35)');gr.addColorStop(1,'rgba(255,190,110,0)');g.fillStyle=gr;g.fillRect(x-W*.2,eave,W*.4,H*.3)}
+  for(let k=0;k<5;k++)R(L+(Rr-L)*k/4-W*.015,eave+H*.025,W*.03,H*.32,'#3b2a1e');
+  // sign board
+  const sw=W*.42,sh=H*.052,sx=W/2-sw/2,sy=top+H*.03;R(sx-3,sy-3,sw+6,sh+6,'#f2d39a');R(sx,sy,sw,sh,'#b8322a');g.fillStyle='#fff';g.font=`900 ${Math.round(sh*.62)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(T('魚　市　場','FISH MARKET'),W/2,sy+sh/2+1);
+  // hanging lamps
+  for(let k=0;k<6;k++){const x=L+(Rr-L)*(k+.5)/6,a=Math.sin(t*2+k)*.12,len=H*.05,bx=x+Math.sin(a)*len,by=eave+H*.025+Math.cos(a)*len;g.strokeStyle='#1a1010';g.lineWidth=1;g.beginPath();g.moveTo(x,eave+H*.025);g.lineTo(bx,by);g.stroke();
+   gr=g.createRadialGradient(bx,by,0,bx,by,W*.07);gr.addColorStop(0,'rgba(255,220,140,.75)');gr.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=gr;g.beginPath();g.arc(bx,by,W*.07,0,7);g.fill();g.fillStyle='#ffe7a8';g.beginPath();g.arc(bx,by+3,5,0,7);g.fill()}
+  // buyers between the stalls
+  for(let k=0;k<6;k++){const x=L+(Rr-L)*(k*.17+.08)+Math.sin(t*1.5+k)*5,y=eave+H*.345,b=Math.abs(Math.sin(t*4+k))*2,u=W*.03,hh=H*.022;g.fillStyle='#120c10';
+   R(x-u*.55,y-hh*2.2,u*.45,hh*2.2,'#120c10');R(x+u*.1,y-hh*2.2,u*.45,hh*2.2,'#120c10');
+   g.beginPath();g.moveTo(x-u*1.1,y-hh*2-b);g.lineTo(x-u*.95,y-hh*4.6-b);g.quadraticCurveTo(x,y-hh*5.2-b,x+u*.95,y-hh*4.6-b);g.lineTo(x+u*1.1,y-hh*2-b);g.closePath();g.fill();
+   g.beginPath();g.arc(x,y-hh*5.6-b,u*.62,0,7);g.fill();R(x-u*.8,y-hh*6.1-b,u*1.6,hh*.35,'#120c10');
+   if(k%2){g.lineWidth=u*.35;g.strokeStyle='#120c10';g.lineCap='round';const ra=Math.sin(t*3+k)*.3;g.beginPath();g.moveTo(x+u*.8,y-hh*4.3-b);g.lineTo(x+u*1.3,y-hh*6.4-b+ra*10);g.stroke()}}
+  // floor and crates of fish
+  const fl=eave+H*.345;R(-W,fl,W*3,H,'#5f6168');g.fillStyle='rgba(255,255,255,.06)';for(let k=0;k<8;k++)g.fillRect(-W,fl+k*H*.04,W*3,1);
+  for(let row=0;row<2;row++)for(let k=0;k<4;k++){const cw=W*.2,ch=H*.055,x=W*.05+k*W*.23+(row?W*.06:0),y=fl+H*.04+row*H*.11;R(x,y,cw,ch,'#e9eef2');R(x,y,cw,ch*.18,'#3a7ac0');g.fillStyle='#cfe3ef';g.fillRect(x+3,y+ch*.2,cw-6,ch*.5);
+   for(let f=0;f<3;f++){const fx=x+cw*(.22+f*.28),fy=y+ch*.42;g.fillStyle=row?'#c8d2dc':'#9fb0c0';g.beginPath();g.ellipse(fx,fy,cw*.12,ch*.13,0,0,7);g.fill();g.beginPath();g.moveTo(fx+cw*.1,fy);g.lineTo(fx+cw*.16,fy-ch*.12);g.lineTo(fx+cw*.16,fy+ch*.12);g.fill()}}
+  // morning mist
+  g.fillStyle='rgba(255,255,255,.07)';for(let k=0;k<4;k++){g.beginPath();g.ellipse(((k*W*.35+t*25)%(W*1.4))-W*.2,fl-H*.02+k*8,W*.3,H*.03,0,0,7);g.fill()}
+  {const tx=d.querySelector('.fxt'),o=t<.5?0:t<1?(t-.5)/.5:t<2.7?1:Math.max(0,1-(t-2.7)/.4);tx.style.opacity=o;tx.style.transform=`translateY(${(1-Math.min(1,o))*10}px)`}
+  g.setTransform(dpr,0,0,dpr,0,0);const fa=t<.5?1-t/.5:t>2.7?(t-2.7)/.5:0;if(fa>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fa)})`;g.fillRect(0,0,W,H)}
+  requestAnimationFrame(fr)})(t0)}
+function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
 const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
 // the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
 function aucShow(A){const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、');
- modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`賣家：${T(...A.co)}。投得的話，之後 ${LIMD} 日 ${ds} 會更多客人點，售價亦會大幅提高。`,`Seller: ${T(...A.co)}. Win it and for ${LIMD} days ${ds} get ordered more and sell for much more.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
+ modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`賣家：${aucN(A.co)}。投得的話，之後 ${LIMD} 日 ${ds} 會更多客人點，售價亦會大幅提高；輸了的話，部分客人會流向對手。`,`Seller: ${aucN(A.co)}. Win it and for ${LIMD} days ${ds} get ordered more and sell for much more. Lose and some guests go to the rival.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  aucDraw(A);aucBtns(A)}
 function aucDraw(A,typing){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(A);const l=w.querySelector('.aucl');
- if(typing)l.insertAdjacentHTML('beforeend',`<div class="am"><i>${typing}</i><span class="typing"><b></b><b></b><b></b></span></div>`);l.scrollTop=1e6;
- $('#aucSt').innerHTML=deco(T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)}`)+(A.lead?T(`（${A.lead==='you'?'你':T(...A.lead)}領先）`,` (${A.lead==='you'?'you':T(...A.lead)} leading)`):''))}
+ if(typing)l.insertAdjacentHTML('beforeend',`<div class="am">${typing.ic||''}<div class="amb"><i>${typing.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;paintIcons();
+ const live=A.rv.filter(r=>!r.out).length;
+ $('#aucSt').innerHTML=deco(T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}｜對手 ${live} 間`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)} · ${live} rivals left`)+(A.lead?T(`（${A.lead==='you'?'你':aucN(A.lead)}領先）`,` (${A.lead==='you'?'you':aucN(A.lead)} leading)`):''))}
+const tyCo=A=>({w:aucN(A.co),ic:aucIc(A.co)}),tyRv=r=>({w:aucN(r.n),ic:aucIc(r.n)}),tySt=s=>({w:sName(s),ic:stfIc(s)});
 // three ways to raise: the minimum, a firm raise and a big jump that may scare the others off
 function aucBtns(A){const b=$('#aucB');if(!b)return;const first=A.lead?A.P+A.step:A.P,opts=[[first,T('跟價','Match')],[first+A.step,T('加碼','Raise')],[first+A.step*3,T('大手加價','Big jump')]];
  b.innerHTML=opts.map((o,i)=>`<button class="btn ${i?'ghost':'shine'}" data-ab="${o[0]}"${S.money<o[0]?' disabled style="opacity:.4"':''}>${deco(`${o[1]} ¥${fmt(o[0])}`)}</button>`).join('')+`<button class="btn ghost" data-ab="0">${T('放棄','Pass')}</button>`;
  b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>{const v=+x.dataset.ab;if(x.disabled)return;b.innerHTML='';if(!v){aucLose(A,1);return}aucBid(A,v)})}
-async function aucBid(A,v){const nm=ingName(A.i);A.P=v;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(v)}！`,`¥${fmt(v)}!`),1);
- aucDraw(A,T('對手考慮中','Rivals thinking'));await aucWait(2000);if(!$('#aucW'))return;
- const up=A.rv.filter(r=>r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7));
- if(!up.length){aucSay(A,T(...A.co),T(`¥${fmt(A.P)}，還有人出價嗎？……`,`¥${fmt(A.P)}, any more bids?…`));aucDraw(A,T(...A.co));await aucWait(1500);if(!$('#aucW'))return;aucWin(A);return}
+async function aucBid(A,v){const nm=ingName(A.i);A.P=v;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(v)}！`,`¥${fmt(v)}!`),1,meIc());
+ aucDraw(A,{w:T('對手考慮中','Rivals thinking')});await aucWait(2000);if(!$('#aucW'))return;
+ // rivals who cannot go higher drop out, and say so
+ const outs=A.rv.filter(r=>!r.out&&r.max<A.P+A.step&&(!r.sh||A.round>=A.mR-1));outs.forEach(r=>r.out=1);
+ const ol=AUC_OUT.slice().sort(()=>Math.random()-.5);for(const [j,r] of outs.slice(0,2).entries()){sayRv(A,r,aucF(ol[j],{}));aucDraw(A);await aucWait(800);if(!$('#aucW'))return}
+ const up=A.rv.filter(r=>!r.out&&(r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7)));
+ if(!up.length){sayCo(A,T(`¥${fmt(A.P)}，還有人出價嗎？……`,`¥${fmt(A.P)}, any more bids?…`));aucDraw(A,tyCo(A));await aucWait(1500);if(!$('#aucW'))return;aucWin(A);return}
  const r=pick(up),jump=Math.random()<.2?2:1;A.P+=A.step*jump;A.lead=r.n;A.round++;
- aucSay(A,T(...r.n),jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
+ sayRv(A,r,jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
  if(A.round>A.mR){aucDraw(A);await aucWait(1200);if(!$('#aucW'))return;aucLose(A);return}
- aucDraw(A,T(...A.co));await aucWait(900);if(!$('#aucW'))return;
- aucSay(A,T(...A.co),A.round===A.mR?T(`${T(...r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${T(...r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Any higher?`));
- // your staff speak up, one after another
- const say=[];if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)say.push([sName(c),T(`老闆，我覺得${T(...r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${T(...r.n)} is just pushing the price up. Do not go too high.`)])}
+ aucDraw(A,tyCo(A));await aucWait(900);if(!$('#aucW'))return;
+ sayCo(A,A.round===A.mR?T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Any higher?`));
+ // your staff egg you on, one after another
+ const say=[];if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)say.push([c,T(`老闆，我覺得${aucN(r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${aucN(r.n)} is just pushing the price up. Do not go too high.`)])}
  const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
- crew.forEach((c,j)=>say.push([sName(c),aucF(A.round===A.mR&&j===crew.length-1?AUC_STF[4]:lines[j],{r:T(...r.n),f:nm})]));
- for(const s of say){aucDraw(A,s[0]);await aucWait(800);if(!$('#aucW'))return;aucSay(A,s[0],s[1])}
+ crew.forEach((c,j)=>say.push([c,aucF(A.round===A.mR&&j===crew.length-1?AUC_LAST:lines[j],{r:aucN(r.n),f:nm})]));
+ for(const s of say){aucDraw(A,tySt(s[0]));await aucWait(800);if(!$('#aucW'))return;sayStf(A,s[0],s[1])}
  aucDraw(A);aucBtns(A)}
-function aucEnd(title,A,btns){$('#modal').classList.remove('on');modal(`<h2>${title}</h2>${aucLogHtml(A,1)}`+(A.tail||''),btns);setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
-function aucWin(A){S.money-=A.P;S.lim={i:A.i,d:gDay()+LIMD};S.fame+=10;save();render();
- const sh=A.rv.find(r=>r.sh&&A.P>r.max);if(sh)aucSay(A,T(...sh.n),T('哼，算你狠……','Hmph. You win this one…'));
- aucSay(A,T(...A.co),T(`成交！極上${ingName(A.i)}由你以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to you for ¥${fmt(A.P)}!`));
- const c=aucCrew();if(c)aucSay(A,sName(c),T('太好了，老闆！這批貨一定大賣！','Brilliant, boss! This lot will be a hit!'));
- A.tail='';aucEnd(T('成功投得！','You won the lot!'),A,[{t:T('下一步','Next'),cls:'shine',fn:()=>setTimeout(()=>limArrive(A),60)}])}
-// the prime lot arrives: what it does, for how long, and the new prices
+function aucEnd(title,A,btns){$('#modal').classList.remove('on');modal(`<h2>${title}</h2>${aucLogHtml(A,1)}`,btns);setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6;paintIcons()},30)}
+function aucWin(A){S.money-=A.P;S.lim={i:A.i,d:gDay()+LIMD,w:1};S.limL=null;S.fame+=10;save();render();
+ const sh=A.rv.find(r=>r.sh&&A.P>r.max);if(sh)sayRv(A,sh,T('哼，算你狠……','Hmph. You win this one…'));
+ sayCo(A,T(`成交！極上${ingName(A.i)}由你以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to you for ¥${fmt(A.P)}!`));
+ const c=aucCrew();if(c)sayStf(A,c,T('太好了，老闆！這批貨一定大賣！','Brilliant, boss! This lot will be a hit!'));
+ aucEnd(T('成功投得！','You won the lot!'),A,[{t:T('下一步','Next'),cls:'shine',fn:()=>limArrive(A)}])}
+// losing (or passing) hands the lot to a rival, and for 15 days some of your usual guests eat there instead
+function aucLose(A,quit){const r=A.lead&&A.lead!=='you'?A.lead:(A.rv.find(x=>!x.out)||A.rv[0]).n;
+ if(quit)aucSay(A,T('你','You'),T('我們放棄。','We pass.'),1,meIc());
+ sayCo(A,T(`成交！極上${ingName(A.i)}由${aucN(r)}以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to ${aucN(r)} for ¥${fmt(A.P)}!`));
+ const c=aucCrew();if(c)sayStf(A,c,T('唉，可惜……下次再來吧，老闆。','Oh, what a pity… Next time, boss.'));
+ S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();
+ aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK'),fn:()=>limLostPop(A,r)}])}
+function limLostPop(A,r){const nm=ingName(A.i),c=aucCrew();
+ modal(`<h2>${T('客人流失','Guests are leaving')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，${aucN(r)}到處宣傳他們的極上${nm}，好些熟客都跑過去吃了……`,`Boss, ${aucN(r)} is advertising their prime ${nm} everywhere. A lot of our regulars went over there…`)}</p>`:''}<p>${T(`由於我們沒有投得極上${nm}，平時光顧我們的客人有一成跑到${aucN(r)}吃壽司。之後 ${LIMD} 日（至 ${gDate(S.limL.d-1)}），客人會比平時少。`,`Because we lost the prime ${nm}, a tenth of our usual guests are eating at ${aucN(r)} instead. For ${LIMD} days (until ${gDate(S.limL.d-1)}), fewer guests will come.`)}</p>`,[{t:T('知道了','Understood')}])}
+// the prime lot arrives: a picture of the crate, what it does, for how long, and the new prices
 function limArrive(A){const nm=ingName(A.i),L=DISH.filter(d=>S.dl[d.k]&&dishIng(d.k).includes(A.i));
  const rows=L.map(d=>{const p0=price(d,S.dl[d.k]),m=seasonMult(d.k);return `<div class="limr"><span class="pg prime">${T('極上','Prime')}</span><b>${T('極上','Prime ')}${NM(d)}</b><span class="limp"><s>¥${fmt(p0)}</s> → ¥${fmt(p0*m)}</span></div>`}).join('');
- modal(`<h2>${T(`極上${nm}到貨！`,`Prime ${nm} has arrived!`)}</h2><p>${T(`${T(...A.co)}已把極上${nm}送到店裏。由今天起 ${LIMD} 日內（至 ${gDate(S.lim.d-1)}）：`,`${T(...A.co)} delivered the prime ${nm} to the shop. For the next ${LIMD} days (until ${gDate(S.lim.d-1)}):`)}</p><ul class="limu"><li>${T(`用${nm}做的菜式會冠上「極上」，在餐牌上閃閃發亮`,`Dishes made with ${nm} are marked "Prime" and sparkle on the menu`)}</li><li>${T('更多客人會點這些菜式','More guests will order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li><li>${T('製作、上菜和進食時，壽司都會閃閃發光','The sushi sparkles while made, carried and eaten')}</li><li>${T('人氣 +10','Fame +10')}</li></ul>${rows}`,[{t:T('開始售賣','Start selling'),cls:'shine'}])}
-function aucLose(A,quit){if(quit&&!A.lead){$('#modal').classList.remove('on');if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}return}const r=A.lead&&A.lead!=='you'?A.lead:A.rv[0].n;
- aucSay(A,T(...A.co),T(`成交！極上${ingName(A.i)}由${T(...r)}以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to ${T(...r)} for ¥${fmt(A.P)}!`));
- const c=aucCrew();if(c)aucSay(A,sName(c),T('唉，可惜……下個月再來吧，老闆。','Oh, what a pity… Next month, boss.'));
- aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK')}])}
+ modal(`<canvas class="limart" data-own="1" width="640" height="320"></canvas><h2>${T(`極上${nm}到貨！`,`Prime ${nm} has arrived!`)}</h2><p>${T(`${aucN(A.co)}已把極上${nm}送到店裏。由今天起 ${LIMD} 日內（至 ${gDate(S.lim.d-1)}）：`,`${aucN(A.co)} delivered the prime ${nm} to the shop. For the next ${LIMD} days (until ${gDate(S.lim.d-1)}):`)}</p><ul class="limu"><li>${T(`用${nm}做的菜式會冠上「極上」，在餐牌上閃閃發亮`,`Dishes made with ${nm} are marked "Prime" and sparkle on the menu`)}</li><li>${T('更多客人會點這些菜式','More guests will order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li><li>${T('製作、上菜和進食時，壽司都會閃閃發光','The sushi sparkles while made, carried and eaten')}</li><li>${T('人氣 +10','Fame +10')}</li></ul>${rows}`,[{t:T('開始售賣','Start selling'),cls:'shine',fn:()=>limWinPop(A)}]);
+ const cv=document.querySelector('#mbox canvas.limart');if(cv)limArt(cv,A)}
+function limWinPop(A){const nm=ingName(A.i),c=aucCrew(),rv=A.rv.map(r=>aucN(r.n)).join('、');
+ modal(`<h2>${T('生意好轉！','Business is up!')}</h2>${c?spkBlock({n:sName(c),l:staffLook(c)})+`<p class="bub">${T(`老闆，街上的人都在談論我們的極上${nm}，門口開始排隊了！`,`Boss, everyone on the street is talking about our prime ${nm}. A queue is forming outside!`)}</p>`:''}<p>${T(`因為極上${nm}由我們投得，${rv}的客人有一成被我們搶了過來。之後 ${LIMD} 日（至 ${gDate(S.lim.d-1)}），客人會比平時多。`,`Because we won the prime ${nm}, we took a tenth of the business from ${rv}. For ${LIMD} days (until ${gDate(S.lim.d-1)}), more guests will come.`)}</p>`,[{t:T('太好了','Great'),cls:'shine'}])}
+// guest flow from the last auction: +10% while our prime lot lasts, -10% while a rival has it
+const aucFlow=()=>limOn()&&S.lim.w?1.1:S.limL&&gDay()<S.limL.d?.9:1;
+// the arrival picture: a crate on ice at the harbour at dawn, with gold twinkles, redrawn while it is on screen
+function limArt(c,A){const g=c.getContext('2d'),W=c.width,H=c.height,i=A.i,col=(ING[i]||[])[2]||'#9fb0c0',t0=performance.now();
+ (function fr(now){if(!c.isConnected)return;const t=(now-t0)/1000;g.setTransform(1,0,0,1,0,0);
+  let gr=g.createLinearGradient(0,0,0,H*.55);gr.addColorStop(0,'#26335a');gr.addColorStop(.7,'#e08a5c');gr.addColorStop(1,'#f7c98a');g.fillStyle=gr;g.fillRect(0,0,W,H*.55);
+  gr=g.createRadialGradient(W*.82,H*.55,0,W*.82,H*.55,H*.4);gr.addColorStop(0,'rgba(255,236,170,.95)');gr.addColorStop(.3,'rgba(255,220,140,.5)');gr.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=gr;g.fillRect(0,0,W,H*.55);
+  g.fillStyle='#2b4a6c';g.fillRect(0,H*.55,W,H*.15);g.fillStyle='rgba(255,220,160,.4)';for(let k=0;k<5;k++)g.fillRect(((k*131+t*20)%(W*.5))+W*.5,H*.57+k*8,60,2);
+  g.fillStyle='#7a5434';g.fillRect(0,H*.7,W,H*.3);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;for(let k=0;k<5;k++){g.beginPath();g.moveTo(0,H*.7+k*H*.065);g.lineTo(W,H*.7+k*H*.065);g.stroke()}
+  // crate
+  const cx=W*.5,bw=W*.62,bh=H*.36,bx=cx-bw/2,by=H*.5;g.fillStyle='#b9824e';g.fillRect(bx,by,bw,bh);g.fillStyle='#d39b62';g.fillRect(bx,by,bw,bh*.16);g.strokeStyle='#7a5030';g.lineWidth=3;g.strokeRect(bx,by,bw,bh);for(let k=1;k<3;k++){g.beginPath();g.moveTo(bx,by+bh*k/3);g.lineTo(bx+bw,by+bh*k/3);g.stroke()}
+  g.fillStyle='#fff7e6';g.fillRect(cx-bw*.22,by+bh*.42,bw*.44,bh*.34);g.strokeStyle='#7a5030';g.lineWidth=2;g.strokeRect(cx-bw*.22,by+bh*.42,bw*.44,bh*.34);g.fillStyle='#3a2a1a';g.font=`bold ${Math.round(bh*.15)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(aucN(A.co),cx,by+bh*.59);
+  // ice
+  for(let k=0;k<14;k++){const x=bx+12+k*(bw-24)/13,y=by-6+Math.sin(k*2.3)*5;g.fillStyle=k%2?'#e6f4fb':'#cfe8f5';g.beginPath();g.ellipse(x,y,22,12,0,0,7);g.fill()}
+  g.save();g.translate(cx,by-28+Math.sin(t*2)*2);g.scale(1.25,1.25);limCreature(g,i,col);g.restore();
+  // stamp
+  g.save();g.translate(W*.86,H*.2);g.rotate(-.2);g.strokeStyle='#c0392b';g.lineWidth=5;g.beginPath();g.arc(0,0,40,0,7);g.stroke();g.fillStyle='#c0392b';g.font='900 26px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(T('極上','PRIME'),0,1);g.restore();
+  const keep=clock;clock=t;primeSpark(g,cx-bw*.3,by-50,26);primeSpark(g,cx+bw*.32,by-34,22);primeSpark(g,cx,by-80,18);clock=keep;
+  requestAnimationFrame(fr)})(t0)}
+// a simple picture of each lot, centred on 0,0 and about 260 wide
+function limCreature(g,i,col){g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.stroke()};
+ if(i==='squid'){g.fillStyle='#f3e3e8';g.beginPath();g.moveTo(-40,-26);g.quadraticCurveTo(80,-34,130,0);g.quadraticCurveTo(80,34,-40,26);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(95,-12);g.lineTo(140,-40);g.lineTo(130,0);g.lineTo(140,40);g.lineTo(95,12);g.closePath();g.fill();g.stroke();
+  g.fillStyle='rgba(200,90,120,.5)';for(let k=0;k<9;k++){g.beginPath();g.arc(-20+k*13,-8+(k%3)*8,3,0,7);g.fill()}for(let k=0;k<6;k++){g.strokeStyle='#e8c8d2';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-42,-15+k*6);g.bezierCurveTo(-80,-25+k*10,-100,-10+k*8,-130,-30+k*13);g.stroke()}g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';E(-30,-6,6,6,'#fff');E(-30,-6,3,3,'#222');return}
+ if(i==='octopus'){for(let k=0;k<8;k++){const a=Math.PI*(.05+k*.128);g.strokeStyle='#b8473f';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(Math.cos(a)*-70,20,Math.cos(a)*-110,30,Math.cos(a)*-120,10+Math.sin(k)*10);g.stroke()}g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';E(0,-30,52,44,'#c9564c');E(-18,-24,7,7,'#fff');E(18,-24,7,7,'#fff');E(-18,-24,3,3,'#222');E(18,-24,3,3,'#222');return}
+ if(i==='shrimp'){for(let k=0;k<7;k++){const a=-1.9+k*.45;E(Math.cos(a)*70,Math.sin(a)*40+20,26-k*1.5,20-k*1.5,k%2?'#ef7a5a':'#f28c6c')}g.strokeStyle='#d0553a';g.beginPath();g.moveTo(-30,-20);g.lineTo(-110,-60);g.moveTo(-28,-16);g.lineTo(-120,-40);g.stroke();return}
+ if(i==='uni'){g.fillStyle='#8a6a40';g.fillRect(-110,-30,220,50);g.strokeRect(-110,-30,220,50);for(let r=0;r<2;r++)for(let k=0;k<7;k++)E(-90+k*30,-12+r*18,14,9,r?'#f0a030':'#f6b440');return}
+ if(i==='roe'){g.fillStyle='#6a4a2a';g.fillRect(-100,-30,200,46);g.strokeRect(-100,-30,200,46);for(let k=0;k<40;k++){const x=-88+(k%13)*14+(k>25?7:0),y=-22+Math.floor(k/13)*12;g.fillStyle='#f0702a';g.beginPath();g.arc(x,y,7,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x-2,y-2,2,0,7);g.fill()}return}
+ if(i==='scallop'){for(let k=0;k<2;k++){g.save();g.translate(k?60:-60,0);g.fillStyle='#e9c49a';g.beginPath();g.moveTo(0,20);g.arc(0,20,55,Math.PI*1.05,Math.PI*1.95);g.closePath();g.fill();g.stroke();g.strokeStyle='rgba(120,80,40,.5)';for(let r=0;r<7;r++){const a=Math.PI*(1.1+r*.12);g.beginPath();g.moveTo(0,20);g.lineTo(Math.cos(a)*55,20+Math.sin(a)*55);g.stroke()}g.strokeStyle='rgba(30,20,20,.8)';E(0,-6,18,12,'#fff6e8');g.restore()}return}
+ if(i==='eel'){g.lineCap='round';g.strokeStyle='#2c2a20';g.lineWidth=26;g.beginPath();g.moveTo(-130,0);g.bezierCurveTo(-70,-40,-20,40,30,0);g.bezierCurveTo(70,-30,100,20,130,-5);g.stroke();g.strokeStyle='#8a8460';g.lineWidth=8;g.stroke();g.lineWidth=3;E(-128,-4,4,4,'#fff');return}
+ // a whole fish, coloured by kind
+ const B={salmon:['#7d8fa3','#f2c2b4'],tuna:['#2f4a6b','#c8d2dc'],toro:['#2f4a6b','#e8b4b0'],kingfish:['#8fa8b8','#e8eef2'],mackerel:['#3d6f8f','#e8eef2']}[i]||[col,'#eef2f4'];
+ g.fillStyle=B[0];g.beginPath();g.moveTo(-120,0);g.quadraticCurveTo(-20,-62,85,-10);g.lineTo(125,-42);g.lineTo(112,0);g.lineTo(125,42);g.lineTo(85,10);g.quadraticCurveTo(-20,62,-120,0);g.closePath();g.fill();g.stroke();
+ g.fillStyle=B[1];g.beginPath();g.moveTo(-112,6);g.quadraticCurveTo(-20,50,80,9);g.quadraticCurveTo(-20,22,-112,6);g.fill();
+ if(i==='kingfish'){g.fillStyle='#e8c440';g.fillRect(-90,-6,170,6)}if(i==='mackerel'){g.strokeStyle='#1f3f55';for(let k=0;k<7;k++){g.beginPath();g.moveTo(-50+k*18,-30);g.quadraticCurveTo(-42+k*18,-18,-50+k*18,-8);g.stroke()}g.strokeStyle='rgba(30,20,20,.8)'}
+ g.fillStyle=B[0];g.beginPath();g.moveTo(-20,-42);g.lineTo(20,-62);g.lineTo(40,-30);g.closePath();g.fill();g.stroke();
+ g.beginPath();g.arc(-75,0,26,-1,1);g.stroke();E(-92,-10,8,8,'#fff');E(-92,-10,4,4,'#222')}
 function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md=moodOf(s),L=a=>T(a[0],a[1]),row=(a,b)=>`<div class="ds"><b>${a}</b>　${b}</div>`;
  const body=s.owner?row(T('身份','Role'),T('店主','Owner'))+row(T('職位','Job'),ROLES[s.r][2]+' '+roleN(s.r))+row(T('志願','Aspiration'),T('做出全城最好吃的壽司','Make the best sushi in town'))+row(T('簡介','About'),T('拿着家人給的 ¥800 開了這間小店，決心要好好經營。','Opened this little shop with ¥800 from the family, set on running it well.'))
   :row(T('等級','Grade'),grTag(s)||'—')+(P0?row(T('性別','Gender'),P0.fem?T('女','Female'):T('男','Male'))+row(T('年齡','Age'),P0.age+T(' 歲','')):'')+row(T('職位','Job'),ROLES[s.r][2]+' '+rankName(s))
@@ -909,7 +1022,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v71';
+const GAMEV='v72';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1241,12 +1354,12 @@ function checkAch(){for(const a of ACH)if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=1;S.
 function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
  S.trend=Math.max(0,(S.trend||0)-dt*.2);
- const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*flowNow().pct/30;
+ const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*aucFlow()*flowNow().pct/30;
  regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  if(S.buyout&&S.buyout.on){if(!S.buyout.done&&useSeats().some(s=>!occ[s.id])){S.buyout.done=1;spawn({star:S.buyout.reg})}}
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
  for(const c of cust){
-  if(c.st==='in'){if(move(c,2.2,dt)){c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD);return P.length&&Math.random()<Math.min(.6,P.length*3/(L.length+P.length*2))?pick(P):pick(L)})();orders.push({c,d:c.dish});
+  if(c.st==='in'){if(move(c,2.2,dt)){c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d));return P.length&&(!O.length||Math.random()<.3)?pick(P):pick(O.length?O:L)})();orders.push({c,d:c.dish});
    if(bars.length&&Math.random()<.3+Math.max(...bars.map(a=>abw(a.s,'serve')))*.002){c.drink=pick(DRINK);const b=pick(bars);b.mix=2.2}}}
   else if(c.st==='wait'){c.wait+=dt;if(c.wait>(c.star?150:45))leave(c,1)}
   else if(c.st==='eat'){c.eatT-=dt;if(c.eatT<=0)afterMeal(c)}
@@ -1892,7 +2005,7 @@ function dishIcon(g,d){g.setTransform(1,0,0,1,0,0);
  for(let i=0;i<n;i++){g.save();g.translate(48+(i-(n-1)/2)*gap,57-8*sc);g.scale(sc,sc);sushi(g,0,0,d,1);g.restore()}
  if(d.k!=='omakase'){ell(g,80,46,5,3,'#9ccc65',.8);ell(g,80,45,3,1.6,'#c6e89a')}}
 function paintIcons(){
- document.querySelectorAll('#pane canvas,#mbox canvas').forEach(c=>{if(c.dataset.spk){paintSpk(c);return}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
+ document.querySelectorAll('#pane canvas,#mbox canvas').forEach(c=>{if(c.dataset.own)return;if(c.dataset.spk){paintSpk(c);return}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
   if(c.dataset.sup){supIcon(g,c.dataset.sup);return}
   if(c.dataset.dish){const d=DISH.find(d=>d.k===c.dataset.dish);dishIcon(g,d);return}
   if(c.dataset.floor){g.setTransform(1.3,0,0,1.3,0,0);withOrigin(37,20,()=>{for(let y=0;y<2;y++)for(let x=0;x<2;x++)floorTile(g,x-.5,y-.5,c.dataset.floor)});return}
@@ -2026,6 +2139,7 @@ function hud(){
  $('#hMoney').innerHTML=IC.coin+fmt(S.money);$('#hMoney').classList.toggle('neg',S.money<0);
  $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').innerHTML=T('今日 ','Today ')+`<span class="inc">${IC.coin}+${fmt(S.dayRev||0)}</span>`;
  $('#hDate').textContent=dateT();
+ {const e=$('#limSt'),lw=limOn(),ll=!lw&&S.limL&&gDay()<S.limL.d,h=lw?`<b>${T(`極上${ingName(S.lim.i)}活動`,`Prime ${ingName(S.lim.i)} event`)}</b>${S.lim.d!=null?`<i>${T(`剩 ${S.lim.d-gDay()} 日`,`${S.lim.d-gDay()} days left`)}</i>`:''}`:ll?`<b>${T(`客人流向${T(...S.limL.r)}`,`Guests going to ${T(...S.limL.r)}`)}</b><i>${T(`剩 ${S.limL.d-gDay()} 日`,`${S.limL.d-gDay()} days left`)}</i>`:'';if(e._h!==h){e._h=h;e.innerHTML=h;e.className='limst'+(ll?' bad':'')}}
  $('#ev').innerHTML=S.ev?deco(evT(S.ev)):(S.speed?'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
 }
@@ -2340,6 +2454,8 @@ $('#sheetX').onclick=()=>sheet(false);
 $('#shopname').onclick=()=>renameShop();
 if(S.speed>1)S.speed=1;
 $('#playBtn').onclick=()=>{S.speed=S.speed?0:1;hud()};
+$('#limSt').onclick=()=>{if(limOn()){const nm=ingName(S.lim.i),ds=DISH.filter(d=>S.dl[d.k]&&dishIng(d.k).includes(S.lim.i)).map(d=>T('極上','Prime ')+NM(d)).join('、');modal(`<h2>${T(`極上${nm}活動`,`Prime ${nm} event`)}</h2><p>${T(`活動至 ${gDate(S.lim.d-1)}，還有 ${S.lim.d-gDay()} 日。`,`Runs until ${gDate(S.lim.d-1)}, ${S.lim.d-gDay()} days left.`)}</p><ul class="limu"><li>${ds}</li><li>${T('更多客人會點這些菜式','More guests order these dishes')}</li><li>${T('售價大幅提高','They sell for much more')}</li>${S.lim.w?`<li>${T('搶回對手一成生意，客人比平時多','A tenth of the rivals\' business is ours: more guests than usual')}</li>`:''}</ul>`)}
+ else if(S.limL&&gDay()<S.limL.d)modal(`<h2>${T('客人流失','Guests are leaving')}</h2><p>${T(`${T(...S.limL.r)}投得了極上${ingName(S.limL.i)}，一成客人跑了過去。至 ${gDate(S.limL.d-1)} 為止，還有 ${S.limL.d-gDay()} 日。`,`${T(...S.limL.r)} won the prime ${ingName(S.limL.i)} and a tenth of our guests went there. Until ${gDate(S.limL.d-1)}, ${S.limL.d-gDay()} days left.`)}</p>`)};
 
 // ---- pointer: click, drag to pan, wheel / pinch to zoom ----
 const local=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}};
@@ -2435,7 +2551,7 @@ function testPanel(){const B=(k,zh,en)=>`<button class="btn alt" data-tst="${k}"
  <h3>${T('事件','Events')}</h3>${G(CHOICES.map((c,i)=>B('ch'+i,c.t[0],c.t[1])).concat(B('buyNow','今日立即包場','Buy-out today'),B('critic','食評家到店','Critic visits'),B('news','新聞報道','News story')))}
  <h3>${T('熟客','Regulars')}</h3>${G([B('reg','熟客到店','A regular visits'),B('regU','解鎖一位熟客','Unlock one regular'),B('regAll','解鎖全部熟客','Unlock all regulars'),B('regReset','重設熟客圖鑑','Reset regulars book')])}
  <h3>${T('員工心情','Staff mood')}</h3>${G([B('mdHi','全員心情最好（幹勁十足）','Everyone at top mood'),B('mdMid','全員心情普通','Everyone at okay mood'),B('mdLo','全員心情最差','Everyone at worst mood'),B('poach','立即出現挖角消息','Poaching tip-off now')])}
- <h3>${T('時令與拍賣','Seasons and auction')}</h3>${G([B('mon','轉到下個月份（不結算）','Next month (no settlement)'),B('szn','查看時令表','Season chart'),B('auc','立即舉行魚市拍賣','Fish auction now'),B('limX','取消極上食材','Clear the prime lot')])}
+ <h3>${T('時令與拍賣','Seasons and auction')}</h3>${G([B('mon','轉到下個月份（不結算）','Next month (no settlement)'),B('szn','查看時令表','Season chart'),B('auc','立即舉行魚市拍賣','Fish auction now'),B('limX','取消極上食材及客人流失','Clear prime lot and guest loss')])}
  <h3>${T('清潔','Cleaning')}</h3>${G([B('loo','洗手間全部堵塞','Clog all toilets'),B('trash','地上加垃圾','Drop food scraps')])}
  <h3>${T('時間','Time')}</h3>${G([B('day','下一日','Next day'),B('month','跳到月尾結算','Jump to month end'),B('sp1','正常速度','Normal speed'),B('sp5','5 倍速度','5× speed')])}
  <h3>${T('存檔','Save')}</h3>${G([B('reset','重設測試存檔','Reset test save')])}`,[{t:T('關閉','Close')}])}
@@ -2466,7 +2582,7 @@ function testAct(k){const closeP=()=>$('#modal').classList.remove('on');let msg=
  if(k==='mon'){S.month=S.month%12+1;const sz=Object.keys(SEASON).filter(inSeason).map(ingName);msg=T(`現在是 ${S.month} 月。當造：${sz.join('、')||'沒有'}`,`Now month ${S.month}. In season: ${sz.join(', ')||'none'}`)}
  if(k==='szn'){closeP();modal(`<h2>${T('時令表','Season chart')}</h2><p class="ds">${T(`現在是 ${S.month} 月，綠色是當造。`,`It is month ${S.month}; green is in season.`)}</p>${Object.keys(SEASON).map(i=>`<div class="ds">${inSeason(i)?`<b style="color:#2e9a48">${ingName(i)}</b>`:ingName(i)}　${T(SEASON[i].join('、')+' 月','months '+SEASON[i].join(', '))}</div>`).join('')}`,[{t:T('關閉','Close')}]);return}
  if(k==='auc'){if(!aucLots().length)msg=T('請先與魚類供應商合作，並學會用到該魚的菜式','Sign a fish supplier and learn a dish that uses it first');else{closeP();auction();return}}
- if(k==='limX')S.lim=null;
+ if(k==='limX'){S.lim=null;S.limL=null}
  if(k==='reset'){closeP();S=fresh({lang:S.lang,seen:1,acc:S.acc});migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);resetRuntime();save();render();renameShop(1);return}
  dirty=1;save();render();toast('💡',T('測試','Test'),msg,'')}
 if(TEST){const b=document.createElement('button');b.className='ib';b.id='ztest';b.textContent=T('測試','Test');$('#zset').after(b);b.onclick=testPanel;
