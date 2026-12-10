@@ -617,25 +617,38 @@ const rentNow=()=>Math.round(RENT[S.shop]*(1+.15*(S.ext||0))*(LOC[curLoc()]||LOC
 const DOOR=()=>(S.doorSide?{x:COLS()-1,y:clamp(S.doorY??ROWS()-1,3,ROWS()-1),s:1}:{x:clamp(S.doorX??1,0,COLS()-1),y:ROWS()-1,s:0});
 const doorOut=(D=DOOR())=>D.s?{x:COLS()+.8,y:D.y+.5}:{x:D.x+.5,y:ROWS()+.8};
 const doorIn=(D=DOOR())=>D.s?{x:COLS()-.5,y:D.y+.5}:{x:D.x+.5,y:ROWS()-.5};
-const doorOk=(x,y)=>!itemAt(x,y)&&((y===ROWS()-1&&x>=0&&x<COLS())||(x===COLS()-1&&y>=3&&y<ROWS()));
+const doorOk=(x,y)=>!itemAt(x,y)&&((y===ROWS()-1&&x>=0&&x<COLS())||(x===COLS()-1&&y>=3&&y<ROWS()))&&!doorSeals(x,y);
 function doorChanged(){bgC=null;const o=doorOut(),di=doorIn();cust.forEach(c=>{if(c.st==='in')c.path=route(c.x,c.y,c.seat.x,c.seat.y);if(c.st==='out')c.path=route(c.x,c.y,di.x,di.y).concat(o)})}
 function setDoor(x,y){if(x===COLS()-1&&y>=3&&(y!==ROWS()-1||S.doorSide===1)){S.doorSide=1;S.doorY=y}else{S.doorSide=0;S.doorX=x}doorChanged()}
 function rotateDoor(){const C=COLS(),R=ROWS(),D=DOOR(),cand=[];
  if(D.s===0)for(let y=R-1;y>=3;y--)cand.push([C-1,y]);else for(let x=C-1;x>=0;x--)cand.push([x,R-1]);
- const f=cand.find(([x,y])=>!itemAt(x,y));
+ const f=cand.find(([x,y])=>!itemAt(x,y)&&!doorSeals(x,y));
  if(!f){toast('⚠️',T('無法旋轉門口','Cannot turn the door'),T('老闆，門口另一邊沒有空位，要先把傢俬移開才可以轉過去。','Boss, there is no free tile on the other side. We need to move some furniture first.'),'');return}
  if(D.s===0){S.doorSide=1;S.doorY=f[1]}else{S.doorSide=0;S.doorX=f[0]}doorChanged()}
 // ---- path finding: people walk around partition walls (8-way grid search + straight-line smoothing) ----
-// floor cushions lie flat, so people can step over them; everything else blocks its square
-const PASS=k=>BK(k)==='pstool'||BK(k)==='stool';
-const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall&&!PASS(i.k));
+// everything that stands on the floor, seats included, blocks its square
+const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
+// the squares people can walk to from a starting square, given a set of blocked squares
+function flood(bl,sx,sy){const C=COLS(),R=ROWS(),seen=new Set(),q=[];if(!bl.has(sy*C+sx)){seen.add(sy*C+sx);q.push([sx,sy])}
+ while(q.length){const [x,y]=q.pop();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy,k=ny*C+nx;if(nx<0||nx>=C||ny<0||ny>=R||seen.has(k)||bl.has(k))continue;seen.add(k);q.push([nx,ny])}}
+ return seen}
+const nearSet=(s,x,y)=>{const C=COLS();return DIR8.some(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&nx<C&&ny>=0&&ny<ROWS()&&s.has(ny*C+nx)})};
+const floorSet=skip=>new Set(S.items.filter(i=>i!==skip&&!ITEM[i.k].wall).map(i=>i.y*COLS()+i.x));
+// what would nobody be able to walk to any more if this piece stood at (x,y)? (remembered until the furniture changes)
+let planK='',planM=null;
+function seals(x,y,key,mv){reachSet();const C=COLS(),pk=reachK+'/'+key+'/'+(mv?mv.id:'');if(pk!==planK){planK=pk;planM=new Map()}
+ const id=y*C+x;if(planM.has(id))return planM.get(id);
+ const D=DOOR(),b=floorSet(mv);b.add(id);const s=flood(b,D.x,D.y),was=i=>!reachOK(i.x,i.y),r=S.items.filter(i=>i!==mv&&needsWay(i)&&!nearSet(s,i.x,i.y)&&!was(i)),me=mv||{k:key,x,y};
+ if(needsWay(me)&&!nearSet(s,x,y)&&!(mv&&was(mv)))r.push(me);
+ planM.set(id,r);return r}
+function doorSeals(x,y){reachSet();const s=flood(floorSet(),x,y);return S.items.some(i=>needsWay(i)&&!nearSet(s,i.x,i.y)&&reachOK(i.x,i.y))}
+// people already on their way walk around furniture that was just put down
+function reroute(){doorChanged();for(const a of [...cust.filter(c=>c.st!=='in'&&c.st!=='out'),...chefs,...waiters,...cleaners])if(a.path&&a.path.length){const p=a.path[a.path.length-1];a.path=route(a.x,a.y,p.x,p.y)}}
 let blockFx=null,reachK='',reachS=null,reachBad=0;
 const DIR8=[[1,0],[-1,0],[0,1],[0,-1]];// people walk square by square: up, down, left, right only
 // every floor tile a person can walk to from the door (cached until furniture or the door changes)
-function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall&&!PASS(i.k)).map(i=>i.x+'.'+i.y).join('|')+'#'+S.items.filter(i=>PASS(i.k)).map(i=>i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
- const free=(x,y)=>x>=0&&x<C&&y>=0&&y<R&&!blockedT(x,y),I=doorIn(D),sx=clamp(Math.floor(I.x),0,C-1),sy=clamp(Math.floor(I.y),0,R-1),seen=new Set(),q=[];
- if(free(sx,sy)){seen.add(sy*C+sx);q.push([sx,sy])}
- while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy;if(!free(nx,ny)||seen.has(ny*C+nx))continue;if(dx&&dy&&(blockedT(x+dx,y)||blockedT(x,y+dy)))continue;seen.add(ny*C+nx);q.push([nx,ny])}}
+function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'|'+S.items.filter(i=>!ITEM[i.k].wall).map(i=>i.id+i.k+i.x+'.'+i.y).join('|');if(k===reachK)return reachS;
+ const seen=flood(floorSet(),D.x,D.y);
  reachK=k;reachS=seen;
  const boxed=S.items.filter(i=>needsWay(i)&&!reachOK(i.x,i.y)),bad=boxed.length;
  if(bad>reachBad){const bl=[...new Set(boxed.flatMap(blockers))],nm=a=>[...new Set(a.map(i=>NM(ITEM[i.k])))].slice(0,3).join(T('、',', '));blockFx={b:bl,end:clock+20};
@@ -645,11 +658,11 @@ function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'
 // seats, toilets, sinks and chef counters are useless unless somebody can walk up to them
 const needsWay=i=>!!(ITEM[i.k].seats||ITEM[i.k].fac||BK(i.k)==='kcounter');
 // the furniture that seals an item off: search outwards from it; pieces that also touch the open floor come first, as moving one of those opens the way
-function blockers(it){const C=COLS(),R=ROWS(),seen=new Set([it.y*C+it.x]),q=[[it.x,it.y]],hit=new Set();
+function blockers(it){const C=COLS(),R=ROWS(),D=DOOR(),dr=itemAt(D.x,D.y);if(dr)return[dr];const seen=new Set([it.y*C+it.x]),q=[[it.x,it.y]],hit=new Set();
  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy,k=ny*C+nx;if(nx<0||nx>=C||ny<0||ny>=R||seen.has(k))continue;seen.add(k);if(blockedT(nx,ny))hit.add(k);else q.push([nx,ny])}}
- const L=S.items.filter(i=>i!==it&&!ITEM[i.k].wall&&!PASS(i.k)&&hit.has(i.y*C+i.x)),edge=L.filter(i=>reachOK(i.x,i.y));return edge.length?edge:L}
+ const L=S.items.filter(i=>i!==it&&!ITEM[i.k].wall&&hit.has(i.y*C+i.x)),edge=L.filter(i=>reachOK(i.x,i.y));return edge.length?edge:L}
 // a seat or toilet is usable if a walkable tile from the door touches it
-function reachOK(x,y){const s=reachS,C=COLS(),R=ROWS();for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx>=0&&nx<C&&ny>=0&&ny<R&&s.has(ny*C+nx))return true}return false}
+function reachOK(x,y){return nearSet(reachS,x,y)}
 const canReach=(x,y)=>(reachSet(),reachOK(x,y));
 function losOK(a,b){const L=Math.hypot(b.x-a.x,b.y-a.y)||1,nx=-(b.y-a.y)/L*.2,ny=(b.x-a.x)/L*.2;return losL(a,b,0,0)&&losL(a,b,nx,ny)&&losL(a,b,-nx,-ny)}
 function losL(a,b,ox,oy){const ax=Math.floor(a.x),ay=Math.floor(a.y),bx=Math.floor(b.x),by=Math.floor(b.y),d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.ceil(d/.12);for(let i=1;i<n;i++){const t=i/n,x=Math.floor(a.x+ox+(b.x-a.x)*t),y=Math.floor(a.y+oy+(b.y-a.y)*t);if(!(x===ax&&y===ay)&&!(x===bx&&y===by)&&blockedT(x,y))return false}return true}
@@ -1129,7 +1142,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v83';
+const GAMEV='v84';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1148,7 +1161,7 @@ const DV=[[1,0],[0,1],[-1,0],[0,-1]],walkT=(x,y)=>x>=0&&x<COLS()&&y>=0&&y<ROWS()
 function kSpot(kc){const f=DV[rot(kc)],back=[-f[0],-f[1]],sides=[back,[f[1],-f[0]],[-f[1],f[0]],f],cx=kc.x+.5,cy=kc.y+.5;
  // best is a side you can walk to from the door; failing that the chef stays behind the counter and squeezes past
  const R=reachSet(),C=COLS(),can=([dx,dy])=>walkT(kc.x+dx,kc.y+dy),open=d=>can(d)&&R.has((kc.y+d[1])*C+kc.x+d[0]);
- const st=sides.slice(0,3).find(open)||sides.find(can)||back,ps=[f,...sides].filter(d=>d!==st),pk=ps.find(open)||(open(st)?st:ps.find(can)||st);
+ const st=sides.find(open)||sides.find(can)||back,ps=[f,...sides].filter(d=>d!==st),pk=ps.find(open)||(open(st)?st:ps.find(can)||st);
  return{x:cx+st[0]*.65,y:cy+st[1]*.65,dir:DV.findIndex(v=>v[0]===-st[0]&&v[1]===-st[1]),fx:-st[0],fy:-st[1],px:cx+pk[0]*.65,py:cy+pk[1]*.65,ox:cx+pk[0]*.17,oy:cy+pk[1]*.17,kd:kc.x+kc.y+1,kc}}
 // a chef without a counter waits on a free square at the back of the shop and cannot cook
 function chefSpot(i){const kc=kCounters()[i];if(kc)return kSpot(kc);let n=i-kCounters().length;
@@ -1586,7 +1599,7 @@ function step(dt){
   if(!a.job){const dl=facsR('toilet').find(t=>(t.uses||0)>=looCap(t)&&!taken(t));
    if(dl){a.job={t:'loo',o:dl};a.path=route(a.x,a.y,dl.x+.5,dl.y+.5)}
    else{const tr=(S.trash||[]).filter(t=>!taken(t)).sort((p,q)=>Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(q.x-a.x,q.y-a.y))[0];if(tr){a.job={t:'trash',o:tr};a.path=route(a.x,a.y,tr.x,tr.y)}}}
-  if(move(a,sp,dt)){if(a.job){a.work=a.job.t==='loo'?3/(1+abw(a.s,'clean')*.006):.8/(1+abw(a.s,'clean')*.006)}else{a.rest-=dt;if(a.rest<=0){let x,y,n=0;do{x=Math.floor(Math.random()*COLS());y=2+Math.floor(Math.random()*(ROWS()-2))}while(blockedT(x,y)&&++n<20);a.path=route(a.x,a.y,x+.5,y+.5);a.rest=1.5+Math.random()*2}}}}
+  if(move(a,sp,dt)){if(a.job){a.work=a.job.t==='loo'?3/(1+abw(a.s,'clean')*.006):.8/(1+abw(a.s,'clean')*.006)}else{a.rest-=dt;if(a.rest<=0){const R=[...reachSet()];if(R.length){const t=pick(R);a.path=route(a.x,a.y,t%COLS()+.5,Math.floor(t/COLS())+.5)}a.rest=1.5+Math.random()*2}}}}
  for(const b of bars)b.mix=Math.max(0,b.mix-dt);
  for(const f of floats){f.t-=dt;f.z+=dt*22}floats=floats.filter(f=>f.t>0);
  secAcc+=dt;if(secAcc>=1){secAcc-=1;S.rate=S.rate*.95+incSec*.05;incSec=0;checkAch()}
@@ -2100,7 +2113,9 @@ function draw(){
   poly(g,[[a.x,a.y-8],[b.x,b.y-8],[b.x,b.y-88],[a.x,a.y-88]],ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)');
   if(ok)itemParts(g,{k:placing||moving.k,x:h.x,y:h.y,l:1,r:1},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  // while placing, every square you can use is tinted light green
- if(!wkP&&(placing||moving)){g.fillStyle='rgba(80,220,120,.3)';for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(canPlace(x,y,moving)){tilePath(g,x,y,.06);g.fill()}}
+ if(!wkP&&(placing||moving)){g.fillStyle='rgba(80,220,120,.3)';for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(canPlace(x,y,moving)){tilePath(g,x,y,.06);g.fill()}
+ // empty squares that must stay clear (the door, or the only way to something) are tinted red with a bar
+ for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(!itemAt(x,y)&&!canPlace(x,y,moving)){tilePath(g,x,y,.06);g.fillStyle='rgba(230,70,60,.32)';g.fill();const q=P(x+.5,y+.5);rr(g,q.x-9,q.y-2.5,18,5,2,'rgba(214,58,58,.75)')}}
  if(!wkP&&(placing||moving)&&hover){const ok=canPlace(hover.x,hover.y,moving);if(inRoom(hover.x,hover.y)){tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
   if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,r:placing?placeRot:rot(moving)},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
@@ -2171,11 +2186,20 @@ for(const k in ITEM){const v=ITEM[k].v;if(v){if(ROTATES[v])ROTATES[k]=ROTATES[v]
 function nameTag(g,x,y,t){g.font='700 6px "Noto Sans HK",sans-serif';const w=g.measureText(t).width+6;rr(g,x-w/2,y-6,w,9,4.5,'rgba(20,25,30,.75)');g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+.8)}
 // every floor square of the shop, kitchen included
 const inRoom=(x,y)=>y>=0&&y<ROWS()&&x>=0&&x<COLS();
+// why a free-looking square is refused; also flashes the furniture that would be cut off
+let placeMsg='',placeN=0;
+function whyNot(x,y,mv){const key=(mv&&mv.k)||placing,D=DOOR();placeMsg='';if(!key||ITEM[key].wall||!inRoom(x,y))return;const it=itemAt(x,y);
+ if(it&&it!==mv)placeMsg=T('這個格子已經有傢俬。','There is already furniture on this square.');
+ else if(x===D.x&&y===D.y)placeMsg=T('這裏是門口，要留空讓客人出入。','This is the door. Keep it clear so guests can come in.');
+ else{const s=seals(x,y,key,mv),o=s.filter(i=>S.items.includes(i)&&i!==mv);if(!s.length)return;
+  if(o.length){blockFx={b:o,end:clock+5};const nm=[...new Set(o.map(i=>NM(ITEM[i.k])))].slice(0,3).join(T('、',', '));placeMsg=T(`不能放在這裏：會封住通往「${nm}」（閃着紅色）的路。`,`Not here: it would cut off the way to ${nm} (flashing red).`)}
+  else placeMsg=T('不能放在這裏：沒有人走得進去。','Not here: nobody could walk up to it.')}
+ if(placeMsg)render()}
 function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;
  // chef counters stay in the front row so the chef can stand behind them; everything else goes on any floor square, kitchen included
  // every floor square takes furniture (chef counters included) and every wall square takes wall decor
  if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=0&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
- const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)}
+ const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)&&!(key&&seals(x,y,key,mv).length)}
 
 // ================= UI =================
 const icon=(t,k)=>`<canvas width="96" height="96" data-${t}="${k}"></canvas>`;
@@ -2243,11 +2267,11 @@ function render(){
  let card='';
  if(doorMove)card+=`<div class="card"><div class="nm">${T('移動門口','Move the door')}</div><div class="ds">${T('點擊最前一行或最右一列沒有傢俬的地板，客人會由新門口出入。','Tap an empty tile in the front row or the right-hand column. Guests will come and go through the new door.')}</div><div class="acts"><button class="x xcl" data-act="doorX" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
- if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('點擊地板選擇新位置。','Tap the floor to pick a new spot.')}</div><div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${T('點擊淺綠色的格子選擇新位置。紅色格子要留空，讓人走路。','Tap a light green square. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${ROTATES[moving.k]?btn('rotM',R):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=needsWay(sel)&&!canReach(sel.x,sel.y);
   card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`):T('氣氛 +','Mood +')+decorAp(sel).toFixed(1)+(d.tip?T('｜小費 +',' · tips +')+Math.round(d.tip*(1+.2*(sel.l-1))*100)+'%':'')}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
- if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}</div><div class="ds">${T('點擊淺綠色的格子放置。','Tap a light green square to place it.')}</div><div class="acts">${ROTATES[placing]?btn('rotP',R):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(placing)card+=`<div class="card"><div class="nm">${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}</div><div class="ds">${placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${placeN?btn('cancel',T('完成','Done')):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」${SH().n}（${sz}）`,`${shopN()} · ${SH().e} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${DS(SH())}</div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -2493,7 +2517,7 @@ const HELP=[
   ['💬','評語','Reviews',['客人離開時頭上會出現評語，可以從中知道哪方面需要改善，例如等太久或太骯髒。'],['Guests show a comment as they leave. It tells you what to fix, such as long waits or a dirty shop.']],
   ['💬','熟客','Regulars',['經常光顧的客人會成為熟客，亦有人因雜誌採訪、明星包場或暗戀你的員工而成為熟客。','熟客會記錄在「熟客」頁，點擊即可查看他們的資料卡，包括本名、職業和最愛的壽司。'],['Guests who visit often become regulars. Some join through a magazine interview, a celebrity buy-out or a crush on your staff.','They are listed in "Regulars". Tap one to see their card: real name, job and favourite sushi.']]]],
  ['店舖','Your shop',[
-  ['🔨','放置傢俬','Placing furniture',['在「建設」按傢俬旁的價錢按鈕，再點擊淺綠色的格子即可放下；放好後放置欄會自動收起，想再放就再按一次價錢按鈕。','放置前可以按「轉向」改變方向。'],['In "Shop", tap the price button next to an item, then tap a light green square. The placing bar closes after each item; tap the price again to place another.','Tap "Turn" before placing to change its direction.']],
+  ['🔨','放置傢俬','Placing furniture',['在「建設」按傢俬旁的價錢按鈕，再點擊淺綠色的格子即可放下。可以連續放置多件，完成後按「完成」。','放置前可以按「轉向」改變方向。','地上的傢俬（包括座墊和椅子）都會擋路。紅色格子是門口或唯一的通道，不能放置傢俬。'],['In "Shop", tap the price button next to an item, then tap a light green square. Keep tapping to place more, then tap "Done".','Tap "Turn" before placing to change its direction.','All furniture on the floor blocks the way, cushions and chairs included. Red squares are the door or the only way through, so nothing can go there.']],
   ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。每一款都要先在「研究」學習才可以建造。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Each one must be researched in "Lab" before you can build it.']],
   ['🚽','洗手間','Toilets',['升級至「街坊小店」後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From the "Neighbourhood Shop", guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
   ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
@@ -2733,13 +2757,13 @@ const onAct=e=>{
  if(a==='regP'){regProfile(REG[+k]);return}
  if(a==='shop')upgradeShop();
  if(a==='ext')extendShop();
- if(a==='place'){placing=k;sel=null;moving=null}
+ if(a==='place'){placing=k;sel=null;moving=null;placeMsg='';placeN=0}
  if(a==='cancel'){placing=null;moving=null}
  if(a==='desel')sel=null;
  if(a==='rotP'){placeRot=(placeRot+1)%4;return}
  if(a==='rotM'&&moving){moving.r=nextRot(moving.k,rot(moving));return}
  if(a==='rot'&&sel){rotateSel(sel);return}
- if(a==='mv'&&sel&&!busy(sel)){moving=sel;sel=null;placing=null}
+ if(a==='mv'&&sel&&!busy(sel)){moving=sel;sel=null;placing=null;placeMsg=''}
  if(a==='up'&&sel.l<5&&S.money>=itemCost(sel)){S.money-=itemCost(sel);sel.l++;upFx(`Lv${sel.l}${sel.l===5?'！':''}`,T(ITEM[sel.k].n,ITEM[sel.k].e),sel.l===5,b);popEl('[data-act="up"]');log(T(`${ITEM[sel.k].n} 升至 Lv${sel.l}`,`${ITEM[sel.k].e} is now Lv${sel.l}`))}
  if(a==='sell'){if(BK(sel.k)==='kcounter'&&(kCounters().length<=1||roleCount('chef')>kCounters().length-1)){modal(`<h2>${T('不能賣出','Cannot sell')}</h2><p>${kCounters().length<=1?T('廚房最少要有一張廚師枱，否則沒有人可以製作壽司。','The kitchen needs at least one chef counter, or nobody can make sushi.'):T('每位廚師都需要一張廚師枱。請先在「員工」把一位廚師轉職，才可以賣出這張枱。','Every chef needs a counter. Move a chef to another role in "Staff" first, then sell it.')}</p>`);return}
   S.money+=ITEM[sel.k].cost/2;S.items=S.items.filter(i=>i!==sel);sel=null;syncStaff()}
@@ -2824,9 +2848,13 @@ function clickAt(p,wh){
  {const D=DOOR();if(!placing&&!moving&&p.x===D.x&&p.y===D.y&&!itemAt(p.x,p.y)){doorSel=true;sel=null;$('#sheet').classList.remove('on');render();return}}
  doorSel=false;
  if((placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall)){if(!wh)return;p={x:wh.x,y:wh.y}}
- if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;syncStaff();save();render()}return}
+ if(moving){if(canPlace(p.x,p.y,moving)){moving.x=p.x;moving.y=p.y;sel=moving;moving=null;placeMsg='';syncStaff();reroute();save();render()}else whyNot(p.x,p.y,moving);return}
  if(placing){const d=ITEM[placing];if(kLim(placing)&&kCount(placing)>=kitMax()){placing=null;render();return}
-  if(canPlace(p.x,p.y,null,placing)&&S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placing=null;syncStaff();save();render()}return}
+  if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
+  if(S.money>=d.cost){S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot});placeN++;placeMsg='';hover=null;wallHover=null;syncStaff();reroute();
+   // stay in placing mode for the next one, unless the money or the counter limit has run out (or a lesson is waiting for its next step)
+   if(S.money<d.cost||(kLim(placing)&&kCount(placing)>=kitMax())||S.tut<99||S.gOn){if(S.money<d.cost)log(T('資金不足，暫時不能再放置','Not enough money to place another'));placing=null}
+   save();render()}return}
  sel=(wh&&wallAt(wh.x,wh.y))||itemAt(p.x,p.y)||null;$('#sheet').classList.remove('on');render();
 }
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(placing||moving){placing=null;moving=null;render()}});
