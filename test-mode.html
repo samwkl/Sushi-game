@@ -159,6 +159,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .uprow{animation:uprow .7s ease-out}@keyframes uprow{0%{background:rgba(255,215,90,.55)}100%{background:transparent}}
 .btn,.trow{transition:transform .08s,filter .08s}.btn:not(:disabled):active,.trow:not(:disabled):active{transform:scale(.93);filter:brightness(1.12)}
 .extbar{height:8px;border-radius:4px;background:rgba(0,0,0,.25);margin:4px 0 2px;overflow:hidden}.extbar i{display:block;height:100%;background:linear-gradient(90deg,#6ecf6e,#f2c14e)}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0 4px}.sl{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 6px;text-align:center}.sl b{display:block;font-size:24px;line-height:1.2;color:#f2c14e}.sl span{font-size:13px;opacity:.85}
 .upbtn{animation:upbtn .4s cubic-bezier(.3,1.6,.5,1)}@keyframes upbtn{0%{transform:scale(.85)}50%{transform:scale(1.12);box-shadow:0 0 0 5px rgba(255,215,90,.55)}100%{transform:scale(1)}}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
@@ -1064,7 +1065,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v80';
+const GAMEV='v81';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2189,8 +2190,8 @@ function render(){
  if(tab==='staff'){
   const cl=Math.round(cleanPct());
   h+=`
-   <div class="ds">${T(`員工名額 ${slotUse()}／${genCap()}（店主不佔名額；每完成兩次擴建，可以在「研究」多開一個）`,`Staff slots ${slotUse()}/${genCap()} (you take none; every two extensions, research one more in "Lab")`)}${dedClean()?T(`｜清潔專位 ${Math.min(1,roleCount('clean'))}/1`,` · cleaner slot ${Math.min(1,roleCount('clean'))}/1`):''}${dedBar()?T(`｜飲品專位 ${Math.min(1,roleCount('bar'))}/1`,` · drinks slot ${Math.min(1,roleCount('bar'))}/1`):''}${T(`｜廚師 ${roleCount('chef')}／廚師枱 ${chefCap()}`,` · chefs ${roleCount('chef')}/counters ${chefCap()}`)}</div>${roleCount('chef')>kCounters().length?`<div class="ds cost">⚠️ ${T(`有 ${roleCount('chef')-kCounters().length} 位廚師沒有廚師枱，不能工作。請在「建設」的「廚房」添置廚師枱。`,`${roleCount('chef')-kCounters().length} chef(s) have no counter and cannot work. Add a chef counter under "Kitchen" in "Shop".`)}</div>`:''}${dedClean()&&!roleCount('clean')?`<div class="ds cost">⚠️ ${T('第二間店起必須有一位清潔員負責洗手間，請聘請或調派一位清潔員。','From your second shop you must have a cleaner for the toilets. Hire or assign one.')}</div>`:''}${dedBar()&&!roleCount('bar')?`<div class="ds cost">⚠️ ${T('飲品已經開放，必須有一位飲品員。','Drinks are open now: you need a drinks staff member.')}</div>`:''}
-   <div class="ds">🧹 ${T('清潔度','Cleanliness')} <b class="${cl>=70?'inc':'cost'}">${cl}%</b>${cl<70?T('｜地上的食物殘渣會降低客人滿意度，請聘請清潔員。',' · food scraps on the floor lower satisfaction. Hire a cleaner.'):''}</div>`;
+   <div class="slots"><div class="sl"><b>${slotUse()}／${genCap()}</b><span>${T('員工名額','Staff slots')}</span></div><div class="sl"><b>${roleCount('chef')}／${chefCap()}</b><span>${T('廚師／廚師枱','Chefs / counters')}</span></div>${dedClean()?`<div class="sl"><b>${Math.min(1,roleCount('clean'))}／1</b><span>${T('清潔專位','Cleaner slot')}</span></div>`:''}${dedBar()?`<div class="sl"><b>${Math.min(1,roleCount('bar'))}／1</b><span>${T('飲品專位','Drinks slot')}</span></div>`:''}</div><div class="ds">${T('店主不佔名額；每完成兩次擴建，可以在「研究」多開一個。','You take no slot. Every two extensions, research one more in "Lab".')}</div>
+   <div class="ds">🧹 ${T('清潔度','Cleanliness')} <b>${cl}%</b></div>`;
   for(const s of S.staff){const main=ROLES[s.r][3],tw=trainWait(s),full=ABK.every(k=>ab(s,k)>=potOf(s,k));
    h+=`<div class="row"><button class="pcard" data-act="sCard" data-id="${s.id}" aria-label="${T('員工卡','Staff card')}">${icon('staff',s.id)}</button><div><div class="nm">${sName(s)}${grTag(s)}${s.el?`<span class="pg" style="background:#b8862a">${T('名廚','Star')}</span>`:''}<button class="pen" data-act="rnS" data-id="${s.id}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${ROLES[s.r][2]} ${s.owner?roleN(s.r):rankName(s)}${s.mgr?` · <b style="color:#e8b84a">⭐ ${T('店長','Manager')}</b>`:''}${s.owner?'':T('｜月薪 ¥',' · wage ¥')+fmt(salary(s))}</div>
     <div class="abs">${ABK.map(k=>`<div class="ab"><span>${T(...ABN[k])}</span><b>${Math.floor(ab(s,k))}${s.mx&&s.mx[k]?' <em class="mx">Max</em>':''}</b><i><u style="width:${ab(s,k)/1.5}%"></u></i></div>`).join('')}</div>
