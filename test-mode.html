@@ -132,6 +132,10 @@ h3{margin:16px 0 4px;font-size:17px}
 .am i{font-style:normal;font-size:.75em;opacity:.75;margin:0 4px 2px}
 .am span{background:#fff8ea;color:#2a2018;border-radius:12px;padding:5px 10px;max-width:85%}
 .am.me span{background:#f0705a;color:#fff}
+.pg.prime{background:linear-gradient(110deg,#b8860b 20%,#ffe27a 45%,#b8860b 70%);background-size:250% 100%;animation:primeSh 1.6s linear infinite;color:#2a1a00}
+@keyframes primeSh{from{background-position:120% 0}to{background-position:-130% 0}}
+.row:has(.pg.prime){box-shadow:inset 0 0 0 2px #f2c14e,0 0 14px rgba(242,193,78,.45);animation:primeRow 1.8s ease-in-out infinite}
+@keyframes primeRow{50%{box-shadow:inset 0 0 0 2px #ffe27a,0 0 22px rgba(255,226,122,.75)}}
 .burst{position:fixed;width:0;height:0;pointer-events:none;z-index:9999}.burst i{position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:2px;background:var(--c);animation:bst .8s ease-out forwards}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
@@ -687,7 +691,11 @@ const SEASON={salmon:[9,10,11,12,1,2],kingfish:[12,1,2],tuna:[11,12,1,2],shrimp:
 const inSeason=i=>!!(SEASON[i]&&SEASON[i].includes(S.month));
 const limOn=()=>S.lim&&S.lim.m===monthsNow();
 const seasonMult=k=>(dishIng(k).some(inSeason)?1.1:1)*(limOn()&&dishIng(k).includes(S.lim.i)?1.5:1);
-const seasonTag=k=>(dishIng(k).some(inSeason)?`<span class="pg" style="background:#2e9a48">${T('當造','In season')}</span>`:'')+(limOn()&&dishIng(k).includes(S.lim.i)?`<span class="pg" style="background:#c08a10">${T('極上','Prime')}</span>`:'');
+const primeD=d=>!!(d&&limOn()&&dishIng(d.k).includes(S.lim.i));
+const seasonTag=k=>(dishIng(k).some(inSeason)?`<span class="pg" style="background:#2e9a48">${T('當造','In season')}</span>`:'')+(limOn()&&dishIng(k).includes(S.lim.i)?`<span class="pg prime">${T('極上','Prime')}</span>`:'');
+// gold twinkles around prime sushi on the map
+function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y,r*1.3);gr.addColorStop(0,"rgba(255,215,90,.7)");gr.addColorStop(1,"rgba(255,226,122,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.3,0,7);g.fill()}for(let i=0;i<3;i++){const a=clock*2+i*2.1,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r*.6,s=3+2.4*Math.abs(Math.sin(clock*5+i*1.7));
+ g.globalAlpha=.6+.4*Math.abs(Math.sin(clock*4+i));g.fillStyle="#fff6c0";g.strokeStyle="#e0a800";g.lineWidth=1;g.beginPath();g.moveTo(px,py-s*1.8);g.lineTo(px+s*.4,py-s*.4);g.lineTo(px+s*1.8,py);g.lineTo(px+s*.4,py+s*.4);g.lineTo(px,py+s*1.8);g.lineTo(px-s*.4,py+s*.4);g.lineTo(px-s*1.8,py);g.lineTo(px-s*.4,py-s*.4);g.closePath();g.fill();g.stroke()}g.restore()}
 // the fish market auction: a prime lot of something you already buy, bid against two rival shops over up to 3 rounds
 const AUC_RV=[['海鮮亭','Kaisen-tei'],['鮨政','Sushi Masa'],['魚河岸食堂','Riverside Diner'],['潮見屋','Shiomi-ya']];
 function aucLots(){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));
@@ -701,28 +709,31 @@ function aucCrew(){const c=S.staff.filter(s=>!s.owner);return c.length?pick(c):n
 function aucSay(A,w,txt,me){A.log.push({w,txt,me})}
 function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots),h=S.hist||[],inc=h.length?h[h.length-1].inc:0;
  const base=Math.max(200,Math.round(inc*.12/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,2);
- const A={i,P:base,step,round:1,lead:null,rv:rv.map(r=>({n:r,max:base*(1.2+Math.random()*1.4)})),log:[]};
+ // 5 to 10 rounds; sometimes one rival is only there to push the price up, and bids past what it would really pay
+ const mR=5+Math.floor(Math.random()*6),A={i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[]};
  aucSay(A,T('拍賣官','Auctioneer'),aucF(AUC_CALL[0],{f:ingName(i),p:fmt(base)}));
  const c=aucCrew();if(c)aucSay(A,sName(c),T(`老闆，聽說${rv.map(r=>T(...r)).join('和')}都來了，我們要小心。`,`Boss, I hear ${rv.map(r=>T(...r)).join(' and ')} are here too. Careful.`));
  aucShow(A)}
 function aucLogHtml(A){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?' me':''}"><i>${m.w}</i><span>${m.txt}</span></div>`).join('')}</div>`}
 function aucShow(A){const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、'),next=A.lead?A.P+A.step:A.P;
  modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`投得的話，這個月 ${ds} 的售價會大幅提高。`,`Win it and ${ds} sell for much more this month.`)}</p>
- ${aucLogHtml(A)}<p class="ds">${T(`第 ${A.round}／3 輪｜現時出價 ¥${fmt(A.P)}`,`Round ${A.round}/3 · Current bid ¥${fmt(A.P)}`)}${A.lead?T(`（${A.lead==='you'?'你':T(...A.lead)}領先）`,` (${A.lead==='you'?'you':T(...A.lead)} leading)`):''}</p>`,
+ ${aucLogHtml(A)}<p class="ds">${T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)}`)}${A.lead?T(`（${A.lead==='you'?'你':T(...A.lead)}領先）`,` (${A.lead==='you'?'you':T(...A.lead)} leading)`):''}</p>`,
  [{t:T(`出價 ¥${fmt(next)}`,`Bid ¥${fmt(next)}`),cls:'shine',fn:()=>{if(S.money<next){toast('',T('錢不夠','Not enough money'),T('現在的錢不夠出這個價。','You cannot afford that bid.'));aucLose(A,1);return}
    A.P=next;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(A.P)}！`,`¥${fmt(A.P)}!`),1);
-   const up=A.rv.filter(r=>r.max>=A.P+A.step);if(!up.length){aucWin(A);return}
-   const r=pick(up);A.P+=A.step;A.lead=r.n;A.round++;
-   aucSay(A,T(...r.n),aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
-   if(A.round>3){aucLose(A);return}
-   aucSay(A,T('拍賣官','Auctioneer'),A.round===3?T(`${T(...r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${T(...r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Any higher?`));
+   const up=A.rv.filter(r=>r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7));if(!up.length){aucWin(A);return}
+   const r=pick(up),jump=Math.random()<.2?2:1;A.P+=A.step*jump;A.lead=r.n;A.round++;
+   aucSay(A,T(...r.n),jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
+   if(A.round>A.mR){aucLose(A);return}
+   if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)aucSay(A,sName(c),T(`老闆，我覺得${T(...r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${T(...r.n)} is just pushing the price up. Do not go too high.`))}
+   aucSay(A,T('拍賣官','Auctioneer'),A.round===A.mR?T(`${T(...r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${T(...r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${T(...r.n)} bids ¥${fmt(A.P)}! Any higher?`));
    // one or two of your staff urge you on
-   const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round===3?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
-   crew.forEach((c,j)=>aucSay(A,sName(c),aucF(A.round===3&&j===crew.length-1?AUC_STF[4]:lines[j],{r:T(...r.n),f:nm})));
+   const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
+   crew.forEach((c,j)=>aucSay(A,sName(c),aucF(A.round===A.mR&&j===crew.length-1?AUC_STF[4]:lines[j],{r:T(...r.n),f:nm})));
    aucShow(A)}},
   {t:T('放棄','Pass'),ghost:1,fn:()=>aucLose(A,1)}]);
  setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6},30)}
 function aucWin(A){S.money-=A.P;S.lim={i:A.i,m:monthsNow()};S.fame+=10;save();render();
+ const sh=A.rv.find(r=>r.sh&&A.P>r.max);if(sh)aucSay(A,T(...sh.n),T('哼，算你狠……','Hmph. You win this one…'));
  aucSay(A,T('拍賣官','Auctioneer'),T(`¥${fmt(A.P)}，沒有人再出價……成交！`,`¥${fmt(A.P)}, no more bids… Sold!`));
  const c=aucCrew();if(c)aucSay(A,sName(c),T('太好了，老闆！今個月一定大賣！','Brilliant, boss! This month will be a hit!'));
  modal(`<h2>${T('成功投得！','You won the lot!')}</h2>${aucLogHtml(A)}<p>${T(`你以 ¥${fmt(A.P)} 投得極上${ingName(A.i)}。這個月用它做的壽司會標示「極上」，售價大幅提高，人氣 +10。`,`You won prime ${ingName(A.i)} for ¥${fmt(A.P)}. This month, sushi made with it is marked "Prime" and sells for much more. Fame +10.`)}</p>`,[{t:T('太好了','Great'),cls:'shine'}]);
@@ -877,7 +888,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v68';
+const GAMEV='v69';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1756,19 +1767,19 @@ function draw(){
  for(const a of chefs){parts.push({d:a.x+a.y+.005,f:()=>{const q=P(a.x,a.y),mv=a.path.length>0,cooking=a.st==='cook';
    person(g,q.x,q.y,{kind:a.s.owner?'owner':'chef',body:a.s.owner?'#5a6b7a':'#f7f7f7',pants:'#3a3a4a',hair:HAIR[a.s.c%6],eye:EYES[(a.s.c+2)%6],dir:a.dir,moving:mv,ph:clock*12,cook:cooking?1-a.t/a.T:null,dish:a.o&&a.o.d,carry:a.st==='deliver'});
    if(a.noK){const by=q.y-58+Math.sin(clock*3)*1.5,bx=q.x+15;rr(g,bx-8,by,16,16,8,'#fff',1.2);g.fillStyle='#c0392b';g.font='900 12px sans-serif';g.textAlign='center';g.fillText('?',bx,by+12.5)}
-   if(a.st==='deliver'){const fx=(a.dir===1||a.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,a.o.d,.55)}
+   if(a.st==='deliver'){const fx=(a.dir===1||a.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,a.o.d,.55);if(primeD(a.o.d))primeSpark(g,q.x+fx,q.y-28,11)}
    if(cooking){rr(g,q.x-14,q.y-76,28,6,3,'rgba(0,0,0,.35)');rr(g,q.x-14,q.y-76,28*(1-a.t/a.T),6,3,'#6fd36a')}
    if(tags)nameTag(g,q.x,q.y-(a.s.owner?64:80)-(cooking?8:0),sName(a.s))}});
   if(a.st==='cook')parts.push({d:Math.floor(a.x)+2.03,f:()=>cookOverlay(g,a)});}
- for(const o of ready)if(!o.c.gone)parts.push({d:Math.floor(o.x)+2.01,f:()=>{const q=P(o.x,1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6)}});
+ for(const o of ready)if(!o.c.gone)parts.push({d:Math.floor(o.x)+2.01,f:()=>{const q=P(o.x,1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6);if(primeD(o.d))primeSpark(g,q.x,q.y-29,12)}});
  for(const c of cust){if(c.st==='eat'&&TBL[c.seat.it.k]!=null){const it=c.seat.it,F=[[1,0],[0,1],[-1,0],[0,-1]][c.seat.f],px=c.seat.x+F[0]*.24,py=c.seat.y+F[1]*.24,hh=TBL[it.k],left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
-  parts.push({d:it.x+it.y+1-.005,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(c.drink){rr(g,m.x+8,m.y-hh-10,5,8,1.5,c.drink.c,.8)}}})}
+  parts.push({d:it.x+it.y+1-.005,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9);if(c.drink){rr(g,m.x+8,m.y-hh-10,5,8,1.5,c.drink.c,.8)}}})}
   if(c.st==='inLoo')continue;
   const seated=c.st==='wait'||c.st==='eat';parts.push({d:c.x+c.y+.005,f:()=>{const q=P(c.x,c.y),zz=seated?c.seat.z:0,gl=c.reg!=null&&(c.star||regSt(REG[c.reg]).u);if(gl)regGlow(g,q.x,q.y-zz,c);
-  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated,ph:clock*12,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c)}})}
+  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated,ph:clock*12,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c);if(c.st==='eat'&&TBL[c.seat.it.k]==null&&primeD(c.dish))primeSpark(g,q.x,q.y-zz-22,12)}})}
  for(const w of waiters)parts.push({d:w.x+w.y+.005,f:()=>{const q=P(w.x,w.y),cr=w.o&&w.st==='go',mv=w.path.length>0;
   person(g,q.x,q.y,{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:HAIR[w.s.c%6],eye:EYES[(w.s.c+4)%6],hs:w.s.c%5===1?4:0,dir:w.dir,moving:mv,ph:clock*12,carry:cr});
-  if(cr){const fx=(w.dir===1||w.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,w.o.d,.55)}
+  if(cr){const fx=(w.dir===1||w.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,w.o.d,.55);if(primeD(w.o.d))primeSpark(g,q.x+fx,q.y-28,11)}
   if(tags)nameTag(g,q.x,q.y-64,sName(w.s))}});
  for(const w of cleaners)parts.push({d:w.x+w.y+.005,f:()=>{const q=P(w.x,w.y),mv=w.path.length>0,sw=Math.sin(clock*(w.work>0?14:5))*4;
   person(g,q.x,q.y,{kind:'cleaner',body:'#4f9a8a',pants:'#2f4a44',hair:HAIR[w.s.c%6],eye:EYES[(w.s.c+1)%6],dir:w.dir,moving:mv,ph:clock*12});
