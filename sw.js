@@ -22,8 +22,9 @@ self.addEventListener('fetch', e => {
   if (!sameOrigin && !isFont) return;
 
   if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
-    // network first for the game itself
-    e.respondWith(fetch(req).then(res => {
+    // network first for the game itself, skipping the phone's own HTTP cache
+    // (GitHub Pages lets phones keep a page for up to 10 minutes, so a new version could be missed)
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(req, copy));
       return res;
