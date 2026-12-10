@@ -1053,7 +1053,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v75';
+const GAMEV='v76';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1243,10 +1243,10 @@ const CHOICES=[
   w:'charity',b:c=>T(`你好，我是慈善團體的義工。我們想為長者中心送上壽司餐盒，成本大約 ¥${fmt(c)}，請問你願意捐贈嗎？`,`Hello, I volunteer with a charity. We'd like to bring sushi boxes to an elderly centre. It would cost about ¥${fmt(c)}. Would you donate?`),
   hint:c=>T(`接受：支付 ¥${fmt(c)}，人氣上升｜拒絕：沒有變化`,`Accept: pay ¥${fmt(c)}, fame rises · Decline: nothing changes`),
   yes:c=>{S.money-=c;const f=6+S.shop*3;boost(f,6);toast('🍣',T('善舉','Good deed'),T('長者們收到壽司都很開心，十分感謝你的心意！','The elderly were so happy with the sushi. Thank you for your kindness!'),fxTxt(f,6))}},
- {ok:()=>S.shop>=2,ic:'🚚',t:['旅行團訂座','Tour group booking'],
+ {ok:()=>S.shop>=2&&!S.buyout&&!S.tour,ic:'🚚',t:['旅行團訂座','Tour group booking'],
   w:'tour',b:()=>T('老闆你好，我是導遊！我正帶著一團旅客，想立即過來用餐，不過希望可以打個八折，可以嗎？','Hello, I\'m a tour guide! I have a group with me who want to eat right now, but we\'d like 20% off. Is that OK?'),
-  hint:()=>T('接受：座位即時坐滿，但每位客人八折｜拒絕：沒有變化','Accept: seats fill up at once, each guest pays 80% · Decline: nothing changes'),
-  yes:()=>{let n=0;for(let i=0;i<10;i++){const c=spawn();if(c){c.disc=.8;n++}}toast('🚚',T('旅行團到達','Tour group arrives'),T(`各位團友請入座！一共 ${n} 位，麻煩你們了。`,`Everyone, please take your seats! That's ${n} of us. Thank you!`),'')}},
+  hint:()=>T('接受：店內客人先結帳離開，然後 10 至 15 位團友包下全店，每位八折｜拒絕：沒有變化','Accept: the guests inside pay and leave, then 10 to 15 tourists take the whole shop at 80% each · Decline: nothing changes'),
+  yes:()=>{const n=10+Math.floor(Math.random()*6);S.tour={n,left:n,cd:0};toast('🚚',T('旅行團訂座','Tour group booking'),T(`謝謝老闆！我們一共 ${n} 位，麻煩先讓店裏的客人結帳，我們馬上就到！`,`Thank you! There are ${n} of us. Please let your guests settle up first; we are on our way!`),'',who('tour'))}},
 ];
 function choiceEvent(fi){const opts=fi!=null?[CHOICES[fi]]:CHOICES.filter(c=>c.ok()&&(!c.cost||S.money>=c.cost()*2));if(!opts.length)return;const c=pick(opts),arg=c.pre?c.pre():c.cost?c.cost():null;
  if(c.pre&&!arg){toast('⚠️',T('沒有合適人選','No one available'),T('老闆，這個階段已經沒有未解鎖的明星了。','Boss, there are no locked celebrities left at this stage.'),'');return}
@@ -1256,6 +1256,11 @@ function choiceEvent(fi){const opts=fi!=null?[CHOICES[fi]]:CHOICES.filter(c=>c.o
 function complain(c,txt,revP,cat){floats.push({x:c.x,y:c.y,z:20,txt,col:'#ff8f80',t:1.8});if(Math.random()<revP){boost(-3,-4);toast('😠',T('食客投訴','Customer complaint'),txt,fxTxt(-3,-4));if(cat)revLog(cat)}}
 // someone on the toilet: drawn seated, then blurred behind a frosted square for privacy
 const looC=document.createElement('canvas'),looS=document.createElement('canvas');looC.width=80;looC.height=110;looS.width=16;looS.height=22;
+// a tour group takes the whole shop: everyone else pays and leaves, then the group files in, all in the same red jackets and caps
+function tourStep(dt){const T0=S.tour;
+ if(!T0.clear){for(const c of cust)if(!c.gone&&!c.tour){if(c.st==='eat')pay(c);leave(c)}if(!cust.some(c=>!c.tour)){T0.clear=1;toast('🚚',T('旅行團到達','Tour group arrives'),T(`各位團友，這邊請！一共 ${T0.n} 位，請跟着小旗子入座。`,`This way, everyone! ${T0.n} of us, please follow the little flag to your seats.`),'',who('tour'))}return}
+ if(T0.left>0){T0.cd-=dt;if(T0.cd<=0){const c=spawn();if(c){T0.left--;T0.cd=.35;c.tour=1;c.disc=.8;c.look={...c.look,body:'#d62828',pants:'#3a2626',skirt:false,hat:{t:'C',c:'#d62828'}}}else T0.cd=.5}return}
+ if(!cust.some(c=>c.tour&&!c.del))S.tour=null}
 function looPerson(g,c){const t=c.looIt;if(!t)return;const q=P(t.x+.5,t.y+.5),lg=looC.getContext('2d'),sg=looS.getContext('2d');lg.setTransform(1,0,0,1,0,0);lg.clearRect(0,0,80,110);
  person(lg,40,92,{...c.look,dir:1,sit:true,low:false,z:10,moving:false,ph:0});sg.clearRect(0,0,16,22);sg.imageSmoothingEnabled=true;sg.drawImage(looC,0,0,16,22);
  g.save();g.imageSmoothingEnabled=true;g.drawImage(looS,q.x-40,q.y-90,80,110);g.restore();
@@ -1412,6 +1417,7 @@ function step(dt){
  regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  // a buy-out clears the shop first: guests mid-meal pay and go, the rest leave, and the star walks in once it is empty
  if(S.buyout&&S.buyout.on){if(!S.buyout.done){for(const c of cust)if(!c.gone){if(c.st==='eat')pay(c);leave(c)}if(!cust.length){S.buyout.done=1;spawn({star:S.buyout.reg})}}}
+ else if(S.tour)tourStep(dt);
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
  if(S.limWin&&(S.limWin.t-=dt)<=0&&!$('#modal').classList.contains('on')){const o=S.limWin;S.limWin=null;limWinPop(o)}
  for(const c of cust){if(c.star)c.inT=(c.inT||0)+dt;
