@@ -183,6 +183,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .spkm{display:flex;flex-direction:column;align-items:center;gap:4px}.spkm .spk{width:88px;height:88px}.spkm b{font-size:14px}
 #mbox .bub{font-size:15px;line-height:1.6;padding:8px 11px}
 .hshop{cursor:pointer}
+.hagt{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;color:#2a1d14;border:3px solid #f2a33a;border-radius:14px;padding:8px 10px;margin:0 0 10px;text-align:left}.hagt canvas{width:56px;height:56px;flex:none;margin:0}.hagt b{display:block;font-size:13px;color:#a8601a}.hagt p{margin:2px 0 0;font-size:15px;line-height:1.45;min-height:5.8em}.hagc.bad{color:#e0322a}
 .coach{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 122px);margin:auto;width:min(94%,440px);display:none;gap:10px;align-items:flex-start;background:#fffaf0;color:#2a1d14;border-radius:14px;padding:10px 12px;border:3px solid #f2a33a;box-shadow:0 8px 22px rgba(0,0,0,.35);z-index:6}
 .coach.on{display:flex}.coach .ct{flex:1;min-width:0}.coach b{display:block;font-size:13px;color:#a8601a}.coach p{margin:3px 0 0;font-size:15px;line-height:1.45}.coach .cst{font-size:12px;opacity:.6;margin-top:4px}
 .coach .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.coach .acts button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:900;background:var(--salmon);color:#fff;cursor:pointer}.coach .acts button.gh{background:#e8dcc4;color:#2a1d14}
@@ -1269,7 +1270,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v100';
+const GAMEV='v101';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2691,7 +2692,7 @@ TUT.push(
  {t:()=>['先到「員工」。','First, go to "Staff".'],lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.cands.length>0||S.pendRec||S.hired},
  {t:()=>{const c=chanCost('news');return S.money<c?[`儲夠 ¥${fmt(c)} 就可以登報紙招聘。`,`Save up ¥${fmt(c)} to post a newspaper ad.`]:['員工分為 E、D、C、B、A、S、SS 七個等級，等級越高，能力和潛能越高，月薪亦越貴。報紙招聘最便宜，會找到 E、D 級的新手。刊登廣告吧！','Staff are graded E, D, C, B, A, S and SS: higher grades are stronger, can grow further and cost more. Newspaper ads are the cheapest and bring E and D grade beginners. Post one!']},lb:['招聘','Post'],sel:['[data-act="recruit"][data-k="news"]',TT('staff')],ok:()=>S.pendRec||S.cands.length>0||S.hired},
  {t:()=>['廣告已經刊登了。招聘公司有消息會通知你，大約一天後就會有人應徵。','The ad is out. The agency will let you know: applications should come in after about a day.'],ok:()=>S.cands.length>0||S.hired},
- {t:()=>['應徵者來了！履歷上有等級、能力和期望月薪。揀一位，按「聘請」。','Candidates are here! Each CV shows the grade, abilities and wage. Pick one and tap "Hire".'],lb:['聘請','Hire'],sel:['[data-act="hireC"]',TT('staff')],ok:()=>S.hired},
+ {t:()=>['應徵者來了！履歷上有等級、能力和期望月薪。揀一位，按「聘請」，我再教你開價。','Candidates are here! Each CV shows the grade, abilities and wage. Pick one and tap "Hire", and I will show you how to make an offer.'],lb:['聘請','Hire'],sel:['[data-act="hireC"]',TT('staff')],ok:()=>S.hired},
  {t:()=>['做得好！點擊員工頭像可以看員工卡，亦可以為員工報讀培訓。每完成兩次擴建，可以在「研究」的「營運」多開一個員工名額。我先走了，加油！','Well done! Tap a portrait to see the staff card, and sign staff up for training. Every two extensions you can research one more staff slot in "Lab". I will be off now. Good luck!'],btn:['謝謝師傅！','Thank you, Master!'],end:1});
 // the hiring lesson only starts with enough for the ad, the signing fee and this month's bills; if the money runs short half-way, it stops and comes back later
 const hireNeed=()=>(S.cands.length||S.pendRec?0:chanCost('news'))+500+rentNow()+POWER[S.shop]+WATER[S.shop];
@@ -2884,16 +2885,25 @@ function noSlots(){modal(`<h2>${T('沒有名額','No open slots')}</h2><p>${T('�
 function hireOffer(s){if(!openRoles().length){noSlots();return}haggle(s)}
 // the offer: a slider from -30% to +30% of the asking wage in 5% steps. The higher the offer, the likelier they accept,
 // topping out at 80%: 60% at the asking wage, 10% at -30%. A refusal means they leave for good.
-// While the old master is still teaching, offers are always accepted so the lesson cannot get stuck.
-const hagOdds=p=>S.tut<99?1:p>=0?.6+p/30*.2:.6+p/30*.5;
+// While the old master is still teaching, a fair offer (asking wage or more) is always accepted; a low one takes its chances, just as he warns.
+const hagOdds=p=>p>=0?.6+p/30*.2:.6+p/30*.5;
+// the first offer ever: the old master has you try both ends of the bar and says what to expect
+const HAGT=[
+ ['這條橫條決定對方的月薪，中間就是對方的期望。先把橫條向右拉到盡，看看會怎樣。','This bar sets their wage. The middle is what they are asking for. First slide it all the way to the right and see what happens.'],
+ ['出價越高，對方越容易答應，上班時心情亦更好。不過每個月都要付這個月薪，簽約費也會跟着貴。再向左拉到盡看看。','Offer more and they are likelier to say yes, and start work in a better mood. But you pay this wage every month, and the signing fee rises with it. Now slide it all the way to the left.'],
+ ['月薪便宜了，但對方多數會拒絕，而且一拒絕就會離開，不會回來。就算答應了，心情也會較差。現在把橫條拉回中間或右邊。','The wage is cheaper, but they will probably refuse, and once they refuse they leave for good. Even if they accept, they start in a worse mood. Now slide it back to the middle or the right.'],
+ ['這就合理了。記住：即使出價高，也不保證對方一定會答應。遇到能力好的人才，不妨出多一點。準備好就按「提出 Offer」吧！','That is a fair offer. Remember: even a high offer is never a sure thing. For someone really good, it is worth paying a little extra. When you are ready, tap "Make offer"!']];
+
 const hagWord=p=>{const o=hagOdds(p);return o>=.75?T('很大機會接受','Very likely to accept'):o>=.55?T('頗大機會接受','Fairly likely to accept'):o>=.4?T('一半一半','Could go either way'):o>=.2?T('機會不大','Not much chance'):T('幾乎沒可能','Almost no chance')};
-function haggle(s){const base=salary(s);window.__hagP=0;
- modal(`<h2>${T(`向 ${sName(s)} 提出 Offer`,`Make ${sName(s)} an offer`)}</h2><p class="ds">${T(`期望月薪 ¥${fmt(base)}。拉動橫條決定月薪：出價越高，對方越容易接受；出價越低，越不會接受。對方拒絕的話會直接離開。`,`Asking wage ¥${fmt(base)}. Slide to set the wage: the higher the offer, the likelier they accept; the lower, the less likely. If they refuse, they leave.`)}</p><div class="hag"><div class="hagv" id="hagV"></div><input type="range" id="hagR" min="-30" max="30" step="5" value="0"><div class="hagl"><span>-30%</span><span>${T('期望月薪','Asking')}</span><span>+30%</span></div><div class="hagc" id="hagC"></div></div>`,
-  [{t:T('提出 Offer','Make offer'),fn:()=>{if(!openRoles().length){noSlots();return}const p=+(window.__hagP||0),ok=Math.random()<hagOdds(p),who={n:sName(s),l:staffLook(s)};
+function haggle(s){const base=salary(s),les=!S.hired;window.__hagP=0;
+ modal(`<h2>${T(`向 ${sName(s)} 提出 Offer`,`Make ${sName(s)} an offer`)}</h2>${les?`<div class="hagt">${spkCv(MENTOR.l)}<div><b>${T(...MENTOR.n)}</b><p id="hagT"></p></div></div>`:''}<p class="ds">${les?T(`期望月薪 ¥${fmt(base)}`,`Asking wage ¥${fmt(base)}`):T(`期望月薪 ¥${fmt(base)}。拉動橫條決定月薪：出價越高，對方越容易接受；出價越低，越不會接受。對方拒絕的話會直接離開。`,`Asking wage ¥${fmt(base)}. Slide to set the wage: the higher the offer, the likelier they accept; the lower, the less likely. If they refuse, they leave.`)}</p><div class="hag"><div class="hagv" id="hagV"></div><input type="range" id="hagR" min="-30" max="30" step="5" value="0"><div class="hagl"><span>-30%</span><span>${T('期望月薪','Asking')}</span><span>+30%</span></div><div class="hagc" id="hagC"></div></div>`,
+  [{t:T('提出 Offer','Make offer'),fn:()=>{if(!openRoles().length){noSlots();return}const p=+(window.__hagP||0),ok=(S.tut<99&&p>=0)||Math.random()<hagOdds(p),who={n:sName(s),l:staffLook(s)};
     if(ok){s.wm=1+p/100;s.md=Math.max(0,Math.min(100,(s.md??60)+p*.6));modal(`${spkBlock(who)}<p class="bub">${p<0?T('好吧，就這個價錢，成交！','All right, that price works. Deal!'):p>0?T('這麼有誠意？太感謝了，我一定會好好做！','That generous? Thank you, I will give it my all!'):T('成交！','Deal!')}</p>`,[{t:T('繼續','Continue'),fn:()=>hireRole(s)}])}
     else{S.cands=S.cands.filter(c=>c!==s);save();render();modal(`${spkBlock(who)}<p class="bub">${p>=0?T('謝謝你的 Offer，不過我已經決定去另一間店了。','Thank you for the offer, but I have decided to join another shop.'):T('這個價錢太低了，我還是另找工作吧。','That is far too low. I will look for work elsewhere.')}</p>`,[{t:T('確定','OK')}])}}},
    {t:T('取消','Cancel')}]);
- const r=$('#hagR');if(!r)return;const up=()=>{const p=+r.value;window.__hagP=p;$('#hagV').innerHTML=`¥${fmt(Math.round(base*(1+p/100)))} <small>（${p>0?'+':''}${p}%）</small>`;$('#hagC').textContent=hagWord(p)};r.oninput=up;up()}
+ const r=$('#hagR');if(!r)return;const go=$('#mbox .acts').querySelector('button'),up=()=>{const p=+r.value,fee=Math.round(base*(1+p/100)),poor=S.money<fee;
+  if(les){S.hagS=S.hagS||0;if(S.hagS===0&&p>=25)S.hagS=1;else if(S.hagS===1&&p<=-25)S.hagS=2;else if(S.hagS===2&&p>=0)S.hagS=3;$('#hagT').textContent=T(...HAGT[S.hagS]);r.classList.toggle('tutgl',S.hagS<3);go.classList.toggle('tutgl',S.hagS===3&&!poor)}
+  go.disabled=poor;$('#hagC').classList.toggle('bad',poor);window.__hagP=p;$('#hagV').innerHTML=`¥${fmt(Math.round(base*(1+p/100)))} <small>（${p>0?'+':''}${p}%）</small>`;$('#hagC').textContent=poor?T('資金不足以支付簽約費（一個月薪金）','Not enough money for the signing fee (one month\'s wage)'):hagWord(p)};r.oninput=up;up()}
 // hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
 function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=openRoles();if(!open.length){noSlots();return}
  modal(`<h2>${T(`聘請${s.n}為：`,`Hire ${sName(s)} as:`)}</h2><p class="ds">${T(`簽約費 ¥${fmt(fee)}（相等於一個月薪金）`,`Signing fee ¥${fmt(fee)} (one month's wage)`)}</p>`,open.map(r=>({t:ROLES[r][2]+' '+roleN(r)+(r==='chef'&&roleCount('chef')>=kCounters().length?T('（要再添置一張廚師枱）',' (needs another counter)'):''),fn:()=>{if(S.money<fee)return;S.money-=fee;S.cands=S.cands.filter(c=>c!==s);s.r=r;S.staff.push(s);s.sb=salary(s);s.rk=0;upFx(T('新員工！','New hire!'),sName(s),0);radarTalk();syncStaff();log(T(`${sName(s)} 加入成為${ROLES[r][0]}！`,`${sName(s)} joined as ${ROLES[r][1]}!`));S.hired=1;render();staffCard(s);if(r==='chef')askCounter(s)}})).concat([{t:T('取消','Cancel')}]))}
