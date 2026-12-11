@@ -195,7 +195,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
 .btn.shine{position:relative;overflow:hidden;box-shadow:0 0 14px rgba(242,193,78,.75)}.btn.shine::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shn 1.6s ease-in-out infinite}@keyframes shn{to{left:130%}}
 .rpv{float:left;width:64px;height:64px;margin:0 10px 4px 0}.hag{margin:12px 0 4px;text-align:center}.hagv{font-size:22px;font-weight:900}.hag input{width:100%;accent-color:#f2c14e;margin:10px 0 2px}.hagl{display:flex;justify-content:center;font-size:12px;color:var(--muted)}.hagc{margin-top:8px;font-weight:700}
-.radar{display:block;width:100%;max-width:300px;margin:4px auto 0}.rleg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfc6b8}.rleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
+.radar{display:block;width:100%;max-width:300px;margin:4px auto 0}.rleg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfc6b8}.rleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.rrow{padding:6px 14px 6px 8px}.rrow>canvas{width:52px;height:52px;flex:none}.rrow>canvas+span{flex:1;min-width:0}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
 .mbox,.card{position:relative}.xcl{position:absolute;right:4px;top:4px;z-index:2}.mbox:has(>.xcl)>h2:first-of-type,.card:has(.xcl) .nm{padding-right:40px}
 .pcard{border:0;background:none;padding:0;cursor:pointer;display:block}
 .row:has(>.pcard),.row:has(>canvas[data-staff]){grid-template-columns:60px minmax(0,1fr) auto}.row .pcard canvas,.row>canvas[data-staff]{width:60px;height:60px}.row:has(>canvas[data-dish]){grid-template-columns:64px minmax(0,1fr) auto}.row>canvas[data-dish]{width:64px;height:64px}
@@ -1385,7 +1385,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v119';
+const GAMEV='v120';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2856,7 +2856,7 @@ function paintIcons(){
   withOrigin(38.7,32,()=>{
    if(c.dataset.item)itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},0).sort((a,b)=>a.d-b.d).forEach(p=>p.f());
    if(c.dataset.reg!=null){const r=REG[+c.dataset.reg],q=P(.5,.5);person(g,q.x,q.y+8,{...regLook(r),dir:1})}
-   if(c.dataset.staff){const cid=String(c.dataset.staff).replace('cand',''),cnd=String(c.dataset.staff).startsWith('cand'),st=(cnd?S.cands.find(s=>s.id==cid):S.staff.find(s=>s.id==c.dataset.staff))||{r:c.dataset.staff,c:2};const q=P(.5,.5);
+   if(c.dataset.staff){const cid=String(c.dataset.staff).replace('cand',''),cnd=String(c.dataset.staff).startsWith('cand');let st=(cnd?S.cands.find(s=>s.id==cid):S.staff.find(s=>s.id==c.dataset.staff))||{r:c.dataset.staff,c:2};if(c.dataset.asr)st={...st,r:c.dataset.asr};const q=P(.5,.5);
      g.save();g.setTransform(2.4,0,0,2.4,0,0);person(g,20,66,{...staffLook(st,cnd),dir:1});g.restore()}
   })});
 }
@@ -3656,13 +3656,17 @@ const onAct=e=>{
  if(a==='hireC'){const s=S.cands.find(c=>c.id==b.dataset.id);if(!s)return;const open=Object.keys(ROLES).filter(r=>fits(S.staff.concat([{r}])));
   if(!open.length){noSlots();return}
   hireOffer(s);return}
- if(a==='role'){const s=S.staff.find(s=>s.id==b.dataset.id);if(!s)return;const opts=[],as=(x,r)=>({r,owner:x.owner});
+ if(a==='role'){const s=S.staff.find(s=>s.id==b.dataset.id);if(!s)return;const opts=[],free=[],swap=[],as=(x,r)=>({r,owner:x.owner});
+  // a free place comes first and needs no swap; swaps show who you would trade with
+  const row=(L,pic,a,b,end,fn)=>{L.push(`<button class="trow rrow" data-m="${opts.length}">${pic}<span><b>${a}</b><small>${b}</small></span><span>${end}</span></button>`);opts.push({hide:1,fn})},rn=r=>ROLES[r][2]+' '+roleN(r);
   for(const r of Object.keys(ROLES)){if(r===s.r)continue;
-   if(fits(S.staff.map(x=>x===s?as(x,r):x)))opts.push({t:ROLES[r][2]+' '+roleN(r),fn:()=>{s.r=r;syncStaff();log(T(`${sName(s)} 轉職為${ROLES[r][0]}`,`${sName(s)} is now a ${ROLES[r][1]}`));render();if(r==='chef')askCounter(s);if(r==='bar')askBar(s)}});
-   // the role is taken: swap jobs with the person doing it
-   for(const o of S.staff)if(o!==s&&o.r===r&&fits(S.staff.map(x=>x===s?as(x,r):x===o?as(x,s.r):x)))opts.push({t:ROLES[r][2]+' '+roleN(r)+T(`（與${sName(o)}交換）`,` (swap with ${sName(o)})`),fn:()=>{const t=s.r;s.r=r;o.r=t;syncStaff();log(T(`${sName(s)} 與 ${sName(o)} 交換職位`,`${sName(s)} and ${sName(o)} swapped jobs`));render()}})}
+   // a chef without a free counter can still move, but has nowhere to stand yet, so swaps stay on offer too
+   const noC=r==='chef'&&roleCount('chef')>=chefCap();
+   if(fits(S.staff.map(x=>x===s?as(x,r):x))){row(free,`<canvas width="96" height="96" data-staff="${s.id}" data-asr="${r}"></canvas>`,rn(r),noC?T('有空缺，但要先添置一張廚師枱','Free place, but needs another chef counter'):T('有空缺，可以直接轉職','There is a free place'),`<span class="inc">${T('轉職','Move')}</span>`,()=>{s.r=r;syncStaff();log(T(`${sName(s)} 轉職為${ROLES[r][0]}`,`${sName(s)} is now a ${ROLES[r][1]}`));render();if(r==='chef')askCounter(s);if(r==='bar')askBar(s)});if(!noC)continue}
+   // the role is full: swap jobs with the person doing it
+   for(const o of S.staff)if(o!==s&&o.r===r&&fits(S.staff.map(x=>x===s?as(x,r):x===o?as(x,s.r):x)))row(swap,icon('staff',o.id),sName(o),`${rn(r)} ⇄ ${rn(s.r)}`,T('交換','Swap'),()=>{const t=s.r;s.r=r;o.r=t;syncStaff();log(T(`${sName(s)} 與 ${sName(o)} 交換職位`,`${sName(s)} and ${sName(o)} swapped jobs`));render()})}
   if(!opts.length){modal(`<h2>${T('不能轉職','Cannot change role')}</h2><p>${T('沒有可以轉去的職位。店舖最少要有一位廚師，而每位廚師都需要一張廚師枱。','There is no job to move to. The shop needs at least one chef, and every chef needs a chef counter.')}</p>`);return}
-  modal(`<h2>${T(`${sName(s)} 轉職為：`,`Move ${sName(s)} to:`)}</h2><p class="ds">${T('如果該職位已經有人，可以選擇與對方交換職位。轉職後能力保持不變；在新職位工作會提升新職位的能力。','If someone already does that job, you can swap the two of them. Abilities stay the same; working the new job raises its abilities.')}</p>`,opts.concat([{t:T('取消','Cancel')}]));return}
+  modal(`<h2>${T(`${sName(s)} 轉職為：`,`Move ${sName(s)} to:`)}</h2><p class="ds">${T('轉職後能力保持不變；在新職位工作會提升新職位的能力。','Abilities stay the same; working the new job raises its abilities.')}</p>${free.length?`<div class="trows">${free.join('')}</div>`:''}${swap.length?`<p class="ds" style="margin:14px 0 0"><b>${T('與同事交換職位：','Swap jobs with:')}</b></p><div class="trows">${swap.join('')}</div>`:''}`,opts.concat([{t:T('取消','Cancel')}]));paintIcons();return}
  if(a==='promo'){const s=S.staff.find(s=>s.id==b.dataset.id),c=promoCost();if(s&&promoOk(s)&&S.money>=c){S.money-=c;s.mgr=1;
   celebrate('⭐',T(`${sName(s)} 升為店長！`,`${sName(s)} is now manager!`),T('店長令全店收入增加 5% 至 15%（管理能力越高越多），月薪增加 50%。有店長才可以開設連鎖分店，屆時由店長接手這間店，每月為你帶來分紅。','A manager adds 5% to 15% income to the shop (more with higher management), and their wage rises 50%. You need a manager to open a branch: they take over this shop and send you monthly dividends.'),[T('能力總和達到 400，管理達到 60','Total ability reached 400 and management 60'),T('在職滿一年','A full year in the job'),T(`支付 ¥${fmt(c)} 晉升費`,`Paid ¥${fmt(c)} promotion fee`)])}}
  if(a==='fire'){fireAsk(S.staff.find(s=>s.id==b.dataset.id));return}
