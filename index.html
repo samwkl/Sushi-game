@@ -1269,7 +1269,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v99';
+const GAMEV='v100';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2693,7 +2693,10 @@ TUT.push(
  {t:()=>['廣告已經刊登了。招聘公司有消息會通知你，大約一天後就會有人應徵。','The ad is out. The agency will let you know: applications should come in after about a day.'],ok:()=>S.cands.length>0||S.hired},
  {t:()=>['應徵者來了！履歷上有等級、能力和期望月薪。揀一位，按「聘請」。','Candidates are here! Each CV shows the grade, abilities and wage. Pick one and tap "Hire".'],lb:['聘請','Hire'],sel:['[data-act="hireC"]',TT('staff')],ok:()=>S.hired},
  {t:()=>['做得好！點擊員工頭像可以看員工卡，亦可以為員工報讀培訓。每完成兩次擴建，可以在「研究」的「營運」多開一個員工名額。我先走了，加油！','Well done! Tap a portrait to see the staff card, and sign staff up for training. Every two extensions you can research one more staff slot in "Lab". I will be off now. Good luck!'],btn:['謝謝師傅！','Thank you, Master!'],end:1});
-function hireTutCheck(){if(S.tut===99&&!S.htut&&!S.hired&&S.staff.length===1&&gDay()>=(S.tutEnd==null?-99:S.tutEnd)+4&&S.money>=chanCost('news')+400){S.htut=1;S.tut=MAIN_N;save();tutTick()}}
+// the hiring lesson only starts with enough for the ad, the signing fee and this month's bills; if the money runs short half-way, it stops and comes back later
+const hireNeed=()=>(S.cands.length||S.pendRec?0:chanCost('news'))+500+rentNow()+POWER[S.shop]+WATER[S.shop];
+const hireShort=()=>S.htut===1&&!S.gOn&&!S.hired&&!S.pendRec&&S.tut>=MAIN_N&&S.tut<HIRE_END-1&&(S.cands.length?S.money<Math.min(...S.cands.map(salary)):S.tut===MAIN_N+4||S.money<chanCost('news'));
+function hireTutCheck(){if(S.tut===99&&!S.htut&&!S.hired&&S.staff.length===1&&gDay()>=(S.tutEnd==null?-99:S.tutEnd)+4&&S.money>=hireNeed()){S.htut=1;S.tut=MAIN_N;save();tutTick()}}
 let tutShown='',tutScr=-1,tutEl=null,tutLb='';
 function tutEnd(){if(S.gOn)S.gOn=0;else if(S.htut===1)S.htut=2;else S.tutEnd=gDay();S.tut=99;save();tutTick()}
 // ---- new feature guides: whenever something new opens up, the old master comes back and points at it ----
@@ -2747,7 +2750,8 @@ const G_AT={};for(const g of GUIDES){g.a=TUT.length;TUT.push(...g.s);g.b=TUT.len
 function guideCheck(){if(!S||S.tut!==99||!S.sname||$('#modal').classList.contains('on')||$('#aucFx'))return;S.fg=S.fg||{};
  if(S.fgInit){for(const g of GUIDES)if(g.ok())S.fg[g.k]=1;delete S.fgInit;save();return}
  for(const g of GUIDES)if(!S.fg[g.k]&&g.ok()){S.fg[g.k]=1;S.gOn=g.k;S.tut=g.a;save();tutTick();return}}
-function tutTick(){const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
+function tutTick(){if(hireShort()&&!$('#modal').classList.contains('on')){S.tut=99;S.htut=0;save()}
+ const on=S.sname&&typeof S.tut==='number'&&S.tut<TUT.length;
  document.querySelectorAll('.tutgl').forEach(e=>e.classList.remove('tutgl'));document.body.classList.toggle('tuton',!!on);tutEl=null;
  const box=$('#coach');if(!on){if(tutShown){box.classList.remove('on');tutShown=''}return}
  while(S.tut<TUT.length&&TUT[S.tut].ok&&TUT[S.tut].ok()){S.tut++;save();if(S.gOn&&G_AT[S.gOn]&&S.tut>=G_AT[S.gOn].b)return tutEnd()}
