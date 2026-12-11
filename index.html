@@ -1386,7 +1386,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v122';
+const GAMEV='v123';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1997,10 +1997,11 @@ async function rgReact(R,ok){const st=R.st,r=R.r,n=T(r.n,r.ne);st.a=ok?Math.min(
  await aucWait(1700);for(const l of [T(`${n}走向門口……`,`${n} walks to the door…`),T('然後回過頭來……','Then turns around…')]){if(!rgOn(R))return;rgDraw(R,`<p class="rgw">${l}</p>`);await aucWait(1300)}
  if(!rgOn(R))return;end();unlockReg(r,r.u==='c'?'c':'v',st.x);save();render()}
 // the book has one chapter per district; a district without a shop of yours only shows shadows
-const cxLoc=()=>cxL&&LOC[cxL]?cxL:curLoc(),cxShop=l=>l===curLoc()?S:chainOf().shops[l];
+const cxLoc=()=>cxL&&LOC[cxL]&&S.tabs.fr?cxL:curLoc(),cxShop=l=>l===curLoc()?S:chainOf().shops[l];
 function codexHtml(){const l=cxLoc(),L0=LOC[l],O=cxShop(l),REG=regList(l,O&&O.reg),regSt=r=>(O&&O.reg&&O.reg[r.id])||{},SH=O?O.shop||0:0,n=REG.filter(r=>regSt(r).u).length;
  const pin=c=>svgI(`<path d="M20 37C14 28 8 22 8 15a12 12 0 0 1 24 0c0 7-6 13-12 22z" fill="${c}"/><circle cx="20" cy="15" r="4.6" fill="#fff"/>`);
- let h=`<div class="rcats gc cxl">${Object.keys(LOC).map(k=>`<button class="rcatb ${k===l?'on':''}" data-act="cxl" data-k="${k}" ${cxShop(k)?'':'style="opacity:.62"'}>${pin(LOC[k].col)}<span>${T(...LOC[k].s)}</span></button>`).join('')}</div>
+ // before the Chain tab opens, the other districts are still a surprise: just the plain book
+ let h=!S.tabs.fr?`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/${REG.length}</div></div>`:`<div class="rcats gc cxl">${Object.keys(LOC).map(k=>`<button class="rcatb ${k===l?'on':''}" data-act="cxl" data-k="${k}" ${cxShop(k)?'':'style="opacity:.62"'}>${pin(LOC[k].col)}<span>${T(...LOC[k].s)}</span></button>`).join('')}</div>
  <div class="card"><svg class="lpic" viewBox="0 0 320 134" aria-hidden="true">${LOCPIC[l]()}</svg><div class="nm">${T(`${L0.s[0]}客人圖鑑`,`${L0.n[1].replace(' (main shop)','')} guest book`)}：${O?`${n}/${REG.length}`:'？'}</div><div class="ds">${T(...CXI[l])}</div></div>`;
  if(!O)return h+`<div class="ds" style="margin:8px 0">${T('在這一區開設分店後，就會遇到這裏的客人。','Open a branch in this district to meet the people here.')}</div><div class="codex">${REG.filter(r=>r.st===0).map(r=>`<div class="cx l">${icon('reg',l+':'+r.id)}<div class="nm">？？？</div></div>`).join('')}</div>`;
  const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('經常光顧，似乎對某位員工有好感……','Visits often; seems to like one of your staff…')};
