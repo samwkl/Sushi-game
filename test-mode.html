@@ -1471,7 +1471,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v130';
+const GAMEV='v131';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4313,7 +4313,7 @@ if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='
 migrate2();applyTabs();fitView();resetRuntime();applyLang();
 // first-time welcome, with a button to switch language straight away
 // first-time story: you explain how you got here, then the old master offers to teach you
-const welcome=()=>modal(`${spkBlock({n:sName(S.staff.find(s=>s.owner)||{owner:1}),l:staffLook(S.staff.find(s=>s.owner)||{owner:1,c:0})})}<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="bub">${T('爸爸媽媽早前相繼離世，留給我的，只有街角這間殘舊的壽司小店，以及 ¥800 積蓄。<br><br>這間店是爸媽一生的心血。為了延續他們的遺志，我一定要發憤圖強，總有一天要把它變成全城最好的壽司店！<br><br>可是……究竟應該從哪裏開始呢？','My parents passed away, one after the other. All they left me is this shabby little sushi shop on the corner and ¥800 in savings.<br><br>This shop was everything they worked for. To carry on what they started, I will work as hard as I can, and one day it will be the best sushi shop in town!<br><br>But... where do I even start?')}</p>`,
+const welcome=()=>modal(`${spkBlock({n:sName(S.staff.find(s=>s.owner)||{owner:1}),l:staffLook(S.staff.find(s=>s.owner)||{owner:1,c:0})})}<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="bub">${T('爸爸媽媽為街角這間壽司小店簽下新租約時，笑着說要再做很多很多年。怎料只過了半年，他們便離開了人世。<br><br>留給我的，只有這間殘舊的小店、一份還未到期的租約，以及 ¥800 積蓄。<br><br>他們未做完的，就由我做下去。總有一天，我要把它變成全城最好的壽司店！<br><br>可是……究竟應該從哪裏開始呢？','When my parents signed a new lease on this little sushi shop on the corner, they laughed and said they would run it for many, many more years. Only six months later, they were gone.<br><br>All they left me is this shabby little shop, a lease that still has time to run, and ¥800 in savings.<br><br>What they could not finish, I will carry on. One day it will be the best sushi shop in town!<br><br>But... where do I even start?')}</p>`,
  [{t:T('下一頁','Next'),fn:masterHello}]);
 // the very first screen: name yourself before the story starts
 const nameSelf=()=>{const o=S.staff.find(s=>s.owner);modal(`<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="ds">${T('開始之前，請輸入你的名字。','Before you begin, enter your name.')}</p><input id="rnIn" class="rnin" maxlength="${EN()?20:12}" value="${o&&o.cn||''}" placeholder="${T('輸入你的名字','Type your name')}">${iosTip()}`,
