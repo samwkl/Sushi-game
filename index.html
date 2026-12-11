@@ -1269,7 +1269,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v98';
+const GAMEV='v99';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2283,7 +2283,6 @@ function kitchenParts(g){
  for(let x=0;x<cols;x++){
 
  }
- if(lv===0)out.push({d:cols+1.6,f:()=>{const q=P(cols/2,1.6),fl=Math.random()<.02?.3:1;line(g,[[q.x,q.y-WALL-30],[q.x,q.y-62]],'#222',1);const gl=g.createRadialGradient(q.x,q.y-58,2,q.x,q.y-58,60);gl.addColorStop(0,`rgba(255,240,180,${.35*fl})`);gl.addColorStop(1,'rgba(255,240,180,0)');g.fillStyle=gl;g.fillRect(q.x-60,q.y-118,120,120);ell(g,q.x,q.y-58,4,5,`rgba(255,245,200,${fl})`,.8)}});
  return out;
 }
 function draw(){
