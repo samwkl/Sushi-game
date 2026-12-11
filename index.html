@@ -174,7 +174,7 @@ h3{margin:16px 0 4px;font-size:17px}
 @keyframes bst{to{transform:translate(var(--x),var(--y)) rotate(200deg) scale(.4);opacity:0}}
 .popb{animation:popb .45s ease-out}@keyframes popb{40%{transform:scale(1.15);box-shadow:0 0 0 6px rgba(242,193,78,.5)}}
 .btn.shine{position:relative;overflow:hidden;box-shadow:0 0 14px rgba(242,193,78,.75)}.btn.shine::after{content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:shn 1.6s ease-in-out infinite}@keyframes shn{to{left:130%}}
-.hag{margin:12px 0 4px;text-align:center}.hagv{font-size:22px;font-weight:900}.hag input{width:100%;accent-color:#f2c14e;margin:10px 0 2px}.hagl{display:flex;justify-content:center;font-size:12px;color:var(--muted)}.hagc{margin-top:8px;font-weight:700}
+.rpv{float:left;width:64px;height:64px;margin:0 10px 4px 0}.hag{margin:12px 0 4px;text-align:center}.hagv{font-size:22px;font-weight:900}.hag input{width:100%;accent-color:#f2c14e;margin:10px 0 2px}.hagl{display:flex;justify-content:center;font-size:12px;color:var(--muted)}.hagc{margin-top:8px;font-weight:700}
 .radar{display:block;width:100%;max-width:300px;margin:4px auto 0}.rleg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#cfc6b8}.rleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.trow{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:light-dark(#fff8ec,#3a2f24);color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:disabled{opacity:.5;cursor:default}.trow b{display:block}.trow small{opacity:.75}.trow>span:last-child{font-weight:700;white-space:nowrap}
 .mbox,.card{position:relative}.xcl{position:absolute;right:4px;top:4px;z-index:2}.mbox:has(>.xcl)>h2:first-of-type,.card:has(.xcl) .nm{padding-right:40px}
 .pcard{border:0;background:none;padding:0;cursor:pointer;display:block}
@@ -308,7 +308,7 @@ const ITEM={
  stonelamp:{n:'石燈籠',cost:12000,ap:12,ms:3,d:'和風石燈'},
  koi:{n:'錦鯉池',cost:25000,ap:18,ms:3,d:'錦鯉悠然暢游'},
  toilet:{n:'洗手間',cost:3000,ms:1,fac:'toilet',cap:20,d:'擴建 5 次後必須設置。每 20 人使用後會變髒，需要清潔員清潔'},
- sink:{n:'洗手盆',cost:1500,ms:1,fac:'sink',d:'部分客人如廁後需要洗手，不會變髒'},
+ sink:{n:'洗手盆',cost:1500,ms:1,fac:'sink',d:'部分客人如廁後需要洗手，不會變髒。正面要對着空地'},
  part:{n:'間隔牆',cost:400,ms:1,tab:'deco',d:'用來圍起洗手間，客人會更舒適'},
  wclock:{n:'掛鐘',cost:400,ap:2,ms:0,wall:1,tab:'deco',d:'掛在牆上'},
  wpaint:{n:'富士山掛畫',cost:1200,ap:4,ms:1,wall:1,tab:'deco',d:'掛在牆上'},
@@ -341,9 +341,9 @@ Object.assign(ITEM,{
  wtoilet:{n:'陶瓷座廁',e:'Ceramic Toilet',v:'toilet',fac:'toilet',cost:7000,ms:2,mo:12,cap:32,ap:2,c1:'#f2ead8',c2:'#3a5a8a',d:'青花陶瓷座廁，好看又耐用',de:'A blue-and-white ceramic toilet. Pretty and tough.'},
  stoilet:{n:'智能座廁',e:'Smart Toilet',v:'toilet',fac:'toilet',cost:12000,ms:2,mo:18,cap:45,ap:3,c1:'#ffffff',c2:'#3fa3d8',d:'會自動清潔的智能座廁',de:'A smart toilet that partly cleans itself.'},
  gtoilet:{n:'黃金座廁',e:'Golden Toilet',v:'toilet',fac:'toilet',cost:40000,ms:4,mo:30,cap:60,ap:8,c1:'#e8c25a',c2:'#a8740c',d:'金光閃閃，客人都想用',de:'Shiny gold. Every guest wants a go.'},
- ssink:{n:'石砌洗手盆',e:'Stone Sink',v:'sink',fac:'sink',cost:3000,ms:1,mo:8,ap:2,c1:'#a19c92',c2:'#8f8a80',d:'天然石材洗手盆',de:'A natural stone sink.'},
- asink:{n:'感應洗手盆',e:'Sensor Sink',v:'sink',fac:'sink',cost:5000,ms:2,mo:14,ap:3,c1:'#ffffff',c2:'#c8d0d6',c3:'#3fa3d8',d:'伸手即有水，衞生方便',de:'Water flows when you reach out. Clean and handy.'},
- csink:{n:'銅製洗手盆',e:'Copper Sink',v:'sink',fac:'sink',cost:9000,ms:3,mo:22,ap:5,c1:'#c87a3e',c2:'#8a4f2a',c3:'#d4a537',d:'古典銅製洗手盆',de:'A classic copper sink.'},
+ ssink:{n:'石砌洗手盆',e:'Stone Sink',v:'sink',sk:'s',fac:'sink',cost:3000,ms:1,mo:8,ap:2,c1:'#a19c92',c2:'#8f8a80',d:'天然石材洗手盆',de:'A natural stone sink.'},
+ asink:{n:'感應洗手盆',e:'Sensor Sink',v:'sink',sk:'a',fac:'sink',cost:5000,ms:2,mo:14,ap:3,c1:'#ffffff',c2:'#c8d0d6',c3:'#3fa3d8',d:'伸手即有水，衞生方便',de:'Water flows when you reach out. Clean and handy.'},
+ csink:{n:'銅製洗手盆',e:'Copper Sink',v:'sink',sk:'c',fac:'sink',cost:9000,ms:3,mo:22,ap:5,c1:'#c87a3e',c2:'#8a4f2a',c3:'#d4a537',d:'古典銅製洗手盆',de:'A classic copper sink.'},
  barrel:{n:'清酒樽',e:'Sake Barrel',v:'barrel',cost:600,ap:2,ms:0,mo:3,c1:'#c9a46e',d:'草繩捆綁的清酒樽',de:'A rope-bound sake barrel.'},
  wlantern:{n:'白紙燈籠',e:'White Lantern',v:'lantern',cost:700,ap:3,ms:0,mo:4,c1:'#f4efe0',c2:'#c62828',d:'素雅的白紙燈籠',de:'A plain white paper lantern.'},
  pine:{n:'松樹盆栽',e:'Pine Bonsai',v:'bonsai',cost:2000,ap:5,ms:1,mo:7,c1:'#2f5d32',c2:'#7a4a28',c3:'#4f8a4a',d:'蒼勁的松樹盆栽',de:'A rugged pine bonsai.'},
@@ -602,7 +602,7 @@ const SUPN={
  sea:{grocer:['海濱便利店','Harbour Mini-mart'],veg:['碼頭菜檔','Pier Veg Stall'],tofu:['海旁豆品店','Seaside Tofu'],frozen:['碼頭凍肉倉','Pier Cold Store'],salmon:['碼頭魚市','Pier Fish Market'],fruit:['熱帶生果檔','Tropical Fruit Stall'],deep:['遠洋拍賣行','Ocean Auction'],shell:['海濱蝦場','Seaside Shrimp Farm'],squid:['碼頭海產檔','Pier Seafood']}};
 SUP.forEach(s=>{s.n0=s.n;s.e0=s.e});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
-Object.assign(EN_TXT.item,{toilet:['Toilet','Required from 5 extensions. Gets dirty after 20 uses and needs a cleaner'],sink:['Hand Sink','Some guests wash their hands after the toilet. Never gets dirty'],part:['Partition Wall','Wall off the toilet so guests feel comfortable'],
+Object.assign(EN_TXT.item,{toilet:['Toilet','Required from 5 extensions. Gets dirty after 20 uses and needs a cleaner'],sink:['Hand Sink','Some guests wash their hands after the toilet. Never gets dirty. Its front must face an open square'],part:['Partition Wall','Wall off the toilet so guests feel comfortable'],
  wclock:['Wall Clock','Hangs on a wall'],wpaint:['Mt Fuji Painting','Hangs on a wall'],wscroll:['Calligraphy Scroll','Hangs on a wall'],wfan:['Golden Fan','Hangs on a wall']});
 for(const k in ITEM)if(EN_TXT.item[k]){ITEM[k].e=EN_TXT.item[k][0];ITEM[k].de=EN_TXT.item[k][1]}
 for(const k in FLOORS)FLOORS[k].e=EN_TXT.floor[k];
@@ -717,10 +717,10 @@ const nearSet=(s,x,y)=>{const C=COLS();return DIR8.some(([dx,dy])=>{const nx=x+d
 const floorSet=skip=>new Set(S.items.filter(i=>i!==skip&&!ITEM[i.k].wall).map(i=>i.y*COLS()+i.x));
 // what would nobody be able to walk to any more if this piece stood at (x,y)? (remembered until the furniture changes)
 let planK='',planM=null;
-function seals(x,y,key,mv,rr=isKC(key)?placeRot:0){reachSet();const C=COLS(),pk=reachK+'/'+key+'/'+(mv?mv.id:'');if(pk!==planK){planK=pk;planM=new Map()}
+function seals(x,y,key,mv,rr=isKC(key)?placeRot:isSink(key)?(mv?rot(mv):placeRot):0){reachSet();const C=COLS(),pk=reachK+'/'+key+'/'+(mv?mv.id:'');if(pk!==planK){planK=pk;planM=new Map()}
  const id=y*C+x,mk=id+'.'+rr;if(planM.has(mk))return planM.get(mk);
  const D=DOOR(),b=floorSet(mv);b.add(id);const s=flood(b,D.x,D.y),L=S.items.filter(i=>i!==mv),me={k:key,x,y,r:rr,id:Infinity},r=L.filter(i=>needsWay(i)&&!okWay(i,s,L)&&itemOK(i));
- if(needsWay(me)&&!okWay(me,s,L)&&(isKC(key)||!mv||itemOK(mv)))r.push(me);
+ if(needsWay(me)&&!okWay(me,s,L)&&(isKC(key)||isSink(key)||!mv||itemOK(mv)))r.push(me);
  planM.set(mk,r);return r}
 // why a square cannot be the door (null when it can): furniture on it, a chef's standing place, or a way that would be cut off
 let doorK='',doorM=null,doorMsg='';
@@ -740,7 +740,10 @@ function doorSay(x,y){const nm=a=>[...new Set(a.map(i=>NM(ITEM[i.k])))].slice(0,
 // a chef counter has exactly one standing place: the square behind it. Only turning the counter moves that place
 const isKC=k=>BK(k)==='kcounter',standOf=i=>{const f=DV[rot(i)];return[i.x-f[0],i.y-f[1]]};
 // can people get to this piece? Counters need their standing place open, off the doorway and not shared; anything else needs one open side
-function okWay(i,s,L,D=DOOR()){if(!isKC(i.k))return nearSet(s,i.x,i.y);
+// a hand sink is used from its front: that square has to be open
+const isSink=k=>ITEM[k].fac==='sink',frontOf=i=>{const f=DV[rot(i)];return[i.x+f[0],i.y+f[1]]};
+function okWay(i,s,L,D=DOOR()){if(isSink(i.k)){const [x,y]=frontOf(i);return x>=0&&y>=0&&x<COLS()&&y<ROWS()&&s.has(y*COLS()+x)}
+ if(!isKC(i.k))return nearSet(s,i.x,i.y);
  const [x,y]=standOf(i);if(x<0||y<0||x>=COLS()||y>=ROWS()||!s.has(y*COLS()+x)||(x===D.x&&y===D.y))return false;
  return!L.some(o=>{if(o===i||!isKC(o.k)||o.id>=i.id)return false;const [a,b]=standOf(o);return a===x&&b===y})}
 const itemOK=i=>(reachSet(),okWay(i,reachS,S.items));
@@ -756,15 +759,15 @@ function reachSet(){const C=COLS(),R=ROWS(),D=DOOR(),k=C+','+R+','+D.x+'.'+D.y+'
  reachK=k;reachS=seen;
  const boxed=S.items.filter(i=>needsWay(i)&&!okWay(i,seen,S.items)),bad=boxed.length;
  // no pop-up while the player is turning a counter: its own card explains what is wrong
- if(bad>reachBad&&!(sel&&isKC(sel.k))){const bl=[...new Set(boxed.flatMap(blockers))],nm=a=>[...new Set(a.map(i=>NM(ITEM[i.k])))].slice(0,3).join(T('、',', '));blockFx={b:bl,end:clock+20};
-  toast('⚠️',T('通道被封住了！','A path is blocked!'),T(`老闆，沒有人可以走到「${nm(boxed)}」（頭上有紅色禁止標誌）。${bl.length?`擋路的是閃着紅色的「${nm(bl)}」，移開其中一件就可以了。`:''}${boxed.some(i=>isKC(i.k))?'廚師枱亦可以點擊後按「轉向」，讓廚師換一邊站。':''}`,`Boss, nobody can walk to: ${nm(boxed)} (red no-entry sign). ${bl.length?`The furniture flashing red is in the way: ${nm(bl)}. Try moving one of those.`:''}${boxed.some(i=>isKC(i.k))?' You can also tap the chef counter and turn it, so the chef stands on another side.':''}`),'')}
+ if(bad>reachBad&&!(sel&&(isKC(sel.k)||isSink(sel.k)))){const bl=[...new Set(boxed.flatMap(blockers))],nm=a=>[...new Set(a.map(i=>NM(ITEM[i.k])))].slice(0,3).join(T('、',', '));blockFx={b:bl,end:clock+20};
+  toast('⚠️',T('通道被封住了！','A path is blocked!'),T(`老闆，沒有人可以走到「${nm(boxed)}」（頭上有紅色禁止標誌）。${bl.length?`擋路的是閃着紅色的「${nm(bl)}」，移開其中一件就可以了。`:''}${boxed.some(i=>isKC(i.k))?'廚師枱亦可以點擊後按「轉向」，讓廚師換一邊站。':''}${boxed.some(i=>isSink(i.k))?'洗手盆的正面要對着空地，可以點擊後按「轉向」。':''}`,`Boss, nobody can walk to: ${nm(boxed)} (red no-entry sign). ${bl.length?`The furniture flashing red is in the way: ${nm(bl)}. Try moving one of those.`:''}${boxed.some(i=>isKC(i.k))?' You can also tap the chef counter and turn it, so the chef stands on another side.':''}${boxed.some(i=>isSink(i.k))?' A hand sink must face an open square: tap it and turn it.':''}`),'')}
  if(!bad)blockFx=null;
  reachBad=bad;return seen}
 // seats, toilets, sinks and chef counters are useless unless somebody can walk up to them
 const needsWay=i=>!!(ITEM[i.k].seats||ITEM[i.k].fac||['kcounter','dfridge','dcounter'].includes(BK(i.k)));
 // the furniture that seals an item off: search outwards from it; pieces that also touch the open floor come first, as moving one of those opens the way
 function blockers(it){const C=COLS(),R=ROWS(),D=DOOR(),dr=itemAt(D.x,D.y);if(dr)return[dr];let sx=it.x,sy=it.y;
- if(isKC(it.k)){[sx,sy]=standOf(it);if(sx<0||sy<0||sx>=C||sy>=R||reachS.has(sy*C+sx))return[];const o=itemAt(sx,sy);if(o)return[o]}
+ if(isKC(it.k)||isSink(it.k)){[sx,sy]=isSink(it.k)?frontOf(it):standOf(it);if(sx<0||sy<0||sx>=C||sy>=R||reachS.has(sy*C+sx))return[];const o=itemAt(sx,sy);if(o)return[o]}
  const seen=new Set([sy*C+sx]),q=[[sx,sy]],hit=new Set();
  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy,k=ny*C+nx;if(nx<0||nx>=C||ny<0||ny>=R||seen.has(k))continue;seen.add(k);if(blockedT(nx,ny))hit.add(k);else q.push([nx,ny])}}
  const L=S.items.filter(i=>i!==it&&!ITEM[i.k].wall&&hit.has(i.y*C+i.x)),edge=L.filter(i=>reachOK(i.x,i.y));return edge.length?edge:L}
@@ -1158,6 +1161,8 @@ function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  S.rp=Math.ceil(S.rp||0);
  if(S.store)S.store=S.store.filter(i=>ITEM[i.k]);
  // v107: drinks now need research, a fridge and a counter. Shops that already sold drinks get all of that for free, waiting in storage
+ // v110: hand sinks have a front that needs an open square; turn the ones that face a wall or furniture, once
+ if(!S.m110){S.m110=1;const D=DOOR(),fs=flood(floorSet(),D.x,D.y);for(const i of S.items)if(isSink(i.k)&&!okWay(i,fs,S.items)){const o=rot(i);i.r=[1,0,2,3].find(r=>okWay({...i,r},fs,S.items))??o}}
  if(!S.m107){S.m107=1;if(S.shop>=2&&S.staff.some(s=>s.r==='bar')){['tea','beer','sake','ume'].forEach(k=>S.res['b_'+k]=1);S.res.i_dcounter=1;(S.store=S.store||[]).push({k:'dfridge',l:1,r:1},{k:'dcounter',l:1,r:1});
   setTimeout(()=>toast('',T('飲品新安排','Drinks have changed'),T('老闆，現在賣飲品要有飲品雪櫃和飲品櫃檯。我已經各送你一件，放在「建設」的「倉庫」，取出來擺好就可以繼續賣了。','Boss, selling drinks now takes a drinks fridge and a drinks counter. I have put one of each in "Storage" under "Shop" for you. Place them and you are back in business.'),'',MENTORW()),2500)}}
  S.items=S.items.filter(i=>ITEM[i.k]);// v50: the rice cooker was taken out of the game
@@ -1226,7 +1231,7 @@ function migrateStaff(){S.cands=S.cands||[];if(S.clean==null)S.clean=100;S.branc
  for(const s of S.staff)if(!s.ab){const b=15+((s.l||1)-1)*8;s.ab=s.owner?{cook:25+b-15,serve:20,speed:20,clean:15,mgmt:20}:{cook:s.r==='chef'?b:10,serve:s.r==='waiter'?b:12,speed:Math.round(b*.8),clean:10,mgmt:8}}}
 const itemAt=(x,y)=>S.items.find(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
 const wallAt=(x,y)=>S.items.find(i=>i.x===x&&i.y===y&&ITEM[i.k].wall);
-const facs=f=>S.items.filter(i=>ITEM[i.k].fac===f),facsR=f=>facs(f).filter(i=>canReach(i.x,i.y));
+const facs=f=>S.items.filter(i=>ITEM[i.k].fac===f),facsR=f=>facs(f).filter(itemOK);
 const looWalled=t=>S.items.some(o=>BK(o.k)==='part'&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1);
 // ---- home-made icons (SVG) replace emoji so every phone shows the same picture ----
 const SVGI=b=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${b}</svg>`;
@@ -1318,7 +1323,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v109';
+const GAMEV='v110';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1861,8 +1866,9 @@ function step(dt){
   else if(dining(c))drinkStep(c,dt);
   else if(c.st==='toLoo'){if(move(c,2.2,dt)){c.st='inLoo';c.lt=2.5;const t=c.looIt;t.uses=(t.uses||0)+1;
    if(t.uses>looCap(t)){c.lpen=(c.lpen||0)+12;complain(c,T('洗手間很髒！','The toilet is filthy!'),.25,'loo')}else if(!looWalled(t)){c.lpen=(c.lpen||0)+4;complain(c,T('洗手間沒有遮擋……','The toilet has no walls…'),.1,'nowall')}}}
-  else if(c.st==='inLoo'){c.lt-=dt;if(c.lt<=0){const sk=facsR('sink');if(c.wash&&sk.length){const s=pick(sk);c.st='toSink';c.path=route(c.x,c.y,s.x+.5,s.y+.5)}else{if(c.wash){c.lpen=(c.lpen||0)+6;complain(c,T('沒有洗手盆！','No sink to wash my hands!'),.15,'nosink')}leave(c)}}}
-  else if(c.st==='toSink'){if(move(c,2.2,dt)){c.st='wash';c.lt=1.5}}
+  else if(c.st==='inLoo'){c.lt-=dt;if(c.lt<=0){const sk=facsR('sink');if(c.wash&&sk.length){const n=s=>cust.filter(o=>o.washIt===s&&!o.gone&&(o.st==='toSink'||o.st==='wash')).length,m=Math.min(...sk.map(n)),s=pick(sk.filter(s=>n(s)===m)),f=DV[rot(s)];c.washIt=s;c.washR=rot(s);c.st='toSink';c.path=route(c.x,c.y,s.x+.5+f[0]*.72,s.y+.5+f[1]*.72)}else{if(c.wash){c.lpen=(c.lpen||0)+6;complain(c,T('沒有洗手盆！','No sink to wash my hands!'),.15,'nosink')}leave(c)}}}
+  else if(c.st==='toSink'){const s=c.washIt,f=DV[c.washR];
+   if(move(c,2.2,dt)){if(S.items.includes(s)&&Math.hypot(s.x+.5+f[0]*.72-c.x,s.y+.5+f[1]*.72-c.y)<.1&&rot(s)===c.washR){c.st='wash';c.lt=2;c.dir=(c.washR+2)%4}else leave(c)}}
   else if(c.st==='wash'){c.lt-=dt;if(c.lt<=0)leave(c)}
   else if(c.st==='out'){if(move(c,2.4,dt))c.del=1}
  }
@@ -2177,6 +2183,33 @@ function kitDraw(g,it){const {x,y}=it,k=BK(it.k),V=ITEM[it.k],r=rot(it),fr=r<2;
   poly(g,[F(.68,48),F(.82,48),F(.82,52),F(.68,52)],'#2a3a4a',0);line(g,[F(.7,50),F(.76,50)],'#7fd4ff',1)}
  else if(k==='cabinet'){const c1=V.c1||'#a8794e',c2=V.c2||'#d4a537',F=(u,z)=>Q(u,.34,z);B(.05,.04,.9,.3,0,40,c1,shade(c1,-.18),shade(c1,-.3),1);
   if(fr){line(g,[F(.5,4),F(.5,36)],'rgba(0,0,0,.35)',1);line(g,[F(.05,20),F(.95,20)],'rgba(0,0,0,.25)',1);for(const z of [12,28])for(const u of [.43,.57]){const p=F(u,z);ell(g,p[0],p[1],1,1,c2)}}}
+ else if(k==='sink'){// a vanity with a round basin, a curved tap and a mirror; water runs while a guest washes, and a drop falls now and then
+  const M=V.sk||'w',c1=V.c1||'#f7f9fa',bd={w:'#cfe2ea',s:'#8f8a80',a:'#e4ebef',c:'#6b4430'}[M],mt=V.c3||(M==='s'?'#6f7a82':'#aab4bb'),fm={w:'#8fb3c2',s:'#6b5a48',a:'#b8c6ce',c:'#b8863a'}[M],H=21;
+  const us=cust.some(a=>a.st==='wash'&&a.washIt===it),tm=clock+(x*1.7+y*2.3);
+  const mirror=()=>{const F=(u,z)=>Q(u,.05,z);for(const u of [.24,.76])line(g,[F(u,H),F(u,34)],shade(fm,-.2),2);
+   poly(g,[F(.16,32),F(.84,32),F(.84,55),F(.16,55)],fm,1);
+   if(fr){poly(g,[F(.21,34.5),F(.79,34.5),F(.79,52.5),F(.21,52.5)],'#cfeaf5',.6);poly(g,[F(.3,34.5),F(.42,34.5),F(.62,52.5),F(.5,52.5)],'rgba(255,255,255,.6)',0);if(M==='a')line(g,[F(.24,54),F(.76,54)],'#8fe3ff',1.6)}
+   else{line(g,[F(.2,36),F(.8,36)],'rgba(0,0,0,.14)',1);line(g,[F(.2,51),F(.8,51)],'rgba(0,0,0,.14)',1)}};
+  if(fr)mirror();
+  B(.17,.1,.66,.4,0,2.5,'#4a4f55','#3e4247','#33363a',1);B(.14,.06,.72,.46,2.5,15.5,bd,shade(bd,-.1),shade(bd,-.22),1);
+  if(fr){const F=(u,z)=>Q(u,.52,z);line(g,[F(.5,4),F(.5,16)],'rgba(0,0,0,.25)',1);for(const u of [.44,.56])line(g,[F(u,9),F(u,13)],M==='c'?'#d4a537':'#7a868e',1.6);
+   if(M==='s')for(const [a,z] of [[.22,6],[.36,12],[.66,7],[.76,13]])line(g,[F(a,z),F(a+.07,z)],'rgba(255,255,255,.25)',1);
+   poly(g,[F(.64,17),F(.78,17),F(.78,7),F(.64,7)],M==='c'?'#f3ead6':'#f2a0a0',.8);line(g,[F(.64,9.5),F(.78,9.5)],'rgba(255,255,255,.8)',1.2)}
+  else{const f=sides(.14,.06,.72,.46)[r===3?0:1];line(g,[f(.12,6),f(.88,6)],'rgba(0,0,0,.12)',1);line(g,[f(.12,14),f(.88,14)],'rgba(0,0,0,.12)',1)}
+  const top=M==='c'?'#8a5a34':M==='s'?'#b9b3a7':'#ffffff';B(.09,.01,.82,.57,18,3,top,shade(top,-.12),shade(top,-.24),1);
+  const q=Q(.5,.32,H),wc='#8fd0ee';ell(g,q[0],q[1]-1,11.5,6.2,c1,1.1);ell(g,q[0],q[1]-1,9,4.6,shade(c1,M==='c'?-.3:-.16),.5);ell(g,q[0],q[1]-.2,7.2,3.4,wc);
+  if(us)for(let i=0;i<2;i++){const t=(tm*1.6+i/2)%1;g.globalAlpha*=1-t;g.beginPath();g.ellipse(q[0],q[1]-.2,1.5+t*5.5,.7+t*2.6,0,0,7);g.strokeStyle='#fff';g.lineWidth=1;g.stroke();g.globalAlpha/=1-t||1}
+  else{const s=Math.sin(tm*1.8);line(g,[[q[0]-3+s,q[1]+.6],[q[0]+1+s,q[1]+.6]],'rgba(255,255,255,.75)',1)}
+  // tap: rises behind the basin and bends over it
+  const t0=Q(.5,.11,H),e=Q(.5,.27,H+8.5);
+  if(us){const n=tm*14%4;line(g,[[e[0],e[1]],[e[0],q[1]-.5]],'#7cc9f0',2.6);line(g,[[e[0]-.4,e[1]+n],[e[0]-.4,Math.min(q[1]-1,e[1]+n+3)]],'#fff',1.1);
+   for(let i=0;i<4;i++){const t=(tm*2+i/4)%1,d=(i%2?1:-1)*(2+i);ell(g,q[0]+d*t*1.6,q[1]-2-Math.sin(t*Math.PI)*5,1.1,1.1,'#bfe8fb')}
+   for(let i=0;i<3;i++)ell(g,q[0]-4+i*4,q[1]-.5+Math.sin(tm*5+i*2)*.6,1.7,1.4,'rgba(255,255,255,.92)')}
+  else{const t=tm*.45%1;if(t<.22){const p=t/.22;ell(g,e[0],e[1]+1+(q[1]-e[1]-1)*p*p,1.1,1.6,'#7cc9f0')}else if(t<.4){const p=(t-.22)/.18;g.beginPath();g.ellipse(q[0],q[1]-.2,1+p*4,.5+p*1.9,0,0,7);g.strokeStyle=`rgba(255,255,255,${1-p})`;g.lineWidth=1;g.stroke()}}
+  g.lineCap='round';line(g,[t0,[t0[0],t0[1]-11],[(t0[0]+e[0])/2,(t0[1]-11+e[1])/2-2.5],e],shade(mt,-.45),4);line(g,[t0,[t0[0],t0[1]-11],[(t0[0]+e[0])/2,(t0[1]-11+e[1])/2-2.5],e],mt,2.4);g.lineCap='butt';
+  if(M==='a')ell(g,t0[0],t0[1]-6,1.3,1.3,us?'#6fe38a':'#3fb4ff');else for(const u of [.36,.64]){const p=Q(u,.11,H);ell(g,p[0],p[1]-1.5,2,1.6,mt,.7)}
+  {const p=Q(.8,.16,H);rr(g,p[0]-2.4,p[1]-7,4.8,7,1.4,M==='s'?'#7a9a5a':M==='c'?'#e8d9b0':'#f5b8c8',.8);rr(g,p[0]-.8,p[1]-10,1.6,3,.4,'#fff',.5)}
+  if(!fr)mirror()}
  else if(k==='ksink'){const c1=V.c1||'#c9ced3';B(.05,.04,.9,.3,0,22,c1,shade(c1,-.15),shade(c1,-.28),1);const n=V.two?2:1;
   if(fr){const F=(u,z)=>Q(u,.34,z);line(g,[F(.5,3),F(.5,18)],'rgba(0,0,0,.28)',1);for(const u of [.44,.56])line(g,[F(u,9),F(u,14)],'#6f7a82',1.6)}
   for(let i=0;i<n;i++){const q=Q(.3+i*(.45/n)+(n===1?.2:0),.19,22);ell(g,q[0],q[1],n===2?6:9,3,'#8d969c',.6)}
@@ -2248,7 +2281,7 @@ function itemParts(g,it,tm){
   const bowl=()=>{shadow(13,6);cyl(g,bq.x,bq.y,9,0,11,tc,shade(tc,-.15),1);ell(g,bq.x,bq.y-11,6,3,dirty?'#9a8a4a':'#bcd7e6');if(dirty){ell(g,bq.x-5,bq.y-6,2.5,1.5,'#7a5a2a');for(let i=0;i<3;i++)ell(g,bq.x+Math.sin(tm*7+i*2)*9,bq.y-20+Math.cos(tm*9+i)*4,1.2,1.2,'#111')}};
   if(F[0]+F[1]>0){add(b-.2,tank);add(b,bowl)}else{add(b-.2,bowl);add(b,tank)}
   if(dirty)add(b+.5,()=>{const bx=c.x,by=c.y-58+Math.sin(tm*4)*2;ell(g,bx,by,13,13,'#fff',1.5);poly(g,[[bx-4,by+11],[bx+4,by+11],[bx,by+17]],'#fff');line(g,[[bx,by-9],[bx,by+3]],'#8a5a34',2.6);poly(g,[[bx-7,by+8],[bx+7,by+8],[bx+5,by+2],[bx-5,by+2]],'#d62828',1)})}
- else if(k==='sink')add(b,()=>{shadow(12,6);rr(g,c.x-3,c.y-22,6,22,2,V.c2||'#e9eef0',1);ell(g,c.x,c.y-24,11,5.5,V.c1||'#f4f6f7',1.2);ell(g,c.x,c.y-24,7,3,'#bcd7e6');rr(g,c.x-1.5,c.y-35,3,9,1,V.c3||'#9aa3ab',.8);rr(g,c.x-1.5,c.y-35,7,2.5,1,V.c3||'#9aa3ab',.6)});
+ else if(k==='sink')add(b,()=>kitDraw(g,it));
  else if(k==='part'){const A=partArms(it),draw=(ax,t0,t1)=>{const hh=54,[a,bb]=ax?[P(x,y+.5),P(x+1,y+.5)]:[P(x+.5,y),P(x+.5,y+1)];
   // half a panel: cut the full one at the middle of the square and close it with a post
   if(t1-t0<1){const e0=t0?.5:-.1,e1=t1<1?.5:1.1,C=(t,z)=>[a.x+(bb.x-a.x)*t,a.y+(bb.y-a.y)*t-z];g.save();poly(g,[C(e0,-4),C(e1,-4),C(e1,hh+4),C(e0,hh+4)]);g.clip()}
@@ -2467,6 +2500,7 @@ function draw(){
   poly(g,[[a.x,a.y-8],[b.x,b.y-8],[b.x,b.y-88],[a.x,a.y-88]],ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)');
   if(ok)itemParts(g,{k:placing||moving.k,x:h.x,y:h.y,l:1,r:1},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  const kcP=!wkP&&(placing||moving)&&isKC(placing||moving.k);// chef counters use a preview that stays where you tapped
+ const fcP=!wkP&&(placing||moving)&&isSink(placing||moving.k)?placing||moving.k:null;// hand sinks: yellow = works if you turn it
  // while placing, every square you can use is tinted light green
  if(!wkP&&(placing||moving)){g.fillStyle='rgba(80,220,120,.3)';for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(canPlace(x,y,moving)){tilePath(g,x,y,.06);g.fill()}
  // a gold dot marks the squares from which this piece would reach a chef or a seat
@@ -2474,17 +2508,20 @@ function draw(){
  // empty squares that must stay clear (the door, or the only way to something) are tinted red with a bar
  for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if((!itemAt(x,y)||itemAt(x,y)===moving)&&!canPlace(x,y,moving)){tilePath(g,x,y,.06);
   // a counter would fit here if it were turned: yellow
-  const D=DOOR();if(kcP&&!(x===D.x&&y===D.y)&&turnOK(x,y,placing||moving.k,moving)){g.fillStyle='rgba(245,195,60,.4)';g.fill();continue}
+  const D=DOOR();if(kcP&&!(x===D.x&&y===D.y)&&turnOK(x,y,placing||moving.k,moving)||fcP&&!itemAt(x,y)&&!(x===D.x&&y===D.y)&&!canPlace(x,y,moving)&&turnOK(x,y,fcP,moving)){g.fillStyle='rgba(245,195,60,.4)';g.fill();continue}
   g.fillStyle='rgba(230,70,60,.32)';g.fill();const q=P(x+.5,y+.5);rr(g,q.x-9,q.y-2.5,18,5,2,'rgba(214,58,58,.75)')}}
  if(kcP&&ghost){const it={id:moving?moving.id:Infinity,k:placing||moving.k,x:ghost.x,y:ghost.y,l:moving?moving.l:1,r:placeRot},ok=canPlace(ghost.x,ghost.y,moving);tilePath(g,ghost.x,ghost.y,.03);g.fillStyle=ok?'rgba(80,220,120,.5)':'rgba(230,70,60,.5)';g.fill();
   itemParts(g,it,clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.7;p.f();g.globalAlpha=1}}));ghostChef(g,parts,it,ok)}
  else if(!moving&&!placing&&sel&&isKC(sel.k))ghostChef(g,parts,sel,itemOK(sel));
+ // the square in front of a hand sink, where guests stand: blue when open, red when blocked
+ {const it=!moving&&!placing&&sel&&isSink(sel.k)?sel:fcP&&hover&&inRoom(hover.x,hover.y)?{k:fcP,x:hover.x,y:hover.y,r:placing?placeRot:rot(moving)}:null;
+  if(it){const [fx,fy]=frontOf(it),ok=it===sel?itemOK(it):canPlace(it.x,it.y,moving);if(inRoom(fx,fy)){tilePath(g,fx,fy,.12);g.fillStyle=ok?'rgba(90,180,240,.45)':'rgba(230,50,40,.45)';g.fill();g.strokeStyle=ok?'#3fa3d8':'#e0322a';g.lineWidth=2;g.stroke()}}}
  if(!wkP&&!kcP&&(placing||moving)&&hover){const ok=canPlace(hover.x,hover.y,moving);if(inRoom(hover.x,hover.y)){tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
   if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,pv:1,r:placing?placeRot:rot(moving)},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
  // no-entry sign over furniture that nobody can walk to
  // a selected boxed-in item: tint the furniture around it red, so you can see what is in the way
- reachSet();{const L=sel&&needsWay(sel)&&!itemOK(sel)?blockers(sel):blockFx&&clock<blockFx.end?blockFx.b.filter(i=>S.items.includes(i)):[],pa=.65+Math.sin(clock*6)*.35;
+ reachSet();{const L=sel&&needsWay(sel)&&!itemOK(sel)?isSink(sel.k)?[sel,...blockers(sel)]:blockers(sel):blockFx&&clock<blockFx.end?blockFx.b.filter(i=>S.items.includes(i)):[],pa=.65+Math.sin(clock*6)*.35;
   for(const it of L)parts.push({d:1e6,f:()=>{g.globalAlpha=pa;tilePath(g,it.x,it.y,.04);g.fillStyle='rgba(230,50,40,.5)';g.fill();g.strokeStyle='#e0322a';g.lineWidth=3;g.stroke();g.globalAlpha=1}})}
  for(const it of S.items)if(it!==moving&&needsWay(it)&&!itemOK(it))parts.push({d:it.x+it.y+1.6,f:()=>{const q=P(it.x+.5,it.y+.5),y0=q.y-50+Math.sin(clock*4)*2;ell(g,q.x,y0,8,8,'#d63a3a',1.4);rr(g,q.x-5,y0-1.5,10,3,1,'#fff')}});
  const tags=z>1.7;
@@ -2502,7 +2539,7 @@ function draw(){
   const seated=['wait','eat','dWait','drink'].includes(c.st);
   if(c.st==='drink')parts.push({d:c.x+c.y+((seated?c.seat.f:c.dir)<2?.006:.004),f:()=>{const q=P(c.x,c.y),D=seated?c.seat.f:c.dir,zz=seated?c.seat.z:0,up=seated?Math.max(0,Math.sin(c.dt*2.6))*7:0;drinkPic(g,q.x+(D===1||D===2?-8:8)*(1-up/20),q.y-zz-(seated&&zz<8?13:17)-up,c.dk,.8)}});
   parts.push({d:c.x+c.y+.005,f:()=>{const q=P(c.x,c.y),zz=seated?c.seat.z:0,gl=c.reg!=null&&(c.star||regSt(REG[c.reg]).u);if(gl)regGlow(g,q.x,q.y-zz,c);
-  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated,ph:clock*12,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c);if(c.st==='eat'&&TBL[c.seat.it.k]==null&&primeD(c.dish))primeSpark(g,q.x,q.y-zz-22,12)}})}
+  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated&&c.st!=='wash',carry:c.st==='wash',ph:clock*12,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c);if(c.st==='eat'&&TBL[c.seat.it.k]==null&&primeD(c.dish))primeSpark(g,q.x,q.y-zz-22,12)}})}
  for(const w of waiters)parts.push({d:w.x+w.y+.005,f:()=>{const q=P(w.x,w.y),cr=w.o&&w.st==='go',mv=w.path.length>0;
   person(g,q.x,q.y,{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:HAIR[w.s.c%6],eye:EYES[(w.s.c+4)%6],hs:w.s.c%5===1?4:0,dir:w.dir,moving:mv,ph:clock*12,carry:cr||dkCarry(w)});if(dkCarry(w))dkHand(g,w,q);
   if(cr){const fx=(w.dir===1||w.dir===2)?-13:13;ell(g,q.x+fx,q.y-23,9,4,'#fff',1);sushi(g,q.x+fx,q.y-26,w.o.d,.55);if(primeD(w.o.d))primeSpark(g,q.x+fx,q.y-28,11)}
@@ -2603,6 +2640,7 @@ function whyNot(x,y,mv){const key=(mv&&mv.k)||placing,D=DOOR();placeMsg='';if(!k
   if(ch){blockFx={b:[ch],end:clock+5};placeMsg=T('不能放在這裏：這是廚師站的位置，要留空。想用這個格子，可以先把廚師枱轉向。','Not here: a chef stands on this square. To use it, turn that chef counter first.')}
   else if(o.length){blockFx={b:o,end:clock+5};const nm=[...new Set(o.map(i=>NM(ITEM[i.k])))].slice(0,3).join(T('、',', '));placeMsg=T(`不能放在這裏：會封住通往「${nm}」（閃着紅色）的路。`,`Not here: it would cut off the way to ${nm} (flashing red).`)}
   else if(isKC(key))placeMsg=turnOK(x,y,key,mv)?T('這個方向廚師沒有位置站。請按「轉向」換另一邊。','The chef has no room to stand on this side. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站，請選另一個格子，或者先移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Pick another square, or move the furniture around it first.');
+  else if(isSink(key)&&turnOK(x,y,key,mv))placeMsg=T('洗手盆正面被擋住，客人洗不到手。請按「轉向」，讓正面對着空地。','Something is in front of the sink, so guests cannot wash their hands. Tap "Turn" so it faces an open square.');
   else placeMsg=T('不能放在這裏：沒有人走得進去。','Not here: nobody could walk up to it.')}
  if(placeMsg)render()}
 function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;
@@ -2651,7 +2689,7 @@ function dishIcon(g,d){g.setTransform(1,0,0,1,0,0);
  for(let i=0;i<n;i++){g.save();g.translate(48+(i-(n-1)/2)*gap,57-8*sc);g.scale(sc,sc);sushi(g,0,0,d,1);g.restore()}
  if(d.k!=='omakase'){ell(g,80,46,5,3,'#9ccc65',.8);ell(g,80,45,3,1.6,'#c6e89a')}}
 function paintIcons(){
- document.querySelectorAll('#pane canvas,#mbox canvas').forEach(c=>{if(c.dataset.own)return;if(c.dataset.spk){paintSpk(c);return}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
+ document.querySelectorAll('#pane canvas,#mbox canvas,#placeBar canvas').forEach(c=>{if(c.dataset.own)return;if(c.dataset.spk){paintSpk(c);return}const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,96,96);
   if(c.dataset.sup){supIcon(g,c.dataset.sup);return}
   if(c.dataset.dish){const d=DISH.find(d=>d.k===c.dataset.dish);dishIcon(g,d);return}
   if(c.dataset.drink){g.setTransform(2,0,0,2,0,0);drinkPic(g,24,40,DRINK.find(d=>d.k===c.dataset.drink),2.2);return}
@@ -2660,7 +2698,7 @@ function paintIcons(){
   const s=.62;g.setTransform(2*s,0,0,2*s,0,0);
   if(c.dataset.item&&ITEM[c.dataset.item].wall){withOrigin(54,74,()=>{const a=P(0,0),b=P(0,1);poly(g,[[a.x,a.y],[b.x,b.y],[b.x,b.y-76],[a.x,a.y-76]],'#a87a52');itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).forEach(p=>p.f())});return}
   withOrigin(38.7,32,()=>{
-   if(c.dataset.item)itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).sort((a,b)=>a.d-b.d).forEach(p=>p.f());
+   if(c.dataset.item)itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},0).sort((a,b)=>a.d-b.d).forEach(p=>p.f());
    if(c.dataset.reg!=null){const r=REG[+c.dataset.reg],q=P(.5,.5);person(g,q.x,q.y+8,{...regLook(r),dir:1})}
    if(c.dataset.staff){const cid=String(c.dataset.staff).replace('cand',''),cnd=String(c.dataset.staff).startsWith('cand'),st=(cnd?S.cands.find(s=>s.id==cid):S.staff.find(s=>s.id==c.dataset.staff))||{r:c.dataset.staff,c:2};const q=P(.5,.5);
      g.save();g.setTransform(2.4,0,0,2.4,0,0);person(g,20,66,{...staffLook(st,cnd),dir:1});g.restore()}
@@ -2680,9 +2718,10 @@ function render(){
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
  if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${isKC(moving.k)?KCTIP():T('點擊淺綠色的格子選擇新位置。紅色格子要留空，讓人走路。','Tap a light green square. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(moving.k)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y,moving)?'':'disabled')+btn('rotM',R,null,'','alt'):ROTATES[moving.k]?btn('rotM',R):''}${btn('stoIn',T('放入倉庫','Store'),null,'','alt')}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=needsWay(sel)&&!itemOK(sel);
-  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${isKC(sel.k)?turnOK(sel.x,sel.y,sel.k,sel)?T('這個方向廚師沒有位置站，不能在這裏工作。請按「轉向」換另一邊。','The chef has no room to stand on this side and cannot work here. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站。請把廚師枱移位，或者移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Move this counter, or move the furniture around it.'):T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`)+T(`｜從附近得到氣氛 ${sg(seatNear(sel))}`,` · mood from around ${sg(seatNear(sel))}`):isKC(sel.k)?T('廚師從附近設備得到：','The chef gets from nearby equipment: ')+(auTxt(chefAura(sel))||T('暫時沒有','nothing yet')):''}</div><div class="ds"><b>${auraTxt(sel)}</b>${AURA[sel.k]&&!S.items.some(c=>isKC(c.k)&&inAura(sel,...standOf(c)))?`<br><span style="color:#e8a33a">${T('黃色範圍內沒有廚師。移近廚師站的格子，才會加能力。','No chef stands in the yellow area. Move it next to a chef to get the bonus.')}</span>`:''}</div>
+  card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${isKC(sel.k)?turnOK(sel.x,sel.y,sel.k,sel)?T('這個方向廚師沒有位置站，不能在這裏工作。請按「轉向」換另一邊。','The chef has no room to stand on this side and cannot work here. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站。請把廚師枱移位，或者移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Move this counter, or move the furniture around it.'):isSink(sel.k)&&turnOK(sel.x,sel.y,sel.k,sel)?T('洗手盆正面被擋住，客人洗不到手。請按「轉向」，讓正面對着空地。','Something is in front of the sink, so guests cannot wash their hands. Tap "Turn" so it faces an open square.'):T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`)+T(`｜從附近得到氣氛 ${sg(seatNear(sel))}`,` · mood from around ${sg(seatNear(sel))}`):isKC(sel.k)?T('廚師從附近設備得到：','The chef gets from nearby equipment: ')+(auTxt(chefAura(sel))||T('暫時沒有','nothing yet')):''}</div><div class="ds"><b>${auraTxt(sel)}</b>${AURA[sel.k]&&!S.items.some(c=>isKC(c.k)&&inAura(sel,...standOf(c)))?`<br><span style="color:#e8a33a">${T('黃色範圍內沒有廚師。移近廚師站的格子，才會加能力。','No chef stands in the yellow area. Move it next to a chef to get the bonus.')}</span>`:''}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${b?'':btn('stoIn',T('放入倉庫','Store'),null,'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
- if(placing)card+=`<div class="card"><div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ const SKTIP=()=>(placeN?T(`已放置 ${placeN} 件。`,`${placeN} placed. `):'')+T('客人要站在正面洗手。點擊淺綠色的格子放置；黃色格子要先按「轉向」才可以用。','Guests wash from the front. Tap a light green square; yellow squares work once you tap "Turn".');
+ if(placing)card+=`<div class="card">${isSink(placing)?`<canvas class="rpv" width="96" height="96" data-item="${placing}" data-r="${placeRot}"></canvas>`:''}<div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():isSink(placing)?SKTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」（${sz}）`,`${shopN()} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -2775,7 +2814,7 @@ function render(){
   if(S.branches.length)h+=`<h3>${T('舊分店分紅','Older branch dividends')}</h3>`+S.branches.map(b=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${b.shop}</div><div class="ds">${T('店長：','Manager: ')}${b.n}</div></div><span class="inc">+¥${fmt(b.div)}${T('/月','/mo')}</span></div>`).join('');
  }
  // only rebuild when something changed, so a tap is never lost to a redraw
- const ph=deco(h),pc=deco(card);if(ph!==paneH){paneH=ph;$('#pane').innerHTML=ph;paintIcons()}if(pc!==barH){barH=pc;$('#placeBar').innerHTML=pc}$('#placeBar').classList.toggle('on',!!card);refresh();
+ const ph=deco(h),pc=deco(card);if(ph!==paneH){paneH=ph;$('#pane').innerHTML=ph;paintIcons()}if(pc!==barH){barH=pc;$('#placeBar').innerHTML=pc;paintIcons()}$('#placeBar').classList.toggle('on',!!card);refresh();
  if(window.tutR&&S.tut<99)tutTick();
 }
 function refresh(){
@@ -2961,7 +3000,7 @@ const HELP=[
   ['🏪','倉庫','Storage',['店內太擠、沒有位置重新擺放時，可以先把傢俬收起。點擊傢俬，再按「放入倉庫」，等級會保留，不收任何費用。','在「建設」按右邊的「倉庫」（木箱圖案），可以看到所有收起的傢俬，相同的會疊在一起，例如「x3」。點擊圖示就可以取出放置，或者賣出。所有分店共用同一個倉庫。'],['When the shop is too crowded to rearrange, put some furniture away first. Tap it, then "Store". It keeps its level and costs nothing.','The "Storage" button (a crate) in "Shop" shows everything you have put away, with identical pieces piled up, such as "x3". Tap a picture to place it again or sell it. All your shops share one storage.']],
   ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。每一款都要先在「研究」學習才可以建造。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Each one must be researched in "Lab" before you can build it.']],
   ['🚽','洗手間','Toilets',['擴建 5 次後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From 5 extensions, guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
-  ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
+  ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。','洗手盆有正面，客人要站在正面才洗到手。正面被牆或傢俬擋住時，頭上會出現紅色禁止標誌，點擊它再按「轉向」就可以。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.','Guests wash from the front of the sink. If a wall or furniture is in front of it, a red no-entry sign appears: tap the sink, then "Turn".']],
   ['⭐','效果範圍','Effect range',['除了枱凳，每件傢俬都會影響周圍八格。點擊傢俬，或者放置的時候，就會看到黃色範圍和影響了誰。','廚房設備（冷凍櫃、雪櫃、備料枱、廚具櫃、鋅盤、爐灶）會增加範圍內廚師的廚藝和速度；裝飾、洗手盆等會改變範圍內座位的氣氛。傢俬升級後效果更大。','變髒的洗手間會令周圍的座位氣氛下降，記得保持清潔。'],['Every piece except seating works on the 8 squares around it. Tap it, or place it, to see the yellow area and who it reaches.','Kitchen equipment raises the cooking and speed of chefs in range. Decor, sinks and the rest change the mood of seats in range. Upgrades make the effect stronger.','A dirty toilet lowers the mood of the seats around it, so keep it clean.']],
   ['🖼️','裝飾與氣氛','Decor and mood',['擺放在地上的裝飾會為附近 3×3 範圍內的座位增加氣氛，氣氛越高，客人越滿意。','招財貓、「福」字掛軸等還會令附近客人多付錢。'],['Floor decor adds mood to seats within its 3×3 area. More mood means happier guests.','Lucky cats, the fortune scroll and similar items also make nearby guests pay more.']],
   ['🖼️','牆上裝飾與假牆','Wall decor and partitions',['牆上裝飾掛在左面或右面牆上，同樣為附近座位增加氣氛。','假牆用來分隔地方，例如圍起洗手間。'],['Wall decor hangs on the left or right wall and adds mood to nearby seats.','Partitions divide the floor, for example around the toilet.']],
