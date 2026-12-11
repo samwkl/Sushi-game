@@ -156,6 +156,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .am.hot .amb>span,.am.me.hot .amb>span{background:linear-gradient(#ffd75a,#ff9a3c);color:#2a1508;font-weight:900;font-size:1.15em;box-shadow:0 0 0 2px #fff3,0 0 14px #ff9a3c99}#aucSt.duel{color:#ff8a5c;font-weight:900}
 #aucW .aucl{max-height:30vh}#mbox .aucacts .btn{justify-content:center;text-align:center;min-height:46px;padding-top:6px;padding-bottom:6px}
 .dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:#6fd36a;background:rgba(111,211,106,.14)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
+.dlst{width:max-content;max-width:100%;margin:6px auto 12px;padding:2px 18px 4px;border:4px solid #e0322a;border-radius:12px;color:#ff5a4a;font-size:38px;font-weight:900;line-height:1.3;letter-spacing:3px;text-align:center;transform:rotate(-5deg);animation:dlst .5s cubic-bezier(.2,1.6,.4,1)}.dlbig{font-size:22px}@keyframes dlst{0%{transform:scale(2.6) rotate(8deg);opacity:0}60%{opacity:1}100%{transform:rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.dlst{animation:none}}
 .dlb~#aucW .aucl{max-height:27vh;margin:6px 0}#mbox:has(.dlp) #aucW .aucl{max-height:17vh}#mbox .acts.dlp{display:block}#mbox .acts.dlp .trow{padding:8px 12px}#mbox .acts.dlp .trow{margin-bottom:8px}.trow small.inc,.trow small.cost{display:block}
 .boom{animation:aboom .55s}@keyframes aboom{0%{transform:none;filter:brightness(2)}15%{transform:translateX(-9px) rotate(-.6deg)}30%{transform:translateX(8px) rotate(.6deg)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none;filter:none}}@media(prefers-reduced-motion:reduce){.boom{animation:none}}
 .pg.prime{background:linear-gradient(110deg,#b8860b 20%,#ffe27a 45%,#b8860b 70%);background-size:250% 100%;animation:primeSh 1.6s linear infinite;color:#2a1a00}
@@ -521,7 +522,7 @@ function dealers(s){S.dlr=S.dlr||{};S.supD=S.supD||{};let L=S.dlr[s.k];
  if(!L){const pool=rivals(s).map((_,i)=>i).sort(()=>Math.random()-.5),st=[0,1,2,3].sort(()=>Math.random()-.5);
   L=S.dlr[s.k]=[...Array(Math.random()<.5?2:3)].map((_,i)=>{const c=st[i],q=DSTY[c][0]+Math.random()*DSTY[c][1];return{r:i?pool[i]:-1,c,q,q0:q,fl:Math.min(q,rollFl(q,c)),tr:DSTY[c][4],fe:.8+Math.random()*.45,y:S.year}});
   if(S.sup[s.k]){S.supD[s.k]=0;Object.assign(L[0],{q:1,q0:1,fl:rollFl(1,L[0].c),called:1})}}
- for(const [i,d] of L.entries())if(d.y!==S.year){d.y=S.year;d.tr=DSTY[d.c][4];d.ok=0;
+ for(const [i,d] of L.entries())if(d.y!==S.year){d.y=S.year;delete d.oq;d.tr=DSTY[d.c][4];d.ok=0;
   if(S.sup[s.k]&&S.supD[s.k]===i)d.fl=Math.min(d.q,Math.max(.65,d.q*(.84+Math.random()*.12)));else{d.q=d.q0*(.93+Math.random()*.15);d.fl=Math.min(d.q,rollFl(d.q,d.c));d.called=0}}
  return L}
 const supQ=k=>{const L=S.dlr&&S.dlr[k],i=S.supD&&S.supD[k];return L&&i!=null&&L[i]?L[i].q:1};
@@ -1325,7 +1326,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v111';
+const GAMEV='v112';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3151,7 +3152,8 @@ const dealWho=(s,d)=>who('supplier',{n:dealN(s,d),l:{body:['#6a8a4a','#7a3f5a','
 const isMine=(s,i)=>!!S.sup[s.k]&&S.supD[s.k]===i;
 const dlLow=R=>R.L.reduce((a,d)=>d.q<a.q?d:a),dlLive=R=>R.L.filter(d=>d.tr>0);
 function dealRoom(s){if($('#modal').classList.contains('on'))return;const L=dealers(s),nw=!L.every(d=>d.called),R={s,L,log:[],used:{},f:ingName(s.ings[0]),ic:new Map()};
- for(const d of L){const w=dealWho(s,d);R.ic.set(d,{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')})}
+ // oq = the first price heard this year, to show how much the bargaining saved
+ for(const d of L){if(d.oq==null)d.oq=d.q;const w=dealWho(s,d);R.ic.set(d,{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')})}
  {const c=aucCrew(),w=c?null:who('helper');R.st=c?{w:sName(c),ic:stfIc(c)}:{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')}}
  modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T('一箱有 10 份。出價太低，他們會失去耐性。點擊對話可以加快。','A box is 10 servings. Offer too little and they lose patience. Tap the chat to speed up.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  $('#aucW').onclick=()=>{R.fast=1};dlDraw(R);
@@ -3198,10 +3200,17 @@ function dlPick(R){const b=$('#aucB'),s=R.s;if(!b)return;R.fast=0;b.className='a
 function dlClose(){$('#modal').classList.remove('on');save();render();if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}}
 async function dlDeal(R,i){const s=R.s,d=R.L[i],m=isMine(s,i),old=S.sup[s.k]?R.L[S.supD[s.k]]:null;if(!m&&S.money<dealFee(s,d)){dlPick(R);return}
  dlSay(R,{w:T('你','You'),ic:meIc()},m?T(`我決定繼續和${dealN(s,d)}合作！`,`I am staying with ${dealN(s,d)}!`):T(`決定了，${dealN(s,d)}，就和你合作！`,`Decided. ${dealN(s,d)}, let us work together!`),1,1);
- const can=m?[]:dealSign(s,i);dlDraw(R,R.ic.get(d));aucBoom();if(!await dlWait(R,900))return;dlSay(R,R.ic.get(d),m?aucF(pick(DLN.stay),{}):aucF(pick(DLN.win),{}));dlDraw(R);if(!await dlWait(R,500))return;
+ R.fee=m?0:dealFee(s,d);const can=m?[]:dealSign(s,i);dlDraw(R,R.ic.get(d));aucBoom();if(!await dlWait(R,900))return;dlSay(R,R.ic.get(d),m?aucF(pick(DLN.stay),{}):aucF(pick(DLN.win),{}));dlDraw(R);if(!await dlWait(R,500))return;
  const lz=R.L.filter(x=>x!==d),z=!m&&old&&old!==d?old:pick(lz);if(z){dlDraw(R,R.ic.get(z));if(!await dlWait(R,800))return;dlSay(R,R.ic.get(z),aucF(z===old?DLN.bye[0]:pick(DLN.lose),{}))}
- dlSay(R,R.st,m?T(`好！以後每箱 ¥${dlP(R,d)}。`,`Good! ¥${dlP(R,d)} a box from now on.`):T(`太好了，老闆！以後由${dealN(s,d)}供應${R.f}，每箱 ¥${dlP(R,d)}。`,`Great, boss! ${dealN(s,d)} supplies our ${R.f} from now on, ¥${dlP(R,d)} a box.`)+(can.length?T(`現在可以到「研究」學習：${can.join('、')}。`,` You can now learn in "Lab": ${can.join(', ')}.`):''));dlDraw(R);
- const b=$('#aucB');b.className='acts';b.innerHTML=`<button class="btn">${T('完成','Done')}</button>`;b.firstChild.onclick=dlClose}
+ dlSay(R,R.st,m?T(`好！以後每箱 ¥${dlP(R,d)}。`,`Good! ¥${dlP(R,d)} a box from now on.`):T(`太好了，老闆！以後由${dealN(s,d)}供應${R.f}，每箱 ¥${dlP(R,d)}。`,`Great, boss! ${dealN(s,d)} supplies our ${R.f} from now on, ¥${dlP(R,d)} a box.`));dlDraw(R);
+ if(!await dlWait(R,1300))return;dlResult(R,d,m,can)}
+// the closing screen: a big stamp, the final price and what the bargaining saved
+function dlResult(R,d,m,can){const s=R.s,p=boxP(s,d.q),o=boxP(s,d.oq),sv=o-p,fee=R.fee,rw=(a,b,c)=>`<tr><td>${a}</td><td class="n ${c||''}">${b}</td></tr>`;$('#modal').classList.remove('on');
+ const next=()=>{save();render()};
+ modal(`${spkBlock(dealWho(s,d))}<div class="dlst">${m?T('繼續合作！','Still partners!'):T('成交！','Deal!')}</div><table>
+  ${sv>0?rw(T('最初報價（每箱）','First price (per box)'),`<s>¥${fmt(o)}</s>`):''}${rw(`<b>${T(`${R.f}入貨價（每箱）`,`${R.f} price (per box)`)}</b>`,`<b class="dlbig">¥${fmt(p)}</b>`)}
+  ${sv>0?rw(T('每箱節省','Saved per box'),`<b>¥${fmt(sv)}</b>`,'inc'):''}${fee?rw(T('簽約費（已付）','Signing fee (paid)'),`−¥${fmt(fee)}`,'cost'):''}</table>
+  <p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
 // signs with a company and returns the dishes that can now be learned
 function dealSign(s,i){const d=dealers(s)[i],fee=dealFee(s,d),sw=!!S.sup[s.k];if(S.money<fee||isMine(s,i))return[];
  S.money-=fee;S.sup[s.k]=1;S.supD[s.k]=i;save();render();log(T(`與「${dealN(s,d)}」達成合作！`,`Signed with ${dealN(s,d)}!`));
