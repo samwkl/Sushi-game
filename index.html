@@ -877,6 +877,12 @@ const AUC_RVL=[['¥{p}！這批{f}我們要定了！','¥{p}! That {f} is ours!'
 const AUC_OUT=[['太貴了，我們不跟了。','Too rich for us. We are out.'],['算了，留給你們吧。','Forget it. You can have it.'],['這價錢做不了生意，退出。','No business at that price. Out.'],['哼，瘋了……我們走。','Hmph, madness… We are leaving.'],['今次就讓一讓吧。','We will let this one go.'],['老闆不批，對不起了。','The boss will not approve. Sorry.'],['下次再跟你們算帳。','We will settle this next time.'],['不划算，不划算。','Not worth it. Not worth it.'],['好吧，祝你們生意興隆。','All right. May business treat you well.'],['我們還是買普通貨算了。','We will stick to the regular stuff.']];
 const AUC_STF=[['老闆，{r}又加價了！再不出手就沒了！','Boss, {r} raised again! Bid now or we lose it!'],['老闆快點！這批{f}真的很靚，錯過就可惜了！','Hurry, boss! This {f} is gorgeous. It would be a shame to miss it!'],['他們在虛張聲勢，我們再加一點就贏了！','They are bluffing. One more raise and it is ours!'],['老闆，客人一定會為這批{f}排隊的，加價吧！','Boss, guests would queue for this {f}. Raise it!'],['老闆，{r}好像胸有成竹，我們要小心。','Boss, {r} looks very sure of themselves. Careful.'],['看！{r}的人手在發抖，他們快撐不住了！','Look! {r}\'s buyer is shaking. They are about to crack!'],['老闆，快點抬高價錢吧，嚇一嚇他們！','Boss, push the price up and give them a scare!'],['{r}那副嘴臉真討厭，老闆一定要贏他們！','{r} is so smug. Boss, we have to beat them!'],['聽說{r}上次也是這樣把價錢抬上去的。','I heard {r} pushed the price up like this last time too.'],['老闆，{r}剛剛打了個電話，可能在問夠不夠錢。','Boss, {r} just made a call. Maybe checking if they have the money.'],
  ['這批{f}拿回去，廚房的人一定很高興！','Bring this {f} home and the kitchen will be thrilled!'],['老闆，別讓{r}看扁我們！','Boss, do not let {r} look down on us!'],['他們出價越來越慢了，再推一把！','Their bids are getting slower. One more push!'],['老闆，大手加價吧，一口氣把他們嚇走！','Boss, make a big jump and scare them off in one go!'],['{r}的老闆在笑……他們一定還有餘力。','{r}\'s boss is smiling… they must have more to give.'],['老闆，冷靜一點，別被他們激到出太高。','Boss, stay calm. Do not let them goad you into overpaying.'],['如果輸了，我們的熟客可能會跑到{r}那邊去……','If we lose, our regulars might go over to {r}…'],['老闆，我手心都出汗了！','Boss, my palms are sweating!'],['這批{f}的光澤，我從來沒見過這麼好的！','I have never seen {f} with a shine like this!'],['{r}好像在跟旁邊的人說悄悄話，不知在盤算甚麼。','{r} is whispering to someone. Who knows what they are planning.']];
+// when the lot is also in season, your staff always point out the double luck (no numbers, just excitement)
+const AUC_SZ=[['{f}本來已經當造，竟然還讓我們遇上極上級數！要是買得到，一定賺完再賺！','It is {f} season already, and now we have come across prime grade as well! If we can get it, that is profit on top of profit!'],['{f}正值當造，又是極上貨色，兩樣一起做，一定賺個盤滿缽滿！','In season and prime grade at the same time! Sell this {f} and we will be rolling in money!'],['當造的{f}遇上極上級數，這種機會可遇不可求！買到就是賺，賣出去又再賺！','Prime {f} right in season: a chance like this hardly ever comes! We win when we buy it, and win again when we sell it!']];
+// said on the way into the market, as a reminder
+const AUC_SZ0=['別忘記{f}現在當造！當造加上極上，客人一定搶着吃，我們等着數錢吧！','Remember, it is {f} season now! In season plus prime, guests will fight over it. Get ready to count the money!'];
+// the next of those lines, without repeating until all have been used
+const aucSz=A=>{if(!A.szl||!A.szl.length)A.szl=AUC_SZ.slice().sort(()=>Math.random()-.5);return aucF(A.szl.pop(),{f:ingName(A.i)})};
 const AUC_LAST=['只剩最後機會了，老闆！','This is our last chance, boss!'];
 const aucF=(a,o)=>T(a[0],a[1]).replace(/\{(\w)\}/g,(_,k)=>o[k]);
 const aucN=r=>T(r[0],r[1]);
@@ -890,14 +896,15 @@ const sayCo=(A,txt)=>aucSay(A,aucN(A.co),txt,0,aucIc(A.co)),sayRv=(A,r,txt)=>auc
 function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots),h=S.hist||[],inc=h.length?h[h.length-1].inc:0;
  const nR=2+Math.floor(Math.random()*3),base=Math.max(200,Math.round(inc*.12/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,nR);
  // 5 to 10 rounds; sometimes one rival is only there to push the price up, and bids past what it would really pay
- const mR=5+Math.floor(Math.random()*6),A={co:pick(AUC_CO),i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[]};
+ const mR=5+Math.floor(Math.random()*6),A={co:pick(AUC_CO),i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[],sz:inSeason(i)};
  sayCo(A,aucF(pick(AUC_CALL),{f:ingName(i),p:fmt(base)}));
  const c=aucCrew();if(c)sayStf(A,c,T(`老闆，今天${rv.map(r=>aucN(r)).join('、')}都來了，我們要小心。`,`Boss, ${rv.map(r=>aucN(r)).join(', ')} are all here today. Careful.`));
+ if(c&&A.sz)sayStf(A,aucCrew(),T('老闆，','Boss! ')+aucF(AUC_SZ0,{f:ingName(i)}));
  // wait for any open window to close, then walk into the market before the bidding starts
  S.aucM=monthsNow();save();
  // a member of staff runs in with the news first; the trip to the market starts when you set off
  const go=()=>{if($('#modal').classList.contains('on')||$('#aucFx')){setTimeout(go,500);return}const s=aucCrew(),w=s?{n:sName(s),l:staffLook(s)}:who('helper');
-  modal(`${spkBlock(w)}<h2>${T('魚市場競投','Fish market auction')}</h2><p class="bub">${T(`老闆！${aucN(A.co)}的極上${ingName(A.i)}競投開始了！聽說${A.rv.map(r=>aucN(r.n)).join('、')}都去了，我們快點出發吧！`,`Boss! ${aucN(A.co)} has opened bidding on prime ${ingName(A.i)}! ${A.rv.map(r=>aucN(r.n)).join(', ')} are on their way. Let us hurry!`)}</p><p class="ds">${T('不去的話，對手會投得這批貨，部分客人亦會流向對手。','If we stay away, a rival gets the lot and some guests go to them.')}</p>`,
+  modal(`${spkBlock(w)}<h2>${T('魚市場競投','Fish market auction')}</h2><p class="bub">${T(`老闆！${aucN(A.co)}的極上${ingName(A.i)}競投開始了！聽說${A.rv.map(r=>aucN(r.n)).join('、')}都去了，我們快點出發吧！`,`Boss! ${aucN(A.co)} has opened bidding on prime ${ingName(A.i)}! ${A.rv.map(r=>aucN(r.n)).join(', ')} are on their way. Let us hurry!`)}${A.sz?`<br><br><b>${aucSz(A)}</b>`:''}</p><p class="ds">${T('不去的話，對手會投得這批貨，部分客人亦會流向對手。','If we stay away, a rival gets the lot and some guests go to them.')}</p>`,
    [{t:T('出發','Set off'),cls:'shine',fn:()=>aucIntro(A,()=>aucShow(A))},{t:T('今次不去','Skip this one'),ghost:1,fn:()=>aucSkip(A)}])};go()}
 function aucSkip(A){const r=A.rv[0].n;S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();limLostPop(A,r)}
 // auctions come two to five times a year, never within a month of the last one
@@ -967,7 +974,7 @@ const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
 // the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
 // if another window popped up meanwhile (a month report, a review...), wait for it to close: a queued auction window would open empty
 function aucShow(A){if($('#modal').classList.contains('on')){setTimeout(()=>aucShow(A),400);return}const nm=ingName(A.i),ds=Object.keys(S.dl).filter(k=>S.dl[k]&&dishIng(k).includes(A.i)).map(k=>NM(DISH.find(d=>d.k===k)||{n:k,e:k})).join('、');
- modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}</h2><p class="ds">${T(`賣家：${aucN(A.co)}。投得的話，之後 ${LIMD} 日 ${ds} 會更多客人點，售價亦會大幅提高；輸了的話，部分客人會流向對手。`,`Seller: ${aucN(A.co)}. Win it and for ${LIMD} days ${ds} get ordered more and sell for much more. Lose and some guests go to the rival.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
+ modal(`<h2>${T(`魚市拍賣：極上${nm}`,`Fish auction: prime ${nm}`)}${A.sz?` <span class="pg" style="background:#2e9a48">${T('當造','In season')}</span>`:''}</h2><p class="ds">${T(`賣家：${aucN(A.co)}。投得的話，之後 ${LIMD} 日 ${ds} 會更多客人點，售價亦會大幅提高；輸了的話，部分客人會流向對手。`,`Seller: ${aucN(A.co)}. Win it and for ${LIMD} days ${ds} get ordered more and sell for much more. Lose and some guests go to the rival.`)}</p><div id="aucW"></div><p class="ds" id="aucSt"></p><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  aucDraw(A);aucBtns(A)}
 function aucDraw(A,typing){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(A);const l=w.querySelector('.aucl');
  if(typing)l.insertAdjacentHTML('beforeend',`<div class="am">${typing.ic||''}<div class="amb"><i>${typing.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;paintIcons();
@@ -993,20 +1000,20 @@ async function aucBid(A,v){const nm=ingName(A.i);A.P=v;A.lead='you';aucSay(A,T('
  // your staff egg you on, one after another
  const say=[];if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)say.push([c,T(`老闆，我覺得${aucN(r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${aucN(r.n)} is just pushing the price up. Do not go too high.`)])}
  const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
- crew.forEach((c,j)=>say.push([c,aucF(A.round===A.mR&&j===crew.length-1?AUC_LAST:lines[j],{r:aucN(r.n),f:nm})]));
+ crew.forEach((c,j)=>say.push([c,A.sz&&!j&&A.round===2?T('老闆，','Boss! ')+aucSz(A):aucF(A.round===A.mR&&j===crew.length-1?AUC_LAST:lines[j],{r:aucN(r.n),f:nm})]));
  for(const s of say){aucDraw(A,tySt(s[0]));await aucWait(800);if(!$('#aucW'))return;sayStf(A,s[0],s[1])}
  aucDraw(A);aucBtns(A)}
 function aucEnd(title,A,btns){$('#modal').classList.remove('on');modal(`<h2>${title}</h2>${aucLogHtml(A,1)}`,btns);setTimeout(()=>{const l=document.querySelector('#mbox .aucl');if(l)l.scrollTop=1e6;paintIcons()},30)}
 function aucWin(A){S.money-=A.P;S.lim={i:A.i,d:gDay()+LIMD,w:1};S.limL=null;S.fame+=10;save();render();
  const sh=A.rv.find(r=>r.sh&&A.P>r.max);if(sh)sayRv(A,sh,T('哼，算你狠……','Hmph. You win this one…'));
  sayCo(A,T(`成交！極上${ingName(A.i)}由你以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to you for ¥${fmt(A.P)}!`));
- const c=aucCrew();if(c)sayStf(A,c,T('太好了，老闆！這批貨一定大賣！','Brilliant, boss! This lot will be a hit!'));
+ const c=aucCrew();if(c)sayStf(A,c,A.sz?T(`太好了，老闆！當造的${ingName(A.i)}再加上極上級數，這次真是賺完再賺！`,`Brilliant, boss! ${ingName(A.i)} in season and prime grade too. Profit on top of profit!`):T('太好了，老闆！這批貨一定大賣！','Brilliant, boss! This lot will be a hit!'));
  aucEnd(T('成功投得！','You won the lot!'),A,[{t:T('下一步','Next'),cls:'shine',fn:()=>limArrive(A)}])}
 // losing (or passing) hands the lot to a rival, and for 15 days some of your usual guests eat there instead
 function aucLose(A,quit){const r=A.lead&&A.lead!=='you'?A.lead:(A.rv.find(x=>!x.out)||A.rv[0]).n;
  if(quit)aucSay(A,T('你','You'),T('我們放棄。','We pass.'),1,meIc());
  sayCo(A,T(`成交！極上${ingName(A.i)}由${aucN(r)}以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to ${aucN(r)} for ¥${fmt(A.P)}!`));
- const c=aucCrew();if(c)sayStf(A,c,T('唉，可惜……下次再來吧，老闆。','Oh, what a pity… Next time, boss.'));
+ const c=aucCrew();if(c)sayStf(A,c,A.sz?T(`唉，當造又極上的${ingName(A.i)}，就這樣讓給別人……下次一定要買到，老闆。`,`Oh no, ${ingName(A.i)} in season and prime grade, gone to someone else… We must win the next one, boss.`):T('唉，可惜……下次再來吧，老闆。','Oh, what a pity… Next time, boss.'));
  S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();
  aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK'),fn:()=>limLostPop(A,r)}])}
 function limLostPop(A,r){const nm=ingName(A.i),c=aucCrew();
@@ -1225,7 +1232,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v94';
+const GAMEV='v95';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
