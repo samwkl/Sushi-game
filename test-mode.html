@@ -86,7 +86,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 .placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 /* menu sheet */
-.sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 4px);max-width:748px;margin:auto;height:min(58%,560px);display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
+.bottom:has(~.sheet.on) .ticker{border-radius:0}
+.sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 1px);max-width:748px;margin:auto;height:min(58%,560px);display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .shead{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px;background:light-dark(#f0e2c8,#2a221a);border-radius:18px 18px 0 0}
@@ -1229,16 +1230,16 @@ const AURA={freezer:{cook:1},freezer2:{cook:2,speed:1},fridge:{cook:1,speed:1},f
 const auraOf=it=>{const a=AURA[it.k],o={};if(a)for(const k in a)o[k]=Math.round(a[k]*(1+.25*((it.l||1)-1)));return o};
 const KCNA={kcounter:1,kcounter2:1,kcounter3:2,kcounter4:2,kcounter5:3};
 // mood a piece gives to the seats next to it, on top of its decor value (which also counts for the whole shop)
-const nearMood=it=>{const d=ITEM[it.k];if(d.fac==='toilet')return(it.uses||0)>looCap(it)?-3:0;
- const b=isKC(it.k)?KCNA[it.k]||1:d.seats?(d.cm||0)>=7?1.5:(d.cm||0)>=2?1:.5:(d.fac==='sink'||BK(it.k)==='part')&&!d.ap?1:0;return b*(1+.25*((it.l||1)-1))};
+const nearMood=it=>{const d=ITEM[it.k];if(d.seats)return 0;if(d.fac==='toilet')return(it.uses||0)>looCap(it)?-3:0;
+ const b=isKC(it.k)?KCNA[it.k]||1:(d.fac==='sink'||BK(it.k)==='part')&&!d.ap?1:0;return b*(1+.25*((it.l||1)-1))};
 const inAura=(it,x,y)=>{const e=effP(it);return Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1};
 // everything the equipment around a counter adds to its chef
 const chefAura=kc=>{const o={cook:0,speed:0};if(kc){const [x,y]=standOf(kc);for(const i of S.items)if(AURA[i.k]&&inAura(i,x,y)){const a=auraOf(i);for(const k in a)o[k]+=a[k]}}return o};
 const N1=v=>String(+v.toFixed(1)),sg=v=>(v>=0?'+':'')+N1(v);
 const auTxt=o=>Object.keys(o).filter(k=>o[k]).map(k=>`${T(...ABN[k])} ${sg(o[k])}`).join(T('、',', '));
-const auraTxt=it=>{const d=ITEM[it.k],a=AURA[it.k];if(a)return T('周圍八格的廚師：','Chefs within 8 squares: ')+auTxt(auraOf(it));
+const auraTxt=it=>{const d=ITEM[it.k],a=AURA[it.k];if(d.seats)return'';if(a)return T('周圍八格的廚師：','Chefs within 8 squares: ')+auTxt(auraOf(it));
  if(d.fac==='toilet'&&!d.ap)return T('變髒後，周圍八格的座位：氣氛 -3','When dirty, seats within 8 squares: mood -3');
- const m=(d.seats?0:decorAp({k:it.k,l:it.l||1}))+nearMood(it),p=d.tip?Math.round(d.tip*(1+.2*((it.l||1)-1))*100):0;
+ const m=decorAp({k:it.k,l:it.l||1})+nearMood(it),p=d.tip?Math.round(d.tip*(1+.2*((it.l||1)-1))*100):0;
  return T('周圍八格的座位：氣氛 ','Seats within 8 squares: mood ')+sg(m)+(p?T(`、客人多付 ${p}%`,`, guests pay +${p}%`):'')};
 const decoAp=()=>FLOORS[S.floor].ap+WALLS[S.wall].ap+SH().ap;
 const decorAp=i=>(ITEM[i.k].ap||0)*(1+.5*(i.l-1));
@@ -1268,7 +1269,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v97';
+const GAMEV='v98';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2302,7 +2303,7 @@ function draw(){
 
  const sel2=moving||sel;
  // the 3x3 area that the piece in hand (or the selected one) works on
- const auIt=auraItem();if(auIt){const e=effP(auIt),x0=Math.max(0,e.x-1),y0=Math.max(0,e.y-1),x1=Math.min(COLS(),e.x+2),y1=Math.min(ROWS(),e.y+2),a=P(x0,y0),b2=P(x1,y0),c2=P(x1,y1),d2=P(x0,y1);
+ const auIt=auraItem();if(auIt&&!ITEM[auIt.k].seats){const e=effP(auIt),x0=Math.max(0,e.x-1),y0=Math.max(0,e.y-1),x1=Math.min(COLS(),e.x+2),y1=Math.min(ROWS(),e.y+2),a=P(x0,y0),b2=P(x1,y0),c2=P(x1,y1),d2=P(x0,y1);
   poly(g,[[a.x,a.y],[b2.x,b2.y],[c2.x,c2.y],[d2.x,d2.y]],'rgba(255,214,90,.26)');g.setLineDash([5,4]);g.strokeStyle='#e0a020';g.lineWidth=2;g.stroke();g.setLineDash([])}
  // food scraps on the floor: dropped sashimi, shiso leaf, chopsticks, rice, lemon slice
  if(S.trash)for(const t of S.trash){const p=P(t.x,t.y),k=t.k%5;ell(g,p.x,p.y+1,5,2,'rgba(0,0,0,.16)');
@@ -2681,7 +2682,7 @@ const TUT=[
  {t:()=>['買一個座墊。','Buy a floor cushion.'],lb:['座墊','Cushion'],sel:['[data-act="place"][data-k="pstool"]','[data-act="bcat"][data-k="seat"]',TT('build')],ok:()=>placing==='pstool'||seatN()>2},
  {t:()=>['點擊店內淺綠色的格子，把座墊放下。','Tap a light green square in the shop to put it down.'],ok:()=>seatN()>2},
  {t:()=>['員工可以上課，提升能力。','Staff can take courses to improve.'],lb:['點擊「員工」','Tap "Staff"'],sel:[TT('staff')],ok:()=>shOpen('staff')||S.tutTr},
- {t:()=>['每位員工都有五項能力：廚藝影響壽司質素，服務令客人更滿意，速度決定做事快慢，清潔保持店舖乾淨，管理達 60 可以升為店長，替你帶來更多收入。數值越高，員工就做得越好。這些能力可以透過培訓提升，培訓甚麼就提升甚麼。','Every staff member has five abilities: Cooking for sushi quality, Service for happier guests, Speed for working faster, Cleaning for a tidy shop, and Management, which at 60 lets them become manager and earn you more. The higher the number, the better they work. Training raises these abilities: each course raises the one it trains.'],btn:['明白','Got it']},
+ {t:()=>['員工有五項能力，數值越高，做得越好。培訓哪一項，就提升哪一項。','Staff have five abilities. The higher the number, the better they work. Each course raises one of them.'],btn:['明白','Got it']},
  {t:()=>['點擊「培訓」。','Tap "Train".'],lb:['培訓','Train'],sel:['[data-act="trainM"]',TT('staff')],ok:()=>S.tutTr},
  {t:()=>['我已經把所有東西都傳授給你了，是時候讓你好好發揮。不明白的話，可以看「設定」裏的「遊戲方式」。我們有緣再見！','I have taught you everything I know. Now it is your turn to shine. If you get stuck, see "How to play" in Settings. Until we meet again!'],btn:['謝謝師傅！','Thank you, Master!'],end:1}];
 // the old master comes back to show you how to hire your first staff member
@@ -2794,7 +2795,7 @@ const HELP=[
   ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。每一款都要先在「研究」學習才可以建造。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Each one must be researched in "Lab" before you can build it.']],
   ['🚽','洗手間','Toilets',['擴建 5 次後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From 5 extensions, guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
   ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
-  ['⭐','效果範圍','Effect range',['每件傢俬都會影響周圍八格。點擊傢俬，或者放置的時候，就會看到黃色範圍和影響了誰。','廚房設備（冷凍櫃、雪櫃、備料枱、廚具櫃、鋅盤、爐灶）會增加範圍內廚師的廚藝和速度；裝飾、座位等會改變範圍內座位的氣氛。傢俬升級後效果更大。','變髒的洗手間會令周圍的座位氣氛下降，記得保持清潔。'],['Every piece works on the 8 squares around it. Tap it, or place it, to see the yellow area and who it reaches.','Kitchen equipment raises the cooking and speed of chefs in range. Decor, seats and the rest change the mood of seats in range. Upgrades make the effect stronger.','A dirty toilet lowers the mood of the seats around it, so keep it clean.']],
+  ['⭐','效果範圍','Effect range',['除了枱凳，每件傢俬都會影響周圍八格。點擊傢俬，或者放置的時候，就會看到黃色範圍和影響了誰。','廚房設備（冷凍櫃、雪櫃、備料枱、廚具櫃、鋅盤、爐灶）會增加範圍內廚師的廚藝和速度；裝飾、洗手盆等會改變範圍內座位的氣氛。傢俬升級後效果更大。','變髒的洗手間會令周圍的座位氣氛下降，記得保持清潔。'],['Every piece except seating works on the 8 squares around it. Tap it, or place it, to see the yellow area and who it reaches.','Kitchen equipment raises the cooking and speed of chefs in range. Decor, sinks and the rest change the mood of seats in range. Upgrades make the effect stronger.','A dirty toilet lowers the mood of the seats around it, so keep it clean.']],
   ['🖼️','裝飾與氣氛','Decor and mood',['擺放在地上的裝飾會為附近 3×3 範圍內的座位增加氣氛，氣氛越高，客人越滿意。','招財貓、「福」字掛軸等還會令附近客人多付錢。'],['Floor decor adds mood to seats within its 3×3 area. More mood means happier guests.','Lucky cats, the fortune scroll and similar items also make nearby guests pay more.']],
   ['🖼️','牆上裝飾與假牆','Wall decor and partitions',['牆上裝飾掛在左面或右面牆上，同樣為附近座位增加氣氛。','假牆用來分隔地方，例如圍起洗手間。'],['Wall decor hangs on the left or right wall and adds mood to nearby seats.','Partitions divide the floor, for example around the toilet.']],
   ['🔪','廚師枱與廚師','Chef counters',['每位廚師需要一張廚師枱，而且只會站在枱後的一格。放置或點擊廚師枱時，半透明的廚師會顯示他站在哪裏。','站的位置被堵住，廚師就不能工作，枱上會有紅色標誌。按「轉向」可以換另一邊站；四個方向都不行，就要移位或者移開旁邊的傢俬。','黃色格子代表要先轉向才可以放。其他廚房設備亦可以轉向。'],['Every chef needs a counter, and stands only on the one square behind it. When you place or tap a counter, a see-through chef shows where that is.','If that square is blocked the chef cannot work and the counter shows a red sign. "Turn" moves the chef to another side; if no side works, move the counter or the furniture around it.','Yellow squares need a turn first. Other kitchen equipment can be turned too.']],
@@ -3162,6 +3163,8 @@ addEventListener('keydown',e=>{
 $('#reset').onclick=()=>modal(T('<h2>重新開始？</h2><p>所有進度（包括金盤和成就）將被刪除，且無法復原。</p>','<h2>Restart?</h2><p>All progress, including gold plates and achievements, will be deleted. This cannot be undone.</p>'),[{t:T('刪除並重新開始','Delete and restart'),fn:()=>{S=fresh({lang:S.lang,seen:1,acc:S.acc});migrate2();resetRuntime();applyTabs();save();render();welcome()}},{t:T('取消','Cancel')}]);
 function fitView(){const r=cv.getBoundingClientRect();W=Math.max(300,r.width);H=Math.max(300,r.height);document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px');setPix()}
 addEventListener('resize',()=>{fitView();fitCam()});
+// the tab bar can gain or lose a row at any time: keep the list sitting right on top of it
+new ResizeObserver(()=>document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px')).observe($('#bottom'));
 function setPix(){DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;}
 // put the chosen language on the fixed page text, then redraw
 function applyLang(){
