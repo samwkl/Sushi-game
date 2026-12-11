@@ -64,7 +64,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bk,.bl{display:flex;justify-content:space-between;align-items:center;gap:10px}.bk>:last-child,.bl>:last-child{flex:none;font-weight:700;white-space:nowrap}.bk small,.bl small{display:block;font-size:12px;line-height:1.45;opacity:.8;font-weight:400}.bl s{opacity:.7}
 .bk>span:nth-last-child(2),.bl>span:nth-last-child(2){flex:1;min-width:0}.bl>canvas{width:40px;height:40px;flex:none}.bl>svg{width:30px;height:30px;margin:5px;flex:none}.bk>svg{width:24px;height:24px;flex:none}.bkt{font-size:15px}.bkt .bk{padding:6px 4px;border-bottom:1px solid var(--line)}.bkt summary{list-style:none;cursor:pointer}.bkt summary::-webkit-details-marker{display:none}.bkt summary>span:first-child::after{content:'▸';display:inline-block;margin-left:6px;opacity:.7;font-size:17px;line-height:1}.bkt details[open] summary>span:first-child::after{transform:rotate(90deg)}
 .bls{background:rgba(255,255,255,.05);border-radius:0 0 10px 10px;padding:2px 10px;font-size:14px}.bls .bl{padding:6px 0;border-bottom:1px solid var(--line)}.bls .bl:last-child{border-bottom:0}.bls.pg1{border-radius:10px;margin:8px 0;font-size:15px}
-.rcats.gc{grid-template-columns:repeat(3,minmax(0,1fr))}.gc .rcatb{flex-direction:row;justify-content:center;gap:5px;min-height:44px;padding:6px 4px;font-size:14px}.gc svg{width:24px;height:24px;flex:none}.gms{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.gms .btn{padding:6px 16px;min-height:40px}.gbig{font-size:20px}.gsv{display:grid;grid-template-columns:1fr auto;align-items:center}.gsv small{grid-column:1/-1;font-size:12px;opacity:.8}
+.gc.cxl .rcatb{font-size:13px;gap:3px;padding:6px 2px}.gc.cxl svg{width:20px;height:20px}.rcats.gc{grid-template-columns:repeat(3,minmax(0,1fr))}.gc .rcatb{flex-direction:row;justify-content:center;gap:5px;min-height:44px;padding:6px 4px;font-size:14px}.gc svg{width:24px;height:24px;flex:none}.gms{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.gms .btn{padding:6px 16px;min-height:40px}.gbig{font-size:20px}.gsv{display:grid;grid-template-columns:1fr auto;align-items:center}.gsv small{grid-column:1/-1;font-size:12px;opacity:.8}
 .bar button:active{transform:translateY(1px)}
 .bar button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 /* a floating card while placing, moving or editing furniture */
@@ -79,7 +79,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ico{width:1.2em;height:1.2em;vertical-align:-.25em;flex:none;display:inline-block}
 .codex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .cx{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 4px;text-align:center;min-width:0}
-.cx canvas{width:60px;height:60px;display:block;margin:0 auto}
+.cx canvas{width:84px;height:84px;max-width:100%;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
 .flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.pfr{text-align:left;font-size:15px;line-height:1.5;padding:7px 0;border-top:1px solid light-dark(#0000001a,#ffffff1a);overflow-wrap:anywhere}.pfr>b:first-child{font-weight:900}.pfr .pg{margin-left:0}body:has(#modal.on) #tutArw{visibility:hidden}.cx[data-act]{cursor:pointer}
@@ -1212,7 +1212,7 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${moodBoost(s)>1?T('，幹勁十足，工作表現更好',', fired up and working better'):''}${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
-function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
+function migrate2(){regMig();for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  if(S.fzR){const [m,rp]=S.fzR;delete S.fzR;setTimeout(()=>toast('',T('分店菜單更新','Branch menus have changed'),T(`老闆，分店的特色 fusion 菜式已經取消，各區改為供應正宗壽司。之前花在這些菜式上的 ¥${fmt(m)} 和 ${rp} 研究點已經全數退回。`,`Boss, the fusion specials at the branches are gone and every district now serves proper sushi. The ¥${fmt(m)} and ${rp} research points you spent on them have been returned in full.`),'','accountant'),2500)}
  // older versions could auction curry and the like: swap such a lot for seafood already on the menu, keeping its days
  for(const k of ['lim','limL'])if(S[k]&&!SEAFOOD.includes(S[k].i)){const L=aucLots();if(L.length)S[k].i=pick(L);else S[k]=null}
@@ -1385,7 +1385,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v120';
+const GAMEV='v121';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1550,9 +1550,305 @@ const REGS={home:mkREG(RJOB,FAVP,STARN,0),
   '海外王室成員|Foreign royal|s|K;巡迴歌手|World tour singer|s;環球美食家|Global gourmet|m;航運大亨|Shipping magnate|c|T#1b1b1b;國際影后|International film queen|s;太空人|Astronaut|v|H#f2f2f2'],
   [['tamago','cali','ika'],['ika','tako','salmon'],['ebi','tako','hotate'],['hotate','ikura','ebi'],['uni','ikura','otoro']],
   [['韓智允','Jenna Hanley',1],['金海俊','Hayden Kimball',0],['柏雅','Pia Aldridge',1],['黎詠恩','Wendy Leighton',1],['卓海','Dorian Seaton',0]],28)};
-let REG=REGS.home;
+// v121: every district has its own cast, drawn from what the place is like. One guest a line, a blank line between stages:
+// job | en | how they join | look | why they like the shop | en | nickname | en
+// look: m/f, old, yg (young), gl glasses, bd beard, B? shirt, P? trousers, T? shirt style, X:? hat with its colour letter, and things they carry (see accDraw)
+const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，只有這裏還亮着燈|this is the only light still on after the last tram|叮叮哥|Mr Ding-Ding
+街市魚販|Fishmonger|v|m Bb Pn apron:t|自己賣了一輩子魚，也認得出這裏的魚夠新鮮|after a lifetime of selling fish, they can tell the fish here is fresh|魚王輝|Fish King
+唐樓裁縫|Tenement tailor|v|f old Bp Pd gl tape|這裏的刀工像縫紉一樣細緻|the knife work here is as neat as needlework
+涼茶舖老闆|Herbal tea shop owner|v|m old Be Pc T0|喝了一整天苦茶，想吃點鮮甜的|after a day of bitter tea, they want something sweet and fresh|廿四味先生|Mr Bitter Tea
+跌打師傅|Bone-setter|v|m Bd Pd T0 bd|推拿之後手累了，來這裏休息一會|their hands are tired after a day of treatments, and this is where they rest
+報販|Newsstand vendor|m|m old Bs Pc C:c|讀遍每份報紙的飲食版，最後還是選了這裏|they read every food page in town and still chose this place|頭條伯|Uncle Headline
+小學教師|Primary school teacher|v|f Be Pn gl T3 lany:r|學校就在街尾，批改完作業便來|the school is at the end of the street, and they come once the marking is done
+補習老師|Tutor|c|m By Pn gl bag:c|學生考試及格，就來這裏慶祝|they celebrate here whenever a pupil passes
+地盤工人|Construction worker|v|m Bo Pc H:y vest|正在隔壁維修唐樓，午飯就在這裏解決|they are repairing the old building next door and have lunch here
+外賣員|Delivery rider|v|m Bo Pd H:o pack:r|送過全區的外賣，自己最想吃這一家|they deliver for the whole district, and this is what they want for themselves
+冰室侍應|Ice café waiter|v|m Bw Pd T1 towel|在冰室站了一整天，也想有人招呼自己|after serving all day at the café, it is nice to be served|走冰哥|No-Ice Bro
+理髮師傅|Barber|v|m old Bw Pd T1 comb|客人在理髮椅上常常提起這裏|customers in the barber chair keep talking about this place
+退休街坊|Retired neighbour|v|f old Bk Pp T3|看着這條街長大，喜歡看到有新店用心經營|they grew up on this street and love to see a new shop doing things properly|三樓婆婆|Granny from 3/F
+郵差|Postal worker|v|m Bg Pn C:g bag:g|每天派信都會經過，聞到飯香便走不動|they pass by on their round every day and cannot resist the smell of rice
+的士司機|Taxi driver|v|m Br Pd C:d|全城的食店都載客去過，最後還是在這裏停車|they have driven to every restaurant in town and still park here
+花店店主|Florist|c|f Bk Pg L:r apron:g|每星期都會為這裏留一枝最好的花|they save the best flower of the week for this shop
+補鞋匠|Cobbler|v|m old Bc Pd apron:c|看一個人的鞋就知道對方可不可靠，廚師的鞋很乾淨|they judge people by their shoes, and the chef keeps a clean pair
+鐘錶匠|Watchmaker|v|m old Bd Pd gl T3|這裏上菜的時間準確得像鐘錶一樣|the plates arrive here like clockwork|分秒先生|Mr Tick-Tock
+麵包師傅|Baker|v|m Bw Pw apron:e|每天凌晨起床烤麵包，午後最想吃米飯|after baking bread since before dawn, what they want is rice
+中藥店學徒|Herbalist's apprentice|v|f yg Bt Pd T1|師傅說味道要慢慢記，這裏的味道最難忘|their master says to learn every taste by heart, and this one stays with them
+大學生|University student|v|m yg Bb Pn T2 pack:b P:r|在附近租了唐樓小房間，這裏就像自己的飯廳|they rent a tiny room upstairs, and this feels like their dining room
+文員|Office clerk|v|f Bw Pn lany:b|坐電車上班，寧願早一站下車來吃|they get off the tram one stop early just to eat here
+社區記者|Community reporter|m|f Bt Pd cam|想寫一篇老街新店的故事|they want to write about a new shop on an old street
+清潔工人|Street cleaner|v|m old Bo Pn S:e vest|每天清晨掃過門前，這裏的門口總是最整潔|they sweep the street at dawn, and this doorstep is always the tidiest
+小販|Hawker|v|f Br Pc apron:b S:e|收檔後數完零錢，剛好夠吃一碟|after counting the day's coins, there is just enough for a plate
+
+書法家|Calligrapher|v|m old Bd Pd bd gl|喜歡這裏招牌上的字|they admire the lettering on the sign|墨水先生|Mr Ink
+麻雀館東主|Mahjong parlour owner|v|f old Br Pd beads:y|贏了要來慶祝，輸了要來散心|they come to celebrate a win, or to get over a loss|十三幺姐|Sister Thirteen
+粵劇花旦|Cantonese opera singer|c|f Bk Pr L:k scarf:r|開場前只敢吃清淡的，這裏的壽司剛剛好|before a show they only dare eat something light, and the sushi here is just right
+舊書店店主|Second-hand bookseller|v|m old Bc Pd gl scarf:g|在這裏可以一邊吃一邊看完一章書|they can finish a chapter over a meal here
+印章師傅|Seal carver|v|m old Bn Pd gl apron:d|師傅握刀的手勢，與自己刻印時一模一樣|the chef holds a knife just as they do when carving a seal
+護士|Nurse|v|f Bw Pw steth|通宵當值後，想吃一頓安安靜靜的飯|after a night shift they want a quiet meal
+消防員|Firefighter|v|m Bn Pn H:r vest|消防局就在轉角，交更後一起來|the fire station is round the corner, and they come when the shift changes
+警員|Police officer|v|f Bb Pn C:n T1|巡邏這條街多年，知道哪裏值得坐下來|after years on this beat, they know where it is worth sitting down
+銀行職員|Bank teller|v|f Bw Pn scarf:r|數了一整天別人的錢，想花一點在自己身上|after counting other people's money all day, they spend a little on themselves
+牙醫|Dentist|v|m Bw Pb gl T1|壽司軟硬適中，對牙齒最好|sushi is just soft enough to be kind to the teeth
+藥劑師|Pharmacist|v|f Bw Pd gl lany:g|相信吃得好就不用吃藥|they believe that good food beats medicine
+攝影師|Photographer|m|m Bd Pd cam W:d|正在拍攝舊城區最後的招牌|they are photographing the last old signs in the district
+美食博客|Food blogger|m|f By Pb cam B:r|粉絲留言說一定要來這裏|their followers insisted they come here
+雜誌編輯|Magazine editor|m|f Be Pd gl T3|專題「老街新味」就差這一家|their feature on new flavours in old streets was missing just this place
+電台主持|Radio host|m|m Bp Pd P:d|深夜節目的聽眾常常打電話來推介這裏|callers to their late-night show keep recommending it|午夜聲音|The Midnight Voice
+音樂教師|Music teacher|c|f Bk Pn T3 scarf:y|店裏切菜的節奏很好聽|they love the rhythm of the knives
+圖書館管理員|Librarian|v|f Be Pc gl T3|這裏和圖書館一樣令人平靜|it is as calm here as in the library
+漫畫家|Manga artist|v|m Bb Pd B:d gl|截稿日只想吃可以一口放進嘴裏的食物|on deadline day they only want food that fits in one bite
+樂隊結他手|Band guitarist|s|m Bd Pd|在唐樓天台排練後，整隊人都餓了|the whole band is starving after practice on the rooftop
+新晉偶像|Rising idol|s|f Bk Pw|出道前就住在這條街|they lived on this street before their debut
+舞蹈員|Dancer|c|f Bp Pd R:p|跳完舞要補充體力，又不想太飽|they need energy after dancing, but nothing heavy
+社工|Social worker|v|f Bg Pb lany:o|探訪完獨居長者，會順便帶一盒壽司回去|after visiting elderly people who live alone, they take a box back for them
+花牌師傅|Flower board maker|v|m old Br Pd gl apron:o|說開張那天的花牌做得很有面子|they are still proud of the flower board they made for an opening nearby
+街坊會幹事|Neighbourhood association officer|v|f Bt Pn gl beads:r|街坊聚會總有人提議來這裏|someone at every neighbourhood meeting suggests coming here
+黑膠唱片店主|Vinyl record shop owner|v|m Bp Pd P:r bd|喜歡這裏播放的舊歌|they like the old songs played here|唱片哥|Mr Vinyl
+
+燒臘店老闆|Roast meat shop owner|v|m Bw Pd apron:r|天天對着燒味，反而愛上魚生|surrounded by roast meat all day, they fell for raw fish
+茶樓點心師傅|Dim sum chef|v|m old Bw Pw apron:e|同行之間，一吃就知道有沒有偷工減料|one professional can always tell if another cuts corners|蝦餃師傅|Master Har Gow
+霓虹燈師傅|Neon sign maker|v|m old Bd Pd gl|想在退休前為這裏造一個招牌|they hope to make one last neon sign for this shop
+旗袍師傅|Cheongsam tailor|v|f old Bt Pd tape beads:w|做衣服和做壽司一樣，差一分也不行|a dress is like sushi: a hair's breadth makes all the difference
+醫生|Doctor|v|f Bw Pn steth|在樓上開診所三十年，常勸病人多吃魚|their clinic has been upstairs for thirty years, and they tell patients to eat more fish
+大律師|Barrister|v|m Bd Pd tie:r|開庭前一晚，總要來這裏靜一靜|they always come here to clear their mind the night before a trial
+古蹟修復師|Heritage restorer|v|f Bc Pc apron:s|尊重舊事物的人，會用心做好每一件事|people who respect old things do everything with care
+大學教授|Professor|v|m old Bc Pd gl T3|在這裏改論文特別有耐性|they are far more patient marking papers here
+歷史學者|Historian|v|f Bg Pc gl T3 bag:c|正在研究這條街一百年來的食肆|they are studying a hundred years of eating places on this street
+美食評論家|Food critic|m|m Bd Pc B:c scarf:r|專找沒有人寫過的老區小店|they hunt for little shops in old districts that nobody has written about
+電視記者|TV reporter|m|f Br Pd T3 mic|採訪街坊時，個個都提起這裏|everyone they interviewed on the street mentioned this place
+廣告總監|Advertising director|m|m Bd Pd gl T3|好東西不用宣傳，令自己有點擔心工作|food this good needs no advertising, which worries them a little
+時裝設計師|Fashion designer|c|f Bd Pr B:d scarf:p|從壽司的顏色得到了新一季的靈感|the colours of the sushi inspired their next collection
+模特兒|Model|c|f Bw Pd|這裏是唯一不用計算熱量的地方|this is the one place they forget to count calories
+職業足球員|Pro footballer|s|m Br Pw|小時候在附近的球場踢球|they learned to play on the pitch nearby
+電視演員|TV actor|s|f Bp Pd|在這條老街拍過第一套劇|their very first drama was filmed on this street
+歌手|Singer|s|m Bd Pd|在老街拍音樂影片時發現了這裏|they found the shop while filming a music video here
+作家|Novelist|v|m Bn Pc gl scarf:s|小說主角就住在這條街|the hero of their novel lives on this street
+侍酒師|Sommelier|v|f Bd Pd T3 tie:r|想找到最配這裏壽司的一支酒|they are looking for the perfect wine to go with the sushi
+遊戲設計師|Game designer|c|m Bp Pb T2 C:p|正在設計一個經營壽司店的遊戲|they are designing a game about running a sushi shop
+
+老字號集團東主|Heritage brand owner|v|m old Bn Pd tie:y|祖父也是由一間小店開始|their grandfather also started with one little shop
+議員|Councillor|v|f Bb Pn T3 lany:r|街坊都說要支持區內的小店|the neighbours keep telling them to support local shops
+名廚|Celebrity chef|m|m Bw Pd apron:d|休息日只吃別人做的壽司|on days off they only eat sushi made by someone else
+電影導演|Film director|s|m Bd Pd B:d|下一部電影想在這條街取景|they want to set their next film on this street
+影后|Film queen|s|f Br Pd|在這裏沒有人會打擾自己吃飯|nobody disturbs their meal here
+天王歌手|Pop king|s|m Bd Pd|成名前在隔壁的琴行打工|before they were famous they worked in the music shop next door
+奧運選手|Olympic athlete|s|m Bw Pr|比賽後第一餐就想吃這裏|this is the first meal they want after a competition
+富家千金|Heiress|c|f Bk Pw beads:w L:w|第一次自己坐電車，就在門前下了車|they took the tram alone for the first time and got off right outside
+珠寶商|Jeweller|v|f old Bp Pd beads:y gl|魚籽比寶石還要晶瑩|the roe shines brighter than gems
+古董收藏家|Antique collector|v|m old Bc Pd T:c bd|看中了店裏的舊茶杯，老闆卻只肯讓自己用來喝茶|they have their eye on an old teacup here, but may only drink from it
+船業世家繼承人|Shipping heir|c|m Bw Pn T3 scarf:n|祖父常說，最好的魚要在岸上吃|their grandfather always said the best fish is eaten ashore
+交響樂指揮|Orchestra conductor|v|m old Bd Pd tie:w|廚房各人的配合，就像一隊樂團|the kitchen works together like an orchestra
+外交官|Diplomat|v|f Bn Pn T3 beads:w|帶過很多外國朋友來，每一位都滿意|they have brought many friends from abroad, and every one left happy
+時裝雜誌總編輯|Fashion editor-in-chief|m|f Bd Pd gl scarf:r|老區才有真正的風格|real style lives in old neighbourhoods
+美食節目主持|Food show host|m|m By Pd mic|吃遍全城，說這裏最有人情味|they have eaten all over town and say this place has the most heart
+武術宗師|Martial arts master|v|m old Bw Pd bd R:d|師傅下刀時氣定神閒，是真功夫|the chef's calm with a blade is true kung fu|一掌師傅|Master One-Palm
+藝術家|Artist|c|f By Pb B:k apron:w|每一碟都像一幅小畫|every plate is like a small painting
+賽車手|Racing driver|s|m Br Pw H:r|在賽道上很快，在這裏卻想慢慢吃|fast on the track, but here they like to take their time
+
+財團主席|Conglomerate chairman|v|m old Bd Pd T:d tie:r|年輕時住在樓上的板間房|they grew up in a tiny shared flat upstairs
+國際影星|Global film star|s|m Bw Pd|外國吃不到這種街坊的味道|you cannot find this neighbourhood flavour abroad
+星級餐廳評審|Star-rating inspector|m|f Bs Pd gl T3|本來只是來工作，後來每個星期都自費光顧|it started as work, and now they pay their own way every week
+王室成員|Royal|s|f Bp Pw K|想吃一頓沒有禮儀規矩的飯|they long for a meal without any protocol
+科技巨頭|Tech tycoon|v|m Bd Pn gl T2|試過叫機械人做壽司，味道始終不同|they tried having a robot make sushi, and it was never the same
+世界級鋼琴家|World-class pianist|v|f Bd Pd scarf:w|師傅的手指和鋼琴家一樣靈巧|the chef's fingers are as nimble as a pianist's
+太空人|Astronaut|v|m Bw Pw H:w|在太空最掛念的就是這一口飯|this rice is what they missed most in space
+億萬富翁|Billionaire|c|m old Bd Pd T:d|吃過最貴的，才知道最好吃的是這裏|after the dearest food in the world, they found the best was here
+傳奇壽司師傅|Legendary sushi master|v|m old Bw Pw R:n bd|在這裏看到年輕時的自己|they see their younger self here
+國際名模|Supermodel|s|f Bd Pw|每次回家，下機後第一站就是這裏|it is their first stop from the airport every time they come home
+粵劇泰斗|Cantonese opera legend|v|m old Br Pd scarf:y|戲台拆了，但這條街的味道還在|the old theatre is gone, but the flavour of the street remains|伶王|King of the Stage
+神秘美食家|Mysterious gourmet|m|m Bc Pd T:c gl scarf:d|在舊城的小巷裏找了二十年，終於找到|they searched the old town lanes for twenty years and finally found it`,
+biz:`寫字樓文員|Office clerk|v|f Bw Pn lany:b T1|午飯只有一小時，這裏上菜最快|lunch is only an hour long, and this place is the quickest|十二點半小姐|Miss 12:30
+速遞員|Courier|v|m Bo Pd H:o pack:o|在大廈之間跑了一整天，只有這裏會叫自己慢慢吃|after a day of running between towers, this is the only place that tells them to slow down
+大廈保安|Building guard|v|m old Bn Pn C:n lany:w|大廈裏的人問哪裏好吃，自己總是指向這裏|everyone in the tower asks where to eat, and they always point here|大堂叔叔|Lobby Uncle
+實習生|Intern|v|f yg Bs Pd lany:g gl|第一份薪金就是在這裏花掉的|this is where they spent their first pay
+茶水阿姐|Tea lady|v|f old Bp Pd apron:w|沖了一整天咖啡，想有人為自己倒一杯茶|after making coffee all day, they like someone to pour them tea|奶茶姐|Sister Milk Tea
+的士司機|Taxi driver|v|m Br Pd C:d|在塞車時記下了這個招牌|they memorised the sign while stuck in traffic
+
+秘書|Secretary|c|f Be Pd T3 scarf:r|替老闆訂座多次，終於自己也來了|after booking for the boss so many times, they finally came themselves
+程式員|Programmer|v|m Bd Pb T2 P:d gl|程式出錯時，來這裏坐一會就想通了|whenever the code breaks, the answer comes to them here
+保險經紀|Insurance agent|v|m Bn Pd tie:b bag:c|在這裏見客，合約總會談得成|deals always go well when they meet clients here
+獵頭顧問|Recruiter|v|f Br Pd T3 gl|想挖走這裏的廚師，卻每次都只顧着吃|they came to poach the chef, but always end up just eating
+財經記者|Finance reporter|m|m Bb Pd mic T3|收市後可以在這裏聽到最多消息|the best rumours are heard here after the market closes
+咖啡師|Barista|v|m Bd Pc apron:c bd|沖咖啡和煮飯一樣，水溫最重要|coffee is like rice: the water temperature is everything
+
+名店店長|Luxury boutique manager|v|f Bd Pd scarf:y beads:w|這裏招待客人的細心，值得自己學習|they come to learn from the way guests are looked after
+律師|Lawyer|v|f Bd Pd tie:n gl|凌晨才放工，還可以吃到熱飯|they can still get warm rice when they finish past midnight
+投資分析師|Investment analyst|v|m Bw Pn T1 tie:r gl|計算過全區的午餐，這裏最值得|they ran the numbers on every lunch nearby, and this is the best value|圖表先生|Mr Spreadsheet
+公關總監|PR director|m|f Bk Pd T3 P:w|帶客戶來這裏，從來不用多解釋|when they bring clients here, the food does the talking
+私人助理|Personal assistant|c|m Bs Pd tie:s bag:d|一天接一百個電話，這裏是唯一會關上手機的地方|they take a hundred calls a day, and this is the only place they switch off
+財經主播|Finance anchor|s|m Bn Pn tie:r|直播前最怕肚子叫|they dread a rumbling stomach live on air
+
+投資銀行家|Investment banker|v|m Bd Pd tie:y T:d|談成最大的一筆生意後，就在這裏慶祝|they celebrated their biggest deal here
+上市公司總裁|CEO|v|f Bn Pn T3 beads:w|這裏沒有人會叫自己總裁|nobody calls them "CEO" here
+私人銀行家|Private banker|c|m Bc Pd tie:g|客戶都信任自己推介的餐廳多於股票|clients trust their restaurant tips more than their stock tips
+財經作家|Business author|m|f Bt Pd gl T3|想把這間店寫成新書的第一章|they want this shop to be the first chapter of their next book
+夜更交易員|Night trader|v|m Bw Pd T1 P:d|半夜等外國開市，全靠這裏提神|they wait up for the overseas markets, and this keeps them going|夜貓交易員|The Night Owl
+明星基金經理|Star fund manager|s|f Bp Pd|每次來過之後，市場都會上升|the market always seems to rise after a visit
+
+金融大亨|Finance tycoon|v|m old Bd Pd T:d tie:y|年輕時在這條街派過傳單|when young, they handed out leaflets on this very street
+外國大使|Ambassador|v|m old Bn Pd tie:r bd|說這裏的壽司比任何會議都更能拉近距離|they say sushi brings people closer than any meeting
+國際食評家|International critic|m|f Bc Pd B:d gl|飛了十二小時，就為了一頓午飯|they flew twelve hours for one lunch
+慈善家|Philanthropist|c|f old Bk Pp beads:w|喜歡看到加班的人好好吃一頓飯|they like to see people who work late eat a proper meal
+摩天大樓設計師|Skyscraper architect|v|m Bs Pd gl scarf:d|從自己設計的頂樓望下來，第一眼就看到這裏|from the top of the tower they designed, this is the first thing they see
+國際巨星|Global star|s|f Bw Pw|在名店商場開完簽名會，偷偷溜過來|they slipped away after a signing event at the mall`,
+sub:`農夫|Farmer|v|m old Bb Pc N:y towel|用自己種的青瓜換過一碟壽司|they once traded home-grown cucumbers for a plate of sushi|青瓜伯|Uncle Cucumber
+行山客|Hiker|v|f Bg Pc W:g pack:r|走完整條山徑，最後一站就是這裏|this is the last stop at the end of the trail
+單車手|Cyclist|v|m By Pd H:y|踏了四十公里，就為了這一頓飯|they cycled forty kilometres for this meal|四十公里哥|Mr 40K
+村長|Village chief|v|m old Bw Pc gl bd|全村人的喜事都想在這裏辦|the whole village wants to hold its celebrations here
+養蜂人|Beekeeper|v|f Bw Pw N:e|想知道自己的蜜糖配玉子燒好不好吃|they want to know how their honey goes with tamago|蜜糖小姐|Miss Honey
+士多婆婆|Village store granny|v|f old Bp Pd apron:y|關上士多後，走三分鐘就到|it is a three-minute walk after closing up the store|汽水婆婆|Granny Soda
+
+果園主人|Orchard owner|v|m Bg Pc S:y towel|收成最好的水果，會先送來這裏|the best fruit of the harvest comes here first
+露營客|Camper|v|m Br Pg W:e pack:g|帳篷被雨打濕的那一晚，是這裏收留了自己|this shop took them in the night rain soaked their tent
+觀鳥攝影師|Birdwatching photographer|m|f Bg Pg W:g cam|等雀鳥等了八小時，才發現自己餓了|after eight hours waiting for a bird, they realised they were starving
+騎師|Jockey|c|m Br Pw H:r|要控制體重，一碟壽司剛剛好|they have to watch their weight, and one plate is just right
+茶園主人|Tea grower|v|f old Bg Pd N:e|這裏沖茶的水溫剛好，沒有浪費好茶葉|the tea here is brewed at just the right heat, so good leaves are not wasted
+圍村大廚|Village feast chef|v|m old Bw Pd apron:r towel|煮慣百人宴席，喜歡看人專心做一件壽司|used to cooking for hundreds, they love watching one piece made with care|盆菜王|The Feast King
+
+民宿老闆|Guesthouse owner|v|f Be Pb T3 scarf:o|住客問晚飯去哪裏吃，答案只有一個|when guests ask where to have dinner, there is only one answer
+生態導賞員|Nature guide|v|m Bg Pg C:g lany:y|喜歡這裏不浪費任何一條魚|they like that no fish is ever wasted here
+陶藝家|Potter|c|f Bc Pc apron:s R:c|想為這裏燒製一套碟子|they dream of making a set of plates for this shop
+旅遊作家|Travel writer|m|m Be Pc W:c bag:c|迷路時走進來，結果寫成了一整章|they wandered in while lost and ended up writing a whole chapter
+草藥師|Herbalist|v|f old Bg Pd gl L:y|山上採到的紫蘇葉，會留幾片給這裏|they save a few wild shiso leaves from the hills for this shop
+鄉謠歌手|Folk singer|s|f Be Pb|這裏的蟲鳴是最好的伴奏|the crickets here are the best backing band
+
+酒莊莊主|Winery owner|v|m old Bp Pc S:e bd|山邊釀的酒，和這裏的壽司是鄰居|the wine from the hillside and the sushi here are neighbours
+蘭花農|Orchid grower|v|f Bk Pg L:p gl|種花要等三年，所以懂得欣賞慢工細活|an orchid takes three years, so they understand slow, careful work
+電影導演|Film director|s|f Bd Pd B:d|在田野間取景時，整個劇組都愛上這裏|the whole crew fell for this place while filming in the fields
+美食節目主持|Food show host|m|m Bo Pd mic|節目最高收視的一集，就是介紹這個小鎮|their most-watched episode was the one about this town
+馬主|Racehorse owner|c|f Bn Pw S:w scarf:r|馬匹勝出後，第一件事就是來這裏|this is where they come first when their horse wins
+園藝大師|Garden master|v|m old Bt Pd S:c bd|修剪盆景和切魚一樣，要知道何時停手|trimming bonsai is like slicing fish: you must know when to stop|剪刀師傅|Master Snip
+
+鄉議局主席|Rural council chair|v|m old Bn Pd tie:r bd|祠堂的長老都說這裏的飯煮得好|the elders at the ancestral hall all praise the rice
+隱世富豪|Hidden billionaire|c|m old Bs Pc S:e|在這裏，人人都以為自己只是釣魚的伯伯|everyone here thinks they are just an old angler|釣魚伯|Uncle Angler
+國寶級廚師|National treasure chef|m|f old Bw Pd apron:n R:w|退休後搬到鄉下，以為再沒有人能令自己驚喜|they retired to the country, thinking nothing could surprise them again
+古老家族後人|Old family heir|v|f Bp Pd K beads:y|祖先留下的族譜裏，記載着這裏的舊食舖|the family records mention an old eating house on this very spot
+影帝|Film king|s|m Bd Pd|在村裏可以不化妝、不戴墨鏡……只是還未習慣|in the village they need no make-up or shades… they are just not used to it yet
+探險家|Explorer|v|m Be Pc W:e pack:c bd|走遍五大洲，最後在山腳找到想停留的地方|after five continents, they found where they want to stay at the foot of this hill`,
+res:`屋邨主婦|Estate housewife|v|f Bk Pn bag:r|街市的阿姐說，這裏買魚從不講究便宜，只講究新鮮|the market ladies say this shop buys its fish for freshness, never for the price|格價師奶|Mrs Bargain
+中學生|Secondary student|v|m yg Bw Pn T1 tie:n pack:b|放學後和同學分一碟，剛好夠零用錢|sharing a plate with classmates after school just fits the pocket money
+小巴司機|Minibus driver|v|m Bg Pd C:g towel|這裏就在總站旁邊，十分鐘便可以吃完|it is right by the terminus, and ten minutes is enough|飛站哥|Mr Non-Stop
+街市菜販|Market vendor|v|f Bg Pc apron:g|這裏用的青瓜，是自己每天早上親手挑的|they pick the cucumbers used here by hand every morning
+晨運伯伯|Morning exerciser|v|m old Bw Pb R:r towel|公園晨運隊每逢星期一都在這裏聚會|the park exercise group meets here every Monday|耍太極伯|Uncle Tai Chi
+補習老師|Tutor|v|f By Pn gl bag:b|每天連教六課，中間只有這一頓飯|they teach six classes in a row with only this meal in between
+
+護士|Nurse|v|f Bw Pw steth|下班回到屋邨時，只有這裏還有熱茶|when they get back to the estate after work, only this place still has hot tea
+社工|Social worker|v|m Bt Pb lany:o gl|青少年肯和自己傾談，就是在這裏開始的|this is where the teenagers first opened up to them
+幼稚園老師|Kindergarten teacher|c|f By Pb apron:k L:y|小朋友說這裏的玉子壽司像小枕頭|the children say the tamago here looks like a little pillow
+電器維修師傅|Appliance repairman|v|m Bb Pn C:b bag:d|修好雪櫃後，老闆請吃了一碟，從此便常來|after fixing the fridge they were treated to a plate, and have been coming ever since|冷氣佬|The Air-Con Guy
+美食頻道主|Food vlogger|m|m Br Pd T2 cam P:r|「屋邨美食」系列最多人看的就是這一集|this was the most-watched episode of their estate food series
+公屋管理員|Estate caretaker|v|f old Bs Pn lany:r gl|每一戶的小朋友都在這裏慶祝過生日|the children of every floor have had a birthday here
+
+小學校長|Headteacher|v|f old Bn Pn T3 gl beads:w|在這裏遇到的舊生，個個都會過來打招呼|every former pupil they meet here comes over to say hello
+中醫師|Chinese medicine doctor|v|m old Bd Pd bd gl|常說食療為先，飲食要定時|they always say food comes before medicine, and meals should be on time
+舞蹈老師|Dance teacher|c|f Bp Pd R:k|在社區中心教完舞，學生都嚷着要來|after class at the community centre, the pupils beg to come here
+社區報記者|Community reporter|m|m Bo Pd cam lany:b|想寫一個令街坊開心的封面故事|they want a cover story that will make the neighbours smile
+消防隊長|Fire captain|v|m Bn Pn H:r vest|救過屋邨的一隻貓，全邨人在這裏設宴道謝|the estate treated them to a meal here for rescuing a cat
+兒童節目主持|Kids show host|s|f By Pk|小朋友認得出自己，也會乖乖吃飯|the kids recognise them, and then finish their rice
+
+連鎖藥房老闆|Pharmacy chain owner|v|m Bw Pd T1 lany:g|第一間藥房就開在隔壁|their first pharmacy opened right next door
+廚藝世家傳人|Chef family heir|m|f Bw Pd apron:r R:w|祖母叫自己來看看，甚麼叫家常的功夫|their grandmother sent them to see what home-style skill looks like
+樓盤經紀|Estate agent|c|m Bn Pd tie:o|帶客看樓時，一定會說樓下有一間好壽司店|when showing flats, they always mention the good sushi shop downstairs|筍盤王子|Prince of Good Deals
+足球教練|Football coach|v|m Br Pd C:r whis|贏了比賽，全隊在這裏慶祝|the whole team celebrates here after a win
+電台主持|Radio host|s|m Bd Pd P:r|清晨節目開始前，喜歡在屋邨走一圈|they like a walk round the estate before the morning show
+茶餐廳老闆|Cha chaan teng owner|v|m old Bw Pd towel gl|鬥了多年生意，最後成為了好朋友|after years of rivalry, they became good friends|菠蘿油先生|Mr Pineapple Bun
+
+屋邨出身巨星|Estate-born superstar|s|m Bd Pd|無論多紅，都記得自己住過十二樓|however famous they get, they remember growing up on the twelfth floor
+慈善基金主席|Charity chair|v|f old Bt Pd beads:w|請過全邨長者在這裏吃團年飯|they treated every elderly resident to a New Year meal here
+國際名廚|International chef|m|m Bw Pd apron:d bd|得獎感言裏提到的小店，就是這裏|this is the little shop they thanked in their award speech
+奧運金牌得主|Olympic champion|s|f Bw Pr|在屋邨的泳池學會游泳|they learned to swim in the estate pool
+科學家|Scientist|v|f Bw Pd gl lany:b|在這裏的餐巾上寫下了得獎的公式|they wrote their prize-winning formula on a napkin here|餐巾博士|Dr Napkin
+神秘食家|Mystery gourmet|m|f Bd Pd S:d scarf:d|每次都坐在最角落，吃完會留下一張字條|they always sit in the far corner and leave a note behind`,
+sea:`旅客|Tourist|v|m Br Pb C:r cam|旅遊書上沒有寫，是跟着香味找到的|it was not in the guidebook; they followed the smell
+導遊|Tour guide|v|f By Pn C:y lany:r|帶過無數旅客，自己休息時只來這裏|after guiding countless visitors, this is where they come on their day off|小旗子姐姐|Sister Little Flag
+碼頭工人|Dock worker|v|m Bo Pn H:y vest|魚剛從船上卸下，就知道會送到這裏|they unload the fish and know exactly where it is going
+雪糕車小販|Ice cream van seller|v|m old Bw Pb C:w apron:k|賣了一整天雪糕，想吃點暖的飯|after a day of selling ice cream, they want some warm rice|叮噹伯|Uncle Jingle
+街頭藝人|Busker|v|m Bd Pb F:d scarf:y|在海旁唱歌時，這裏的老闆總會鼓掌|the owner always claps when they sing by the water
+渡輪船員|Ferry crew|v|m Bw Pn Y|船泊岸只有半小時，剛好夠吃一碟|the ferry stops for half an hour, just long enough for a plate
+
+背包客|Backpacker|v|f Bg Pc W:g pack:g|本來只停留一晚，結果為了這裏住了一個月|they meant to stay one night, and stayed a month because of this place
+酒店接待員|Hotel receptionist|v|f Bn Pn T3 scarf:y|旅客問起晚飯，總是先推介這裏|when visitors ask about dinner, this is their first suggestion
+滑浪教練|Surf coach|c|m Bt Po beads:e|浪大的日子肚子特別餓|big waves make them especially hungry
+旅遊博客|Travel blogger|m|f Bk Pb S:e cam|在海旁拍日落，鏡頭一轉就看見這裏|they were filming the sunset, turned the camera and there it was
+遊艇水手|Yacht sailor|v|m Bw Pn Y scarf:n|在海上吃過很多魚，這裏的仍然令自己驚訝|they eat plenty of fish at sea, and the fish here still surprises them
+紀念品店主|Souvenir shop owner|v|f old Bp Pd beads:t S:k|店裏最好賣的明信片，印的就是這條街|their best-selling postcard shows this very street|貝殼婆婆|Granny Seashell
+
+郵輪船長|Cruise captain|v|m old Bn Pn C:w bd tie:d|繞地球一圈，就是為了再次泊在這個碼頭|they sail round the world just to dock at this pier again
+燈塔管理員|Lighthouse keeper|v|m old Bn Pd W:d bd scarf:c|守着燈塔的晚上，會想起這裏的燈光|on nights in the lighthouse, they think of the lights of this shop|燈塔伯|Old Beacon
+電視劇演員|TV drama actor|s|f Be Pw|經典一幕就是在對面的海旁拍攝|their most famous scene was filmed on the promenade opposite
+美食雜誌編輯|Food magazine editor|m|m Be Pd gl B:n|海濱特輯的封面，就是這裏的海膽軍艦|the cover of their harbour issue was the uni from this shop
+潛水教練|Diving coach|c|f Bd Pd gog|在水底看過活生生的帶子，更加懂得珍惜|having seen live scallops underwater, they treasure every one
+海洋學家|Marine biologist|v|f Bt Pc gl lany:b|在這裏可以聽到每條魚的來歷|every fish here comes with its own story
+
+遊艇會會長|Yacht club president|v|m old Bw Pw C:n scarf:r|每年帆船賽的慶功宴都在這裏舉行|the regatta party is held here every year
+偶像歌手|Idol singer|s|m Bp Pw|在海濱開演唱會，完場後只想吃這裏|after a concert by the harbour, this is all they want
+旅遊節目主持|Travel show host|m|f Bo Pb S:y mic|全世界的海港都去過，最想回來的是這裏|of all the harbours in the world, this is the one they want to return to
+酒店集團繼承人|Hotel heir|c|f Bw Pd beads:y S:w|寧願自己走來，也不要酒店送餐|they would rather walk here than order room service
+煙花設計師|Fireworks designer|v|m Bd Pr gl|三文魚籽在嘴裏爆開，就像小小的煙花|salmon roe bursts in the mouth like tiny fireworks
+魔術師|Magician|v|m Bd Pd T:d tie:r|看了十次，仍然猜不到師傅怎樣把壽司捏得這麼快|after ten visits, they still cannot work out how the chef shapes sushi so fast|消失先生|Mr Vanish
+
+海外王室成員|Foreign royal|s|f Bp Pw K|微服出巡時，被海風帶到這裏|travelling in secret, they were carried here by the sea breeze
+巡迴歌手|World tour singer|s|m Bd Pd|巡迴的最後一站，特意選在這裏|they chose this city as the last stop of the tour on purpose
+環球美食家|Global gourmet|m|m old Bc Pd S:w gl scarf:r|吃過一百個海港的魚，這裏排第一|they have eaten fish in a hundred ports, and this comes first
+航運大亨|Shipping magnate|c|m old Bd Pd T:d bd|自己的船運過全世界的貨，最珍貴的是這一口鮮味|their ships carry goods from everywhere, but nothing beats this taste
+國際影后|International film queen|s|f Bd Pr|想在海邊靜靜吃飯，不當主角|they want a quiet meal by the sea, without being the star
+環球帆船手|Round-the-world sailor|v|f Bo Pn vest beads:t|獨自航行二百天，上岸第一頓飯就在這裏|after two hundred days alone at sea, this was their first meal ashore`};
+const STARS={home:STARN,biz:[['方卓言','Elliot Fairbank',0],['施樂兒','Joy Sheridan',1],['甘雨晴','April Raine',1]],sub:[['伍清泉','Brooke Newell',1],['黎天恩','Grace Lyndon',1],['簡山','Cliff Kendrick',0]],
+ res:[['馬可兒','Coco Marlowe',1],['游子健','Kieran Yates',0],['龐建峰','Brandon Peake',0],['范晴天','Skye Fenwick',1]],sea:[['韓智允','Jenna Hanley',1],['金海俊','Hayden Kimball',0],['柏雅','Pia Aldridge',1],['卓海','Dorian Seaton',0],['黎詠恩','Wendy Leighton',1]]};
+const FAVS={home:FAVP,biz:[['tamago','kappa','tekka'],['salmon','cali','avoroll'],['tekka','avoroll','maguro'],['dragon','unagi','ebi'],['dragon','omakase','otoro']],sub:[['tamago','inari','kappa'],['inari','saba','salmon'],['saba','hamachi','ika'],['unagi','hamachi','maguro'],['unagi','omakase','uni']],
+ res:[['tamago','kani','inari'],['cali','kani','salmon'],['cali','avoroll','tekka'],['ebi','avoroll','unagi'],['ikura','otoro','maguro']],sea:[['tamago','cali','ika'],['ika','tako','salmon'],['ebi','tako','hotate'],['hotate','ikura','ebi'],['uni','ikura','otoro']]};
+// colour letters used in the looks
+const LKC={r:'#c8423a',o:'#e8843a',y:'#e9c04a',g:'#5a9a4a',t:'#2a9d8f',b:'#457b9d',n:'#1d3557',p:'#7d5a8f',k:'#e08aa0',w:'#f2f2f2',s:'#9aa3ab',d:'#2a2a30',c:'#7a5434',e:'#e8dcc0'};
+// who the district draws, shown at the top of its page in the book
+const CXI={home:['電車司機、街市小販、唐樓街坊，還有守住老手藝的師傅。','Tram drivers, market hawkers, tenement neighbours, and masters of the old crafts.'],
+ biz:['趕着吃午飯的上班族、帶客戶來的經理，還有加班到深夜的人。','Workers in a hurry at lunch, managers with clients, and people who stay late at the office.'],
+ sub:['農夫、行山客、圍村長輩，還有搬到山邊慢慢生活的人。','Farmers, hikers, village elders, and people who moved to the hills for a slower life.'],
+ res:['放學的學生、買菜的主婦、晨運的長者，個個都是鄰居。','Students after school, shoppers from the wet market, early-morning exercisers: everyone is a neighbour.'],
+ sea:['遊客、船員、街頭藝人，還有從海上遠道而來的客人。','Tourists, sailors, buskers, and guests who arrive from far across the sea.']};
+// dreams that belong to the place
+const LDREAM={home:'把舊招牌一個一個保存下來|save the old shop signs one by one;學會一門快要失傳的手藝|learn a craft that is about to disappear;和老街坊一起過一百歲生日|celebrate a hundredth birthday with the old neighbours;在唐樓天台種滿花|fill a tenement rooftop with flowers;坐一次頭班電車到總站|ride the first tram all the way to the terminus;把這條街的故事寫下來|write down the story of this street',
+ biz:'準時下班一整個月|leave work on time for a whole month;在頂樓擁有一張看到日落的辦公桌|have a desk at the top with a sunset view;四十歲前退休|retire before forty;午飯可以吃足兩小時|take a full two hours for lunch;創立一間不用開會的公司|start a company with no meetings;放一次不用帶電腦的假期|take one holiday without a laptop',
+ sub:'種出全區最大的南瓜|grow the biggest pumpkin around;走完每一條山徑|walk every trail in the hills;在田邊建一間木屋|build a wooden cabin beside the fields;看到一次罕有的候鳥|see a rare migrating bird;辦一場全村人都來的宴席|hold a feast for the whole village;每天聽着蟲鳴入睡|fall asleep to crickets every night',
+ res:'一家人住進有窗台的單位|move the family into a flat with a window seat;看着孩子大學畢業|see the children graduate from university;贏一次邨際足球賽|win the estate football cup;帶全家人坐一次飛機|take the whole family on a plane;在公園教更多人耍太極|teach more people tai chi in the park;在樓下開一間小店|open a little shop downstairs',
+ sea:'駕船環遊世界|sail around the world;看遍世界各地的燈塔|see every lighthouse in the world;在海邊看一百次日出|watch a hundred sunrises by the sea;和海豚一起游泳|swim with dolphins;在大海中央看一次流星雨|watch a meteor shower from the middle of the ocean;收到來自五大洲的明信片|receive postcards from every continent'};
+for(const k in LDREAM)LDREAM[k]=LDREAM[k].split(';').map(s=>s.split('|'));
+// small scenes that could only happen in this district; the first answer is the kind one
+const LSTORY={home:[
+ ['{n}拿着一張發黃的照片，說這裏從前是一間老茶樓。你會怎樣做？','{n} holds a faded photo and says this used to be an old tea house. What do you do?',[['請對方坐下，慢慢說從前的故事','Ask them to sit and tell you the old stories'],['說舊事物早就應該拆掉','Say old things should have been torn down long ago'],['說你只對租金有興趣','Say you only care about the rent']]],
+ ['電車突然停駛，{n}趕不及回家吃飯。你會怎樣做？','The trams have stopped, and {n} cannot get home for dinner. What do you do?',[['先上一碗熱湯，請對方安心等','Bring hot soup and tell them to wait in comfort'],['說等車請到外面等','Tell them to wait for the tram outside'],['建議對方跑步回家','Suggest they run home']]],
+ ['{n}剛從街市回來，手上的菜掉了一地。你會怎樣做？','{n} is back from the market and drops vegetables everywhere. What do you do?',[['一起拾起來，再送一個結實的袋子','Help pick them up and offer a strong bag'],['提醒對方不要弄髒地板','Warn them not to dirty the floor'],['踏過去繼續送菜','Step over them and carry on']]]],
+ biz:[
+ ['{n}看着手錶說：「我十五分鐘後要開會。」你會怎樣做？','{n} looks at the time: "I have a meeting in fifteen minutes." What do you do?',[['推介最快上桌的壽司，先送上熱茶','Suggest the quickest sushi and bring tea at once'],['叫對方不如改期','Tell them to move the meeting'],['說趕時間就不要來','Say people in a hurry should not come']]],
+ ['{n}帶着重要客戶前來，神情十分緊張。你會怎樣做？','{n} arrives with an important client, looking very nervous. What do you do?',[['安排安靜的座位，細心介紹每一道菜','Give them a quiet table and explain every dish'],['大聲問誰付錢','Ask loudly who is paying'],['向客戶推銷包場服務','Try to sell the client a buy-out']]],
+ ['晚上十點，{n}抱着手提電腦走進來，還在回覆電郵。你會怎樣做？','At ten at night, {n} walks in with a laptop, still answering emails. What do you do?',[['輕輕放下一碟小食，請對方先休息一會','Set down a small bite and suggest a short break'],['收取電力費','Charge for the electricity'],['說這裏不是辦公室','Say this is not an office']]]],
+ sub:[
+ ['{n}行山後滿身泥濘，站在門口不敢進來。你會怎樣做？','{n} is covered in mud from the trail and too shy to come in. What do you do?',[['遞上毛巾，笑着請對方進來','Hand over a towel and welcome them in with a smile'],['請對方先回家洗澡','Tell them to go home and wash first'],['關上大門','Close the door']]],
+ ['{n}送來一籃剛收成的蔬菜，說種得太多吃不完。你會怎樣做？','{n} brings a basket of fresh vegetables, saying there are too many to eat. What do you do?',[['道謝，並即場做一款壽司回贈','Thank them and make sushi with it on the spot'],['說你有自己的供應商','Say you already have a supplier'],['嫌棄菜葉上有蟲洞','Complain about the holes in the leaves']]],
+ ['天色已黑，{n}說錯過了尾班車。你會怎樣做？','It is dark, and {n} has missed the last bus. What do you do?',[['幫忙打電話叫車，陪對方一起等','Call a car and wait with them'],['說鄉下地方就是這樣','Say that is life in the country'],['開始關燈','Start turning off the lights']]]],
+ res:[
+ ['{n}數着零錢，猶豫該點哪一款。你會怎樣做？','{n} counts some coins, unsure what to order. What do you do?',[['介紹最划算的配搭，多送一碗湯','Suggest the best-value set and add a bowl of soup'],['說沒錢就不要坐這麼久','Say not to sit so long without money'],['只推介最貴的一款','Recommend only the dearest one']]],
+ ['{n}一家三代前來，座位卻不夠。你會怎樣做？','Three generations of {n}\'s family arrive, but there are not enough seats. What do you do?',[['併好枱椅，先請長者坐下','Push tables together and seat the eldest first'],['請他們分開坐','Tell them to sit apart'],['說這裏不適合大家庭','Say this is no place for a big family']]],
+ ['{n}的孩子在店裏做功課，遇到不懂的題目。你會怎樣做？','{n}\'s child is doing homework in the shop and gets stuck. What do you do?',[['趁空檔過去一起想答案','Sit down in a quiet moment and work it out together'],['請孩子不要佔用座位','Tell the child to stop taking up a seat'],['告訴孩子一個錯誤的答案','Give the child a wrong answer']]]],
+ sea:[
+ ['{n}拿着地圖，用不流利的說話問路。你會怎樣做？','{n} holds a map and asks the way in halting words. What do you do?',[['在地圖上畫好路線，再推介附近的好去處','Draw the route and point out good places nearby'],['隨手指一個方向','Point in any direction'],['說你很忙，請問別人','Say you are busy and to ask someone else']]],
+ ['海風吹走了{n}的帽子，一直吹到你的店前。你會怎樣做？','The sea wind blows {n}\'s hat all the way to your shop. What do you do?',[['追上去拾回帽子，笑着歸還','Run after it and return it with a smile'],['說在海邊不應該戴帽','Say nobody should wear a hat by the sea'],['把帽子掛在店裏當裝飾','Hang it up as shop decor']]],
+ ['{n}說明天就要離開這個城市了。你會怎樣做？','{n} says they leave the city tomorrow. What do you do?',[['合照留念，說「這裏永遠歡迎你」','Take a photo together and say "You are always welcome here"'],['催促對方多買一點紀念品','Push them to buy souvenirs'],['說反正旅客不會再來','Say tourists never come back anyway']]]]};
+// read a cast into the same shape the old lists use
+function mkCast(loc,o){const R=[];let si=0,mi=o+3,fi=o+3,km=o+2,kf=o+2,em=o+5,ef=o+8;CAST[loc].split('\n\n').forEach((tier,st)=>tier.split('\n').forEach(e=>{const [zh,en,u,lk,wz,we,kz,ke]=e.split('|'),i=R.length,s=SUR[(i+o+9)%50],L=lk.split(' ');let g=L[0]==='f'?1:0,n,ne,full,fe,nick=0;
+ if(u==='s'){const x=STARS[loc][si++];n=full=x[0];ne=fe=x[1];g=x[2]}
+ else{const gn=g?GNF[fi++%GNF.length]:GNM[mi++%GNM.length];full=s[0]+gn[0]+(g?'小姐':'先生');ne=fe=(g?EGF[ef++%40]:EGM[em++%40])+' '+ESUR[(i*13+o*3+11)%ESUR.length];n=full;
+  const nk=kz?[kz,ke]:NICKJ[zh]||(i%4===1?(g?NICKF[kf++%NICKF.length]:NICKM[km++%NICKM.length]):null);if(nk){n=nk[0];nick=1;if(kz)ne=ke}}
+ const fp=FAVS[loc][st];R.push({id:i,st,zh,en,u,g,n,ne,full,fe,nick,kz:!!kz,lk:L,why:[wz,we],loc,fav:fp[(i*7)%fp.length]})}));return R}
+const CASTS={home:mkCast('home',0),biz:mkCast('biz',7),sub:mkCast('sub',14),res:mkCast('res',21),sea:mkCast('sea',28)};
+// guests won (or being won) before v121 stay exactly who they were
+const regList=(l,reg)=>CASTS[l].map(r=>reg&&reg[r.id]&&reg[r.id].o&&REGS[l][r.id]?REGS[l][r.id]:r);
+function regMig(){for(const [l,o] of [[curLoc(),S],...Object.entries((S.chain&&S.chain.shops)||{})]){if(o.m121)continue;o.m121=1;
+ for(const id in o.reg||{}){const e=o.reg[id];if(e.u||e.a>0||(o.buyout&&o.buyout.reg==id))e.o=1;else delete o.reg[id]}}
+ applyLoc()}
+let REG=CASTS.home;
 // switch the regulars and the market names to the district of the shop you are running
-function applyLoc(){const l=curLoc();REG=REGS[l]||REGS.home;const N=SUPN[l]||{};SUP.forEach(s=>{const o=N[s.k];s.n=o?o[0]:s.n0;s.e=o?o[1]:s.e0})}
+let cxL=null;// the district open in the regulars book (null = where you are)
+function applyLoc(){const l=curLoc();REG=regList(CASTS[l]?l:'home',S&&S.reg);cxL=null;const N=SUPN[l]||{};SUP.forEach(s=>{const o=N[s.k];s.n=o?o[0]:s.n0;s.e=o?o[1]:s.e0})}
 applyLoc();
 const regSt=r=>S.reg[r.id]||(S.reg[r.id]={});
 // visits needed before the story pops up: counted quietly, 20 to 30 per guest
@@ -1560,19 +1856,54 @@ const regName=r=>T(r.n,r.ne),regJob=r=>T(r.zh,r.en),needV=r=>20+(r.id*7)%11;
 // why each guest keeps coming back: one reason per guest (110 in all)
 const REASONS='這裏的三文魚是全城最新鮮的|the salmon here is the freshest in town;在別處吃不到這裏的壽司飯|they cannot find sushi rice like this anywhere else;店舖就在家附近，下班順路|the shop is right by their home, on the way back from work;暗戀店裏的主廚|they have a secret crush on the head chef;這裏的玉子燒令人想起祖母的味道|the tamago reminds them of their grandmother\'s cooking;第一次約會就是在這裏|their very first date was here;醫生叫自己多吃魚|their doctor told them to eat more fish;店裏的燈光令人放鬆|the lighting here helps them relax;喜歡坐在吧枱看師傅捏壽司|they love watching the chefs shape sushi at the counter;這裏的價錢公道，分量十足|prices are fair and portions generous;侍應總是記得自己的名字|the waiters always remember their name;在這裏想到了很多工作靈感|they get lots of ideas for work here;這裏的醬油是自家調配的|the soy sauce here is a house blend;店內播放的音樂很合心意|they love the music played in the shop;曾在這裏求婚成功|they proposed here, and the answer was yes;這裏的芥末特別香|the wasabi here is especially fragrant;想吃遍餐牌上每一款壽司|they want to try every sushi on the menu;下雨天時這裏總是特別溫暖|the shop always feels warm on rainy days;和同事打賭能連續光顧一百次|they bet a colleague they could visit a hundred times;這裏的魚生令人想起家鄉的海|the sashimi reminds them of the sea back home;店主曾在自己最困難時請吃一餐|the owner once treated them to a meal at a hard time;喜歡店門外的燈籠|they love the lanterns outside;這裏是全區最乾淨的餐廳|this is the cleanest restaurant in the area;每次心情不好，吃完壽司就會好起來|a plate of sushi always lifts their mood;正在寫一本關於壽司的書|they are writing a book about sushi;這裏的鰻魚汁甜度剛好|the eel sauce here is just sweet enough;想學習如何捏壽司|they want to learn how to make sushi;小時候父親常帶自己來吃壽司|their father often took them for sushi as a child;暗戀店裏的一位侍應|they have a crush on one of the waiters;這裏的茶總是熱騰騰的|the tea here is always piping hot;店內的招財貓很可愛|the lucky cat in the shop is so cute;這裏不用排隊太久|the queue here is never too long;吃壽司是自己每星期的小獎勵|sushi is their little weekly reward;這裏的海膽入口即化|the sea urchin here melts in the mouth;在這裏認識了現在的好朋友|they met their best friend here;健身後想吃高蛋白質的食物|they want protein after the gym;喜歡這裏安靜的角落位|they like the quiet corner seat;這裏的米飯溫度剛剛好|the rice is served at just the right temperature;店裏的掛畫令人心情平靜|the paintings on the wall calm them down;家人都愛吃這裏的外賣|their whole family loves the takeaway from here;想收集店裏每一款特別碟|they want to collect every special plate;這裏的吞拿魚肥美得令人難忘|the fatty tuna here is unforgettable;工作的地方就在附近|their workplace is just around the corner;店員的笑容令人感到溫暖|the staff smiles make them feel welcome;這裏的卷物款式很有創意|the rolls here are so creative;曾在這裏渡過一個難忘的生日|they had an unforgettable birthday here;在網上看到很多好評，親身試過後愛上了|they read great reviews online and fell in love after trying it;這裏的三文魚子顆顆飽滿|the salmon roe here is plump and bursting;喜歡和師傅聊天|they enjoy chatting with the chefs;這裏是自己減壓的秘密基地|this is their secret place to unwind;戒了甜品，改為吃壽司|they gave up desserts and eat sushi instead;店裏的碗碟很精緻|the plates and bowls here are beautiful;一個人在這裏用餐也不會尷尬|eating alone here never feels awkward;想看看店舖會發展得多大|they want to see how big the shop will grow;這裏的味噌湯很暖胃|the miso soup here warms the stomach;每次考試前都會來吃一餐求好運|they come before every exam for good luck;店主的努力令自己很感動|the owner\'s hard work moves them;這裏的魚每天都是新鮮運到|the fish arrives fresh every day;暗戀店裏的一位清潔員|they have a crush on one of the cleaners;喜歡看廚房的熱鬧情景|they enjoy watching the busy kitchen;這裏是約見客戶的好地方|it is a good place to meet clients;吃過這裏的壽司後，再也不想去連鎖店|after eating here, chain shops no longer appeal;店舖的名字很有親切感|the shop\'s name feels friendly;這裏的醋飯酸度剛好|the vinegared rice is perfectly balanced;想在這裏慶祝每一個好消息|they want to celebrate every bit of good news here;這裏的甜蝦特別甜|the sweet shrimp here is extra sweet;失戀時在這裏得到安慰|they found comfort here after a breakup;這裏的座位很舒服|the seats here are comfortable;喜歡店裏的節日佈置|they love the festive decorations;兒子說這裏的壽司最好吃|their son says the sushi here is the best;這裏的服務從不令人失望|the service never disappoints;正在研究全城的壽司店|they are reviewing every sushi shop in the city;這裏的帶子鮮甜爽口|the scallops here are sweet and tender;這裏令自己想起在日本留學的日子|it reminds them of their student days in Japan;每次經過都忍不住被香味吸引|the aroma always pulls them in when passing by;和這裏的師傅是同鄉|they come from the same hometown as the chef;這裏的青瓜卷是最佳宵夜|the cucumber roll is their favourite late-night snack;店裏的氣氛像家一樣|the atmosphere feels like home;工作很累，這裏是唯一能放鬆的地方|work is tiring and this is the only place to relax;這裏的油甘魚很有嚼勁|the yellowtail here has a lovely bite;喜歡在這裏看書|they like reading books here;這裏的師傅手藝不斷進步|the chefs keep getting better;想看看下一道新菜是甚麼|they want to see what the next new dish will be;自己的狗很喜歡店門外的位置|their dog loves the spot outside the door;這裏的龍卷外形很漂亮|the dragon roll looks stunning;年輕時曾經在壽司店打工|they worked at a sushi bar when they were young;這裏讓自己忘記煩惱|it helps them forget their worries;吃壽司能讓自己專心工作|sushi helps them focus on work;想支持本地小店|they want to support local small businesses;這裏的鮪魚刺身厚切又新鮮|the tuna sashimi is thick-cut and fresh;店主曾幫忙找回自己遺失的錢包|the owner once helped find their lost wallet;這裏是自己和伴侶的紀念地|this is a special place for them and their partner;喜歡試這裏的季節限定菜式|they love trying the seasonal specials;這裏的師傅對食材一絲不苟|the chefs are meticulous with ingredients;暗戀店裏的一位飲品員|they have a crush on one of the drinks staff;每次來都會遇到有趣的客人|they always meet interesting people here;這裏的壽司讓自己重拾胃口|the sushi here brought their appetite back;覺得在這裏吃飯會帶來好運|they believe eating here brings good luck;這裏的紫菜特別香脆|the seaweed here is extra crispy;想看着這家店成為全城第一|they want to see this shop become the best in town;店內的魚缸令人看得入神|they can stare at the aquarium for ages;這裏是自己和舊同學聚會的地方|it is where they meet old classmates;店主曾為自己特別做了一份素壽司|the owner once made them a special vegetarian plate;這裏的手卷捲得剛剛好|the hand rolls are wrapped just right;想在退休前吃遍所有魚類|they want to taste every kind of fish before retiring;這裏的員工總是很有禮貌|the staff are always polite;吃過一次就念念不忘|after one visit they could not stop thinking about it;這裏的價錢比市區便宜一半|prices are half of what they pay downtown;店裏的掛鐘令自己想起舊居|the wall clock reminds them of their old home;喜歡這裏每一位員工|they like every single member of staff'.split(';').map(s=>s.split('|'));
 const DREAMS='開一間屬於自己的小店|open a little shop of their own;環遊世界一周|travel around the world;到日本的魚市場吃一次早餐|have breakfast at a fish market in Japan;寫一本暢銷書|write a bestselling book;買一間有海景的房子|buy a home with a sea view;學會駕駛帆船|learn to sail;讓家人過上好生活|give their family a good life;跑完一次全程馬拉松|finish a full marathon;在大舞台上表演|perform on a big stage;養一隻大狗|own a big dog;學好日語|become fluent in Japanese;成為公司的主管|become head of their company;退休後搬到鄉郊種菜|retire to the countryside and grow vegetables;拍一套自己的電影|make their own film;登上珠穆朗瑪峰|climb Mount Everest;每年帶父母去旅行一次|take their parents on a trip every year;開一間貓咪咖啡店|open a cat café;學會捏出完美的壽司|make the perfect piece of sushi;到海外工作幾年|work abroad for a few years;舉辦一次個人畫展|hold a solo art exhibition;組一支屬於自己的樂隊|start their own band;考到潛水牌照|get a diving licence;成為全城最好的{j}|become the best {j} in town;早日還清樓價|pay off the mortgage early;在星空下露營|camp under the stars;參加一次烹飪比賽|enter a cooking contest;每天都過得開心|be happy every single day;幫助更多有需要的人|help more people in need;收集一百種清酒|collect a hundred kinds of sake;學會彈鋼琴|learn the piano;擁有一間自己的書房|have a study of their own;在電視上出現一次|appear on TV once;去北極看極光|see the northern lights;和最好的朋友合開公司|start a company with their best friend;減肥十公斤|lose ten kilograms;住進一間有花園的房子|live in a house with a garden;成為受學生愛戴的老師|be a teacher students love;研發一款新產品|invent a new product;坐一次頭等艙|fly first class once;在家鄉建一間圖書館|build a library in their hometown;拿到一個國際獎項|win an international award;學會衝浪|learn to surf;和心愛的人結婚|marry the one they love;把孩子培養成才|raise their children well;擁有一架經典跑車|own a classic sports car;找到一份不用加班的工作|find a job with no overtime;在海邊開一間民宿|run a guesthouse by the sea;出版一本攝影集|publish a photo book;吃遍全城的壽司店|try every sushi shop in the city;成為一個更好的人|become a better person'.split(';').map(s=>s.split('|'));
-const regAge=r=>r.zh.includes('研究生')?24+r.id%3:r.zh.includes('學生')?19+r.id%4:r.zh.includes('退休')?62+r.id%12:/偶像|千金|模特/.test(r.zh)?20+r.id%5:24+r.st*4+(r.id*13)%22;
-const regDream=r=>{const d=DREAMS[(r.id*7)%DREAMS.length];return T(d[0].replace('{j}',r.zh),d[1].replace('{j}',r.en.toLowerCase()))};
+const regAge=r=>r.lk&&r.lk.includes('old')?62+r.id*5%13:r.lk&&r.lk.includes('yg')?18+r.id%4:r.zh.includes('研究生')?24+r.id%3:r.zh.includes('學生')?19+r.id%4:r.zh.includes('退休')?62+r.id%12:/偶像|千金|模特/.test(r.zh)?20+r.id%5:24+r.st*4+(r.id*13)%22;
+const regDream=r=>{const d=r.lk&&r.id%2===0?LDREAM[r.loc][r.id/2%6]:DREAMS[(r.id*7)%DREAMS.length];return T(d[0].replace('{j}',r.zh),d[1].replace('{j}',r.en.toLowerCase()))};
 // the reason shown on the profile card; crush guests name the staff member
 function regReason(r,st){if(st.why==='c'||(r.u==='c'&&!st.why))return T(`暗戀店裏的員工「${nameNow(st.x)||'某位員工'}」`,`they have a crush on your staff member ${nameNow(st.x)||'someone'}`);
  if(st.why==='m')return T('你接受了雜誌採訪，對方看到報道後經常回來','they read about you after the magazine interview and kept coming');
  if(st.why==='s')return T('你接受了包場，雙方建立了交情','you accepted the buy-out and became friends');
- const x=REASONS[r.id%REASONS.length];return T(x[0],x[1])}
+ const x=r.why||REASONS[r.id%REASONS.length];return T(x[0],x[1])}
 const favName=r=>NM(DISH.find(d=>d.k===r.fav));
 function regLook(r){const h=k=>Math.floor(hash(r.id*3.7+k,k*1.3+r.id*.9)*1000),L={body:BODY[h(1)%BODY.length],pants:PANTS[h(2)%PANTS.length],hair:HAIR[h(3)%HAIR.length],hs:r.g?[1,4,2][h(4)%3]:[0,3,2][h(4)%3],skin:SKIN[h(5)%4],eye:EYES[h(6)%6],skirt:r.g&&h(7)%2===0,glasses:h(8)%6===0};
  if(r.hat)L.hat={t:r.hat[0],c:r.hat.slice(1)||'#333'};
  if(r.u==='s'){L.shades=1;L.glasses=0;L.body=['#c9a227','#8e2de2','#e0457b','#111111','#f2f2f2'][h(9)%5];L.pants=L.body==='#111111'?'#c9a227':'#1b1b1b'}
+ if(r.lk){L.glasses=r.lk.includes('gl')?1:0;L.acc=[];
+  for(const t of r.lk.slice(1)){let m;
+   if(t==='old'){L.hair=['#b9bcc0','#d9dadc','#8d9095'][h(3)%3];if(L.hs===3)L.hs=0}
+   else if(t==='bd')L.beard=r.g?0:1;
+   else if(t==='gog')L.hat={t:'G',c:'#f2c12e'};
+   else if(m=t.match(/^([BP])([a-z])$/)){if(r.u!=='s')L[m[1]==='B'?'body':'pants']=LKC[m[2]]}
+   else if(m=t.match(/^T(\d)$/))L.top=+m[1];
+   else if(m=t.match(/^([A-Z])(?::([a-z]))?$/))L.hat={t:m[1],c:LKC[m[2]]||'#f2f2f2'};
+   else if((m=t.match(/^([a-z]{3,})(?::([a-z]))?$/))){L.acc.push([m[1],LKC[m[2]]]);if(m[1]==='tie')L.top=3}}}
  return L}
+// what guests wear or carry over their clothes, so that a job shows at a glance
+function accDraw(g,acc,front){const V=(c,w,y)=>{line(g,[[-3.6,-27],[1.5,y]],c,w);line(g,[[5.8,-27],[1.5,y]],c,w)};
+ for(const [k,c0] of acc){const c=c0||'#c8423a',d=shade(c,-.28);
+  if(k==='apron'){if(front){line(g,[[-3,-27],[-3.5,-22]],d,1.4);line(g,[[6,-27],[6.2,-22]],d,1.4);rr(g,-5,-23,12.5,11,1.5,c,1);rr(g,-1.6,-18,5.6,3.6,.8,d,.5)}else line(g,[[-7,-17],[7,-17]],d,1.6)}
+  else if(k==='vest'){for(const x of front?[-6.8,3.6]:[-6.8,-1.6,3.6])rr(g,x,-26.5,5,13.5,1,'#f2862b',.8);line(g,[[-7,-19],[7.8,-19]],'#f6f1a0',1.8)}
+  else if(k==='tie'){if(front){poly(g,[[.3,-26.6],[2.9,-26.6],[2.3,-24.4],[.9,-24.4]],c,.6);poly(g,[[.9,-24.4],[2.3,-24.4],[3.2,-17.5],[1.6,-15.6],[0,-17.5]],c,.6)}}
+  else if(k==='scarf'||k==='towel'){const w=k==='towel'?'#f4f4f0':c;rr(g,-4.6,-29.4,11.6,4.2,2,w,.9);if(front)rr(g,3.2,-27,3.2,k==='towel'?9:7,1,w,.8)}
+  else if(k==='lany'){if(front){V(c,1.1,-20);rr(g,-1,-20.2,5,5.4,.8,'#fff',.8);g.fillStyle=c;g.fillRect(0,-18.8,3,1.4)}}
+  else if(k==='beads'){if(front)for(let i=0;i<7;i++){const a=Math.PI*(.06+i*.147);ell(g,1.2+Math.cos(a)*4.8,-27+Math.sin(a)*4.6,1.15,1.15,c,.5)}}
+  else if(k==='steth'){if(front){V('#3a3f48',1.3,-21.5);line(g,[[1.5,-21.5],[1.5,-18.6]],'#3a3f48',1.3);ell(g,1.5,-17.6,1.8,1.8,'#c9d2da',.8)}}
+  else if(k==='cam'){if(front){V('#2a2a2a',1.1,-21);rr(g,-3.6,-21.4,10.4,6.6,1.2,'#33363c',1);rr(g,-1.8,-22.9,3.6,1.8,.5,'#33363c',.7);ell(g,1.8,-18,2.5,2.5,'#8fb4c8',1);g.fillStyle='#fff';g.fillRect(1,-19.2,1,1)}else line(g,[[-4,-27],[4,-27]],'#2a2a2a',1.2)}
+  else if(k==='pack'){if(front){for(const x of [-5.4,5]){rr(g,x,-27,2.4,12,1,c,.8)}}else{rr(g,-7,-27,14,13.5,3,c,1.1);rr(g,-4.5,-20,9,5,1.2,d,.7);line(g,[[-2,-27.5],[2,-27.5]],d,1.6)}}
+  else if(k==='bag'){line(g,[[5.5,-27],[-6.5,-15]],d,1.5);rr(g,-9.5,-16.5,7,6,1.2,c,.9)}
+  else if(k==='tape'){if(front){line(g,[[-3.2,-27],[-3.8,-16]],'#f2d24a',1.9);line(g,[[6,-27],[6.4,-18]],'#f2d24a',1.9);for(let i=0;i<4;i++){g.fillStyle='#5a4a1a';g.fillRect(-4.4,-25+i*2.5,1.1,.6)}}}
+  else if(k==='comb'){if(front){rr(g,2.6,-22,4,4.6,.6,'#dfe4e8',.6);line(g,[[3.6,-24.5],[3.6,-20]],'#c8423a',1.2);line(g,[[5.4,-25],[5.4,-20]],'#8d969e',1.2)}}
+  else if(k==='mic'){if(front){line(g,[[-3.5,-15],[-2.4,-21]],'#2a2a2a',2);ell(g,-2.1,-22.4,2.2,2.2,'#6a7078',.8)}}
+  else if(k==='whis'){if(front){V('#2a2a2a',1,-21);rr(g,0,-21,4,2.6,1.2,'#e9c04a',.7)}}}}
 function hatDraw(g,hx,hy,h,front){const c=h.c;
+ if(h.t==='S'){ell(g,hx,hy-6,16,4.6,c,1.2);g.beginPath();g.ellipse(hx,hy-7,9,9,0,Math.PI,0);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke();rr(g,hx-9,hy-9.6,18,2.8,.6,shade(c,-.4),.6);return}
+ if(h.t==='N'){poly(g,[[hx-16.5,hy-4],[hx,hy-19],[hx+16.5,hy-4]],c,1.2);line(g,[[hx-9,hy-5],[hx-.5,hy-17]],shade(c,-.22),.8);line(g,[[hx+8,hy-5],[hx+.5,hy-17]],shade(c,-.22),.8);line(g,[[hx,hy-4.5],[hx,hy-17]],shade(c,-.22),.8);return}
+ if(h.t==='W'){poly(g,[[hx-7.5,hy-15],[hx+7.5,hy-15],[hx+10,hy-7],[hx-10,hy-7]],c,1.2);poly(g,[[hx-10,hy-7.6],[hx+10,hy-7.6],[hx+14,hy-3],[hx-14,hy-3]],shade(c,-.1),1.2);return}
+ if(h.t==='P'){g.beginPath();g.arc(hx-.5,hy-.5,11.6,Math.PI*1.04,Math.PI*1.9);g.strokeStyle=OL;g.lineWidth=4;g.stroke();g.strokeStyle=c;g.lineWidth=2.4;g.stroke();ell(g,front?hx-6:hx+9,hy+1.5,3.8,4.8,c,1.1);ell(g,front?hx-5.4:hx+9,hy+1.5,1.8,2.8,shade(c,c==='#2a2a30'?.3:-.25));return}
+ if(h.t==='R'){rr(g,hx-10.6,hy-7.6,21.6,3.6,1.4,c,1);if(!front)poly(g,[[hx,hy-6],[hx-5,hy-1],[hx+1,hy-2],[hx+4,hy+1]],c,.8);return}
+ if(h.t==='L'){for(let i=0;i<5;i++){const a=i*1.257;ell(g,hx-6.5+Math.cos(a)*2.7,hy-8+Math.sin(a)*2.7,2,2,c,.6)}ell(g,hx-6.5,hy-8,1.6,1.6,'#f6d04d',.5);return}
+ if(h.t==='Y'){rr(g,hx-9.5,hy-12.6,19,6,2.6,'#fbfbfb',1.2);ell(g,hx,hy-13,7.6,3.4,'#fbfbfb',1);line(g,[[hx-9,hy-7.6],[hx+9,hy-7.6]],'#2f4a78',1.6);return}
+ if(h.t==='F'){ell(g,hx,hy-6.6,14.5,3.7,c,1.2);rr(g,hx-8,hy-17,16,10.5,3.4,c,1.2);rr(g,hx-8,hy-10,16,2.8,.5,shade(c,c==='#2a2a30'?.35:-.35),.6);return}
+ if(h.t==='G'){rr(g,hx-10.6,hy-8,21.4,2.6,1,'#2a2a30',.8);if(front){rr(g,hx-5,hy-10.6,12.6,6,2.4,c,1);rr(g,hx-3.6,hy-9.4,9.8,3.6,1.6,'#8fd0e8',.6)}return}
  if(h.t==='H'){g.beginPath();g.ellipse(hx,hy-2,12,12,0,Math.PI,0);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke();rr(g,hx-13,hy-3.5,26,3,1.5,shade(c,-.2),1)}
  else if(h.t==='C'){g.beginPath();g.ellipse(hx,hy-4,11,9,0,Math.PI,0);g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=OL;g.lineWidth=1.2;g.stroke();if(front)ell(g,hx+10,hy-4,6,2,shade(c,-.2),1)}
  else if(h.t==='K'){poly(g,[[hx-8,hy-8],[hx-8,hy-16],[hx-4,hy-11],[hx,hy-18],[hx+4,hy-11],[hx+8,hy-16],[hx+8,hy-8]],'#f2c12e',1);ell(g,hx,hy-12,1.6,1.6,'#d62828')}
@@ -1598,9 +1929,9 @@ function unlockReg(r,why,extra){const st=regSt(r);if(st.u)return;st.u=1;st.why=w
 function regJoin(r,body,why){modal(`<div class="rgj">${spkBlock({n:regName(r),l:regLook(r)})}</div><div class="dlst rg won">${T('新熟客！','A new regular!')}</div><p>${body}</p><div class="why">${why}</div>`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>{burstAt(innerWidth/2,innerHeight*.3,28);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.38,20),220)},80)}
 function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
 // profile card for an unlocked regular
-function regProfile(r){const st=regSt(r);
+function regProfile(r,st=regSt(r)){
  modal(`<div class="prof">${spkCv(regLook(r))}<h2>${regName(r)}</h2>
- ${r.nick&&!EN()?pfRow(T('本名','Real name'),T(r.full,r.fe)):''}${pfRow(T('職業','Job'),regJob(r))}${pfRow(T('年齡','Age'),regAge(r))}${pfRow(T('夢想','Dream'),regDream(r))}${pfRow(T('成為熟客的原因','Why they are a regular'),regReason(r,st))}${pfRow(T('最愛','Favourite'),favName(r))}</div>`,[{t:T('關閉','Close')}]);paintIcons()}
+ ${r.nick&&(!EN()||r.kz)?pfRow(T('本名','Real name'),T(r.full,r.fe)):''}${pfRow(T('職業','Job'),regJob(r))}${pfRow(T('年齡','Age'),regAge(r))}${pfRow(T('夢想','Dream'),regDream(r))}${pfRow(T('成為熟客的原因','Why they are a regular'),regReason(r,st))}${r.why&&st.why&&st.why!=='v'?pfRow(T('喜歡這裏的地方','What they like here'),T(...r.why)):''}${pfRow(T('最愛','Favourite'),favName(r))}</div>`,[{t:T('關閉','Close')}]);paintIcons()}
 function regPaid(c,amt){if(c.star){c.bill=(c.bill||0)+amt;if(!c.fin)return;amt=c.bill}const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(c.star){toast('⭐',T('包場結帳','Buy-out bill'),T(`今天吃了 ${c.ate.length} 道菜，非常滿意！帳單一共 ¥${fmt(amt)}，我一定會再來！`,`I had ${c.ate.length} courses today and loved them all! The bill comes to ¥${fmt(amt)}. I will be back!`),'',{n:regName(r),l:regLook(r)});unlockReg(r,'s');return}
  if(st.u){if(c.dish.k===r.fav)floats.push({x:c.x+.2,y:c.y-.2,z:c.seat.z+16,txt:'♥',col:'#ffd65a',t:1.2});return}
@@ -1637,7 +1968,8 @@ const regDue=(r,st)=>(r.u==='v'||r.u==='c')&&!storyOn&&st.v>=(st.a==null?1:st.ne
 function regStory(r){const st=regSt(r);storyOn=true;S.rgq=`${S.year}-${S.month}-${S.day}`;st.next=(st.v||0)+Math.round(needV(r)*.35);st.a=st.a||0;const n=st.tries=(st.tries||0)+1,last=st.a+RGUP>=100;
  if(r.u==='c'&&!st.x){const cand=S.staff.filter(s=>!s.owner);st.x=cand.length?sName(pick(cand)):T('主廚','the head chef')}
  let k=(r.id+n*5)%STORIES.length;if(k===7&&n<2)k=8;// nobody complains about "last time" on a first visit
- save();regShow({r,st,q:last?pick(STORY2):STORIES[k],last,n,why:regReason(r,{why:r.u==='c'?'c':'v',x:st.x})})}
+ let j=(r.id+(n>>1))%3;if(r.lk&&r.lk.includes('yg')){if(k===6)k=3;if(curLoc()==='res'&&j===2)j=0}// students do not bring children
+ save();regShow({r,st,q:last?pick(STORY2):n%2?LSTORY[curLoc()][j]:STORIES[k],last,n,why:regReason(r,{why:r.u==='c'?'c':'v',x:st.x})})}
 // wait for any open window; the deciding question gets a short opening of its own
 async function regShow(R){while($('#modal').classList.contains('on')||$('#aucFx')||S.tut<99)await aucWait(400);const r=R.r;modal(`<div id="rgW"></div>`,[{t:'',hide:1}]);
  if(R.last){rgDraw(R,`<div class="dlst rg">${T('關鍵時刻！','Make or break!')}</div><p class="rgp">${T(`${r.n}經常光顧，原來是因為${R.why}。只差一步，對方就會成為你的熟客！`,`${r.ne} keeps coming back. It turns out ${R.why}. One more step and they will be a regular!`)}</p><div class="acts"><button class="btn">${T('上前招呼','Go and greet them')}</button></div>`);$('#rgW .btn').onclick=()=>rgAsk(R)}
@@ -1663,13 +1995,18 @@ async function rgReact(R,ok){const st=R.st,r=R.r,n=T(r.n,r.ne);st.a=ok?Math.min(
  if(!win){$('#rgW .acts .btn').onclick=()=>{end();render();if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}};return}
  await aucWait(1700);for(const l of [T(`${n}走向門口……`,`${n} walks to the door…`),T('然後回過頭來……','Then turns around…')]){if(!rgOn(R))return;rgDraw(R,`<p class="rgw">${l}</p>`);await aucWait(1300)}
  if(!rgOn(R))return;end();unlockReg(r,r.u==='c'?'c':'v',st.x);save();render()}
-function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
- let h=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div></div>`;
+// the book has one chapter per district; a district without a shop of yours only shows shadows
+const cxLoc=()=>cxL&&LOC[cxL]?cxL:curLoc(),cxShop=l=>l===curLoc()?S:chainOf().shops[l];
+function codexHtml(){const l=cxLoc(),L0=LOC[l],O=cxShop(l),REG=regList(l,O&&O.reg),regSt=r=>(O&&O.reg&&O.reg[r.id])||{},SH=O?O.shop||0:0,n=REG.filter(r=>regSt(r).u).length;
+ const pin=c=>svgI(`<path d="M20 37C14 28 8 22 8 15a12 12 0 0 1 24 0c0 7-6 13-12 22z" fill="${c}"/><circle cx="20" cy="15" r="4.6" fill="#fff"/>`);
+ let h=`<div class="rcats gc cxl">${Object.keys(LOC).map(k=>`<button class="rcatb ${k===l?'on':''}" data-act="cxl" data-k="${k}" ${cxShop(k)?'':'style="opacity:.62"'}>${pin(LOC[k].col)}<span>${T(...LOC[k].s)}</span></button>`).join('')}</div>
+ <div class="card"><svg class="lpic" viewBox="0 0 320 134" aria-hidden="true">${LOCPIC[l]()}</svg><div class="nm">${T(`${L0.s[0]}客人圖鑑`,`${L0.n[1].replace(' (main shop)','')} guest book`)}：${O?`${n}/${REG.length}`:'？'}</div><div class="ds">${T(...CXI[l])}</div></div>`;
+ if(!O)return h+`<div class="ds" style="margin:8px 0">${T('在這一區開設分店後，就會遇到這裏的客人。','Open a branch in this district to meet the people here.')}</div><div class="codex">${REG.filter(r=>r.st===0).map(r=>`<div class="cx l">${icon('reg',l+':'+r.id)}<div class="nm">？？？</div></div>`).join('')}</div>`;
  const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('經常光顧，似乎對某位員工有好感……','Visits often; seems to like one of your staff…')};
  for(let s=0;s<5;s++){const L=REG.filter(r=>r.st===s);h+=`<h3>${s?STG(s):T('開業初期','From the start')}（${L.filter(r=>regSt(r).u).length}/${L.length}）</h3>`;
-  if(S.shop<s&&!L.some(r=>regSt(r).u)){h+=`<div class="ds">${T(`擴建 ${s*5} 次後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear at ${s*5} extensions.`)}</div>`;continue}
+  if(SH<s&&!L.some(r=>regSt(r).u)){h+=`<div class="ds">${T(`擴建 ${s*5} 次後，這 ${L.length} 位客人才會出現。`,`These ${L.length} guests appear at ${s*5} extensions.`)}</div>`;continue}
   h+='<div class="codex">';for(const r of L){const st=regSt(r),k=st.u?'u':st.seen?'s':'l';
-   h+=`<div class="cx ${k}" ${st.u?`data-act="regP" data-k="${r.id}" role="button" tabindex="0"`:''}>${icon('reg',r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div>${k==='s'&&st.a?`<span class="cxb"><i style="width:${st.a}%;background:${rgCol(st.a)}"></i></span><div class="ds">${T('好感度','Affection')}</div>`:''}${st.u?`<div class="ds">${T('點擊查看資料卡','Tap for profile')}</div>`:''}</div>`}
+   h+=`<div class="cx ${k}" ${st.u?`data-act="regP" data-k="${l}:${r.id}" role="button" tabindex="0"`:''}>${icon('reg',l+':'+r.id)}<div class="nm">${k==='l'?'？？？':regName(r)}</div><div class="ds">${k==='l'?T('尚未光臨','Not seen yet'):regJob(r)}</div>${k==='s'&&st.a?`<span class="cxb"><i style="width:${st.a}%;background:${rgCol(st.a)}"></i></span><div class="ds">${T('好感度','Affection')}</div>`:''}${st.u?`<div class="ds">${T('點擊查看資料卡','Tap for profile')}</div>`:''}</div>`}
   h+='</div>'}
  return h}
 // ---- choice events: the owner decides ----
@@ -2162,6 +2499,7 @@ function person(g,sx,sy,o){
   g.lineCap='round';line(g,[[h.x,h.y],[tx,ty]],'#c8743e',1.2);line(g,[[h.x+.8,h.y+.7],[tx+.8,ty+.7]],'#c8743e',1.2);g.lineCap='butt';
   if(hold&&front)sushi(g,tx,ty,o.eat.dish,.2)};
  if(o.eat&&!front)eatArm();
+ if(o.hs===1&&front)rr(g,-9.5,-42,19.5,18,6,shade(hair,-.12),1.2);// long hair falls behind the shoulders
  // ---- torso: shoulders, waist, soft side shading ----
  if(!kind&&top===2)ell(g,front?-3:1,-27,6,3.2,shade(body,-.12),1);// hood
  g.beginPath();g.moveTo(-6.6,-27);g.quadraticCurveTo(-8.8,-26.6,-8.5,-23);g.lineTo(-7.8,-12.6);g.quadraticCurveTo(0,-11.2,7.8,-12.6);g.lineTo(8.5,-23);g.quadraticCurveTo(8.8,-26.6,6.6,-27);g.quadraticCurveTo(0,-28.4,-6.6,-27);g.closePath();
@@ -2183,6 +2521,7 @@ function person(g,sx,sy,o){
   else if(top===2){line(g,[[0,-26],[-.5,-21]],'#eee',.9);line(g,[[3,-26],[3.5,-21]],'#eee',.9);rr(g,-3.5,-18.6,9,4.4,1.5,dk,.6)}
   else{rr(g,-1,-27,5,14.2,1,'#f2f2f2',.6);line(g,[[-1,-27],[-2.6,-21]],dk,1.3);line(g,[[4,-27],[5.6,-21]],dk,1.3)}}
  else if(top===3)line(g,[[0,-26.5],[0,-13]],dk,.8);
+ if(o.acc&&!kind)accDraw(g,o.acc,front);
  // ---- arms: one at each shoulder, both in view, like the chef's cutting pose ----
  if(o.cook==null){const far=shade(body,-.12),sa=front?sw:-sw,scr=v=>flip?-v:v,
    hang=(x,a)=>arm(g,x,-25,a,a-.3,x<0?far:body,hand),reach=(sx,ty)=>{const lx=scr(sx),near=lx>0?SR:SL;ikArm(g,near,-25,lx,ty,near<0?far:body,hand);return near<0?SR:SL};
@@ -2197,7 +2536,7 @@ function person(g,sx,sy,o){
  // ---- head ----
  const hx=1,hy=-38;
  rr(g,-1.2,-31.5,5,5,1.5,skD);
- if(o.hs===1)rr(g,-10,hy-4,17,21,6,hair,1.2);
+ if(o.hs===1)front?rr(g,-10.6,hy-2,6,18,2.8,hair,1.2):rr(g,-10,hy-4,17,21,6,hair,1.2);
  if(o.hs===4&&front)ell(g,-11,hy+3,4,8,hair,1.2);
  if(o.hs===2)ell(g,-4,hy-11,5,4.5,hair,1.2);
  ell(g,hx,hy,10.5,10,skin,1.2);
@@ -2220,6 +2559,7 @@ function person(g,sx,sy,o){
   ell(g,hx+8.7,hy+3.4,.8,.6,skD);
   if(o.glasses){g.strokeStyle='#222';g.lineWidth=1;g.strokeRect(hx+2.6,hy-.5,5.4,4.6);g.strokeRect(hx-2.6,hy-.5,3.8,4.6);line(g,[[hx+1.2,hy+1],[hx+2.6,hy+1]],'#222',1)}
   if(o.shades){rr(g,hx-3.2,hy-.8,12,4.6,1.8,'#15151c',.6);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(hx+4.5,hy,2,1)}
+  if(o.beard){g.beginPath();g.moveTo(hx-4.5,hy+4.6);g.quadraticCurveTo(hx+3,hy+3.2,hx+9,hy+4.2);g.quadraticCurveTo(hx+7.6,hy+13,hx+2.6,hy+13.4);g.quadraticCurveTo(hx-3.4,hy+11.6,hx-4.5,hy+4.6);g.closePath();g.fillStyle=hair;g.fill();g.lineWidth=1;g.strokeStyle=OL;g.stroke()}
   if(mouthOpen)ell(g,hx+4,hy+6.4,1.7,1.4,'#7a3a2a');else{g.beginPath();g.arc(hx+4,hy+5,1.8,.4,Math.PI-.4);g.strokeStyle='#7a3a2a';g.lineWidth=1;g.stroke()}
   ell(g,hx+7.6,hy+4.8,2,1.1,'rgba(235,110,110,.45)');ell(g,hx-2.6,hy+4.8,1.6,1,'rgba(235,110,110,.35)');
  }else{
@@ -2855,7 +3195,7 @@ function paintIcons(){
   if(c.dataset.item&&ITEM[c.dataset.item].wall){withOrigin(22,72,()=>{const a=P(0,0),b=P(1,0);poly(g,[[a.x,a.y],[b.x,b.y],[b.x,b.y-76],[a.x,a.y-76]],'#a87a52');itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).forEach(p=>p.f())});return}
   withOrigin(38.7,32,()=>{
    if(c.dataset.item)itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},0).sort((a,b)=>a.d-b.d).forEach(p=>p.f());
-   if(c.dataset.reg!=null){const r=REG[+c.dataset.reg],q=P(.5,.5);person(g,q.x,q.y+8,{...regLook(r),dir:1})}
+   if(c.dataset.reg!=null){const [rl,ri]=c.dataset.reg.split(':'),ro=cxShop(rl),r=regList(rl,ro&&ro.reg)[+ri];g.save();g.setTransform(1.5,0,0,1.5,0,0);person(g,31,61,{...regLook(r),dir:1});g.restore()}
    if(c.dataset.staff){const cid=String(c.dataset.staff).replace('cand',''),cnd=String(c.dataset.staff).startsWith('cand');let st=(cnd?S.cands.find(s=>s.id==cid):S.staff.find(s=>s.id==c.dataset.staff))||{r:c.dataset.staff,c:2};if(c.dataset.asr)st={...st,r:c.dataset.asr};const q=P(.5,.5);
      g.save();g.setTransform(2.4,0,0,2.4,0,0);person(g,20,66,{...staffLook(st,cnd),dir:1});g.restore()}
   })});
@@ -3621,7 +3961,8 @@ const onAct=e=>{
  if(a==='doorR'){rotateDoor();save()}
  if(a==='codex')codex=true;
  if(a==='codexX')codex=false;
- if(a==='regP'){regProfile(REG[+k]);return}
+ if(a==='cxl'){cxL=k;render();return}
+ if(a==='regP'){const [l,i]=k.split(':'),o=cxShop(l);if(o)regProfile(regList(l,o.reg)[+i],o.reg[i]);return}
  if(a==='shop')upgradeShop();
  if(a==='ext')extendShop();
  if(a==='stoIn'&&(moving||sel))putAway(moving||sel);
