@@ -77,7 +77,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx canvas{width:60px;height:60px;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
-.flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.prof .ds{text-align:left;margin:5px 0;line-height:1.45}.cx[data-act]{cursor:pointer}
+.flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.pfr{text-align:left;font-size:15px;line-height:1.5;padding:7px 0;border-top:1px solid light-dark(#0000001a,#ffffff1a);overflow-wrap:anywhere}.pfr>b:first-child{font-weight:900}.pfr .pg{margin-left:0}body:has(#modal.on) #tutArw{visibility:hidden}.cx[data-act]{cursor:pointer}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
 #mbox h3{margin:10px 0 2px}
@@ -1055,12 +1055,14 @@ function limCreature(g,i,col){g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';co
  if(i==='kingfish'){g.fillStyle='#e8c440';g.fillRect(-90,-6,170,6)}if(i==='mackerel'){g.strokeStyle='#1f3f55';for(let k=0;k<7;k++){g.beginPath();g.moveTo(-50+k*18,-30);g.quadraticCurveTo(-42+k*18,-18,-50+k*18,-8);g.stroke()}g.strokeStyle='rgba(30,20,20,.8)'}
  g.fillStyle=B[0];g.beginPath();g.moveTo(-20,-42);g.lineTo(20,-62);g.lineTo(40,-30);g.closePath();g.fill();g.stroke();
  g.beginPath();g.arc(-75,0,26,-1,1);g.stroke();E(-92,-10,8,8,'#fff');E(-92,-10,4,4,'#222')}
-function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md=moodOf(s),L=a=>T(a[0],a[1]),row=(a,b)=>`<div class="ds"><b>${a}</b>　${b}</div>`;
+// one line of a profile card: "Gender: Male", label in bold
+function pfRow(a,b){return`<div class="pfr"><b>${a}${T('：',': ')}</b>${String(b).replace(/^[a-z]/,x=>x.toUpperCase())}</div>`}
+function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md=moodOf(s),L=a=>T(a[0],a[1]),row=pfRow;
  const body=s.owner?row(T('身份','Role'),T('店主','Owner'))+row(T('職位','Job'),ROLES[s.r][2]+' '+roleN(s.r))+row(T('志願','Aspiration'),T('做出全城最好吃的壽司','Make the best sushi in town'))+row(T('簡介','About'),T('拿着家人給的 ¥800 開了這間小店，決心要好好經營。','Opened this little shop with ¥800 from the family, set on running it well.'))
   :row(T('等級','Grade'),grTag(s)||'—')+(P0?row(T('性別','Gender'),P0.fem?T('女','Female'):T('男','Male'))+row(T('年齡','Age'),P0.age+T(' 歲','')):'')+row(T('職位','Job'),ROLES[s.r][2]+' '+rankName(s))
    +(P0?row(T('志願','Aspiration'),L(ASP[P0.asp]))+row(T('簡介','About'),L(BIO[P0.bio]))+row(T('對老闆的印象','What they think of you'),L(IMP[P0.imp]))+row(T('對老闆的態度','Attitude to you'),L(ATT[P0.att])):'')
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${moodBoost(s)>1?T('，幹勁十足，工作表現更好',', fired up and working better'):''}${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
- modal(`<div class="prof"><canvas class="icon" data-staff="${s.id}" width="96" height="96"></canvas><h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
+ modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
 function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  if(S.tut==null){S.tut=S.life.served>0?99:0;if(S.tut)S.tutEnd=-99}
@@ -1223,7 +1225,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v93';
+const GAMEV='v94';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1383,10 +1385,8 @@ function unlockReg(r,why,extra){const st=regSt(r);if(st.u)return;st.u=1;st.why=w
 function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
 // profile card for an unlocked regular
 function regProfile(r){const st=regSt(r);
- modal(`<div class="prof"><canvas class="icon" data-reg="${r.id}" width="96" height="96"></canvas><h2>${regName(r)}</h2>
- ${r.nick&&!EN()?`<div class="ds"><b>${T('本名','Real name')}</b>　${T(r.full,r.fe)}</div>`:''}<div class="ds"><b>${T('職業','Job')}</b>　${regJob(r)}</div><div class="ds"><b>${T('年齡','Age')}</b>　${regAge(r)}</div>
- <div class="ds"><b>${T('夢想','Dream')}</b>　${regDream(r)}</div><div class="ds"><b>${T('成為熟客的原因','Why they are a regular')}</b>　${regReason(r,st)}</div>
- <div class="ds"><b>${T('最愛','Favourite')}</b>　${favName(r)}</div></div>`,[{t:T('關閉','Close')}]);paintIcons()}
+ modal(`<div class="prof">${spkCv(regLook(r))}<h2>${regName(r)}</h2>
+ ${r.nick&&!EN()?pfRow(T('本名','Real name'),T(r.full,r.fe)):''}${pfRow(T('職業','Job'),regJob(r))}${pfRow(T('年齡','Age'),regAge(r))}${pfRow(T('夢想','Dream'),regDream(r))}${pfRow(T('成為熟客的原因','Why they are a regular'),regReason(r,st))}${pfRow(T('最愛','Favourite'),favName(r))}</div>`,[{t:T('關閉','Close')}]);paintIcons()}
 function regPaid(c,amt){if(c.star){c.bill=(c.bill||0)+amt;if(!c.fin)return;amt=c.bill}const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(c.star){toast('⭐',T('包場結帳','Buy-out bill'),T(`今天吃了 ${c.ate.length} 道菜，非常滿意！帳單一共 ¥${fmt(amt)}，我一定會再來！`,`I had ${c.ate.length} courses today and loved them all! The bill comes to ¥${fmt(amt)}. I will be back!`),'',{n:regName(r),l:regLook(r)});unlockReg(r,'s');return}
  if(st.u){if(c.dish.k===r.fav)floats.push({x:c.x+.2,y:c.y-.2,z:c.seat.z+16,txt:'♥',col:'#ffd65a',t:1.2});return}
