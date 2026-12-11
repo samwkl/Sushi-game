@@ -82,7 +82,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx:not(.l) canvas{border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff6e4,#e6cfa6);border:2px solid #c9a46e}.cx .nm{margin-top:4px}.prof canvas.spkf{width:200px;height:220px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff6e4,#e6cfa6);border:2px solid #c9a46e}.cx canvas{width:72px;height:72px;max-width:100%;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
-.gcard .pfr b{display:block}.gcard .pfr .ds{display:block;margin:2px 0 6px}.gbar{height:10px;border-radius:5px;background:light-dark(#00000018,#ffffff18);overflow:hidden}.gbar i{display:block;height:100%;border-radius:5px}.gst{display:flex;justify-content:center;gap:4px;margin:6px 0}.gst .ic{width:26px;height:26px}.gst .off{filter:grayscale(1);opacity:.35}.gcard .bub{margin:6px 0 0;text-align:left}
+.gcard .pfr b{display:block}.gcard .pfr .ds{display:block;margin:2px 0 6px}.gbar{height:10px;border-radius:5px;background:light-dark(#00000018,#ffffff18);overflow:hidden}.gbar i{display:block;height:100%;border-radius:5px;transition:width .5s,background .5s}.gst{display:flex;justify-content:center;gap:4px;margin:6px 0}.gst .ic{width:26px;height:26px}.gst .off{filter:grayscale(1);opacity:.35}.gcard .bub{margin:6px 0 0;text-align:left}
 .flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.pfr{text-align:left;font-size:15px;line-height:1.5;padding:7px 0;border-top:1px solid light-dark(#0000001a,#ffffff1a);overflow-wrap:anywhere}.pfr>b:first-child{font-weight:900}.pfr .pg{margin-left:0}body:has(#modal.on) #tutArw{visibility:hidden}.cx[data-act]{cursor:pointer}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v133';
+const GAMEV='v134';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1602,7 +1602,7 @@ function gstMood(c){const w=c.wait||0,dn=c.dish?NM(c.dish):'',s=gstSat(c);
  if(c.st==='eat')return[s>=80?T(`正在享用${dn}，吃得很開心`,`Enjoying the ${dn} very much`):s>=55?T(`正在享用${dn}`,`Eating the ${dn}`):T(`正在吃${dn}，但不太滿意`,`Eating the ${dn}, but not very pleased`),s/100];
  if(dining(c))return[T('飯後想喝點東西','Wants a drink after the meal'),.7];
  if(['toLoo','inLoo','toSink','wash'].includes(c.st))return[T('去了洗手間','Gone to the toilet'),.6];
- return[T('準備離開','About to leave'),s/100]}
+ return s>=75?[T('吃飽了，心滿意足地離開','Leaving full and happy'),s/100]:s>=45?[T('正在離開','On the way out'),s/100]:[T('帶着不滿離開','Leaving unhappy'),s/100]}
 // what they would say about the shop: the strongest point, or what bothers them most
 function gstSay(c){const it=c.seat.it,s=gstSat(c),tr=(S.trash||[]).length,w=c.waitDone??c.wait??0,d=c.dish;
  if(c.st==='wait'&&w>=20)return T('上菜太慢了，肚子都餓扁了……','The food takes forever. I am starving…');
@@ -1618,9 +1618,15 @@ function guestCard(c){if(c.reg==null&&!c.critic&&!c.nm)gstName(c);const R=c.reg!
  const aff=R?(st.u?1:(st.a||0)/100):s/100,affT=R?(st.u?T('熟客','A regular'):T(`熟悉中 ${st.a||0}／100`,`Getting to know you ${st.a||0}/100`)):T('初次光顧','First visit');
  modal(`<div class="prof gcard">${spkCv(c.look)}<h2>${nm}</h2>${job?`<div class="ds">${job}</div>`:''}
   <div class="pfr"><b>${T('好感度','Liking')}</b><span class="ds">${affT}</span>${gBar(aff,'#f07a8a')}</div>
-  <div class="pfr"><b>${T('心情','Mood')}</b><span class="ds">${md}</span>${gBar(mv,col(mv))}</div>
-  <div class="pfr"><b>${T('對店舖的評價','What they think of the shop')}</b><div class="gst">${[1,2,3,4,5].map(i=>`<span class="${i>n?'off':''}">${IC.star}</span>`).join('')}</div><p class="bub">${gstSay(c)}</p></div></div>`,
-  (R&&st.u?[{t:T('查看資料卡','See their profile'),fn:()=>regProfile(R)}]:[]).concat([{t:T('關閉','Close')}]));paintIcons()}
+  <div class="pfr"><b>${T('此刻的心情','Mood right now')}</b><div id="gMood">${gMoodH(c)}</div></div>
+  <div class="pfr"><b>${T('對店舖的評價','What they think of the shop')}</b><div id="gRev">${gRevH(c)}</div></div></div>`,
+  (R&&st.u?[{t:T('查看資料卡','See their profile'),fn:()=>regProfile(R)}]:[]).concat([{t:T('關閉','Close')}]));paintIcons();
+ // while the card is open, the mood follows what the guest is doing at this very moment
+ let last='';const tick=()=>{const m=$('#gMood'),v=$('#gRev');if(!m||!$('#modal').classList.contains('on'))return;
+  const gone=!cust.includes(c),h=gone?`<span class="ds">${T('已經離開了','Has already left')}</span>`:gMoodH(c);
+  if(h!==last){last=h;m.innerHTML=h;if(!gone){v.innerHTML=gRevH(c);paintIcons()}}if(!gone)setTimeout(tick,400)};setTimeout(tick,400)}
+function gMoodH(c){const [md,mv]=gstMood(c),col=mv>=.65?'#3a9a4a':mv>=.4?'#e0932a':'#d8443a';return`<span class="ds">${md}</span>${gBar(mv,col)}`}
+function gRevH(c){const n=Math.max(1,Math.min(5,Math.round(gstSat(c)/20)));return`<div class="gst">${[1,2,3,4,5].map(i=>`<span class="${i>n?'off':''}">${IC.star}</span>`).join('')}</div><p class="bub">${gstSay(c)}</p>`}
 // ---- regular customers: 100 people who appear at different shop stages and are unlocked in different ways ----
 // unlock: v = visits often, m = accepted magazine interview, s = celebrity buy-out, c = has a crush on a staff member
 const SUR='陳:Chan,李:Lee,張:Cheung,黃:Wong,劉:Lau,林:Lam,吳:Ng,梁:Leung,何:Ho,鄭:Cheng,謝:Tse,郭:Kwok,羅:Law,蔡:Choi,馮:Fung,曾:Tsang,鄧:Tang,許:Hui,蕭:Siu,盧:Lo,葉:Yip,朱:Chu,潘:Poon,袁:Yuen,麥:Mak,方:Fong,姚:Yiu,歐陽:Au-Yeung,余:Yu,周:Chow,莫:Mok,雷:Lui,杜:To,文:Man,江:Kong,嚴:Yim,石:Shek,崔:Tsui,程:Ching,賴:Lai,范:Fan,彭:Pang,霍:Fok,薛:Sit,邵:Shiu,金:Kam,孔:Hung,韋:Wai,丁:Ting,傅:Foo'.split(',').map(s=>s.split(':'));
