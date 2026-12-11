@@ -194,6 +194,7 @@ body.tuton .toast{top:calc(env(safe-area-inset-top) + 260px)}
 @media(prefers-reduced-motion:reduce){#tutArw{animation:none}}
 .help h3{margin:12px 0 4px}.help p{margin:6px 0;line-height:1.55}.help h2{display:flex;align-items:center;gap:8px}.hic .ico,.hic svg{width:30px;height:30px}
 .htoc{display:flex;flex-wrap:wrap;gap:6px}.htoc button{border:0;border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;font-weight:700;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:4px}
+.catw{display:flex;gap:8px;align-items:stretch;margin:10px 0 6px}.catw .cats{flex:1;margin:0;align-content:flex-start}.stob{position:relative;flex:none;min-width:70px;border:0;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:14px;font-weight:900;line-height:1.2;background:#2c8c84;color:#fff;cursor:pointer}.stob.on{background:#1f6f69;box-shadow:0 0 0 3px #bdf0e6 inset}.stob svg{display:block}.stob b{position:absolute;right:-4px;top:-6px;min-width:22px;background:var(--salmon);color:#fff;border-radius:999px;padding:1px 6px;font-size:13px;text-align:center}
 .stog{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.stoi{position:relative;border:0;border-radius:14px;padding:8px 4px;font:inherit;color:var(--ink);background:light-dark(#f3e4c9,#30271e);cursor:pointer;text-align:center}.stoi canvas{width:64px;height:64px;display:block;margin:0 auto}.stoi b{position:absolute;right:6px;top:6px;background:var(--salmon);color:#fff;border-radius:999px;padding:1px 8px;font-size:15px}.stoi span{display:block;font-size:13px;font-weight:900;line-height:1.25}.stoi small{font-size:12px;opacity:.8}.stoi:disabled{opacity:.5}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.cat{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:900;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer}.cat.on{background:var(--salmon);color:#fff}.cat.ext{background:#f2c14e;color:#3a2a10}.cat.ext.on{background:#e8a92e;color:#fff;box-shadow:0 0 0 2px #fff6d8 inset}
 .ab.on span{color:var(--salmon);font-weight:700}.ab.on u{background:var(--salmon)}
@@ -1194,7 +1195,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v89';
+const GAMEV='v90';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2281,6 +2282,7 @@ const inRoom=(x,y)=>y>=0&&y<ROWS()&&x>=0&&x<COLS();
 // why a free-looking square is refused; also flashes the furniture that would be cut off
 // ---- storage: furniture put away keeps its level; one storage serves every branch. takeOut = the pile in hand while placing ----
 let takeOut=null;
+const BOXSVG='<svg viewBox="0 0 40 36" width="34" height="31" aria-hidden="true"><g stroke="#4a2e14" stroke-width="2" stroke-linejoin="round"><path d="M20 2 37 10 20 18 3 10z" fill="#f3cf93"/><path d="M3 10 20 18V34L3 26z" fill="#d79a52"/><path d="M37 10 20 18V34L37 26z" fill="#b97a38"/><path d="M11.5 6 28.5 14V20L24.500 22V16L7.500 8z" fill="#fff3d6"/></g></svg>';
 const stoPile=(k,l)=>(S.store||[]).filter(e=>e.k===k&&e.l===l),outN=()=>takeOut?stoPile(takeOut.k,takeOut.l).length:0;
 const stoPiles=()=>{const m=new Map();for(const e of S.store||[]){const id=e.k+'|'+e.l;m.has(id)?m.get(id).n++:m.set(id,{k:e.k,l:e.l,n:1})}
  return[...m.values()].sort((a,b)=>BCAT.findIndex(c=>c[0]===catOf(a.k))-BCAT.findIndex(c=>c[0]===catOf(b.k))||ITEM[a.k].cost-ITEM[b.k].cost||a.l-b.l)};
@@ -2397,7 +2399,7 @@ function render(){
   if(reachBad)h+=`<div class="card"><span class="unl">⚠️ ${T(`有 ${reachBad} 件傢俬被圍住（頭上有紅色禁止標誌），客人和員工走不進去。點擊它，擋路的傢俬就會閃紅色。`,`${reachBad} pieces of furniture are boxed in (red no-entry sign). Guests and staff cannot reach them. Tap one and the furniture in its way flashes red.`)}</span></div>`;
   h+=`<div class="ds">${T(`座位 ${seats().length}｜總氣氛 ${totalAp().toFixed(0)}｜點擊店內傢俬可升級、轉向、移位`,`Seats ${seats().length} · total mood ${totalAp().toFixed(0)} · tap furniture in the shop to upgrade, rotate or move it`)}</div>`;
   if(S.shop>=1&&!facs('toilet').length)h+=`<div class="card"><span class="unl">⚠️ ${T('客人開始需要洗手間！請放置「洗手間」，最好再加「洗手盆」，並用「假牆」分類的間隔圍起來。','Guests now need a toilet! Place a "Toilet", ideally a "Hand Sink" too, and wall it off with a partition from the "Partitions" tab.')}</span></div>`;
-  h+=`<div class="cats"><button class="cat ext ${bcat==='ext'?'on':''}" data-act="bcat" data-k="ext">${T('擴建','Extend')}</button>${BCAT.map(c=>`<button class="cat ${bcat===c[0]?'on':''}" data-act="bcat" data-k="${c[0]}">${T(c[1],c[2])}${c[0]==='store'&&(S.store||[]).length?` x${S.store.length}`:''}</button>`).join('')}</div>`;
+  h+=`<div class="catw"><div class="cats"><button class="cat ext ${bcat==='ext'?'on':''}" data-act="bcat" data-k="ext">${T('擴建','Extend')}</button>${BCAT.filter(c=>c[0]!=='store').map(c=>`<button class="cat ${bcat===c[0]?'on':''}" data-act="bcat" data-k="${c[0]}">${T(c[1],c[2])}</button>`).join('')}</div><button class="stob ${bcat==='store'?'on':''}" data-act="bcat" data-k="store">${BOXSVG}<span>${T('倉庫','Storage')}</span>${(S.store||[]).length?`<b>${S.store.length}</b>`:''}</button></div>`;
   if(bcat==='ext')h+=shopH;
   if(bcat==='store'){const P=stoPiles();
    h+=`<div class="ds stoTip">${T('點擊店內的傢俬，再按「放入倉庫」就可以收起，等級會保留，不收任何費用。想用的時候，點擊下面的圖示取出。','Tap furniture in the shop, then "Store", to put it away. It keeps its level and costs nothing. Tap a picture below to take it out again.')}${S.chain&&Object.keys(S.chain.shops||{}).length?T('所有分店共用同一個倉庫。',' All your shops share this storage.'):''}</div>`
@@ -2591,7 +2593,7 @@ const GUIDES=[
  {k:'store',ok:()=>S.items.filter(i=>!ITEM[i.k].wall).length>=9,s:[
   {t:TG('老闆，店內的傢俬越來越多，想重新擺放也沒有位置。我替你準備了一個倉庫！','Boss, the shop is filling up and there is no room to rearrange things. I have set up a storage room for you!'),btn:TEACH},
   {t:TG('先到「建設」。','First, go to "Shop".'),lb:['點擊「建設」','Tap "Shop"'],sel:[TT('build')],ok:()=>shOpen('build')},
-  {t:TG('點擊「倉庫」分類。','Tap the "Storage" group.'),lb:['倉庫','Storage'],sel:['[data-act="bcat"][data-k="store"]'],ok:()=>bcat==='store'&&shOpen('build')},
+  {t:TG('點擊右邊的「倉庫」。','Tap "Storage" on the right.'),lb:['倉庫','Storage'],sel:['[data-act="bcat"][data-k="store"]'],ok:()=>bcat==='store'&&shOpen('build')},
   {t:TG('點擊店內任何傢俬，按「放入倉庫」就可以收起。之後在這裏點擊圖示，隨時可以取出，不用再付錢。','Tap any furniture in the shop, then "Store", to put it away. Tap its picture here to take it out whenever you like, free of charge.'),sel:['.stoTip'],btn:GOT,end:1}]}];
 const G_AT={};for(const g of GUIDES){g.a=TUT.length;TUT.push(...g.s);g.b=TUT.length;G_AT[g.k]=g}
 function guideCheck(){if(!S||S.tut!==99||!S.sname||$('#modal').classList.contains('on')||$('#aucFx'))return;S.fg=S.fg||{};
@@ -2638,7 +2640,7 @@ const HELP=[
   ['💬','熟客','Regulars',['經常光顧的客人會成為熟客，亦有人因雜誌採訪、明星包場或暗戀你的員工而成為熟客。','熟客會記錄在「熟客」頁，點擊即可查看他們的資料卡，包括本名、職業和最愛的壽司。'],['Guests who visit often become regulars. Some join through a magazine interview, a celebrity buy-out or a crush on your staff.','They are listed in "Regulars". Tap one to see their card: real name, job and favourite sushi.']]]],
  ['店舖','Your shop',[
   ['🔨','放置傢俬','Placing furniture',['在「建設」按傢俬旁的價錢按鈕，再點擊淺綠色的格子即可放下。可以連續放置多件，完成後按「完成」。','放置前可以按「轉向」改變方向。','地上的傢俬（包括座墊和椅子）都會擋路。紅色格子是門口或唯一的通道，不能放置傢俬。'],['In "Shop", tap the price button next to an item, then tap a light green square. Keep tapping to place more, then tap "Done".','Tap "Turn" before placing to change its direction.','All furniture on the floor blocks the way, cushions and chairs included. Red squares are the door or the only way through, so nothing can go there.']],
-  ['🏪','倉庫','Storage',['店內太擠、沒有位置重新擺放時，可以先把傢俬收起。點擊傢俬，再按「放入倉庫」，等級會保留，不收任何費用。','在「建設」的「倉庫」分類可以看到所有收起的傢俬，相同的會疊在一起，例如「x3」。點擊圖示就可以取出放置，或者賣出。所有分店共用同一個倉庫。'],['When the shop is too crowded to rearrange, put some furniture away first. Tap it, then "Store". It keeps its level and costs nothing.','The "Storage" group in "Shop" shows everything you have put away, with identical pieces piled up, such as "x3". Tap a picture to place it again or sell it. All your shops share one storage.']],
+  ['🏪','倉庫','Storage',['店內太擠、沒有位置重新擺放時，可以先把傢俬收起。點擊傢俬，再按「放入倉庫」，等級會保留，不收任何費用。','在「建設」按右邊的「倉庫」（木箱圖案），可以看到所有收起的傢俬，相同的會疊在一起，例如「x3」。點擊圖示就可以取出放置，或者賣出。所有分店共用同一個倉庫。'],['When the shop is too crowded to rearrange, put some furniture away first. Tap it, then "Store". It keeps its level and costs nothing.','The "Storage" button (a crate) in "Shop" shows everything you have put away, with identical pieces piled up, such as "x3". Tap a picture to place it again or sell it. All your shops share one storage.']],
   ['🍽️','枱凳','Seating',['座位越多，同時可以招待的客人越多；越舒適的座位，客人越滿意。','座墊便宜但不舒適，卡位和高級枱椅較貴但舒適得多。每一款都要先在「研究」學習才可以建造。'],['More seats serve more guests at once; comfier seats make them happier.','Cushions are cheap but uncomfortable; booths and fine tables cost more but are much comfier. Each one must be researched in "Lab" before you can build it.']],
   ['🚽','洗手間','Toilets',['擴建 5 次後，客人需要洗手間。洗手間用過一定人次便會變髒，需要清潔員清潔。','較好的座廁要更多人次才會變髒；用假牆圍起洗手間，客人會更自在。'],['From 5 extensions, guests need a toilet. It gets dirty after a number of uses and a cleaner must clean it.','Better toilets last longer before getting dirty. Walling the toilet off with partitions puts guests at ease.']],
   ['🧼','洗手盆','Hand sinks',['部分客人用完洗手間後想洗手，沒有洗手盆會令他們不滿。較好的洗手盆亦會增加氣氛。'],['Some guests want to wash their hands after the toilet, and are unhappy without a sink. Nicer sinks also add mood.']],
