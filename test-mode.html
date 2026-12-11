@@ -159,7 +159,7 @@ h3{margin:16px 0 4px;font-size:17px}
 .aucacts.aucacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aucacts .btn{padding-left:6px;padding-right:6px}.aucacts .btn:nth-child(1){order:2}.aucacts .btn:nth-child(2){order:1}.aucacts .btn:nth-child(3){order:4}.aucacts .btn:nth-child(4){order:3}.aucacts .btn:nth-child(5){order:5;grid-column:1/-1}.aucacts.h6 .btn:nth-child(5){order:6;grid-column:auto}.aucacts.h6 .btn:nth-child(6){order:5}
 .am.hot .amb>span,.am.me.hot .amb>span{background:linear-gradient(#ffd75a,#ff9a3c);color:#2a1508;font-size:1.1em;box-shadow:0 0 0 2px #fff3,0 0 14px #ff9a3c99}#aucSt.duel{color:#ff8a5c;font-weight:900}
 #aucW .aucl{max-height:30vh}#mbox .aucacts .btn{justify-content:center;text-align:center;min-height:46px;padding-top:6px;padding-bottom:6px}
-.dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
+.dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb small{display:block;font-size:11.5px;line-height:1.3;margin-top:2px;color:#f3dfb4}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
 .dlst{width:max-content;max-width:100%;margin:6px auto 12px;padding:2px 18px 4px;border:4px solid #e0322a;border-radius:12px;color:#ff5a4a;font-size:38px;font-weight:900;line-height:1.3;letter-spacing:3px;text-align:center;transform:rotate(-5deg);animation:dlst .5s cubic-bezier(.2,1.6,.4,1)}.dlbig{font-size:22px}.am.co .amb>span{background:var(--b)}.am.co .amb>i{opacity:1;color:#fff}.am .pr,.am.key .amb>span{font-weight:900}.dlb~#aucW .am.hot .amb>span{background:var(--b,#fff8ea);color:#2a2018;font-size:1em;box-shadow:none}.dlb~#aucW .am.me.hot .amb>span{background:#f0705a;color:#fff}
 #mbox .dlb>div{position:relative;padding-top:13px}#mbox .dlb{margin-top:18px}#mbox .dlb .aic{display:flex;position:absolute;top:-14px;left:50%;margin-left:-12px;width:24px;height:24px;font-size:13px;line-height:1;overflow:visible}/* the bargaining room takes nearly the whole screen: the chat gets all the space the buttons do not need */
 #modal:has(.dlb){padding:0}#mbox:has(.dlb){display:flex;flex-direction:column;box-sizing:border-box;width:min(560px,calc(100vw - 16px));max-width:none;height:min(860px,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px));max-height:none;padding:14px 14px 12px;overflow:hidden}#mbox:has(.dlb)>*{flex:none}#mbox:has(.dlb)>.acts:last-child{display:none}#mbox:has(.dlb) h2{margin:0 0 2px}#mbox:has(.dlb) p.ds{margin:0}
@@ -571,6 +571,34 @@ const monthsNow=()=>(S.year-1)*12+(S.month-1);
 const supOpen=s=>!!(S.supSeen&&S.supSeen[s.k])||(monthsNow()>=s.at&&S.fame>=s.fame);
 // ---- from salmon on, two or three companies sell the same ingredient and the price is settled by phone ----
 // q = price against the usual one, fl = the lowest they would go (hidden), tr = offers they still listen to this year, fe = signing fee
+// ---- origins: the goods worth comparing come from two or three places, and every place has a kind of its own (look, taste, price, season). Everything else has no origin, to keep it simple ----
+// p = place, v = kind, x = what it is like, t = what that does (see ORGT; never spelled out in the game), c = colour on the sushi, m = its own season
+const ORGT={rich:{p:1.07,q:1.2},famed:{p:1.1,q:1.3},sweet:{s:4,q:1.08},value:{q:.82},season:{q:1}};
+const OG=(p,v,x,t,c,m)=>({p:p.split('|'),v:v.split('|'),x:x.split('|'),t,c,m});
+const ORG={
+ salmon:[OG('挪威|Norway','大西洋三文魚|Atlantic salmon','油脂豐富|Rich and fatty','rich','#f79a6a'),OG('紐西蘭|New Zealand','帝王三文魚|King salmon','南半球，春夏當造|Southern fish, best in spring and summer','season','#ff7f3a',[3,4,5,6,7,8]),OG('阿拉斯加|Alaska','紅三文魚|Sockeye salmon','肉質結實，價錢實惠|Firm and good value','value','#d8402a')],
+ avocado:[OG('墨西哥|Mexico','哈斯牛油果|Hass avocado','口感綿密|Creamy','rich','#9ccc65'),OG('佛羅里達|Florida','青皮牛油果|Green-skin avocado','清爽，價錢實惠|Light and good value','value','#c3df7a')],
+ tuna:[OG('台灣|Taiwan','大眼吞拿魚|Bigeye tuna','味道鮮甜|Sweet and clean','sweet','#b3202f'),OG('印尼|Indonesia','黃鰭吞拿魚|Yellowfin tuna','清淡，價錢實惠|Mild and good value','value','#e0606e'),OG('勝浦|Katsuura','長鰭吞拿魚|Albacore','肉色粉嫩，春夏當造|Pale pink, best in spring and summer','season','#f3b0a4',[4,5,6,7,8])],
+ octopus:[OG('明石|Akashi','真八爪魚|Common octopus','急流長大，彈牙名產|Raised in fast currents, famously springy','famed','#c9504a'),OG('北海道|Hokkaido','水八爪魚|Giant Pacific octopus','多汁鮮甜|Juicy and sweet','sweet','#e58a84')],
+ shrimp:[OG('新潟|Niigata','南蠻甜蝦|Nanban sweet shrimp','濃甜軟糯的名產|Famously sweet and soft','famed','#ff8f7a'),OG('格陵蘭|Greenland','北極甜蝦|Arctic sweet shrimp','冰海急凍，價錢實惠|Frozen at sea, good value','value','#f9b9ae')],
+ scallop:[OG('青森|Aomori','帆立貝|Japanese scallop','清甜爽口|Clean and sweet','sweet','#f9ecd6'),OG('波士頓|Boston','深海大帶子|Deep-sea scallop','厚身，夏天當造|Thick, best in summer','season','#f3d9ae',[5,6,7,8,9])],
+ eel:[OG('靜岡|Shizuoka','日本鰻魚|Japanese eel','百年名產|A famous speciality','famed','#7a4a22'),OG('菲律賓|Philippines','雙色鰻魚|Shortfin eel','皮厚肉肥，價錢實惠|Thick-skinned and good value','value','#a06a34')],
+ uni:[OG('北海道|Hokkaido','馬糞海膽|Bafun sea urchin','濃郁名產|Famously intense','famed','#ee7f1a'),OG('青森|Aomori','紫海膽|Purple sea urchin','清甜淡雅|Light and sweet','sweet','#f4c552'),OG('加州|California','紅海膽|Red sea urchin','粒大，冬天當造|Large, best in winter','season','#e89a4a',[10,11,12,1,2,3])],
+ roe:[OG('北海道|Hokkaido','秋鮭魚籽|Autumn salmon roe','粒大油潤|Large and rich','rich','#ff6a1f'),OG('阿拉斯加|Alaska','粉紅鮭魚籽|Pink salmon roe','粒細，價錢實惠|Small and good value','value','#ffa060')],
+ toro:[OG('大間|Oma','黑鮪魚腩|Pacific bluefin belly','一本釣名產|Line-caught and famous','famed','#f2a0a8'),OG('地中海|Mediterranean','大西洋藍鰭腩|Atlantic bluefin belly','油脂豐富|Rich and fatty','rich','#f7bcb8'),OG('澳洲|Australia','南方藍鰭腩|Southern bluefin belly','春夏當造|Best in spring and summer','season','#ea8088',[4,5,6,7,8])],
+ abalone:[OG('三陸|Sanriku','蝦夷鮑魚|Ezo abalone','馳名海岸|From a famous coast','famed','#dcc08a'),OG('南非|South Africa','南非鮑魚|South African abalone','肉厚味濃|Thick and full of flavour','rich','#c9a86e'),OG('塔斯曼尼亞|Tasmania','青邊鮑魚|Greenlip abalone','軟滑鮮甜|Tender and sweet','sweet','#efe0ba')]};
+// the ingredient whose origin shows on a sushi
+const ORGD={salmon:'salmon',cali:'avocado',avoroll:'avocado',dragon:'avocado',maguro:'tuna',tekka:'tuna',tako:'octopus',ebi:'shrimp',hotate:'scallop',unagi:'eel',uni:'uni',ikura:'roe',otoro:'toro',awabi:'abalone'};
+const orgI=s=>s.ings.find(i=>ORG[i]),orgL=s=>ORG[orgI(s)],orgD=(s,d)=>{const L=orgL(s);return L&&d&&d.o!=null?L[d.o%L.length]:null};
+const ORGS={};
+// the kind you are buying now, or null
+function orgOf(i){if(!ORG[i]||!S||!S.sup)return null;const s=ORGS[i]||(ORGS[i]=SUP.find(s=>s.ings.includes(i)));return s&&S.sup[s.k]&&S.dlr&&S.dlr[s.k]?orgD(s,S.dlr[s.k][(S.supD||{})[s.k]]):null}
+const orgN=o=>T(o.p[0]+o.v[0],`${o.v[1]} from ${o.p[1]}`),orgK=k=>ORGD[k]?orgOf(ORGD[k]):null,orgFx=(k,f,z)=>{const o=orgK(k);return o?ORGT[o.t][f]||z:z};
+// each company stands for one place; there are as many companies as places
+function orgDeal(s,L){const O=orgL(s);if(!O||L.every(d=>d.o!=null))return;
+ while(L.length<O.length){const R=rivals(s).map((_,i)=>i).filter(i=>!L.some(d=>d.r===i)),c=[0,1,2,3].find(c=>!L.some(d=>d.c===c))||0,q=(DSTY[c][0]+Math.random()*DSTY[c][1])*locF().fm;L.push({r:pick(R),c,q,q0:q,fl:Math.min(q,rollFl(q,c)),tr:DSTY[c][4],fe:.8+Math.random()*.45,y:S.year})}
+ const n=O.map((_,i)=>i).sort(()=>Math.random()-.5);
+ L.forEach((d,i)=>{d.o=n[i%n.length];if(S.sup[s.k]&&S.supD[s.k]===i)return;const m=ORGT[O[d.o].t].q;d.q*=m;d.q0*=m;d.fl*=m;if(d.oq)d.oq*=m;if(d.sq)d.sq*=m;d.fe*=m})}
 const negS=s=>!['grocer','veg','tofu','frozen'].includes(s.k);
 const RIVF=[['北港漁業','North Harbour Fisheries'],['豐洋水產','Hoyo Marine Produce'],['黑潮漁業公司','Kuroshio Fishing Co.'],['大漁丸水產','Tairyo-maru Seafood'],['金鱗海鮮行','Golden Scale Seafood'],['長灘魚莊','Long Beach Fishmongers'],['順風漁業','Fair Wind Fisheries'],['藍海冷鏈','Blue Ocean Cold Chain']],
  RIVG=[['百味食材行','Hundred Flavours Foods'],['明記食品','Ming Kee Foods'],['南洋貿易','Nanyang Trading'],['好收成食品','Good Harvest Foods'],['聯記批發','Luen Kee Wholesale'],['四季食材公司','Four Seasons Produce']];
@@ -583,6 +611,7 @@ function dealers(s){S.dlr=S.dlr||{};S.supD=S.supD||{};let L=S.dlr[s.k];
  if(!L){const pool=rivals(s).map((_,i)=>i).sort(()=>Math.random()-.5),st=[0,1,2,3].sort(()=>Math.random()-.5);
   L=S.dlr[s.k]=[...Array(Math.random()<.5?2:3)].map((_,i)=>{const c=st[i],q=(DSTY[c][0]+Math.random()*DSTY[c][1])*locF().fm;return{r:i?pool[i]:-1,c,q,q0:q,fl:Math.min(q,rollFl(q,c)),tr:DSTY[c][4],fe:.8+Math.random()*.45,y:S.year}});
   if(S.sup[s.k]){S.supD[s.k]=0;Object.assign(L[0],{q:locF().fm,q0:locF().fm,fl:rollFl(locF().fm,L[0].c),called:1})}}
+ orgDeal(s,L);
  // a company that walked out takes calls again next month, back at its first price and with little patience (the one you work with: next year)
  for(const [i,d] of L.entries())if(d.gone&&d.y===S.year&&monthsNow()>=d.gone&&!(S.sup[s.k]&&S.supD[s.k]===i)){delete d.gone;delete d.mad;d.q=Math.max(d.q,d.oq||0);d.tr=1}
  for(const [i,d] of L.entries())if(d.y!==S.year){d.y=S.year;delete d.oq;delete d.gone;delete d.mad;d.tr=DSTY[d.c][4];d.ok=0;
@@ -604,7 +633,7 @@ const supIngs=s=>{const L=s.ings.map(ingName);return L.length<2?L[0]:T(L.slice(0
 const dealFee=(s,d)=>Math.round(supCost(s)*d.fe);
 const supCost=s=>Math.round(s.cost*(S.mktIdx||1)*locF().fm*(S.ev&&S.ev.k==='market'?.7:1));
 const ingName=i=>EN()?ING[i][1]:ING[i][0];
-const ingChip=(i,chk,pr)=>`<span class="ing${chk&&!haveIng(i)?' no':''}"><i style="background:${ING[i][2]}"></i>${ingName(i)}${pr?` ¥${fmt(pr)}`:''}${inSeason(i)?`<b class="szn">${T('當造','in season')}</b>`:''}</span>`;
+const ingChip=(i,chk,pr)=>`<span class="ing${chk&&!haveIng(i)?' no':''}"><i style="background:${ING[i][2]}"></i>${pr&&orgOf(i)?T(...orgOf(i).v):ingName(i)}${pr?` ¥${fmt(pr)}`:''}${inSeason(i)?`<b class="szn">${T('當造','in season')}</b>`:''}</span>`;
 // old saves: give them the suppliers behind the dishes they already serve
 function migrateSup(){dropFz();S.sup=S.sup||{grocer:1};for(const k in S.dl)for(const i of dishIng(k)){if(!haveIng(i)){const s=SUP.find(s=>s.ings.includes(i));if(s)S.sup[s.k]=1}}
  S.supSeen=S.supSeen||{};SUP.forEach(s=>{if(S.sup[s.k]||supOpen(s))S.supSeen[s.k]=1})}
@@ -734,7 +763,7 @@ const PANTS=['#3a3a4a','#2f4a6e','#5a4a3a','#4a3a5a','#2a2a2a','#7a3b3b'];
 const HAIR=['#2b2118','#5a3b22','#1b1b1b','#8c5a2b','#c49a6c','#3b3b5a'];
 const SKIN=['#f7d4ae','#f1c08f','#e2a97a','#c98d5e'];
 
-const fresh=(keep={})=>({v:2,m118:1,fg:{s125:1},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
+const fresh=(keep={})=>({v:2,m118:1,fg:{s125:1,s126:1},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
  res:{},dl:{},nid:10,ext:0,trash:[],hist:[],newsCd:0,sup:{grocer:1},supSeen:{grocer:1,veg:1},mktIdx:1,
  items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:2,y:0,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
@@ -890,7 +919,7 @@ function flowNow(){const heat=Math.round(30+.7*(S.trend||0)),cap=Math.min(100,Ma
 const evMult=()=>S.ev?({festival:2,rain:.6,tv:1.4}[S.ev.k]||1):1;
 // dishes stop at Lv20; Lv10 doubles the price
 const DMAX=20,mile=l=>l>=10?1:0;
-const price=(d,l)=>d.p*(1+.12*(l-1))*2**mile(l);
+const price=(d,l)=>d.p*(1+.12*(l-1))*2**mile(l)*orgFx(d.k,'p',1);
 // guests order the sushi you have perfected more often, so a newly learned one does not push the good ones aside
 const pickLv=L=>{let r=Math.random()*L.reduce((a,d)=>a+3+(S.dl[d.k]||0),0);for(const d of L)if((r-=3+(S.dl[d.k]||0))<0)return d;return L[L.length-1]};
 const dishCost=(d,l)=>Math.round(d.p*6*1.17**(l-1)*(S.ev&&S.ev.k==='market'?.7:1));
@@ -989,7 +1018,7 @@ function poach(s){if(!S.staff.includes(s))return;const who={n:T('熟客','A regu
 // in-season ingredients: dishes using one sell for 10% more that month
 const SEASON={salmon:[9,10,11,12,1,2],kingfish:[12,1,2],tuna:[11,12,1,2],shrimp:[1,2,3],roe:[9,10,11],eel:[6,7,8],uni:[6,7,8],scallop:[11,12,1,2,3],mackerel:[10,11,12],squid:[4,5,6],octopus:[6,7,8],crab:[11,12,1],cucumber:[6,7,8],avocado:[3,4,5],tofu:[3,4,5],
  oshinko:[12,1,2],shiso:[6,7,8],ume:[6,7],bream:[3,4,5],sardine:[6,7,8,9],aji:[5,6,7],amberjack:[6,7,8,9],tobiko:[5,6,7],surfclam:[12,1,2,3],bonito:[4,5,9,10],whelk:[3,4,5],botan:[10,11,12,1,2],arkshell:[1,2,3],conger:[6,7,8],snowcrab:[11,12,1,2],herring:[2,3,4],kinme:[12,1,2],abalone:[7,8,9]};
-const inSeason=i=>!!(SEASON[i]&&SEASON[i].includes(S.month));
+const inSeason=i=>{const o=orgOf(i),m=o&&o.m||SEASON[i];return!!m&&m.includes(S.month)};
 // a prime lot lasts 15 days from the day it is won (older saves stored the month instead)
 const LIMD=15,limOn=()=>!!S.lim&&(S.lim.d!=null?gDay()<S.lim.d:S.lim.m===monthsNow());
 const gDate=g=>{const m=Math.floor((g-1)/MDAYS),d=(g-1)%MDAYS+1,y=Math.floor(m/12)+1,mo=m%12+1;return T(`第${y}年 ${mo}月 ${d}日`,`Year ${y} · ${EN_TXT.mon[mo-1]} ${d}`)};
@@ -1253,6 +1282,8 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
 function migrate2(){regMig();
+ for(const s of SUP)if(orgL(s)&&S.sup&&S.sup[s.k])dealers(s);
+ if(S.fg&&!S.fg.s126){S.fg.s126=1;if(SUP.some(s=>orgL(s)&&S.sup&&S.sup[s.k]))setTimeout(()=>toast('🏪',T('可以選擇產地','Choose where it comes from'),T('老闆，三文魚、海膽等食材現在有不同產地和品種，味道、價錢和當造月份都不一樣。到「市場」打電話比較一下吧！','Boss, salmon, sea urchin and others now come from different places, each with its own kind, taste, price and season. Call around in the "Market" and compare!')),2500)}
  // v125: the suppliers you already work with sell more than before
  if(S.fg&&!S.fg.s125){S.fg.s125=1;if(S.sup&&Object.keys(S.sup).length>1)setTimeout(()=>toast('🏪',T('供應商有新貨','Suppliers have new goods'),T('老闆，我們多了新食材！和你合作中的供應商，現在每間供應兩至三種食材。到「研究」看看，可以學習新的壽司了。','Boss, we have new ingredients! The suppliers you work with now sell two or three each. Have a look in the "Lab": there is new sushi to learn.')),1500)}for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  if(S.fzR){const [m,rp]=S.fzR;delete S.fzR;setTimeout(()=>toast('',T('分店菜單更新','Branch menus have changed'),T(`老闆，分店的特色 fusion 菜式已經取消，各區改為供應正宗壽司。之前花在這些菜式上的 ¥${fmt(m)} 和 ${rp} 研究點已經全數退回。`,`Boss, the fusion specials at the branches are gone and every district now serves proper sushi. The ¥${fmt(m)} and ${rp} research points you spent on them have been returned in full.`),'','accountant'),2500)}
@@ -1428,7 +1459,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v125';
+const GAMEV='v126';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2139,7 +2170,7 @@ function serve(c,o,lvl){if(!c.gone&&c.st==='wait'){c.st='eat';c.eatT=c.eatMax=c.
 function pay(c){
  const d=c.dish,l=S.dl[d.k],it=c.seat.it;
  // the cook who made this plate and the person who carried it both count: poor service (under 40) takes points off
- const score=40+l*3+(c.cl||1)*2+(((c.wl||1)-1)*15-40)*.15+(it.l-1)*3+(ITEM[it.k].cm||0)+seatAp(it)*2+qBonus();
+ const score=40+l*3+(c.cl||1)*2+(((c.wl||1)-1)*15-40)*.15+(it.l-1)*3+(ITEM[it.k].cm||0)+seatAp(it)*2+qBonus()+orgFx(d.k,'s',0);
  const sat=clamp(50+score-expect()-Math.max(0,c.waitDone-10)*1.5-Math.min(20,(S.trash||[]).length*3)-(c.dmiss||0),5,100);
  let amt=price(d,l)*(1+.1*(it.l-1))*(1+seatTip(it))*incMult()*(sat>=80?1.15:1)*(1+.05*((c.wl||1)-1));
 
@@ -2470,6 +2501,7 @@ function boxC(g,x,y,w,d,z,h,top,left,right,s=1){
 const box=(g,x,y,w,d,z,h,col,s=1)=>boxC(g,x,y,w,d,z,h,shade(col,.18),col,shade(col,-.25),s);
 function cyl(g,cx,cy,rx,z,h,top,side,s=1){const ry=rx/2;g.beginPath();g.moveTo(cx-rx,cy-z-h);g.lineTo(cx-rx,cy-z);g.ellipse(cx,cy-z,rx,ry,0,Math.PI,0,true);g.lineTo(cx+rx,cy-z-h);g.closePath();g.fillStyle=side;g.fill();g.lineWidth=s;g.strokeStyle=OL;g.stroke();ell(g,cx,cy-z-h,rx,ry,top,s)}
 function sushi(g,cx,cy,d,s=1){
+ if(ORGD[d.k]&&ORGD[d.k]!=='avocado'){const o=orgK(d.k);if(o)d={...d,c:o.c}}
  if(d.k==='omakase'){g.save();g.translate(cx,cy);g.scale(s,s);ell(g,0,3,15,7,'#b8902a',1);ell(g,0,2,12,5,'#f0d27a');g.restore();sushi(g,cx-5*s,cy,DISH[7],.55*s);sushi(g,cx+6*s,cy,DISH[6],.55*s);return}
  g.save();g.translate(cx,cy);g.scale(s,s);
  if(d.k==='inari'){rr(g,-9,-5,18,12,6,'#c98a3a',1);rr(g,-7,-4,14,4,2,'#d9a35a');ell(g,-3,-3,3,1,'rgba(255,255,255,.35)');g.restore();return}
@@ -3335,7 +3367,7 @@ function render(){
   for(const d of DISH.slice().sort((a,b)=>a.p-b.p)){const l=S.dl[d.k];
    if(!l){h+=`<div class="row lock">${icon('dish',d.k)}<div><div class="nm">${NM(d)}</div><div class="ds">${dishIng(d.k).map(i=>ingChip(i,1)).join('')}</div><span class="unl">🔒 ${resIngOk('d_'+d.k)?T('食材已齊，在「研究」學會即可解鎖','Ingredients ready: unlocks once learned in "Lab"'):T('集齊食材並在「研究」學會後解鎖','Unlocks once you have every ingredient and learn it in "Lab"')}</span></div><span></span></div>`;continue}
    const c=dishCost(d,l),nm=l<10?10:0;
-   h+=`<div class="row">${icon('dish',d.k)}<div><div class="nm">${NM(d)} Lv${l}<button class="pen" data-act="rnD" data-k="${d.k}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${T(`售價 ¥${fmt(price(d,l))}｜${d.t} 秒`,`Price ¥${fmt(price(d,l))} · ${d.t}s`)}${seasonTag(d.k)}${nm?T(`｜Lv${nm} 售價 x2`,` · Lv${nm} price x2`):''}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${l>=DMAX?`<span class="done">${T('已滿級','Max level')}</span>`:btn('dish',T('升級 ¥','Upgrade ¥')+fmt(c),c,`data-k="${d.k}"`)}</div></div>`}
+   h+=`<div class="row">${icon('dish',d.k)}<div><div class="nm">${NM(d)} Lv${l}<button class="pen" data-act="rnD" data-k="${d.k}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${T(`售價 ¥${fmt(price(d,l))}｜${d.t} 秒`,`Price ¥${fmt(price(d,l))} · ${d.t}s`)}${seasonTag(d.k)}${nm?T(`｜Lv${nm} 售價 x2`,` · Lv${nm} price x2`):''}</div>${orgK(d.k)?`<div class="ds">${orgN(orgK(d.k))}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:end">${l>=DMAX?`<span class="done">${T('已滿級','Max level')}</span>`:btn('dish',T('升級 ¥','Upgrade ¥')+fmt(c),c,`data-k="${d.k}"`)}</div></div>`}
  }
  if(tab==='menu'&&dkOpen()){
   h+=`<h3>🍸 ${T('飲品','Drinks')}</h3><div class="ds">${T('部分客人吃完壽司後會想喝飲品。冷藏飲品放在「飲品雪櫃」，由員工拿給客人；酒類要有「飲品櫃檯」和飲品員。','Some guests fancy a drink after their sushi. Cold drinks go in the "Drinks Fridge" and staff bring them over; alcohol needs a "Drinks Counter" and drinks staff.')}</div>`;
@@ -3349,7 +3381,7 @@ function render(){
    const conds=[[monthsNow()>=s.at,T(`經營至第${y}年${m}月`,`Reach Year ${y} · ${EN_TXT.mon[m-1]}`)]];if(s.fame)conds.push([S.fame>=s.fame,T(`人氣達到 ${s.fame}（現在 ${Math.floor(S.fame)}）`,`Reach ${s.fame} fame (now ${Math.floor(S.fame)})`)]);
    const why=`<span class="unl">🔒 ${T('解鎖條件：','To unlock:')}</span>`+conds.map(c=>`<div class="ds">${c[0]?'✅':'⬜'} ${c[1]}</div>`).join('');
    if(negS(s)&&(own||open)){const L=dealers(s),D=own&&L[S.supD[s.k]],c=L.filter(d=>d.called).length;
-    h+=`<div class="row">${icon('sup',s.k)}<div><div class="nm">${D?dealN(s,D):T(`${supIngs(s)}供應商`,`${supIngs(s)} suppliers`)}</div><div class="ds">${s.ings.map(i=>ingChip(i,0,D&&boxP(s,D.q,i))).join('')}</div><div class="ds">${D?T('以上是每箱入貨價','Prices are per box'):L.every(d=>d.gone)?T('所有公司都離開了，下個月再打電話','They all walked out. Call again next month'):T(`${L.length} 間公司供應｜已問價 ${c} 間`,`${L.length} companies · ${c} called`)}</div>${D&&D.tr>0?`<div class="ds inc">${T('今年可以重新講價','Open to a new price this year')}</div>`:''}</div>${btn('supc',D?D.tr>0?T('重新講價','Renegotiate'):T('比較報價','Compare'):T('打電話','Call'),0,`data-k="${s.k}"`)}</div>`;continue}
+    h+=`<div class="row">${icon('sup',s.k)}<div><div class="nm">${D?dealN(s,D):T(`${supIngs(s)}供應商`,`${supIngs(s)} suppliers`)}</div><div class="ds">${s.ings.map(i=>ingChip(i,0,D&&boxP(s,D.q,i))).join('')}</div><div class="ds">${D&&orgD(s,D)?T(`${ingName(orgI(s))}產地：${orgD(s,D).p[0]}｜${orgD(s,D).x[0]}`,`${ingName(orgI(s))} from ${orgD(s,D).p[1]} · ${orgD(s,D).x[1]}`)+'<br>':!D&&orgL(s)?T(`${ingName(orgI(s))}產地：${orgL(s).map(o=>o.p[0]).join('、')}`,`${ingName(orgI(s))} from ${orgL(s).map(o=>o.p[1]).join(', ')}`)+'<br>':''}${D?T('以上是每箱入貨價','Prices are per box'):L.every(d=>d.gone)?T('所有公司都離開了，下個月再打電話','They all walked out. Call again next month'):T(`${L.length} 間公司供應｜已問價 ${c} 間`,`${L.length} companies · ${c} called`)}</div>${D&&D.tr>0?`<div class="ds inc">${T('今年可以重新講價','Open to a new price this year')}</div>`:''}</div>${btn('supc',D?D.tr>0?T('重新講價','Renegotiate'):T('比較報價','Compare'):T('打電話','Call'),0,`data-k="${s.k}"`)}</div>`;continue}
    h+=`<div class="row ${own||open?'':'lock'}">${icon('sup',s.k)}<div><div class="nm">${NM(s)}</div><div class="ds">${s.ings.map(i=>ingChip(i)).join('')}</div>${!own&&!open?why:''}</div>${own?`<span class="done">${T('已合作','Signed')}</span>`:open?btn('sup',T('合作 ¥','Sign ¥')+fmt(cost),cost,`data-k="${s.k}"`):''}</div>`}
  }
  if(tab==='staff'){
@@ -3607,7 +3639,7 @@ const HELP=[
   ['🍣','升級菜式','Upgrading dishes',['在「餐牌」按「升級」可以提高壽司的售價和品質，最高 Lv20。','升至 Lv10 時售價翻倍，越高級的壽司升級越貴。'],['Tap "Upgrade" in "Menu" to raise a dish\'s price and quality, up to Lv20.','At Lv10 the price doubles. Fancier sushi costs more to upgrade.']],
   ['🍸','飲品','Drinks',['在「研究」的「飲品」學會綠茶，再放置一部飲品雪櫃，就可以開始賣飲品。客人吃完壽司後想喝的話，員工會去雪櫃拿給他，喝完才結帳。','酒類要在飲品櫃檯調製：擴建 10 次後，研究並添置櫃檯，再聘請一位飲品員。調好的飲品會放在櫃檯，由侍應送到客人面前；沒有侍應時，飲品員會自己送。飲品員能力越高，賣得越貴。','開始賣飲品之後，想喝卻沒有飲品的客人會有點失望，滿意度會稍為下降。夏天特別多人想喝飲品。'],['Learn Green Tea in "Lab", under "Drinks", and place a drinks fridge to start selling drinks. When a guest is thirsty after their sushi, staff fetch a drink from the fridge; guests pay when they finish.','Alcohol is made at a drinks counter: from 10 extensions, research and buy one, then hire drinks staff. Finished drinks wait on the counter for a waiter; without waiters, drinks staff carry them over. The better your drinks staff, the more each one sells for.','Once you sell drinks, guests who want one and find none are a little let down, and their satisfaction dips. Summer makes everyone thirstier.']],
   ['🏪','市場與供應商','Market and suppliers',['「市場」由平價貨到貴價貨排列。大多供應商供應兩至三種食材，合作後就會一直供應。','新供應商會隨經營時間和人氣逐個出現，簽約費每月隨市況改變。','由三文魚開始，每種食材有兩至三間公司供應。打電話後，所有公司會同時在線，聽到你的還價就會互相競價。比較後才決定與哪一間簽約，之後亦可以轉用另一間。','入貨價越低，每月的食材開支越少。壓價太狠，對方會生氣，甚至離開群組；報了最後價錢的公司也不會一直等你。離開的公司要到下個月才肯再接電話。','如果合作中的供應商離開，合約仍然有效，但那一年會回復最初的報價。','每間公司每年可以重新講價一次，合作中的供應商也可以。'],['From salmon on, two or three companies sell each ingredient. When you call, every company is on the line at once: name a price and they compete with each other. Compare, then decide who to sign with. You can switch later.','The lower the price, the smaller your monthly grocery bill. Push too hard and they get angry or even leave the group, and a company that gave its final price will not wait for ever. Those who leave only take calls again next month.','If the supplier you work with leaves, the contract stands, but at the first price of that year.','You can bargain with each company once a year, including the one you work with.','Each supplier offers different ingredients. Sign with one in "Market" and they supply you from then on.','New suppliers appear with time and fame. Fees change each month with the market.']],
-  ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.']],
+  ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。','三文魚、海膽等食材有兩至三個產地，每個產地是不同的品種，味道、價錢和當造月份各有分別，壽司的顏色也不一樣。打電話時，每間公司代表一個產地，選哪一間由你決定。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.','Salmon, sea urchin and some others come from two or three places. Each place has its own kind, with a different taste, price and season, and even another colour on the sushi. When you call, every company stands for one place: the choice is yours.']],
   ['🍣','研究：食物','Lab: food',['「研究」一開始有「食物」和「建設」，「飲品」和「營運」會隨店舖發展逐步開放。「食物」學習新壽司，每款都要先集齊所需食材。'],['"Lab" starts with "Food" and "Build"; "Drinks" and "Business" open as the shop grows. "Food" teaches new sushi; each one needs its ingredients first.']],
   ['🔨','研究：建設','Lab: build',['「建設」解鎖新傢俬。學習後就可以在「建設」頁購買。','每件傢俬都有對應的研究，次序由便宜到昂貴；擴建越多，可以研究的款式越多。'],['"Build" unlocks new furniture, which you can then buy in "Shop".','Every piece of furniture has its own research, from cheap to expensive. The more you extend, the more kinds you can research.']],
   ['💡','研究：營運','Lab: business',['「營運」包括員工名額、傳單、社交媒體和電視廣告，以及令壽司更好吃、製作更快的廚藝技術。'],['"Business" holds staff slots, flyers, social media and TV ads, plus kitchen skills that make sushi better and faster.']]]],
@@ -3749,6 +3781,7 @@ const DLC=[['#2f6fd0','#d5e5ff'],['#2c8f4e','#d2f1da'],['#8a45c2','#ead9fb']];
 const dlCol=(s,d)=>DLC[Math.max(0,dealers(s).indexOf(d))%DLC.length];
 function dlCh(s,d){const used=[];let c='';for(const x of dealers(s)){const n=dealN(s,x).replace(/[^\p{L}]/gu,'').toUpperCase();c=[...n].find(k=>!used.includes(k))||n[0];used.push(c);if(x===d)break}return c}
 const dlIc=(s,d,big)=>`<b class="aic${big?' dlci':''}" style="background:${dlCol(s,d)[0]}">${dlCh(s,d)}</b>`;
+const orgSay=(s,d)=>{const o=orgD(s,d);return o?T(`我們賣的是${o.p[0]}的${o.v[0]}，${o.x[0]}。`,` Ours is ${o.v[1]} from ${o.p[1]}. ${o.x[1]}.`):''};
 const isMine=(s,i)=>!!S.sup[s.k]&&S.supD[s.k]===i;
 const dlIn=R=>R.L.filter(d=>!d.gone),dlLow=R=>(dlIn(R).length?dlIn(R):R.L).reduce((a,d)=>d.q<a.q?d:a),dlLive=R=>R.L.filter(d=>d.tr>0&&!d.gone);
 const dlNext=R=>dlLive(R).length?dlBtns(R):dlIn(R).length?dlPick(R):dlNone(R);
@@ -3763,7 +3796,7 @@ function dealRoom(s){if($('#modal').classList.contains('on'))return;const L=deal
  // oq = the first price heard this year, to show how much the bargaining saved
  for(const d of L){if(d.oq==null)d.oq=d.q;R.ic.set(d,{w:dealN(s,d),ic:dlIc(s,d),c:dlCol(s,d)})}
  {const c=aucCrew(),w=c?null:who('helper');R.st=c?{w:sName(c),ic:stfIc(c)}:{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')}}
- modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T(`一箱有 10 份｜現有資金 ¥${fmt(S.money)}`,`10 servings a box · You have ¥${fmt(S.money)}`)}${s.ings.length>1?'<br>'+T(`價錢以${R.f}計算，${s.ings.slice(1).map(ingName).join('和')}會按同一折扣一併供應。`,`Prices are for ${R.f}; ${s.ings.slice(1).map(ingName).join(' and ')} come along at the same discount.`):''}<br>${T('壓價太狠，對方會直接離開！點擊對話可以加快。','Push too hard and they walk out! Tap chat to skip.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
+ modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T(`一箱有 10 份｜現有資金 ¥${fmt(S.money)}`,`10 servings a box · You have ¥${fmt(S.money)}`)}${s.ings.length>1?'<br>'+T(`價錢以${R.f}計算，${s.ings.slice(1).map(ingName).join('和')}會按同一折扣一併供應。`,`Prices are for ${R.f}. The same discount covers ${s.ings.slice(1).map(ingName).join(' and ')}.`):''}<br>${T('壓價太狠，對方會直接離開！點擊對話可以加快。','Push too hard and they walk out! Tap chat to skip.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  $('#aucW').onclick=()=>{R.fast=1};dlDraw(R);
  if(nw)dlOpen(R);else if(!dlIn(R).length)dlNone(R);else{dlSay(R,R.st,dlF(R,dlLive(R).length?DLST.back:DLST.end,'b',{r:dealN(s,dlLow(R))}));dlDraw(R);dlNext(R)}}
 // a line from a list, without repeating one until the list is used up
@@ -3775,10 +3808,10 @@ async function dlWait(R,ms){for(let t=0;t<ms&&!R.fast;t+=60)await aucWait(60);if
 // the scoreboard: each company, its price now, and whether it is still willing to talk
 function dlDraw(R,ty){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(R);const l=w.querySelector('.aucl');if(ty)l.insertAdjacentHTML('beforeend',`<div class="am${coSt(ty.c)}">${ty.ic}<div class="amb"><i>${ty.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;
  const lo=R.L.every(d=>d.said!==0)?boxP(R.s,dlLow(R).q):-1;
- $('#aucSt').innerHTML=deco(R.L.map((d,i)=>`<div class="${d.gone?'gone':boxP(R.s,d.q)===lo?'lo':''}${d.tr>0?d.mad?' mad':'':' fin'}" style="--c:${dlCol(R.s,d)[0]}">${dlIc(R.s,d)}<b>${dealN(R.s,d)}</b><strong>${d.said===0?'…':'¥'+dlP(R,d)}</strong><i>${d.said===0?T('接通中','Connecting'):d.gone?T('已離開','Left'):d.mad&&d.tr>0?T('快要離開','About to leave'):isMine(R.s,i)?T('合作中','Signed'):boxP(R.s,d.q)===lo?T('現時最低','Lowest now'):d.tr>0?T('還可以談','Still talking'):T('最後價錢','Final price')}</i></div>`).join(''));paintIcons()}
+ $('#aucSt').innerHTML=deco(R.L.map((d,i)=>`<div class="${d.gone?'gone':boxP(R.s,d.q)===lo?'lo':''}${d.tr>0?d.mad?' mad':'':' fin'}" style="--c:${dlCol(R.s,d)[0]}">${dlIc(R.s,d)}<b>${dealN(R.s,d)}</b>${orgD(R.s,d)?`<small>${d.said===0?'…':T(...orgD(R.s,d).p)+'<br>'+T(...orgD(R.s,d).v)}</small>`:''}<strong>${d.said===0?'…':'¥'+dlP(R,d)}</strong><i>${d.said===0?T('接通中','Connecting'):d.gone?T('已離開','Left'):d.mad&&d.tr>0?T('快要離開','About to leave'):isMine(R.s,i)?T('合作中','Signed'):boxP(R.s,d.q)===lo?T('現時最低','Lowest now'):d.tr>0?T('還可以談','Still talking'):T('最後價錢','Final price')}</i></div>`).join(''));paintIcons()}
 async function dlOpen(R){const s=R.s;R.L.forEach(d=>Object.defineProperty(d,'said',{value:0,writable:1,configurable:1,enumerable:false}));
  dlSay(R,R.st,T(`老闆，我把 ${R.L.length} 間賣${R.f}的公司都叫來了，讓他們當面競價！`,`Boss, I got all ${R.L.length} companies that sell ${R.f} on the line. Let them compete face to face!`));dlDraw(R);
- for(const [i,d] of R.L.entries()){d.called=1;dlDraw(R,R.ic.get(d));if(!await dlWait(R,1000)){R.L.forEach(d=>{d.said=1;d.called=1});save();return}d.said=1;const m=isMine(s,i);dlSay(R,R.ic.get(d),aucF(m?pick(DLN.mine):DLN.hi[d.c],{f:R.f,p:dlP(R,d)}))}
+ for(const [i,d] of R.L.entries()){d.called=1;dlDraw(R,R.ic.get(d));if(!await dlWait(R,1000)){R.L.forEach(d=>{d.said=1;d.called=1});save();return}d.said=1;const m=isMine(s,i);dlSay(R,R.ic.get(d),aucF(m?pick(DLN.mine):DLN.hi[d.c],{f:R.f,p:dlP(R,d)})+orgSay(s,d))}
  save();render();dlDraw(R,R.st);if(!await dlWait(R,700))return;dlSay(R,R.st,dlF(R,DLST.go,'go',{r:dealN(s,dlLow(R))}));dlDraw(R);dlNext(R)}
 // four ways to bargain, from a polite nudge to a shock price
 function dlBtns(R){const b=$('#aucB');if(!b)return;R.fast=0;b.className='acts aucacts';const q=dlLow(R).q,o=[[.96,T('輕輕還價','Nudge')],[.89,T('認真還價','Bargain')],[.8,T('大力壓價','Push hard')],[.66,T('震撼價','Shock')]];
@@ -3810,7 +3843,7 @@ async function dlRound(R,v,lv){const s=R.s,me={w:T('你','You'),ic:meIc()},fin0=
  dlDraw(R);dlNext(R)}
 // choose a company: prices and signing fees side by side
 function dlPick(R){const b=$('#aucB'),s=R.s;if(!b)return;R.fast=0;b.className='acts dlp';const live=dlLive(R).length,lo=boxP(s,dlLow(R).q);
- b.innerHTML=R.L.map((d,i)=>[d,i]).filter(x=>!x[0].gone).sort((a,b)=>a[0].q-b[0].q).map(([d,i])=>{const m=isMine(s,i),fee=dealFee(s,d),poor=!m&&S.money<fee;return`<button class="trow" data-ds="${i}"${poor?' disabled style="opacity:.45"':''}>${dlIc(s,d)}<span class="dlnm"><b>${dealN(s,d)}</b><small>${deco(T(`每箱 ¥${dlP(R,d)}`,`¥${dlP(R,d)} a box`)+(m?'':T(`｜簽約費 ¥${fmt(fee)}`,` · fee ¥${fmt(fee)}`)))}</small>${poor?`<small class="cost">${T('資金不足','Not enough money')}</small>`:boxP(s,d.q)===lo?`<small class="inc">${T('入貨價最低','Lowest price')}</small>`:''}</span><span class="inc">${m?T('繼續合作','Keep'):T('簽約','Sign')}</span></button>`}).join('')+`<div class="acts">${live?`<button class="btn" data-ds="b">${T('繼續講價','Keep bargaining')}</button>`:''}<button class="btn ghost" data-ds="x">${T('先考慮','Think it over')}</button></div>`;
+ b.innerHTML=R.L.map((d,i)=>[d,i]).filter(x=>!x[0].gone).sort((a,b)=>a[0].q-b[0].q).map(([d,i])=>{const m=isMine(s,i),fee=dealFee(s,d),poor=!m&&S.money<fee;return`<button class="trow" data-ds="${i}"${poor?' disabled style="opacity:.45"':''}>${dlIc(s,d)}<span class="dlnm"><b>${dealN(s,d)}</b>${orgD(s,d)?`<small style="display:block;color:#f3dfb4">${orgN(orgD(s,d))}<br>${T(...orgD(s,d).x)}</small>`:''}<small>${deco(T(`每箱 ¥${dlP(R,d)}`,`¥${dlP(R,d)} a box`)+(m?'':T(`｜簽約費 ¥${fmt(fee)}`,` · fee ¥${fmt(fee)}`)))}</small>${poor?`<small class="cost">${T('資金不足','Not enough money')}</small>`:boxP(s,d.q)===lo?`<small class="inc">${T('入貨價最低','Lowest price')}</small>`:''}</span><span class="inc">${m?T('繼續合作','Keep'):T('簽約','Sign')}</span></button>`}).join('')+`<div class="acts">${live?`<button class="btn" data-ds="b">${T('繼續講價','Keep bargaining')}</button>`:''}<button class="btn ghost" data-ds="x">${T('先考慮','Think it over')}</button></div>`;
  dlEnd();b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(k==='b'){dlBtns(R);return}if(k==='x'){dlClose();return}b.innerHTML='';dlDeal(R,+k)})}
 function dlClose(){$('#modal').classList.remove('on');save();render();if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}}
 async function dlDeal(R,i){const s=R.s,d=R.L[i],m=isMine(s,i),old=S.sup[s.k]?R.L[S.supD[s.k]]:null;if(!m&&S.money<dealFee(s,d)){dlPick(R);return}
@@ -3825,7 +3858,7 @@ function dlResult(R,d,m,can){const s=R.s,p=boxP(s,d.q),o=boxP(s,d.oq),sv=o-p,fee
  modal(`<div class="spkm">${dlIc(s,d,1)}<b>${dealN(s,d)}</b></div><div class="dlst">${m?T('繼續合作！','Still partners!'):T('成交！','Deal!')}</div><table>
   ${sv>0?rw(T('最初報價（每箱）','First price (per box)'),`<s>¥${fmt(o)}</s>`):''}${rw(`<b>${T(`${R.f}入貨價（每箱）`,`${R.f} price (per box)`)}</b>`,`<b class="dlbig">¥${fmt(p)}</b>`)}${s.ings.slice(1).map(i=>rw(T(`${ingName(i)}（每箱）`,`${ingName(i)} (per box)`),`¥${fmt(boxP(s,d.q,i))}`)).join('')}
   ${sv>0?rw(T('每箱節省','Saved per box'),`<b>¥${fmt(sv)}</b>`,'inc'):''}${fee?rw(T('簽約費（已付）','Signing fee (paid)'),`−¥${fmt(fee)}`,'cost'):''}</table>
-  <p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
+  ${orgD(s,d)?`<p class="ds"><b>${T('產地：','Origin: ')}${orgN(orgD(s,d))}</b><br>${T(...orgD(s,d).x)}</p>`:''}<p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
 // signs with a company and returns the dishes that can now be learned
 function dealSign(s,i){const d=dealers(s)[i],fee=dealFee(s,d),sw=!!S.sup[s.k];if(S.money<fee||isMine(s,i))return[];
  d.sq=Math.max(d.q,d.oq||0);S.money-=fee;S.sup[s.k]=1;S.supD[s.k]=i;save();render();log(T(`與「${dealN(s,d)}」達成合作！`,`Signed with ${dealN(s,d)}!`));
