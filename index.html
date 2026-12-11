@@ -53,7 +53,8 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* bottom: ticker + Save / Menu */
 .bottom{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:auto;pointer-events:none}
 .ticker{pointer-events:auto;display:flex;align-items:center;gap:8px;background:#fffaf0;color:var(--ink2);border-radius:14px 14px 0 0;padding:6px 14px;font-size:14px;box-shadow:0 -4px 12px rgba(0,0,0,.18)}
-.ticker .ev{color:var(--salmon);font-weight:900;white-space:nowrap}.ticker .ev:empty{display:none}
+.slots.rl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.slots.rl .sl{min-width:0;padding:8px 2px}.slots.rl i{display:block;font-style:normal;font-size:22px;line-height:1.1}.slots.rl b{font-size:18px;white-space:nowrap}.slots.rl .op{box-shadow:0 0 0 2px #43a95a inset}.slots.rl .lk{opacity:.55}
+.ticker .ev{color:var(--salmon);font-weight:900;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}.ticker .ev:not(:empty)+.msg{flex:1 1 0;min-width:0}.ticker .today{flex:none}.ticker .ev:empty{display:none}
 .ticker .msg{flex:1;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .today{white-space:nowrap;color:var(--indigo);font-weight:900}
 .bar{pointer-events:auto;display:flex;gap:3px;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);border-radius:0;background:var(--indigo);box-shadow:0 6px 14px rgba(0,0,0,.3)}
@@ -846,6 +847,13 @@ const slotN=()=>RES.filter(r=>r.k.startsWith('slot')&&has(r.k)).length;
 const genCap=()=>1+slotN();
 function slotUseOf(list){const no=r=>list.filter(s=>!s.owner&&s.r===r).length;return no('chef')+no('waiter')+Math.max(0,no('clean')-dedClean())+Math.max(0,no('bar')-dedBar())}
 const slotUse=()=>slotUseOf(S.staff);
+// how many people this job could have right now: those doing it, plus whoever could still be hired into it (a chef also needs a counter)
+function roleMax(r){const n=roleCount(r),free=Math.max(0,genCap()-slotUse());if(r==='bar'&&S.shop<2)return 0;
+ return r==='chef'?Math.max(n,Math.min(n+free,chefCap())):n+free+(r==='clean'?Math.max(0,dedClean()-n):r==='bar'?Math.max(0,dedBar()-n):0)}
+function slotTip(){const free=Math.max(0,genCap()-slotUse()),op=Object.keys(ROLES).filter(r=>roleMax(r)>roleCount(r));
+ const own=['clean','bar'].filter(r=>(r==='clean'?dedClean():dedBar())>roleCount(r));// jobs that keep a place of their own
+ return(free?T(`還可以多請 ${free+own.length} 位員工`,`You can hire ${free+own.length} more`)+(own.length?T(`，其中 ${own.length} 位必須是${own.map(roleN).join('和')}。`,` (${own.length} must be ${own.map(roleN).join(' and ')}).`):T('，職位由你決定。',', in any of the open jobs.')):op.length?T(`還可以請：${op.map(roleN).join('、')}。`,`Still open: ${op.map(roleN).join(', ')}.`):T('暫時已經請滿。','Every job is filled for now.'))
+  +(free&&roleCount('chef')>=chefCap()?T('想多請一位廚師，要先添置一張廚師枱。',' Another chef needs another chef counter first.'):'')+T('每完成兩次擴建，可以在「研究」的「營運」多請一位。',' Every two extensions, research room for one more in "Lab".')}
 // would this line-up work? at least one chef, one counter per chef, drinks only from shop 3, and enough slots
 function fits(list){const c=r=>list.filter(s=>s.r===r).length;return c('chef')>=1&&!(c('bar')&&S.shop<2)&&slotUseOf(list)<=genCap()}
 // mood drifts toward a target set by pay, rank and how clean the shop is
@@ -1275,7 +1283,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v105';
+const GAMEV='v106';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2592,7 +2600,7 @@ function render(){
  if(tab==='staff'){
   const cl=Math.round(cleanPct());
   h+=`
-   <div class="slots"><div class="sl"><b>${slotUse()}／${genCap()}</b><span>${T('員工名額','Staff slots')}</span></div><div class="sl"><b>${roleCount('chef')}／${chefCap()}</b><span>${T('廚師／廚師枱','Chefs / counters')}</span></div>${dedClean()?`<div class="sl"><b>${Math.min(1,roleCount('clean'))}／1</b><span>${T('清潔專位','Cleaner slot')}</span></div>`:''}${dedBar()?`<div class="sl"><b>${Math.min(1,roleCount('bar'))}／1</b><span>${T('飲品專位','Drinks slot')}</span></div>`:''}</div><div class="ds">${T('店主不佔名額；每完成兩次擴建，可以在「研究」的「營運」多開一個。','You take no slot. Every two extensions, research one more in "Lab".')}</div>
+   <div class="slots rl">${Object.keys(ROLES).map(r=>{const n=roleCount(r),m=roleMax(r),lk=r==='bar'&&S.shop<2;return`<div class="sl ${lk?'lk':n<m?'op':''}"><i>${emo(ROLES[r][2])}</i><b>${lk?'🔒':`${n}／${m}`}</b><span>${roleN(r)}</span></div>`}).join('')}</div><div class="ds">${slotTip()}</div>
    <div class="ds">🧹 ${T('清潔度','Cleanliness')} <b>${cl}%</b></div>`;
   for(const s of S.staff){const main=ROLES[s.r][3],tw=trainWait(s),full=ABK.every(k=>ab(s,k)>=potOf(s,k)),ca=chefs.find(a=>a.s===s),au=ca&&ca.H&&ca.H.kc?chefAura(ca.H.kc):null;
    h+=`<div class="row"><button class="pcard" data-act="sCard" data-id="${s.id}" aria-label="${T('員工卡','Staff card')}">${icon('staff',s.id)}</button><div><div class="nm">${sName(s)}${grTag(s)}${s.el?`<span class="pg" style="background:#b8862a">${T('名廚','Star')}</span>`:''}<button class="pen" data-act="rnS" data-id="${s.id}" aria-label="${T('改名','Rename')}">✏️</button></div><div class="ds">${ROLES[s.r][2]} ${s.owner?roleN(s.r):rankName(s)}${s.mgr?` · <b style="color:#e8b84a">⭐ ${T('店長','Manager')}</b>`:''}${s.owner?'':T('｜月薪 ¥',' · wage ¥')+fmt(salary(s))}</div>
