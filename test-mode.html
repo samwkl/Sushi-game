@@ -60,7 +60,11 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bar{pointer-events:auto;display:flex;gap:3px;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);border-radius:0;background:var(--indigo);box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .bar button{flex:1 1 0;min-height:50px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:min(15px,3.3vw);padding:0 1px;white-space:nowrap;letter-spacing:-.01em}
 .bar button.on{background:var(--salmon)}
-#tabs{flex-wrap:wrap}#tabs button{flex:1 1 calc(12.5% - 3px)}#tabs button[data-t="reg"]{flex-basis:100%;min-height:38px}
+#tabs{flex-wrap:wrap}#tabs button{flex:1 1 calc(12.5% - 3px)}#tabs button:is([data-t="reg"],[data-t="ach"]){flex-basis:calc(50% - 3px);min-height:38px}
+.bk,.bl{display:flex;justify-content:space-between;align-items:center;gap:10px}.bk>:last-child,.bl>:last-child{flex:none;font-weight:700;white-space:nowrap}.bk small,.bl small{display:block;font-size:12px;line-height:1.45;opacity:.8;font-weight:400}.bl s{opacity:.7}
+.bkt{font-size:15px}.bkt .bk{padding:6px 4px;border-bottom:1px solid var(--line)}.bkt summary{list-style:none;cursor:pointer}.bkt summary::-webkit-details-marker{display:none}.bkt summary>span:first-child::after{content:'▸';display:inline-block;margin-left:6px;opacity:.7;font-size:17px;line-height:1}.bkt details[open] summary>span:first-child::after{transform:rotate(90deg)}
+.bls{background:rgba(255,255,255,.05);border-radius:0 0 10px 10px;padding:2px 10px;font-size:14px}.bls .bl{padding:6px 0;border-bottom:1px solid var(--line)}.bls .bl:last-child{border-bottom:0}.bls.pg1{border-radius:10px;margin:8px 0;font-size:15px}
+.rcats.gc{grid-template-columns:repeat(3,minmax(0,1fr))}.gc .rcatb{flex-direction:row;justify-content:center;gap:5px;min-height:44px;padding:6px 4px;font-size:14px}.gc svg{width:24px;height:24px;flex:none}.gms{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.gms .btn{padding:6px 16px;min-height:40px}.gbig{font-size:20px}.gsv{display:grid;grid-template-columns:1fr auto;align-items:center}.gsv small{grid-column:1/-1;font-size:12px;opacity:.8}
 .bar button:active{transform:translateY(1px)}
 .bar button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 /* a floating card while placing, moving or editing furniture */
@@ -255,7 +259,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
   <div class="coach" id="coach" role="status"></div>
   <footer class="bottom" id="bottom">
     <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
-    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">營運</button><button data-t="fr">連鎖</button><button data-t="reg">熟客</button></nav>
+    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">營運</button><button data-t="fr">連鎖</button><button data-t="reg">熟客</button><button data-t="ach">成就</button></nav>
   </footer>
   <section class="sheet" id="sheet" aria-label="選單">
     <div class="shead"><span class="stitle" id="sheetTitle"></span><button class="x" id="sheetX" aria-label="關閉"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
@@ -429,7 +433,7 @@ const DRINK=[{k:'tea',n:'綠茶',e:'Green Tea',p:30,c:'#9ccc65',b:'f',rc:5,ms:0}
 const BCAT=[['store','倉庫','Storage'],['kit','廚房','Kitchen'],['seat','枱凳','Seating'],['hyg','衛生','Hygiene'],['deco','裝飾','Decor'],['wall','牆上裝飾','Wall decor'],['part','假牆','Partitions']];
 const catOf=k=>{const d=ITEM[k];return d.cat||(d.seats?'seat':d.fac?'hyg':d.wall?'wall':BK(k)==='part'?'part':'deco')};
 const looCap=t=>ITEM[t.k].cap||20;
-let bcat='seat',rcat='dish';
+let bcat='seat',rcat='dish',gcat='rep',gm=0;// gm = how many months back the accounts are showing
 // the Lab has four groups: food (dishes), drinks, build (furniture) and business (staff slots, ads, kitchen skills)
 const resCat=r=>r.k.startsWith('d_')?'dish':r.k.startsWith('b_')?'drink':r.k.startsWith('i_')?'build':'biz';
 const svgI=b=>`<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><g stroke="#4a2e14" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${b}</g></svg>`;
@@ -438,6 +442,14 @@ const RCAT=[
  ['drink','飲品','Drinks',svgI('<path d="M10 12h20l-3 23H13z" fill="#dff3fa"/><path d="M11.500 20h17l-2 15h-13z" fill="#9ccc65" stroke="none"/><path d="M10 12h20l-3 23H13z" fill="none"/><path d="M21 12 25 3l5 2" fill="none" stroke="#f07a5a" stroke-width="3"/>')],
  ['build','建設','Build',svgI('<path d="M17 17 33 33l-4 4L13 21z" fill="#c8925a"/><path d="M6 16 17 5l6 2 3 6-4 0-9 9z" fill="#b8c2cc"/>')],
  ['biz','營運','Business',svgI('<rect x="5" y="22" width="7" height="12" fill="#7ab8f0"/><rect x="16" y="15" width="7" height="19" fill="#6ecf6e"/><rect x="27" y="9" width="7" height="25" fill="#f2c14e"/><path d="M5 15 15 8l7 2 9-7" fill="none" stroke="#f07a5a" stroke-width="3"/>')]];
+// the accounts pages
+const GCAT=[
+ ['rep','報告','Report',svgI('<path d="M8 4h18l7 7v25H8z" fill="#fffaf0"/><path d="M14 28v-6M20 28V16M26 28v-9" fill="none" stroke="#43a95a" stroke-width="4"/>')],
+ ['sal','員工','Staff',svgI('<circle cx="20" cy="12" r="7" fill="#f2c39a"/><path d="M6 35c0-9 6-13 14-13s14 4 14 13z" fill="#3f73c4"/>')],
+ ['ing','食材','Groceries',svgI('<path d="M4 20c6-10 18-11 25-3l7-6v18l-7-6c-7 8-19 7-25-3z" fill="#f58b5e"/><circle cx="12" cy="18" r="1.600" fill="#2a1d14"/>')],
+ ['rent','舖租','Rent',svgI('<path d="M7 18h26v17H7z" fill="#f4e3c0"/><path d="M4 18 9 6h22l5 12z" fill="#e0554a"/><path d="M17 24h7v11h-7z" fill="#8a5a34"/>')],
+ ['pow','電費','Power',svgI('<path d="M23 3 8 23h10l-3 14 17-21H21z" fill="#f2c14e"/>')],
+ ['wat','水費煤氣','Water & gas',svgI('<path d="M20 4c6 9 10 14 10 20a10 10 0 0 1-20 0c0-6 4-11 10-20z" fill="#6ec6ee"/><path d="M15 25a5 5 0 0 0 5 5" fill="none" stroke="#fff"/>')]];
 // pictures for the business research
 const RICO={flyer:svgI('<path d="M9 5h22v30H9z" fill="#fffaf0"/><path d="M13 10h14v8H13z" fill="#ff8a5c"/><path d="M13 23h14M13 28h9" fill="none"/>'),
  sns:svgI('<rect x="11" y="3" width="18" height="34" rx="4" fill="#3a5a8a"/><rect x="14" y="8" width="12" height="22" fill="#dff0ff"/><path d="M20 25c-6-4-5-8-2.500-8 1.500 0 2.500 1.500 2.500 1.500S21 17 22.500 17c2.500 0 3.500 4-2.500 8z" fill="#f0567a" stroke-width="1.200"/>'),
@@ -540,9 +552,15 @@ function dealers(s){S.dlr=S.dlr||{};S.supD=S.supD||{};let L=S.dlr[s.k];
  for(const [i,d] of L.entries())if(d.y!==S.year){d.y=S.year;delete d.oq;delete d.gone;delete d.mad;d.tr=DSTY[d.c][4];d.ok=0;
   if(S.sup[s.k]&&S.supD[s.k]===i)d.fl=Math.min(d.q,Math.max(.65,d.q*(.84+Math.random()*.12)));else{d.q=d.q0*(.93+Math.random()*.15);d.fl=Math.min(d.q,rollFl(d.q,d.c));d.called=0}}
  return L}
-const supQ=k=>{const L=S.dlr&&S.dlr[k],i=S.supD&&S.supD[k];return L&&i!=null&&L[i]?L[i].q:1};
-// what a dish costs to make, against the usual: the average of its negotiated ingredients
-const dishQ=k=>{const q=[];for(const i of dishIng(k)){const s=SUP.find(s=>s.ings.includes(i));if(s&&negS(s))q.push(supQ(s.k))}return q.length?q.reduce((a,b)=>a+b,0)/q.length:1};
+
+// what one plate costs to make, written into this month's book by ingredient. Negotiated ingredients are the bulk of a plate, so a better deal shows up directly.
+// S.ingM[i] = {n: plates, b: boxes, c: cost, o: what it would have cost at the first price heard}
+const negOf=i=>{const s=SUP.find(s=>s.ings.includes(i));return s&&negS(s)?s:null};
+const dealRef=d=>d?Math.max(d.q,d.sq??d.oq??d.q0??d.q):1;
+const ingBox=i=>2.5*Math.min(...DISH.filter(d=>dishIng(d.k).includes(i)).map(d=>d.p));
+function bookIng(k,n,b,c,o){const M=S.ingM=S.ingM||{},e=M[k]=M[k]||{n:0,b:0,c:0,o:0};e.n+=n;e.b+=b;e.c+=c;e.o+=o;S.monthIng=(S.monthIng||0)+c;if(o>c)S.life.saved=(S.life.saved||0)+o-c}
+function bookDish(d){const B=d.p*.25,I=dishIng(d.k);if(!I.length){bookIng('_',1,0,B,B);return}
+ const w=i=>negOf(i)?4:1,W=I.reduce((a,i)=>a+w(i),0);for(const i of I){const s=negOf(i),D=s&&S.dlr&&S.dlr[s.k]&&S.dlr[s.k][(S.supD||{})[s.k]],q=D?D.q:1,v=B*w(i)/W;bookIng(i,1,v/ingBox(i),v*q,v*dealRef(D))}}
 // shown as the price of one box (10 servings)
 const boxP=(s,q)=>Math.max(1,Math.round(2.5*q*Math.min(...DISH.filter(d=>dishIng(d.k).includes(s.ings[0])).map(d=>d.p))));
 const dealFee=(s,d)=>Math.round(supCost(s)*d.fe);
@@ -565,7 +583,7 @@ const EN_TXT={
  names:['Ben Harding','Amy Foster','Jack Winslow','Katie Walsh','David Porter','Grace Ellis','Ryan Bramwell','Lily Marsh','Tom Barlow','Megan Reed','Ethan Brooks','Alice Dawson','Sam Griffin','Chloe Webb','Peter Lawson','Hannah Doyle','Luke Palmer','Sarah Quinn'],
  ev:{festival:['夏日祭典！客人 x2（2 日）','Summer festival! Guests x2 (2 days)'],rain:['大雨，客人減少（1 日）','Heavy rain, fewer guests (1 day)'],tv:['電視台前來採訪！人氣 +30，客人增加（2 日）','A TV crew visits! Fame +30, more guests (2 days)'],critic:['聽說今天會有食評家光臨……','Word is a food critic is coming today…'],market:['魚市場特價！壽司升級 7 折（1 日）','Fish market sale! Sushi upgrades 30% off (1 day)']},
  mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
- tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['營運','Biz'],fr:['連鎖','Chain'],reg:['熟客','Regulars']}
+ tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['營運','Biz'],fr:['連鎖','Chain'],reg:['熟客','Regulars'],ach:['成就','Awards']}
 };
 SHOP.forEach((s,i)=>{s.e=EN_TXT.shop[i][0];s.de=EN_TXT.shop[i][1]});
 Object.assign(EN_TXT.dish,{inari:'Inari Sushi',kani:'Crab Stick Nigiri',saba:'Mackerel Nigiri',cali:'California Roll',ika:'Squid Nigiri',tekka:'Tuna Roll',tako:'Octopus Nigiri',hotate:'Scallop Nigiri'});
@@ -940,8 +958,10 @@ function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y
  g.globalAlpha=.3+.35*Math.abs(Math.sin(clock*4+i));g.fillStyle="#fff6c0";g.strokeStyle="#e0a800";g.lineWidth=1;g.beginPath();g.moveTo(px,py-s*1.8);g.lineTo(px+s*.4,py-s*.4);g.lineTo(px+s*1.8,py);g.lineTo(px+s*.4,py+s*.4);g.lineTo(px,py+s*1.8);g.lineTo(px-s*.4,py+s*.4);g.lineTo(px-s*1.8,py);g.lineTo(px-s*.4,py-s*.4);g.closePath();g.fill();g.stroke()}g.restore()}
 // the fish market auction: a prime lot of something you already buy, bid against two to four rival shops
 const AUC_RV=[['海鮮亭','Kaisen-tei','#c0392b'],['鮨政','Sushi Masa','#2c6e9b'],['魚河岸食堂','Riverside Diner','#2e8b57'],['潮見屋','Shiomi-ya','#8e44ad'],['銀鱗壽司','Ginrin Sushi','#5d6d7e'],['一心鮨','Isshin Sushi','#d35400']];
+// the fish market only sells seafood, so nothing else can ever be "prime"
+const SEAFOOD=['salmon','kingfish','tuna','shrimp','roe','eel','uni','toro','mackerel','squid','octopus','scallop'];
 function aucLots(){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));
- return [...own].filter(i=>!['rice','egg','nori','gold','cucumber','tofu','crab','avocado'].includes(i)&&Object.keys(S.dl).some(k=>S.dl[k]&&dishIng(k).includes(i)))}
+ return [...own].filter(i=>SEAFOOD.includes(i)&&Object.keys(S.dl).some(k=>S.dl[k]&&dishIng(k).includes(i)))}
 // the auction plays out as a conversation: the seller company, the rival shops and your own staff, each with an icon
 const AUC_CO=[['北港漁業','North Harbour Fisheries','#1f5f8b'],['豐洋水產','Hoyo Marine Produce','#16708a'],['中央魚市場','Central Fish Market','#7a4a1f'],['黑潮漁業公司','Kuroshio Fishing Co.','#22313f'],['大漁丸水產','Tairyo-maru Seafood','#a8322a']];
 const AUC_CALL=[['各位早晨！我們今天捕獲了一批極上{f}，起價 ¥{p}！有人出價嗎？','Good morning! Today we landed a lot of prime {f}. Opening at ¥{p}! Do I hear a bid?'],['今早剛靠岸的極上{f}，肉質一流！起價 ¥{p}，請出價！','Prime {f}, landed this morning, top quality! Opening at ¥{p}. Bids, please!'],['這批{f}是今季最好的一批，我們只拿出一箱。起價 ¥{p}！','This {f} is the best of the season, and there is only one crate. Opening at ¥{p}!'],['各位老闆久等了！極上{f}，起價 ¥{p}，價高者得！','Thank you for waiting! Prime {f}, opening at ¥{p}. Highest bid wins!']];
@@ -1178,6 +1198,8 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
 function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
+ // older versions could auction curry and the like: swap such a lot for seafood already on the menu, keeping its days
+ for(const k of ['lim','limL'])if(S[k]&&!SEAFOOD.includes(S[k].i)){const L=aucLots();if(L.length)S[k].i=pick(L);else S[k]=null}
  if(S.tut==null){S.tut=S.life.served>0?99:0;if(S.tut)S.tutEnd=-99}
  S.rp=Math.ceil(S.rp||0);
  if(S.store)S.store=S.store.filter(i=>ITEM[i.k]);
@@ -1207,14 +1229,14 @@ function migrate2(){for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
   const D=DOOR(),fs=flood(floorSet(),D.x,D.y);for(const i of S.items)if(isKC(i.k)&&!okWay(i,fs,S.items)){const o=rot(i);i.r=[1,0,2,3].find(r=>okWay({...i,r},fs,S.items.filter(q=>q!==i)))??o}}
  for(const s of S.staff.concat(S.cands)){if(!s.ab)continue;if(!s.pt)s.pt=s.owner?{cook:150,serve:140,speed:140,clean:120,mgmt:150}:mkPot(s.ab,20,60);ABK.forEach(k=>s.pt[k]=Math.max(s.pt[k],Math.ceil(s.ab[k]||0)))}}
 // ---- tabs open one by one as the shop grows; someone comes to tell you ----
-const TABOK={mkt:()=>true,deco:()=>S.shop>=1,goal:()=>(S.hist||[]).length>=1,fr:()=>S.shop>=3||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
+const TABOK={mkt:()=>true,deco:()=>S.shop>=1,goal:()=>(S.hist||[]).length>=1,ach:()=>(S.hist||[]).length>=1,fr:()=>S.shop>=3||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
 function applyTabs(){let ch=0;document.querySelectorAll('#tabs button').forEach(b=>{const h=!S.tabs[b.dataset.t];if(b.hidden!==h){b.hidden=h;ch=1}});return ch}
 // the accountant only explains the first month report once; after that the report just pops up
-function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;if(k==='goal'&&S.acc)continue;if(k==='goal')S.acc=1;tabNews(k)}if(applyTabs()||n)fitView()}
+function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;if(k==='ach'||k==='goal'&&S.acc)continue;if(k==='goal')S.acc=1;tabNews(k)}if(applyTabs()||n)fitView()}
 function tabNews(k){const tn=T(...EN_TXT.tabs[k]),M={
  mkt:[who('supplier',{n:T('菜攤婆婆','Grandma from the veg stall'),l:{body:'#8a6a9a',pants:'#4a3a3a',hair:'#c8c8c8',hs:4,skirt:1}}),T('年輕人，你的小攤生意不錯啊！我在附近開菜攤，青瓜很新鮮。想合作的話，就到「市場」找我吧。','Young one, your stall is doing well! I run the veg stall nearby, and my cucumbers are lovely and fresh. Come and find me at the "Market" if you want to work together.')],
  deco:[who('builder'),T('老闆，店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls in your new place can be changed now. If you want it to look nicer, find me in "Decor"!')],
- goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支、營業額排名和成就，都放在「營運」頁給你參考。','Boss, your first month of accounts is ready. Monthly income, the sales ranking and achievements are all in "Biz".')],
+ goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支和營業額排名都放在「營運」頁，成就就在旁邊的「成就」頁。','Boss, your first month of accounts is ready. Monthly accounts and the sales ranking are in "Biz", and your achievements are in "Awards".')],
  fr:[who('consultant'),T('你的店已經頗具規模了。只要有一位能幹的店長，就可以考慮開設連鎖分店，詳情請看「連鎖」頁。','Your shop has grown a lot. With a capable manager, you could open a branch. See "Chain" for details.')],
  reg:[who('helper'),T('老闆，我們終於有第一位熟客了！熟客的資料我都記在「熟客」頁。','Boss, we finally have our first regular! I have written everything about them in "Regulars".')]}[k];
  celebrate('',T(`新分頁：${tn}`,`New tab: ${tn}`),M[1],null,M[0])}
@@ -1344,7 +1366,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v116';
+const GAMEV='v117';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1724,8 +1746,8 @@ function pay(c){
  if(c.reg!=null){const R=REG[c.reg];if(regSt(R).u)amt*=1.25;if(d.k===R.fav)amt*=1.25;if(c.star&&c.fin)amt+=Math.round((3000+S.shop*8000)*(.6+sat/100))}
  if(c.disc)amt*=c.disc;
  amt*=seasonMult(d.k);
- if(c.drink){amt+=c.drink.p*(c.dkM||1)*incMult()*(c.disc||1);S.monthIng=(S.monthIng||0)+c.drink.p*.25}
- S.monthIng=(S.monthIng||0)+d.p*.25*dishQ(d.k);S.monthServed=(S.monthServed||0)+1;
+ if(c.drink){amt+=c.drink.p*(c.dkM||1)*incMult()*(c.disc||1);bookIng('d:'+c.drink.k,1,0,c.drink.p*.25,c.drink.p*.25)}
+ bookDish(d);S.monthServed=(S.monthServed||0)+1;
  S.dayRev=(S.dayRev||0)+amt;S.money+=amt;S.runEarned+=amt;S.yearRev+=amt;S.monthRev+=amt;S.life.earned+=amt;incSec+=amt;S.life.served++;
  S.fame=Math.max(0,S.fame+(sat-45)/32);S.rp+=1;
  if(c.critic){if(sat>=70){boost(60,30);toast('🧐',T('食評家評分','Critic verdict')+' ★★★★★',T('這裏的壽司值得專程來品嚐！','This sushi is worth a special trip!'),fxTxt(60,30))}else{boost(-25,-15);toast('🧐',T('食評家評分','Critic verdict')+' ★★',T('質素仍有進步空間……','There is still room for improvement…'),fxTxt(-25,-15))}}
@@ -1866,6 +1888,9 @@ function newDay(){
 }
 // monthly bills by shop level: rent, electricity, water and gas
 const RENT=[200,1800,6000,18000,42000],POWER=[50,200,500,1200,2500],WATER=[30,150,350,800,1600];
+// one bill over the months; the month in progress is drawn lighter
+function costChart(k,B){const L=B.filter(h=>h.tt).slice(-10);if(L.length<2)return'';const W=300,H=100,mx=Math.max(1,...L.map(h=>h.tt[k])),gw=W/10;
+ return`<div class="chart"><div class="ds"><b>${T('每月走勢','Month by month')}</b></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${T('每月支出圖表','Monthly cost chart')}"><line x1="0" y1="${H-16}" x2="${W}" y2="${H-16}" stroke="currentColor" opacity=".25"/>${L.map((h,i)=>{const v=h.tt[k]/mx*(H-34),x=i*gw+gw*.2;return`<rect x="${x}" y="${H-16-v}" width="${gw*.6}" height="${v}" rx="2" fill="#e0554a" opacity="${h===B[B.length-1]?.45:1}"/><text x="${x+gw*.3}" y="${H-20-v}" font-size="8" text-anchor="middle" fill="currentColor">${h.tt[k]>=10000?(h.tt[k]/1000).toFixed(0)+'k':h.tt[k]}</text><text x="${x+gw*.3}" y="${H-3}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${h.m}${T('月','')}</text>`}).join('')}</svg></div>`}
 // last 10 months: income (green) vs costs (red), plus change from last month
 function salesChart(small,hh){const h=hh||S.hist||[];if(!h.length)return`<p class="ds">${T('完成第一個月後，這裏會顯示每月銷售走勢。','Monthly sales trends appear here after your first month.')}</p>`;
  const W=300,H=small?110:130,mx=Math.max(1,...h.map(r=>Math.max(r.inc,r.cost))),gw=W/10,bw=gw*.34;
@@ -1875,25 +1900,52 @@ function salesChart(small,hh){const h=hh||S.hist||[];if(!h.length)return`<p clas
  const a=h[h.length-1],b=h[h.length-2];let cmp='';
  if(b){const d=b.inc?Math.round((a.inc-b.inc)/b.inc*100):0;cmp=`<div class="ds">${T('收入比上月：','Income vs last month: ')}<b class="${d>=0?'inc':'cost'}">${d>=0?'▲ +':'▼ '}${d}%</b>${T('｜開支比上月：',' · Costs vs last month: ')}<b class="${a.cost<=b.cost?'inc':'cost'}">${a.cost<=b.cost?'▼ ':'▲ +'}${b.cost?Math.round((a.cost-b.cost)/b.cost*100):0}%</b></div>`}
  return`<div class="chart"><div class="ds"><b>${T('銷售分析（最近 10 個月）','Sales analysis (last 10 months)')}</b> <span class="inc">■ ${T('收入','Income')}</span> <span class="cost">■ ${T('開支','Costs')}</span> <span style="color:#e8b84a">— ${T('利潤','Profit')}</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${T('每月收入及開支圖表','Monthly income and costs chart')}"><line x1="0" y1="${H-16}" x2="${W}" y2="${H-16}" stroke="currentColor" opacity=".25"/>${bars}${h.length>1?`<polyline points="${pts}" fill="none" stroke="#e8b84a" stroke-width="2"/>`:''}</svg>${cmp}</div>`}
+// ---- the accounts: what each bill is made of. Kept for the last 10 months, and worked out live for the month in progress ----
+// names are not stored as text, so old months still read correctly after changing the language
+function bookNow(){const r=Math.round,sv=S.monthServed||0,inc=Math.floor(S.monthRev||0),div=r((S.branches||[]).reduce((a,b)=>a+b.div,0)),rt=rentNow(),b0=RENT[S.shop],x0=r(b0*.15*(S.ext||0)),it={};
+ for(const i of S.items)it[i.k]=(it[i.k]||0)+1;
+ const ing=r(S.monthIng||0),L=Object.entries(S.ingM||{}).map(([k,e])=>({k,n:e.n,b:+e.b.toFixed(2),p:e.b?r(e.c/e.b):0,q:e.b?r(e.o/e.b):0,v:r(e.c),o:r(e.o)})).sort((a,b)=>b.v-a.v),gap=ing-L.reduce((a,e)=>a+e.v,0);
+ // rounding goes to the biggest line; a larger gap is food used before this book existed
+ if(L.length&&Math.abs(gap)<=L.length){L[0].v+=gap;L[0].o+=gap}else if(gap)L.push({k:'_',n:0,b:0,v:gap,o:gap});
+ const bd={sal:S.staff.filter(s=>!s.owner).map(s=>({s:{pi:s.pi,g:s.g,n:s.n,cn:s.cn},r:s.r,m:s.mgr?1:0,v:salary(s)})).sort((a,b)=>b.v-a.v),ing:L,
+  rent:[{k:'base',v:b0},...(x0?[{k:'ext',v:x0}]:[]),...(rt-b0-x0?[{k:'loc',v:rt-b0-x0}]:[])],
+  pow:[{k:'base',v:POWER[S.shop]},...Object.entries(it).map(([k,n])=>({k,n,v:n*8})).sort((a,b)=>b.v-a.v)],
+  wat:[{k:'base',v:WATER[S.shop]},...(sv?[{k:'use',n:sv,v:r(WATER[S.shop]+sv*.5)-WATER[S.shop]}]:[])]};
+ const tt={};for(const k in bd)tt[k]=bd[k].reduce((a,e)=>a+e.v,0);
+ return{y:S.year,m:S.month,inc,div,dn:(S.branches||[]).length,sv,cost:Object.values(tt).reduce((a,b)=>a+b,0),tt,bd}}
+const BK_N={sal:['員工薪金','Staff wages'],ing:['食材','Groceries'],rent:['舖租','Rent'],pow:['電費','Electricity'],wat:['水費及煤氣','Water and gas']};
+const bkMon=h=>T(`${h.m}月`,EN_TXT.mon[h.m-1]);
+const bkSaved=h=>h.bd?h.bd.ing.reduce((a,e)=>a+Math.max(0,e.o-e.v),0):0;
+// one line of a bill: [name, small print, amount]
+function bkLine(k,e,h){
+ if(k==='sal')return[sName(e.s),(e.m?T('店長','Manager'):roleN(e.r)),e.v];
+ if(k==='rent')return[{base:T('基本租金','Basic rent'),ext:T('擴建附加租金','Extra rent for extensions'),loc:T('地區調整','District adjustment')}[e.k],'',e.v];
+ if(k==='pow')return e.k==='base'?[T('基本電費','Basic charge'),'',e.v]:[NM(ITEM[e.k]||{n:e.k,e:e.k}),T(`${e.n} 件 × ¥8`,`${e.n} × ¥8`),e.v];
+ if(k==='wat')return e.k==='base'?[T('基本收費','Basic charge'),'',e.v]:[T('按用量計算','By usage'),T(`服務了 ${e.n} 位客人`,`${e.n} guests served`),e.v];
+ if(e.k==='_')return[T('其他食材','Other ingredients'),'',e.v];
+ if(e.k.startsWith('d:')){const d=DRINK.find(d=>d.k===e.k.slice(2));return[d?NM(d):T('飲品','Drinks'),T(`${e.n} 杯`,`${e.n} cups`),e.v]}
+ const p=e.p,o=e.q,sv=e.o-e.v;
+ return[ING[e.k]?ingName(e.k):e.k,T(`${e.n} 份`,`${e.n} servings`)+(p?T(`｜約 ${Math.max(.1,e.b).toFixed(1)} 箱，每箱 ¥${fmt(p)}`,` · about ${Math.max(.1,e.b).toFixed(1)} boxes at ¥${fmt(p)}`):'')+(sv>0&&o?`<br><s>${T('最初報價','First price')} ¥${fmt(o)}</s> <b class="inc">${T('節省','Saved')} ¥${fmt(sv)}</b>`:''),e.v]}
+const bkLines=(k,h)=>h.bd&&h.bd[k].length?h.bd[k].map(e=>{const[a,b,v]=bkLine(k,e,h);return`<div class="bl"><span>${a}${b?`<small>${b}</small>`:''}</span><span class="${v<0?'inc':'cost'}">${v<0?'+':'−'}¥${fmt(Math.abs(v))}</span></div>`}).join(''):`<div class="bl"><span>${T('沒有支出','Nothing to pay')}</span><span></span></div>`;
+// the month report: looks like a plain list, and each bill opens when tapped
+const bkOpen={};
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.bk;if(k)bkOpen[k]=e.target.open},true);
+function bookTable(h,pop){const net=h.inc+(h.div||0)-h.cost,n={sal:h.bd&&T(`（${h.bd.sal.length} 人）`,` (${h.bd.sal.length})`),ing:T(`（${h.sv} 份）`,` (${h.sv} servings)`)},sv=bkSaved(h);
+ const row=(a,v,c)=>`<div class="bk"><span>${a}</span><span class="${c||(v<0?'cost':'inc')}">${v<0?'−':'+'}¥${fmt(Math.abs(v))}</span></div>`;
+ return`<div class="bkt">${row(`<b>${T('本月收入','Income this month')}</b>`,h.inc)}${h.div?row(T(`分店分紅（${h.dn} 間）`,`Branch dividends (${h.dn})`),h.div):''}
+ ${h.bd?Object.keys(BK_N).map(k=>`<details ${pop?'':`data-bk="${k}" ${bkOpen[k]?'open':''}`}><summary class="bk"><span>${T(...BK_N[k])}${n[k]||''}</span><span class="cost">−¥${fmt(h.tt[k])}</span></summary><div class="bls">${bkLines(k,h)}</div></details>`).join(''):row(T('總開支','Total costs'),-h.cost)}
+ ${row(`<b>${T('本月盈虧','Profit this month')}</b>`,net)}</div>${sv>0?`<div class="ds">${T('講價為你節省了食材費','Bargaining saved on groceries:')} <b class="inc">¥${fmt(sv)}</b></div>`:''}`}
 function endMonth(){
  S.mktIdx=clamp((S.mktIdx||1)+(Math.random()-.5)*.3,.75,1.3);
- const sal=S.staff.reduce((a,s)=>a+salary(s),0),ing=Math.round(S.monthIng||0),rent=rentNow(),pow=Math.round(POWER[S.shop]+S.items.length*8),wat=Math.round(WATER[S.shop]+(S.monthServed||0)*.5);
- const div=Math.round((S.branches||[]).reduce((a,b)=>a+b.div,0)),total=sal+ing+rent+pow+wat,inc=Math.floor(S.monthRev),net=inc+div-total,mon=T(`${S.month}月`,EN_TXT.mon[S.month-1]);
+ const h=bookNow(),{inc,div}=h,total=h.cost,mon=bkMon(h);
  S.money+=div-total;
- S.hist=S.hist||[];S.hist.push({y:S.year,m:S.month,inc,cost:total});if(S.hist.length>10)S.hist.shift();
+ S.hist=S.hist||[];S.hist.push(h);if(S.hist.length>10)S.hist.shift();
  log(T(`${mon}結算：收入 <span class="inc">¥${fmt(inc)}</span>，開支 <span class="cost">¥${fmt(total)}</span>`,`${mon}: income <span class="inc">¥${fmt(inc)}</span>, costs <span class="cost">¥${fmt(total)}</span>`));
- const row=(a,b,neg)=>`<tr><td>${a}</td><td class="n ${neg?'cost':'inc'}">${neg?'−':'+'}¥${fmt(b)}</td></tr>`;
- if(!(S.tut<99)||S.gOn)modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2><table>
-  <tr><td><b>${T('本月收入','Income this month')}</b></td><td class="n inc"><b>+¥${fmt(inc)}</b></td></tr>
-  ${div?row(T(`分店分紅（${S.branches.length} 間）`,`Branch dividends (${S.branches.length})`),div,0):''}
-  ${row(T(`員工薪金（${S.staff.length-1} 人）`,`Staff wages (${S.staff.length-1})`),sal,1)}
-  ${row(T(`食材（${S.monthServed||0} 份）`,`Groceries (${S.monthServed||0} servings)`),ing,1)}
-  ${row(T('舖租','Rent'),rent,1)}${row(T('電費','Electricity'),pow,1)}${row(T('水費及煤氣','Water and gas'),wat,1)}
-  <tr><td><b>${T('本月盈虧','Profit this month')}</b></td><td class="n" style="color:${net<0?'#c0392b':'#3f8f4a'}"><b>${net<0?'−':'+'}¥${fmt(Math.abs(net))}</b></td></tr></table>
+ if(!(S.tut<99)||S.gOn)modal(`<h2>${T(`${mon} 財務報告`,`${mon} financial report`)}</h2>${bookTable(h,1)}<p class="ds" style="margin:4px 0 8px">${T('點擊每項支出可以查看細項。','Tap a cost to see what it is made of.')}</p>
   ${salesChart(1)}
   <p>${T(`已從戶口扣除 ¥${fmt(total)}。戶口結餘：¥${fmt(S.money)}`,`¥${fmt(total)} was paid from your account. Balance: ¥${fmt(S.money)}`)}</p>
   ${S.money<0?`<p style="color:#c0392b"><b>${T('戶口透支！請盡快賺回資金。','Your account is overdrawn! Earn it back fast.')}</b></p>`:''}`);
- S.monthRev=0;S.monthIng=0;S.monthServed=0;chainMonth();
+ S.monthRev=0;S.monthIng=0;S.monthServed=0;S.ingM={};gm=0;chainMonth();
 }
 function endYear(){
  const y=S.year,rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(y-1)})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
@@ -2857,9 +2909,21 @@ function render(){
  }
  if(tab==='reg')h+=codexHtml();
  else if(tab==='goal'){
+  h+=`<div class="rcats gc">${GCAT.map(c=>`<button class="rcatb ${gcat===c[0]?'on':''}" data-act="gcat" data-k="${c[0]}">${c[3]}<span>${T(c[1],c[2])}</span></button>`).join('')}</div>`;
+  const B=[...(S.hist||[]),bookNow()];gm=Math.max(0,Math.min(B.length-1,gm));const H=B[B.length-1-gm],P=B[B.length-2-gm],live=!gm;
+  h+=`<div class="gms"><button class="btn ghost" data-act="gm" data-k="1" ${gm<B.length-1?'':'disabled'} aria-label="${T('上一個月','Previous month')}">◀</button><b>${T(`第${H.y}年 `,`Year ${H.y} · `)}${bkMon(H)}${live?T('（進行中）',' (so far)'):''}</b><button class="btn ghost" data-act="gm" data-k="-1" ${gm?'':'disabled'} aria-label="${T('下一個月','Next month')}">▶</button></div>`;
+  if(gcat!=='rep'){const k=gcat;
+   h+=`<div class="card"><div class="bk"><span><b>${T(...BK_N[k])}</b>${live?`<small>${k==='ing'||k==='wat'?T('到現時為止，月尾結算','So far; paid at month end'):T('月尾支付','Paid at month end')}</small>`:''}</span>${H.tt?`<b class="cost gbig">−¥${fmt(H.tt[k])}</b>`:''}</div>${H.tt&&P&&P.tt&&!live?(d=>`<div class="ds">${T('比上個月：','Against the month before: ')}<b class="${d>0?'cost':'inc'}">${d>0?'+':d<0?'−':''}¥${fmt(Math.abs(d))}</b></div>`)(H.tt[k]-P.tt[k]):''}</div>`;
+   if(k==='ing'&&bkSaved(H)>0)h+=`<div class="card gsv"><span>${T('講價節省的成本','Saved by bargaining')}</span><b class="inc gbig">¥${fmt(bkSaved(H))}</b>${S.life.saved?`<small>${T(`累計節省 ¥${fmt(S.life.saved)}`,`¥${fmt(S.life.saved)} saved in total`)}</small>`:''}</div>`;
+   h+=H.bd?`<div class="bls pg1">${bkLines(k,H)}</div>`:`<div class="ds">${T('這個月沒有細項紀錄。更新後的月份會逐項記錄。','No details were kept for this month. Newer months record every item.')}</div>`;
+   h+=costChart(k,B)}
+  else{
   const rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(S.year-1)*((S.month-1)*MDAYS+S.day)/120})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
-  h+=salesChart();
-  h+=`<h3>${T(`第${S.year}年 營業額排名（即時）`,`Year ${S.year} sales ranking (live)`)}</h3><table>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}. ${r.n}</td><td class="n">¥${fmt(r.v)}</td></tr>`).join('')}</table><h3>${T('成就','Achievements')}（${Object.keys(S.ach).length}/${ACH.length}）</h3>`;
+  h+=bookTable(H)+salesChart();
+  h+=`<h3>${T(`第${S.year}年 營業額排名（即時）`,`Year ${S.year} sales ranking (live)`)}</h3><table>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}. ${r.n}</td><td class="n">¥${fmt(r.v)}</td></tr>`).join('')}</table>`}
+ }
+ else if(tab==='ach'){
+  h+=`<div class="card"><div class="nm">${T('已達成','Achieved')}：${Object.keys(S.ach).length}/${ACH.length}</div></div>`;
   for(const a of ACH)h+=`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="nm">${achN(a)}</div><div class="ds">${achD(a)}${T('｜獎勵 ',' · reward ')}${a[4]}${T(' 研究點',' research pts')}</div></div>${S.ach[a[0]]?`<span class="done">${T('達成','Done')}</span>`:`<span class="ds">${T('未達成','Not yet')}</span>`}</div>`;
   h+=`<h3>${T('總紀錄','All-time records')}</h3><div class="ds">${T(`總共服務 ${fmt(S.life.served)} 位客人｜總收入 ¥${fmt(S.life.earned)}｜開設過 ${S.fr} 間分店`,`Guests served ${fmt(S.life.served)} · total income ¥${fmt(S.life.earned)} · branches opened ${S.fr}`)}</div>`;
  }
@@ -2908,7 +2972,7 @@ function renameBox(title,sub,cur,sugs,onOk,first){
   [{t:T('確定','OK'),fn:()=>{onOk(clean($('#rnIn').value));dirty=1;render()}},{t:first?T('使用原名','Keep default'):T('取消','Cancel'),fn:first?()=>{onOk('');render()}:null}]);
 }
 const DPRE=[['招牌','Signature'],['極上','Premium'],['匠心','Artisan'],['師傅特製','Chef\'s Special'],['季節限定','Seasonal'],['海風','Sea Breeze'],['金波','Golden Wave'],['晨曦','Daybreak'],['雪見','Snow View'],['豪華','Deluxe']];
-function dishSugs(d){const base=EN()?d.e:d.n,ps=[...DPRE].sort(()=>Math.random()-.5).slice(0,4);return ps.map(p=>EN()?p[1]+' '+base:p[0]+base)}
+function dishSugs(d){const base=EN()?d.e:d.n,ps=DPRE.filter(p=>p[0]!=='極上'||dishIng(d.k).some(i=>SEAFOOD.includes(i))).sort(()=>Math.random()-.5).slice(0,4);return ps.map(p=>EN()?p[1]+' '+base:p[0]+base)}
 function renameDish(k,first){const d=DISH.find(x=>x.k===k),sg=dishSugs(d);
  renameBox(first?T('為新菜式命名','Name your new dish'):T('重新命名菜式','Rename dish'),T(`原名：${d.n}。名稱會顯示在餐牌上。`,`Default name: ${d.e}. This name shows on your menu.`),first?sg[0]:NM(d),sg,v=>{S.dname=S.dname||{};if(v)S.dname[k]=v;else delete S.dname[k]},first)}
 // ---- first-time tutorial: the old master explains each step, an arrow points at the button to tap ----
@@ -2981,8 +3045,8 @@ const GUIDES=[
   {t:TG('點擊黃色的「擴建」分類。','Tap the yellow "Extend" group.'),lb:['擴建','Extend'],sel:['[data-act="bcat"][data-k="ext"]'],ok:()=>bcat==='ext'&&shOpen('build')},
   {t:TG('儲夠錢就按「大型擴建」。店舖不用搬，傢俬全部保留。','Once you have the money, tap "Big extension". You do not move anywhere, and all furniture stays.'),lb:['大型擴建','Big extension'],sel:['[data-act="shop"]','.card.shop'],btn:GOT,end:1}]},
  {k:'goal',ok:()=>!!S.tabs.goal,s:[
-  {t:TG('「營運」頁開放了。每月收支、營業額排名和成就都在這裏。','The "Biz" tab is open. Monthly accounts, the sales ranking and achievements are all here.'),lb:['點擊「營運」','Tap "Biz"'],sel:[TT('goal')],ok:()=>shOpen('goal')},
-  {t:TG('完成成就可以得到研究點，有空就來看看吧。','Achievements give research points, so drop by now and then.'),btn:GOT,end:1}]},
+  {t:TG('「營運」頁開放了。薪金、食材、舖租等每項支出都有自己的頁面。','The "Biz" tab is open. Wages, groceries, rent and every other cost have their own page.'),lb:['點擊「營運」','Tap "Biz"'],sel:[TT('goal')],ok:()=>shOpen('goal')},
+  {t:TG('完成成就可以得到研究點，有空就到「成就」頁看看吧。','Achievements give research points, so drop by "Awards" now and then.'),btn:GOT,end:1}]},
  {k:'reg',ok:()=>!!S.tabs.reg,s:[
   {t:TG('有熟客了！「熟客」頁記下每位熟客的喜好。','You have a regular! The "Regulars" tab notes what each one likes.'),lb:['點擊「熟客」','Tap "Regulars"'],sel:[TT('reg')],ok:()=>shOpen('reg')},
   {t:TG('招呼好熟客，他們會越來越常來，還會介紹朋友。','Treat regulars well and they will come more often and bring friends.'),btn:GOT,end:1}]},
@@ -3084,13 +3148,13 @@ const HELP=[
   ['🧹','清潔','Cleanliness',['客人吃完會留下食物殘渣，清潔度下降會令客人不滿。清潔員會自動清理，你亦可以點擊垃圾親手清理。'],['Guests leave scraps, and low cleanliness upsets guests. Cleaners tidy up automatically, or tap rubbish to pick it up yourself.']],
   ['⭐','店長','Manager',['能力總和達 400 及管理達 60 的員工可以升為店長。店長令收入增加，亦是開設連鎖分店的條件。'],['A worker with 400+ total ability and 60+ management can be promoted to manager. A manager raises income and is needed to open a branch.']]]],
  ['經營','Running the business',[
-  ['📰','每月收支','Monthly accounts',['每月尾會結算租金、電費、水費及煤氣、薪金和食材費，並顯示財務報告。','資金不足時要小心，先賺錢再擴充。'],['At month end you pay rent, power, water and gas, wages and ingredients, and get a financial report.','Watch your cash: earn first, then expand.']],
+  ['📰','每月收支','Monthly accounts',['每月尾會結算租金、電費、水費及煤氣、薪金和食材費，並顯示財務報告。點擊報告內每項支出可以查看細項。','資金不足時要小心，先賺錢再擴充。'],['At month end you pay rent, power, water and gas, wages and ingredients, and get a financial report.','Watch your cash: earn first, then expand.']],
   ['📰','新聞報道','News coverage',['記者、網紅和電視台會不時報道你的店，帶來人氣和客人。'],['Reporters, influencers and TV shows feature your shop from time to time, bringing fame and guests.']],
   ['⭐','意想不到的事','Surprises',['一年之中，總有一兩次意想不到的事發生，有好有壞，事前無法知道，亦無法選擇。','好事可能帶來金錢、客人，甚至獨一無二的擺設；擺設會放入「建設」的「倉庫」，可以隨時取出擺放。遇上壞事也不用灰心，影響很快就會過去。'],['Once or twice a year something unexpected happens, good or bad. You cannot see it coming, and you cannot choose.','Good luck may bring money, guests or even a one-of-a-kind ornament, which goes to "Storage" in "Shop" ready to be placed. Do not lose heart over bad luck: it soon passes.']],
   ['🌧️','每日事件','Daily events',['有時會遇到祭典、大雨、電視台採訪、食評家到訪或魚市場特價，影響當日的客人或價錢。'],['Some days bring a festival, heavy rain, a TV crew, a food critic or a fish market sale, changing guests or prices for the day.']],
   ['💬','特別邀請','Special offers',['雜誌、明星、學校、慈善團體等會上門提出邀請，你可以選擇接受或拒絕；接受通常要付出時間或金錢，但會帶來人氣或熟客。'],['Magazines, celebrities, schools, charities and others bring offers. Accept or decline: accepting usually costs time or money but brings fame or regulars.']],
   ['🧐','食評家','Food critics',['食評家到店時，他的評價會大幅影響人氣，記得保持清潔和盡快上菜。'],['A critic\'s verdict moves your fame a lot. Keep the shop clean and serve fast.']],
-  ['📰','營運頁','Biz tab',['第一個月結算後開放「營運」頁，可以查看每月收支走勢、全年營業額排名和成就。'],['After the first month, "Biz" opens: monthly trends, the yearly sales ranking and achievements.']],
+  ['📰','營運頁','Biz tab',['第一個月結算後開放「營運」頁，可以查看每月收支走勢和全年營業額排名。','員工、食材、舖租、電費、水費煤氣各有自己的頁面，列出每一項支出。按 ◀ ▶ 可以查看之前的月份。','「食材」頁會顯示每種食材的入貨價，以及講價後節省了多少。'],['After the first month, "Biz" opens: monthly trends and the yearly sales ranking.','Staff, groceries, rent, power, and water and gas each have a page listing every cost. Use ◀ ▶ to look at earlier months.','"Groceries" shows the price of each ingredient and how much your bargaining saved.']],
   ['✅','成就','Achievements',['達成成就可以得到研究點，例如服務指定人數、累積收入、擴建店舖或把壽司升至滿級。'],['Achievements give research points: serve a number of guests, earn a total, extend the shop, max out a dish and more.']]]],
  ['連鎖分店','Branches',[
   ['🏪','開設分店','Opening a branch',['上次開分店後累積收入達 ¥15 萬，而這間店有店長接手，就可以在「連鎖」打開地圖，在新地區開設分店。資金、人氣、研究和成就全部保留。','新分店由 7×5 的店面開始，同樣可以一直擴建。每個地區有自己的 fusion 菜式（意式、中華、咖喱、韓式）、市場和熟客，三文魚、吞拿魚等基本壽司則會保留。'],['Once you have earned ¥150K since your last branch and this shop has a manager to take over, open the map in "Chain" and open a branch in a new district. Money, fame, research and achievements all carry over.','A new branch starts with a 7×5 floor and can be extended in the same way. Each district has its own fusion dishes (Italian, Chinese, curry or Korean), market and regulars, while basics like salmon and tuna stay.']],
@@ -3293,7 +3357,7 @@ function dlResult(R,d,m,can){const s=R.s,p=boxP(s,d.q),o=boxP(s,d.oq),sv=o-p,fee
   <p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
 // signs with a company and returns the dishes that can now be learned
 function dealSign(s,i){const d=dealers(s)[i],fee=dealFee(s,d),sw=!!S.sup[s.k];if(S.money<fee||isMine(s,i))return[];
- S.money-=fee;S.sup[s.k]=1;S.supD[s.k]=i;save();render();log(T(`與「${dealN(s,d)}」達成合作！`,`Signed with ${dealN(s,d)}!`));
+ d.sq=Math.max(d.q,d.oq||0);S.money-=fee;S.sup[s.k]=1;S.supD[s.k]=i;save();render();log(T(`與「${dealN(s,d)}」達成合作！`,`Signed with ${dealN(s,d)}!`));
  return sw?[]:DISH.filter(x=>!S.dl[x.k]&&dishHere(x.k)&&resIngOk('d_'+x.k)).map(NM)}
 // hiring step 2: pick the job and pay the signing fee (one month of the agreed wage)
 function hireRole(s){if(!S.cands.includes(s))return;const fee=salary(s),open=openRoles();if(!open.length){noSlots();return}
@@ -3465,6 +3529,8 @@ const onAct=e=>{
  if(a==='rnS'){renameStaff(S.staff.find(s=>s.id==b.dataset.id));return}
  if(a==='rnShop'){renameShop();return}
  if(a==='bcat'){bcat=k;render();return}
+ if(a==='gcat'){gcat=k;$('#pane').scrollTop=0;render();return}
+ if(a==='gm'){gm+=+k;render();return}
  if(a==='rcat'){rcat=k;$('#pane').scrollTop=0;render();return}
  if(a==='trainM'){if(S.tut<99)S.tutTr=1;trainBox(S.staff.find(s=>s.id==b.dataset.id));return}
 
