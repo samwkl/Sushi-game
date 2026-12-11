@@ -477,7 +477,7 @@ const EN_TXT={
  res:{d_kappa:['Cucumber Roll Recipe'],flyer:['Hand Out Flyers','Guests +25%'],kit1:['Kitchen Expansion I','Chef counter limit +1'],kit2:['Kitchen Expansion II','Chef counter limit +1'],kit3:['Kitchen Expansion III','Chef counter limit +1'],rice:['Secret Sushi Rice','All sushi quality +5'],knife:['Master Knives','Sushi speed +20%'],sns:['Social Media Ads','Guests +40%'],ice:['Flash Freezing','Sushi speed +25%'],tv:['TV Commercials','Guests +60%'],master:['Way of the Master','All sushi quality +12']},
  ach:{s10:['First Regulars','Serve 10 guests'],s100:['Local Favourite','Serve 100 guests'],s1k:['Endless Queue','Serve 1,000 guests'],s10k:['Legendary Shop','Serve 10,000 guests'],m10k:['First Pot of Gold','Earn ¥10K in total'],m100k:['Booming Business','Earn ¥100K in total'],m1m:['Millionaire','Earn ¥1M in total'],m100m:['Sushi Empire','Earn ¥100M in total'],f100:['Getting Known','Reach 100 fame'],f1k:['Talk of the Town','Reach 1,000 fame'],f5k:['Star of Food','Reach 5,000 fame'],sh1:['Goodbye Stall','Reach 5 extensions'],sh2:['Growing Fast','Reach 10 extensions'],sh4:['Known Far and Wide','Reach 20 extensions'],l10:['Practice Makes Perfect','Any sushi to Lv10'],l25:['Pure Mastery','Any sushi to Lv20 (max)'],l50:['God of Sushi','Every sushi to Lv20 (max)'],st6:['Big Family','Have 6 staff at once'],deco:['Interior Designer','Use a floor and wall other than wood'],all:['Full Menu','Unlock every sushi'],fr1:['First Branch','Open your first branch']},
  rival:['Sushi Taisho','Kaisen Maru','Uogashi','Kaiten Ichiban'],
- names:['Ming','Mei','Keung','Kayan','Chiwai','Wingsze','Kaho','Hiulam','Chunkit','Meiling','Tszhin','Waiman','Waiyip','Hoikei','Kwokwah','Ngating','Houyin','Chingyi'],
+ names:['Ben Harding','Amy Foster','Jack Winslow','Katie Walsh','David Porter','Grace Ellis','Ryan Bramwell','Lily Marsh','Tom Barlow','Megan Reed','Ethan Brooks','Alice Dawson','Sam Griffin','Chloe Webb','Peter Lawson','Hannah Doyle','Luke Palmer','Sarah Quinn'],
  ev:{festival:['夏日祭典！客人 x2（2 日）','Summer festival! Guests x2 (2 days)'],rain:['大雨，客人減少（1 日）','Heavy rain, fewer guests (1 day)'],tv:['電視台前來採訪！人氣 +30，客人增加（2 日）','A TV crew visits! Fame +30, more guests (2 days)'],critic:['聽說今天會有食評家光臨……','Word is a food critic is coming today…'],market:['魚市場特價！壽司升級 7 折（1 日）','Fish market sale! Sushi upgrades 30% off (1 day)']},
  mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
  tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['營運','Biz'],fr:['連鎖','Chain'],reg:['熟客','Regulars']}
@@ -549,7 +549,12 @@ const T=(zh,en)=>EN()?en:zh;
 const NM=o=>o.dish&&S&&S.dname&&S.dname[o.k]?S.dname[o.k]:(EN()&&o.e?o.e:o.n), DS=o=>EN()&&o.de?o.de:o.d;
 const achN=a=>EN()?EN_TXT.ach[a[0]][0]:a[1], achD=a=>EN()?EN_TXT.ach[a[0]][1]:a[2];
 const rivalN=i=>EN()?EN_TXT.rival[i]:RIVALS[i][0];
-const sName=s=>s.cn?s.cn:s.owner?T('你（店主）','You (Owner)'):s.pi!=null?(EN()?staffPool()[s.pi].e:staffPool()[s.pi].n):EN()?(EN_TXT.names[NAMES.indexOf(s.n)]||(s.n==='新人'?'Newbie':s.n)):s.n;
+// English and Chinese names are separate. A stored name that came from the game's own lists (either language, or the old romanised ones) is shown in the language being played
+let NM2=null;
+function nameNow(v){if(!NM2){NM2=new Map([['主廚',['主廚','the head chef']],['the head chef',['主廚','the head chef']]]);
+  NAMES.forEach((n,i)=>{const p=[n,EN_TXT.names[i]];[...p,ONAMES[i]].forEach(k=>NM2.set(k,p))});staffPool().forEach(o=>{const p=[o.n,o.e];[o.n,o.e,o.oe].forEach(k=>NM2.set(k,p))})}
+ const p=NM2.get(v);return p?T(...p):v}
+const sName=s=>s.cn?(s.owner?s.cn:nameNow(s.cn)):s.owner?T('你（店主）','You (Owner)'):s.pi!=null?(EN()?staffPool()[s.pi].e:staffPool()[s.pi].n):EN()?(EN_TXT.names[NAMES.indexOf(s.n)]||(s.n==='新人'?'Newbie':s.n)):s.n;
 const evT=e=>e.k&&EN_TXT.ev[e.k]?T(EN_TXT.ev[e.k][0],EN_TXT.ev[e.k][1]):e.t;
 const monN=m=>T(m+'月',EN_TXT.mon[m-1]);
 const dateT=()=>T(`第${S.year}年 ${S.month}月 ${S.day}日`,`Year ${S.year} · ${EN_TXT.mon[S.month-1]} ${S.day}`);
@@ -577,6 +582,11 @@ const ACH=[
  ['fr1','第一間分店','首次開設連鎖分店',()=>S.fr>=1,500],
 ];
 const RIVALS=[['鮨大將',90000],['海鮮丸',55000],['魚河岸',30000],['迴轉一番',15000]];
+const ONAMES=['Ming','Mei','Keung','Kayan','Chiwai','Wingsze','Kaho','Hiulam','Chunkit','Meiling','Tszhin','Waiman','Waiyip','Hoikei','Kwokwah','Ngating','Houyin','Chingyi'];
+// English version: ordinary first name + last name, not a romanised Chinese name
+const ESUR='Abbott,Bramwell,Bennett,Brooks,Carver,Chambers,Colby,Crawford,Dawson,Dixon,Doyle,Ellis,Everett,Finch,Fletcher,Foster,Garrett,Grover,Griffin,Harper,Hartley,Harvey,Hayes,Hughes,Ingram,Jennings,Keller,Kerr,Lambert,Lawson,Lowell,Marsh,Mercer,Monroe,Osborne,Palmer,Parrish,Pearce,Porter,Quinn,Ramsey,Reed,Sawyer,Spencer,Sullivan,Thornton,Underwood,Vaughn,Walsh,Warren,Webb,Whitaker,Winslow,Wyatt,York,Barlow,Cooke'.split(',');
+const EGM='Oliver,James,Henry,Daniel,Lucas,Nathan,Owen,Samuel,Adam,Isaac,Leo,Marcus,Simon,Toby,Victor,Aaron,Caleb,Dylan,Felix,George,Hugo,Ian,Jacob,Kevin,Liam,Martin,Noah,Oscar,Patrick,Robert,Sean,Theo,William,Andrew,Colin,Edward,Frank,Graham,Joel,Max'.split(',');
+const EGF='Emily,Olivia,Sophie,Hannah,Lucy,Clara,Daisy,Ella,Fiona,Georgia,Holly,Ivy,Julia,Kate,Laura,Molly,Nina,Paige,Rachel,Stella,Tessa,Violet,Wendy,Zoe,Anna,Bella,Claire,Diana,Eva,Freya,Heather,Jane,Leah,Maya,Natalie,Phoebe,Rose,Samantha,Tina,Vera'.split(',');
 const NAMES=['阿明','小美','阿強','嘉欣','志偉','詠詩','家豪','曉琳','俊傑','美玲','子軒','慧敏','偉業','凱琪','國華','雅婷','浩然','靜儀'];
 const BODY=['#e76f51','#2a9d8f','#e9c46a','#8ab17d','#6d597a','#457b9d','#f4a261','#b56576','#f2f2f2','#3d5a80'];
 const PANTS=['#3a3a4a','#2f4a6e','#5a4a3a','#4a3a5a','#2a2a2a','#7a3b3b'];
@@ -774,16 +784,16 @@ const GRADES=['E','D','C','B','A','S','SS'],GRC=['#8a8f96','#6f9a5a','#3f9a8a','
 // per grade: starting ability low/high, potential low/high
 const GRS=[[5,18,30,50],[12,26,45,66],[22,38,60,84],[34,52,76,102],[48,66,94,120],[62,82,114,140],[80,100,132,150]];
 const GRW=[1,1,1,1.1,1.3,1.8,2.5],GRN=[15,14,13,12,11,10,5];
-const ASP=[['開一間屬於自己的壽司店','Open a sushi shop of their own'],['成為米芝蓮星級廚師','Become a Michelin-star chef'],['儲錢環遊世界','Save up and travel the world'],['早日買樓','Buy a flat one day'],['養活一家大小','Support the whole family'],['去日本拜師學藝','Train under a master in Japan'],['成為美食網紅','Become a food influencer'],['找到真愛','Find true love'],['早日退休去釣魚','Retire early and go fishing'],['證明給父母看','Prove their parents wrong'],['發明一款新口味壽司','Invent a new kind of sushi'],['成為全城最快的侍應','Be the fastest server in town'],['考取調酒師牌照','Get a bartender licence'],['學好日文','Learn Japanese properly']];
+const ASP=[['開一間屬於自己的壽司店','Open a sushi shop of their own'],['成為名震全城的大廚','Become a famous head chef'],['儲錢環遊世界','Save up and travel the world'],['早日買樓','Buy a flat one day'],['養活一家大小','Support the whole family'],['去日本拜師學藝','Train under a master in Japan'],['成為美食網紅','Become a food influencer'],['找到真愛','Find true love'],['早日退休去釣魚','Retire early and go fishing'],['證明給父母看','Prove their parents wrong'],['發明一款新口味壽司','Invent a new kind of sushi'],['成為全城最快的侍應','Be the fastest server in town'],['考取調酒師牌照','Get a bartender licence'],['學好日文','Learn Japanese properly']];
 const BIO=[['以前在茶餐廳工作了五年，手腳很快。','Worked five years in a cha chaan teng and is very quick.'],['剛剛大學畢業，對壽司一竅不通，但很肯學。','Fresh out of university: knows nothing about sushi but keen to learn.'],['曾經在酒店廚房做學徒，刀工不錯。','Trained in a hotel kitchen and is handy with a knife.'],['做過速遞員，對附近的街道瞭如指掌。','Used to be a courier and knows every street around here.'],['在家中排行第五，最擅長照顧別人。','Fifth of six children and great at looking after people.'],['曾經在烹飪比賽中得到亞軍，至今仍然耿耿於懷。','Came second in a cooking contest and still talks about it.'],['退休後覺得太悶，於是重出江湖。','Got bored in retirement and came back to work.'],['每天第一個上班，最後一個下班。','First in every morning, last out every night.'],['夢想是做歌手，上班時經常哼歌。','Dreams of being a singer and hums at work.'],['有潔癖，看到污漬就忍不住要抹乾淨。','A neat freak who cannot leave a stain alone.'],['從日本回流，略懂日文和壽司禮儀。','Back from Japan; knows some Japanese and sushi manners.'],['曾經在多間名店工作，履歷非常漂亮。','Has worked at several famous shops and has a fine CV.'],['養了三隻貓，休息時只會看貓的影片。','Has three cats and only watches cat videos on breaks.'],['說話很少，但做事非常仔細。','Says little but is very careful.'],['很會說笑話，客人都喜歡和這位員工聊天。','Tells good jokes; guests love a chat.'],['曾經在漁船上工作，對魚非常熟悉。','Used to work on a fishing boat and knows fish inside out.']];
 const IMP=[['覺得老闆人很好，只是有點囉嗦。','Thinks you are kind, if a bit of a nag.'],['懷疑老闆其實不太懂得切魚。','Suspects you cannot really fillet a fish.'],['認為老闆將來一定會成為壽司之神。','Believes you will be a sushi legend one day.'],['覺得老闆的髮型很有個性。','Finds your haircut very… unique.'],['記得老闆欠自己一頓飯，一直耿耿於懷。','Remembers you owe them a meal.'],['覺得老闆太拼搏，擔心老闆的健康。','Worries you work too hard.'],['認為老闆的笑話一點也不好笑。','Thinks your jokes are not funny at all.'],['覺得老闆是全城最公道的老闆。','Thinks you are the fairest boss in town.'],['懷疑老闆偷偷吃了員工的零食。','Suspects you eat the staff snacks.'],['欣賞老闆白手興家的志氣。','Admires you for starting from nothing.'],['覺得老闆對魚比對人更溫柔。','Thinks you are gentler with fish than with people.'],['認為老闆應該加人工。','Thinks you should raise wages.']];
 const ATT=[['忠心耿耿','Totally loyal'],['十分尊敬','Very respectful'],['一般','Neutral'],['有點不服','A little defiant'],['表面服從','Polite to your face'],['非常崇拜','Hero worship'],['當老闆是朋友','Treats you as a friend'],['只為薪水','Only here for the pay']];
 const MOODS=[['準備跳槽','Ready to quit','#d8443a'],['憤怒','Angry','#e0632a'],['不滿','Grumpy','#e0932a'],['疲倦','Tired','#9a8a7a'],['普通','Okay','#8a9aa6'],['滿足','Content','#4f9a8a'],['開心','Happy','#3a9a4a']];
 let POOL=null;
-function staffPool(){if(POOL)return POOL;POOL=[];let i=0;
+function staffPool(){if(POOL)return POOL;POOL=[];let i=0;const en=[0,0];
  GRN.forEach((n,g)=>{for(let j=0;j<n;j++,i++){const h=a=>Math.floor(hash(i*7+a,g*13+3)*1e6),fem=h(1)%2===1,G=fem?GNF:GNM,sr=SUR[(i*17+5)%SUR.length];let gi=(i*7+g)%G.length;
   while(POOL.some(p=>p.n===sr[0]+G[gi][0]))gi=(gi+1)%G.length;
-  POOL.push({i,g,fem,n:sr[0]+G[gi][0],e:G[gi][1]+' '+sr[1],age:18+h(2)%(g>=5?30:40),asp:h(3)%ASP.length,bio:h(4)%BIO.length,imp:h(5)%IMP.length,att:h(6)%ATT.length})}});
+  POOL.push({i,g,fem,n:sr[0]+G[gi][0],oe:G[gi][1]+' '+sr[1],e:(fem?EGF:EGM)[en[+fem]++%40]+' '+ESUR[(i*11+3)%ESUR.length],age:18+h(2)%(g>=5?30:40),asp:h(3)%ASP.length,bio:h(4)%BIO.length,imp:h(5)%IMP.length,att:h(6)%ATT.length})}});
  return POOL}
 const grTag=s=>s.g==null?'':`<span class="pg" style="background:${GRC[s.g]}">${GRADES[s.g]}</span>`;
 const moodOf=s=>{const m=s.md??60;return MOODS[m<12?0:m<25?1:m<38?2:m<50?3:m<65?4:m<82?5:6]};
@@ -1093,7 +1103,7 @@ function who(k,o){o=o||{};const d=SPK[k]||SPK.neighbour;let l=o.l||d.l,n=o.n||T(
  if(k==='helper'&&!o.l){const s=S.staff.find(s=>!s.owner);if(s){l=staffLook(s);n=o.n||sName(s)}else{l=SPK.neighbour.l;n=o.n||T('隔壁攤主','Stall neighbour')}}
  if(k==='guest'&&!o.l)l={body:pick(BODY),pants:pick(PANTS),hair:pick(HAIR),hs:Math.floor(Math.random()*5),skin:pick(SKIN)};
  return{n,l}}
-function staffLook(st,cnd){const h=HAIR[(st.c||0)%6];return st.owner?{kind:'owner',body:'#5a6b7a',hair:h}:cnd?{kind:'waiter',body:'#8a7a5a',pants:'#3a3a4a',hair:h}:st.r==='chef'?{kind:'chef',body:'#f7f7f7',hair:h}:st.r==='clean'?{kind:'cleaner',body:'#4f9a8a',pants:'#2f4a44',hair:h}:st.r==='bar'?{kind:'bar',body:'#6b2737',pants:'#2a1d24',hair:h}:{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:h,hs:st.c%5===1?4:0}}
+function staffLook(st,cnd){const h=HAIR[(st.c||0)%6],P0=st.pi!=null&&staffPool()[st.pi],hs=P0?(P0.fem?[4,1][(st.c||0)%2]:0):st.c%5===1?4:0;return st.owner?{kind:'owner',body:'#5a6b7a',hair:h}:cnd?{kind:'waiter',body:'#8a7a5a',pants:'#3a3a4a',hair:h,hs}:st.r==='chef'?{kind:'chef',body:'#f7f7f7',hair:h}:st.r==='clean'?{kind:'cleaner',body:'#4f9a8a',pants:'#2f4a44',hair:h}:st.r==='bar'?{kind:'bar',body:'#6b2737',pants:'#2a1d24',hair:h}:{kind:'waiter',body:'#1d3557',pants:'#1d2a40',hair:h,hs}}
 const SPKL={};let spkN=0;
 function spkCv(l){const id=++spkN;SPKL[id]=l;delete SPKL[id-60];return`<canvas class="spk" width="168" height="168" data-spk="${id}"></canvas>`}
 const spkBlock=w=>`<div class="spkm">${spkCv(w.l)}<b>${w.n}</b></div>`;
@@ -1195,7 +1205,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v90';
+const GAMEV='v91';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1258,7 +1268,7 @@ function spawn(opt={}){
 // ---- regular customers: 100 people who appear at different shop stages and are unlocked in different ways ----
 // unlock: v = visits often, m = accepted magazine interview, s = celebrity buy-out, c = has a crush on a staff member
 const SUR='陳:Chan,李:Lee,張:Cheung,黃:Wong,劉:Lau,林:Lam,吳:Ng,梁:Leung,何:Ho,鄭:Cheng,謝:Tse,郭:Kwok,羅:Law,蔡:Choi,馮:Fung,曾:Tsang,鄧:Tang,許:Hui,蕭:Siu,盧:Lo,葉:Yip,朱:Chu,潘:Poon,袁:Yuen,麥:Mak,方:Fong,姚:Yiu,歐陽:Au-Yeung,余:Yu,周:Chow,莫:Mok,雷:Lui,杜:To,文:Man,江:Kong,嚴:Yim,石:Shek,崔:Tsui,程:Ching,賴:Lai,范:Fan,彭:Pang,霍:Fok,薛:Sit,邵:Shiu,金:Kam,孔:Hung,韋:Wai,丁:Ting,傅:Foo'.split(',').map(s=>s.split(':'));
-const STARN=[['夏天朗','Summer Ha',0],['唐若曦','Rosie Tong',1],['程星宇','Starry Ching',0],['白雪晴','Snow Pak',1],['高子謙','Ko Tsz-him',0],['方晴','Sunny Fong',1],['蘇菲','Sophie So',1],['雷霆','Thunder Lui',0],['霍凱文','Kevin Fok',0],['安琪','Angel On',1],['金耀','Kim Yiu',0],['林海音','Ocean Lam',1],['葉朗','Long Yip',0]];
+const STARN=[['夏天朗','Blake Summers',0],['唐若曦','Rosie Lockwood',1],['程星宇','Jasper Starling',0],['白雪晴','Bianca Winters',1],['高子謙','Dominic Hale',0],['方晴','Sunny Fairfax',1],['蘇菲','Sophia Delmar',1],['雷霆','Damon Thorne',0],['霍凱文','Kelvin Hawke',0],['安琪','Angela Ashby',1],['金耀','Rex Goldwyn',0],['林海音','Marina Wells',1],['葉朗','Julian Ashwood',0]];
 const RJOB=[
  '地盤工人|Construction worker|v|H#f2c12e;的士司機|Taxi driver|v|C#2a3a4a;外賣員|Delivery rider|v|C#f26b2a;大學生|University student|v;中學教師|Schoolteacher|v;保安員|Security guard|v|C#1d2a40;文員|Office clerk|v;退休人士|Retiree|v|B#7a6a55;街市魚販|Fishmonger|v;理髮師|Barber|v;便利店店員|Convenience store clerk|v|C#3fa34d;巴士司機|Bus driver|v|C#c62828;郵差|Postal worker|v|C#2f7a3a;護士|Nurse|v;消防員|Firefighter|v|H#c62828;警員|Police officer|v|C#1d3557;補習老師|Tutor|c;地產經紀|Estate agent|v;清潔工人|Street cleaner|v|C#e8b84a;小販|Hawker|v;健身教練|Fitness coach|c;花店店主|Florist|c|B#e05a7a;報販|Newsstand vendor|m|C#5a4a3a;社區記者|Community reporter|m;電單車技工|Motorbike mechanic|v|C#3a3a3a',
  '程式員|Programmer|v;會計師|Accountant|v;室內設計師|Interior designer|v|B#2a2a2a;攝影師|Photographer|m|C#2a2a2a;美食博客|Food blogger|m;牙醫|Dentist|v;藥劑師|Pharmacist|v;銀行職員|Bank teller|v;律師助理|Paralegal|v;空中服務員|Flight attendant|c|B#1d3557;機師|Airline pilot|c|C#1d2a40;獸醫|Vet|v;畫家|Painter|v|B#c62828;音樂教師|Music teacher|c;圖書館管理員|Librarian|v;研究生|Graduate student|v;雜誌編輯|Magazine editor|m;電台主持|Radio host|m;瑜伽導師|Yoga instructor|c;網店店主|Online shop owner|v;漫畫家|Manga artist|v|B#3b6fb6;樂隊結他手|Band guitarist|s;新晉偶像|Rising idol|s;舞蹈員|Dancer|c;社工|Social worker|v',
@@ -1273,10 +1283,10 @@ const NICKM=[['鱷魚先生','Mr Crocodile'],['芥末王子','Wasabi Prince'],['
 const NICKF=[['吞拿魚小姐','Miss Tuna'],['甜蝦公主','Sweet Shrimp Princess'],['書蟲小姐','Miss Bookworm'],['貓奴小姐','Miss Cat Lover'],['玉子小姐','Miss Tamago'],['微笑小姐','Miss Smiles'],['珍珠小姐','Miss Pearl'],['早起鳥','Early Bird'],['芥末勇者','Wasabi Warrior'],['草莓小姐','Miss Strawberry'],['紅鞋小姐','Miss Red Shoes'],['星星小姐','Miss Starlight'],['蝴蝶結小姐','Miss Ribbon'],['雨天小姐','Miss Rainy Day'],['海鹽小姐','Miss Sea Salt'],['櫻花小姐','Miss Sakura']];
 const NICKJ={'文員':['高級文員','Senior Clerk'],'模特兒':['時裝模特兒','Fashion Model'],'健身教練':['肌肉教練','Muscle Coach'],'消防員':['火焰英雄','Fire Hero']};
 // each district has its own regulars: built the same way, from its own jobs, favourite dishes and celebrities
-function mkREG(rjob,favp,starn,o){const R=[];let si=0,mi=o,fi=o,km=o,kf=o;rjob.forEach((line,st)=>line.split(';').forEach(e=>{const [zh,en,u,hat]=e.split('|'),i=R.length,s=SUR[(i+o)%50];let g=(i+Math.floor(i/50)+o)%2,n,ne,full,fe,nick=0;
+function mkREG(rjob,favp,starn,o){const R=[];let si=0,mi=o,fi=o,km=o,kf=o,em=o+11,ef=o+17;rjob.forEach((line,st)=>line.split(';').forEach(e=>{const [zh,en,u,hat]=e.split('|'),i=R.length,s=SUR[(i+o)%50];let g=(i+Math.floor(i/50)+o)%2,n,ne,full,fe,nick=0;
  if(u==='s'){const x=starn[si++%starn.length];n=full=x[0];ne=fe=x[1];g=x[2]}
- else{const gn=g?GNF[fi++%GNF.length]:GNM[mi++%GNM.length];full=s[0]+gn[0]+(g?'小姐':'先生');fe=(g?'Ms ':'Mr ')+s[1]+' '+gn[1];n=full;ne=fe;
-  const nk=NICKJ[zh]||(i%3===1?(g?NICKF[kf++%NICKF.length]:NICKM[km++%NICKM.length]):null);if(nk){n=nk[0];ne=nk[1];nick=1}}
+ else{const gn=g?GNF[fi++%GNF.length]:GNM[mi++%GNM.length];full=s[0]+gn[0]+(g?'小姐':'先生');ne=fe=(g?EGF[ef++%40]:EGM[em++%40])+' '+ESUR[(i*13+o*3+7)%ESUR.length];n=full;
+  const nk=NICKJ[zh]||(i%3===1?(g?NICKF[kf++%NICKF.length]:NICKM[km++%NICKM.length]):null);if(nk){n=nk[0];nick=1}}
  const fp=favp[st];R.push({id:i,st,zh,en,u,hat,g,n,ne,full,fe,nick,fav:fp[(i*7)%fp.length]})}));return R}
 const REGS={home:mkREG(RJOB,FAVP,STARN,0),
  biz:mkREG(['寫字樓文員|Office clerk|v;速遞員|Courier|v|C#f26b2a;大廈保安|Building guard|v|C#1d2a40;實習生|Intern|v;茶水阿姐|Tea lady|v;影印舖老闆|Print shop owner|v',
@@ -1285,28 +1295,28 @@ const REGS={home:mkREG(RJOB,FAVP,STARN,0),
   '投資銀行家|Investment banker|v|T#1b1b1b;上市公司總裁|CEO|v;私人銀行家|Private banker|c;財經作家|Business author|m;商會會長|Chamber president|v;明星基金經理|Star fund manager|s',
   '金融大亨|Finance tycoon|v|T#2a2a2a;外國大使|Ambassador|v;國際食評家|International critic|m;慈善家|Philanthropist|c;央行行長|Central bank governor|v;國際巨星|Global star|s'],
   [['tamago','kappa','tomroll'],['salmon','tomroll','pestoebi'],['pestoebi','cheeseroll','maguro'],['cheeseroll','carpaccio','ebi'],['carpaccio','cheeseroll','maguro']],
-  [['方卓言','Fong Cheuk-yin',0],['施樂兒','Lokie Sze',1],['甘雨晴','Rainy Kam',1]],7),
+  [['方卓言','Elliot Fairbank',0],['施樂兒','Joy Sheridan',1],['甘雨晴','April Raine',1]],7),
  sub:mkREG(['農夫|Farmer|v|H#c8a050;行山人士|Hiker|v|C#3fa34d;單車手|Cyclist|v|H#f2c12e;村長|Village chief|v;漁民|Fisherman|v|C#2a3a4a;小學生家長|School parent|v',
   '果園主人|Orchard owner|v;露營客|Camper|v|C#c62828;鄉郊教師|Village teacher|v;攝影愛好者|Photo hobbyist|m;騎師|Jockey|c|H#d62828;茶園主人|Tea grower|v',
   '民宿老闆|Guesthouse owner|v;生態導賞員|Nature guide|v|C#4a7a3a;陶藝家|Potter|c;旅遊作家|Travel writer|m;退休將軍|Retired general|v;鄉郊歌手|Folk singer|s',
   '酒莊莊主|Winery owner|v;地產發展商|Property developer|v;電影導演|Film director|s|B#2a2a2a;美食節目主持|Food show host|m;馬主|Racehorse owner|c|T#3a2a1a;園藝大師|Garden master|v',
   '鄉議局主席|Rural council chair|v;隱世富豪|Hidden billionaire|c|T#2a2a2a;國寶級廚師|National treasure chef|m;古老家族後人|Old family heir|v|K;影帝|Film king|s;探險家|Explorer|v|H#f2f2f2'],
   [['tamago','inari','chukagun'],['chukagun','charsiu','salmon'],['charsiu','malaika','ika'],['malaika','gooseroll','maguro'],['gooseroll','charsiu','ebi']],
-  [['簡山','Shan Kan',0],['伍清泉','Spring Ng',1],['黎天恩','Grace Lai',1]],14),
+  [['簡山','Cliff Kendrick',0],['伍清泉','Brooke Newell',1],['黎天恩','Grace Lyndon',1]],14),
  res:mkREG(['屋邨主婦|Estate housewife|v;中學生|Secondary student|v;小巴司機|Minibus driver|v|C#2a7a4a;街市菜販|Market vendor|v;外賣員|Delivery rider|v|C#f26b2a;退休伯伯|Retired uncle|v|B#7a6a55',
   '社工|Social worker|v;護士|Nurse|v;補習老師|Tutor|v;健身教練|Fitness coach|c;議員助理|Councillor\'s aide|v;美食頻道主|Food vlogger|m',
   '小學校長|Headteacher|v;中醫師|Chinese medicine doctor|v;舞蹈老師|Dance teacher|c;社區報記者|Community reporter|m;消防隊長|Fire captain|v|H#c62828;兒童節目主持|Kids show host|s',
   '連鎖藥房老闆|Pharmacy chain owner|v;廚藝世家傳人|Chef family heir|m;地產經紀天后|Top estate agent|c;足球教練|Football coach|v;電台主持|Radio host|s;區內富商|Local tycoon|v|T#3a2a1a',
   '屋邨出身巨星|Estate-born superstar|s;慈善基金主席|Charity chair|v;國際名廚|International chef|m;奧運金牌得主|Olympic champion|s;科學家|Scientist|v;神秘食家|Mystery gourmet|m'],
   [['tamago','kani','currygun'],['currygun','cocosal','salmon'],['cocosal','curryebi','tekka'],['curryebi','tandoori','ebi'],['tandoori','curryebi','maguro']],
-  [['馬可兒','Coco Ma',1],['游子健','Kin Yau',0],['范晴天','Clear Fan',1],['龐建峰','Fung Pong',0]],21),
+  [['馬可兒','Coco Marlowe',1],['游子健','Kieran Yates',0],['范晴天','Skye Fenwick',1],['龐建峰','Brandon Peake',0]],21),
  sea:mkREG(['旅客|Tourist|v|C#d62828;導遊|Tour guide|v|C#f2c12e;碼頭工人|Dock worker|v|H#f2c12e;小販|Street vendor|v;街頭藝人|Busker|v;渡輪船員|Ferry crew|v|C#1d3557',
   '背包客|Backpacker|v|C#3fa34d;酒店接待員|Hotel receptionist|v;滑浪教練|Surf coach|c;旅遊博客|Travel blogger|m;遊艇水手|Yacht sailor|v|C#f2f2f2;交換生|Exchange student|v',
   '郵輪船長|Cruise captain|v|C#1d2a40;酒店經理|Hotel manager|v;韓劇演員|K-drama actor|s;美食雜誌編輯|Food magazine editor|m;潛水教練|Diving coach|c;海洋學家|Marine biologist|v',
   '遊艇會會長|Yacht club president|v|C#f2f2f2;韓國偶像|K-pop idol|s;旅遊節目主持|Travel show host|m;酒店集團繼承人|Hotel heir|c;郵輪公司老闆|Cruise line owner|v;電影監製|Film producer|v',
   '海外王室成員|Foreign royal|s|K;巡迴歌手|World tour singer|s;環球美食家|Global gourmet|m;航運大亨|Shipping magnate|c|T#1b1b1b;國際影后|International film queen|s;太空人|Astronaut|v|H#f2f2f2'],
   [['tamago','cali','gochuika'],['gochuika','kimroll','salmon'],['kimroll','chickroll','ika'],['chickroll','hanwoo','ebi'],['hanwoo','chickroll','maguro']],
-  [['韓智允','Ji-yun Han',1],['金海俊','Hae-jun Kim',0],['柏雅','Ya Pak',1],['黎詠恩','Wing Lai',1],['卓海','Hoi Cheuk',0]],28)};
+  [['韓智允','Jenna Hanley',1],['金海俊','Hayden Kimball',0],['柏雅','Pia Aldridge',1],['黎詠恩','Wendy Leighton',1],['卓海','Dorian Seaton',0]],28)};
 let REG=REGS.home;
 // switch the regulars and the market names to the district of the shop you are running
 function applyLoc(){const l=curLoc();REG=REGS[l]||REGS.home;const N=SUPN[l]||{};SUP.forEach(s=>{const o=N[s.k];s.n=o?o[0]:s.n0;s.e=o?o[1]:s.e0})}
@@ -1320,7 +1330,7 @@ const DREAMS='開一間屬於自己的小店|open a little shop of their own;環
 const regAge=r=>r.zh.includes('研究生')?24+r.id%3:r.zh.includes('學生')?19+r.id%4:r.zh.includes('退休')?62+r.id%12:/偶像|千金|模特/.test(r.zh)?20+r.id%5:24+r.st*4+(r.id*13)%22;
 const regDream=r=>{const d=DREAMS[(r.id*7)%DREAMS.length];return T(d[0].replace('{j}',r.zh),d[1].replace('{j}',r.en.toLowerCase()))};
 // the reason shown on the profile card; crush guests name the staff member
-function regReason(r,st){if(st.why==='c'||(r.u==='c'&&!st.why))return T(`暗戀店裏的員工「${st.x||'某位員工'}」`,`they have a crush on your staff member ${st.x||'someone'}`);
+function regReason(r,st){if(st.why==='c'||(r.u==='c'&&!st.why))return T(`暗戀店裏的員工「${nameNow(st.x)||'某位員工'}」`,`they have a crush on your staff member ${nameNow(st.x)||'someone'}`);
  if(st.why==='m')return T('你接受了雜誌採訪，對方看到報道後經常回來','they read about you after the magazine interview and kept coming');
  if(st.why==='s')return T('你接受了包場，雙方建立了交情','you accepted the buy-out and became friends');
  const x=REASONS[r.id%REASONS.length];return T(x[0],x[1])}
@@ -1356,7 +1366,7 @@ function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
 // profile card for an unlocked regular
 function regProfile(r){const st=regSt(r);
  modal(`<div class="prof"><canvas class="icon" data-reg="${r.id}" width="96" height="96"></canvas><h2>${regName(r)}</h2>
- ${r.nick?`<div class="ds"><b>${T('本名','Real name')}</b>　${T(r.full,r.fe)}</div>`:''}<div class="ds"><b>${T('職業','Job')}</b>　${regJob(r)}</div><div class="ds"><b>${T('年齡','Age')}</b>　${regAge(r)}</div>
+ ${r.nick&&!EN()?`<div class="ds"><b>${T('本名','Real name')}</b>　${T(r.full,r.fe)}</div>`:''}<div class="ds"><b>${T('職業','Job')}</b>　${regJob(r)}</div><div class="ds"><b>${T('年齡','Age')}</b>　${regAge(r)}</div>
  <div class="ds"><b>${T('夢想','Dream')}</b>　${regDream(r)}</div><div class="ds"><b>${T('成為熟客的原因','Why they are a regular')}</b>　${regReason(r,st)}</div>
  <div class="ds"><b>${T('最愛','Favourite')}</b>　${favName(r)}</div></div>`,[{t:T('關閉','Close')}]);paintIcons()}
 function regPaid(c,amt){if(c.star){c.bill=(c.bill||0)+amt;if(!c.fin)return;amt=c.bill}const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
@@ -1507,7 +1517,7 @@ const REV_CAT={tasty:[1,'大家都說這裏的壽司好吃，食材新鮮','ever
 const REV_FIX={slow:['多請廚師和侍應，或者添置更好的廚具','Hire more chefs and waiters, or get better kitchen gear'],loo:['多請清潔員，或者增加洗手間','Hire more cleaners or add toilets'],noloo:['在店內設置洗手間','Put in a toilet'],nosink:['在洗手間附近放一個洗手盆','Put a hand sink near the toilet'],nowall:['用屏風把洗手間圍起來','Put partitions around the toilet']};
 function revSummary(list){const n={};list.forEach(k=>n[k]=(n[k]||0)+1);const isG=k=>REV_CAT[k]&&REV_CAT[k][0],good=list.filter(isG).length,bad=list.length-good,pos=good>=bad;
  const top=Object.keys(n).filter(k=>!!isG(k)===pos).sort((a,b)=>n[b]-n[a])[0]||(pos?'tasty':'slow'),C=REV_CAT[top],sh=shopN(),m=pick(MAGS);
- const src=pick([['reporter',T(`《${m[0]}》最新一期提到「${sh}」：`,`The latest "${m[1]}" mentions ${sh}: `),T(`《${m[0]}》記者`,`${m[1]} reporter`)],['reporter',T(`今天的報紙報道了「${sh}」：`,`Today's paper covers ${sh}: `),T('報館記者','Newspaper reporter')],['influencer',T(`社交媒體上不少人在討論「${sh}」：`,`Plenty of people on social media are discussing ${sh}: `),T('網上熱話','Trending online')],['neighbour',T(`附近的街坊最近都在議論「${sh}」：`,`The neighbours have been talking about ${sh}: `),T('街坊陳太','Mrs Chan next door')]]);
+ const src=pick([['reporter',T(`《${m[0]}》最新一期提到「${sh}」：`,`The latest "${m[1]}" mentions ${sh}: `),T(`《${m[0]}》記者`,`${m[1]} reporter`)],['reporter',T(`今天的報紙報道了「${sh}」：`,`Today's paper covers ${sh}: `),T('報館記者','Newspaper reporter')],['influencer',T(`社交媒體上不少人在討論「${sh}」：`,`Plenty of people on social media are discussing ${sh}: `),T('網上熱話','Trending online')],['neighbour',T(`附近的街坊最近都在議論「${sh}」：`,`The neighbours have been talking about ${sh}: `),T('街坊陳太','Mrs Carter next door')]]);
  const f=pos?10:-10,t=pos?8:-8;boost(f,t);
  modal(`${spkBlock(who(src[0],{n:src[2]}))}<h2>${pos?T('最近評價很好','Reviews are glowing'):T('最近評價欠佳','Reviews have soured')}</h2><p class="bub">${src[1]}${T(C[1],C[2])}${T('。','.')}</p><p>${T(`最近 ${list.length} 個評價：好評 ${good} 個，差評 ${bad} 個。`,`Last ${list.length} reviews: ${good} good, ${bad} bad.`)}${pos?T('店舖的口碑因此上升。','Word of mouth is lifting the shop.'):T('店舖的口碑因此下降。','Word of mouth is hurting the shop.')}</p>${!pos&&REV_FIX[top]?`<p class="ds">${T('改善方法：','How to fix it: ')}${T(...REV_FIX[top])}</p>`:''}<p>${fxTxt(f,t)}</p>`,[{t:T('知道了','Understood')}])}
 function newsEvent(){const sh=shopN(),m=pick(MAGS),opts=[['reporter',T('飲食雜誌報道','Magazine feature'),T(`你好，我是《${m[0]}》的記者。我們剛刊登了介紹「${sh}」的文章，讀者反應非常熱烈！`,`Hello, I'm a reporter from "${m[1]}". We just ran a piece on ${sh} and readers love it!`),12,15,T(`《${m[0]}》記者`,`${m[1]} reporter`)]];
@@ -2503,9 +2513,9 @@ function rotateSel(it){if(!ROTATES[it.k])return;it.r=nextRot(it.k,rot(it));if(is
  save();render()}
 // big unlock pop-up that says what you did to earn it
 // rename pop-up: input pre-filled with a suggestion, tap a chip to use another
-const clean=v=>v.replace(/[<>&"'`\\]/g,'').trim().slice(0,14);
+const clean=v=>v.replace(/[<>&"'`\\]/g,'').trim().slice(0,EN()?20:14);
 function renameBox(title,sub,cur,sugs,onOk,first){
- modal(`<h2>${title}</h2><p class="ds">${sub}</p><input id="rnIn" class="rnin" maxlength="14" value="${cur}"><div class="sugs">${T('建議：','Ideas: ')}${sugs.map(s=>`<button type="button" class="sug" onclick="document.getElementById('rnIn').value=this.textContent">${s}</button>`).join('')}</div>`,
+ modal(`<h2>${title}</h2><p class="ds">${sub}</p><input id="rnIn" class="rnin" maxlength="${EN()?20:14}" value="${cur}"><div class="sugs">${T('建議：','Ideas: ')}${sugs.map(s=>`<button type="button" class="sug" onclick="document.getElementById('rnIn').value=this.textContent">${s}</button>`).join('')}</div>`,
   [{t:T('確定','OK'),fn:()=>{onOk(clean($('#rnIn').value));dirty=1;render()}},{t:first?T('使用原名','Keep default'):T('取消','Cancel'),fn:first?()=>{onOk('');render()}:null}]);
 }
 const DPRE=[['招牌','Signature'],['極上','Premium'],['匠心','Artisan'],['師傅特製','Chef\'s Special'],['季節限定','Seasonal'],['海風','Sea Breeze'],['金波','Golden Wave'],['晨曦','Daybreak'],['雪見','Snow View'],['豪華','Deluxe']];
@@ -2771,9 +2781,9 @@ function doTrain(s,k){const c=courseCost(s,k),o=ab(s,k),p=potOf(s,k);s.mx=s.mx||
  if(gain>0){s.ab[k]=o+gain;s.md=Math.min(100,(s.md??60)+4);upFx(`+${gain}`,T(...ABN[k]),gain>=8)}else{s.mx[k]=1;upFx('Max',T(...ABN[k]),0)}
  log(T(`${sName(s)} 完成${COURSE[k][0]}`,`${sName(s)} finished the ${COURSE[k][1]}`));
  toast('',T('培訓完成','Course done'),gain>0?T(`我完成了「${COURSE[k][0]}」！${ABN[k][0]}由 ${Math.floor(o)} 提升到 ${Math.floor(o+gain)}（+${gain}）。`,`I finished the ${COURSE[k][1]}! ${ABN[k][1]} went from ${Math.floor(o)} to ${Math.floor(o+gain)} (+${gain}).`):T(`我完成了「${COURSE[k][0]}」，但${ABN[k][0]}一點進步也沒有……看來已經到了我的極限（Max）。`,`I finished the ${COURSE[k][1]}, but my ${ABN[k][1]} did not improve at all… I think I have hit my limit (Max).`),'',{n:sName(s),l:staffLook(s)});save();render()}
-function staffSugs(s){const used=S.staff.map(o=>o.cn||o.n),pool=EN()?EN_TXT.names:NAMES;return pool.filter(n=>!used.includes(n)).sort(()=>Math.random()-.5).slice(0,4)}
+function staffSugs(s){const used=S.staff.map(sName),pool=EN()?EN_TXT.names:NAMES;return pool.filter(n=>!used.includes(n)).sort(()=>Math.random()-.5).slice(0,4)}
 function renameStaff(s,first){const sg=staffSugs(s);
- renameBox(first?T('為新員工命名','Name your new staff member'):T('重新命名員工','Rename staff member'),s.owner?T('這是你在遊戲中的名字。','This is your name in the game.'):T(`職位：${s.r==='chef'?'廚師':'侍應'}`,`Role: ${s.r==='chef'?'Chef':'Waiter'}`),sName(s),sg,v=>{if(v)s.cn=v;else delete s.cn},first)}
+ renameBox(first?T('為新員工命名','Name your new staff member'):T('重新命名員工','Rename staff member'),s.owner?T('這是你在遊戲中的名字。','This is your name in the game.'):T(`職位：${s.r==='chef'?'廚師':'侍應'}`,`Role: ${s.r==='chef'?'Chef':'Waiter'}`),sName(s),sg,v=>{if(v===sName(s)&&!s.cn)return;if(v)s.cn=v;else delete s.cn},first)}
 function celebrate(icon,title,body,why,w){modal(`${w?spkBlock(w):`<div class="cele">${icon}</div>`}<h2 style="text-align:center">${title}</h2><p${w?' class="bub"':''}>${body}</p>${why&&why.length?`<div class="why"><b>${T('你完成了：','What you did:')}</b><ul>${why.map(w=>`<li>✅ ${w}</li>`).join('')}</ul></div>`:''}`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.35,26),60)}
 // unlocking something: a burst of confetti from the button, so it feels like a reward
 let lastP=[innerWidth/2,innerHeight/2];document.addEventListener('pointerdown',e=>{lastP=[e.clientX,e.clientY]},true);
@@ -3035,8 +3045,8 @@ migrate2();applyTabs();fitView();resetRuntime();applyLang();
 const welcome=()=>modal(`${spkBlock({n:sName(S.staff.find(s=>s.owner)||{owner:1}),l:staffLook(S.staff.find(s=>s.owner)||{owner:1,c:0})})}<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="bub">${T('爸爸媽媽早前相繼離世，留給我的，只有街角這間殘舊的壽司小店，以及 ¥800 積蓄。<br><br>這間店是爸媽一生的心血。為了延續他們的遺志，我一定要發憤圖強，總有一天要把它變成全城最好的壽司店！<br><br>可是……究竟應該從哪裏開始呢？','My parents passed away, one after the other. All they left me is this shabby little sushi shop on the corner and ¥800 in savings.<br><br>This shop was everything they worked for. To carry on what they started, I will work as hard as I can, and one day it will be the best sushi shop in town!<br><br>But... where do I even start?')}</p>`,
  [{t:T('下一頁','Next'),fn:masterHello}]);
 // the very first screen: name yourself before the story starts
-const nameSelf=()=>{const o=S.staff.find(s=>s.owner);modal(`<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="ds">${T('開始之前，請輸入你的名字。','Before you begin, enter your name.')}</p><input id="rnIn" class="rnin" maxlength="12" value="${o&&o.cn||''}" placeholder="${T('輸入你的名字','Type your name')}">${iosTip()}`,
- [{t:T('下一頁','Next'),fn:()=>{const v=$('#rnIn').value.replace(/[<>&"'`\\]/g,'').trim().slice(0,12);if(!v||!o){nameSelf();return}o.cn=v;save();render();welcome()}},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();nameSelf()}}])};
+const nameSelf=()=>{const o=S.staff.find(s=>s.owner);modal(`<h2 style="text-align:center">${T('鮨屋人生','Sushi Life')}</h2><p class="ds">${T('開始之前，請輸入你的名字。','Before you begin, enter your name.')}</p><input id="rnIn" class="rnin" maxlength="${EN()?20:12}" value="${o&&o.cn||''}" placeholder="${T('輸入你的名字','Type your name')}">${iosTip()}`,
+ [{t:T('下一頁','Next'),fn:()=>{const v=$('#rnIn').value.replace(/[<>&"'`\\]/g,'').trim().slice(0,EN()?20:12);if(!v||!o){nameSelf();return}o.cn=v;save();render();welcome()}},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();nameSelf()}}])};
 const masterHello=()=>modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T('年輕人，看你一臉疑惑的樣子。我在這條街做了五十年壽司，就讓我來教你怎樣經營吧！<br><br>不過開店之前，先為你的店舖起一個名字。','Young one, you look rather lost. I have made sushi on this street for fifty years, so let me teach you how to run a shop!<br><br>But before you open, give your shop a name.')}</p>`,
  [{t:T('好，為店舖命名','OK, name my shop'),fn:()=>renameShop(1)}]);
 if(!S.seen){S.seen=1;nameSelf()}else{offline();if(!S.sname){const o=S.staff.find(s=>s.owner);if(o&&!o.cn)nameSelf();else renameShop(1)}}
