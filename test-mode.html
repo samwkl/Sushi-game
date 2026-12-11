@@ -157,6 +157,15 @@ h3{margin:16px 0 4px;font-size:17px}
 #aucW .aucl{max-height:30vh}#mbox .aucacts .btn{justify-content:center;text-align:center;min-height:46px;padding-top:6px;padding-bottom:6px}
 .dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:#6fd36a;background:rgba(111,211,106,.14)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
 .dlst{width:max-content;max-width:100%;margin:6px auto 12px;padding:2px 18px 4px;border:4px solid #e0322a;border-radius:12px;color:#ff5a4a;font-size:38px;font-weight:900;line-height:1.3;letter-spacing:3px;text-align:center;transform:rotate(-5deg);animation:dlst .5s cubic-bezier(.2,1.6,.4,1)}.dlbig{font-size:22px}@keyframes dlst{0%{transform:scale(2.6) rotate(8deg);opacity:0}60%{opacity:1}100%{transform:rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.dlst{animation:none}}
+#mbox:has(.dlst),#mbox:has(#rgW){overflow-x:hidden}.rgh{display:flex;align-items:center;gap:14px;margin-bottom:10px}.rgh>div:last-child{flex:1;min-width:0}.rgh b{display:block;font-size:19px;line-height:1.25}.rgh small{display:block;font-size:12px;opacity:.75}
+.rgc{--c:#f2a33a;flex:none;border-radius:50%;animation:rgbeat 1.1s infinite}.rgc canvas{display:block;width:96px;height:96px;margin:0}.rgc.sad canvas{filter:saturate(.35) brightness(.8)}.rgc.joy{animation:rgjoy .5s 3}.rgc.beat,.hot .rgc{animation-duration:.55s}
+@keyframes rgbeat{0%{box-shadow:0 0 0 0 var(--c);transform:scale(1)}18%{transform:scale(1.05)}36%{transform:scale(1)}70%,100%{box-shadow:0 0 0 14px transparent}}@keyframes rgjoy{50%{transform:translateY(-8px)}}
+.rgb{height:12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin:7px 0 2px}.rgb i{display:block;height:100%;border-radius:6px;transition:width .8s cubic-bezier(.3,1.4,.5,1),background .5s}
+.rgp{text-align:center;margin:8px 0}#mbox .rgq{font-size:17px;font-weight:700;margin:10px 0}.rgw{text-align:center;font-size:23px;font-weight:900;margin:34px 0;animation:rgin .5s}@keyframes rgin{0%{opacity:0;transform:scale(1.25)}}
+.rgt{height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden;margin:10px 0}.rgt i{display:block;height:100%;width:100%;background:#f2c14e;transition:width .12s linear}.hot .rgt i{background:#ff4a3a}.hot .rgt{animation:rgblink .5s infinite}@keyframes rgblink{50%{opacity:.45}}
+.rgo{display:grid;gap:8px}.rgo .btn{justify-content:center;text-align:center;min-height:50px;white-space:normal;border-width:2px;opacity:1}.rgo .btn.dim{opacity:.3}.rgo .btn.good{background:#2e9a48;border-color:#6fd36a;color:#fff}.rgo .btn.bad{background:#a8322a;border-color:#ff7a6a;color:#fff}
+.rgs{display:flex;gap:8px;align-items:center;font-size:14px;line-height:1.4;margin:6px 0}.rgs b{display:block;font-size:11px;opacity:.7}.dlst.rg{font-size:32px}.dlst.won{color:#ffd65a;border-color:#f2b33d}.dlst.lost{color:#9fb0c0;border-color:#6f7f90;font-size:26px}.rgl canvas{filter:saturate(.25) brightness(.75)}.rgj canvas{box-shadow:0 0 0 4px #ffd65a,0 0 26px #ffd65a;border-radius:50%}
+@media(prefers-reduced-motion:reduce){.rgc,.rgw,.hot .rgt{animation:none!important}}
 .dlb~#aucW .aucl{max-height:27vh;margin:6px 0}#mbox:has(.dlp) #aucW .aucl{max-height:17vh}#mbox .acts.dlp{display:block}#mbox .acts.dlp .trow{padding:8px 12px}#mbox .acts.dlp .trow{margin-bottom:8px}.trow small.inc,.trow small.cost{display:block}
 .boom{animation:aboom .55s}@keyframes aboom{0%{transform:none;filter:brightness(2)}15%{transform:translateX(-9px) rotate(-.6deg)}30%{transform:translateX(8px) rotate(.6deg)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none;filter:none}}@media(prefers-reduced-motion:reduce){.boom{animation:none}}
 .pg.prime{background:linear-gradient(110deg,#b8860b 20%,#ffe27a 45%,#b8860b 70%);background-size:250% 100%;animation:primeSh 1.6s linear infinite;color:#2a1a00}
@@ -1326,7 +1335,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v112';
+const GAMEV='v113';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1535,7 +1544,8 @@ function lockedReg(type){const l=REG.filter(r=>r.u===type&&r.st<=S.shop&&!regSt(
 // visits are counted quietly; no pop-up until the story
 function regArrive(c,r){c.reg=r.id;c.look=regLook(r);regSt(r).seen=1;S.regDay=(S.regDay||0)+1}
 function unlockReg(r,why,extra){const st=regSt(r);if(st.u)return;st.u=1;st.why=why;st.x=extra||'';st.seen=1;boost(5,5);
- celebrate(why==='c'?'💖':'👤',T('新熟客！','A new regular!'),T(`${r.n}（${r.zh}）成為了你的熟客！熟客身上會發光，點餐多付 25%，亦會較常光顧。可到「熟客」頁查看資料卡。`,`${r.ne} (${r.en}) is now a regular! Regulars glow, pay 25% more and visit more often. See their profile card in "Guests".`),[regWhy(r,st)])}
+ regJoin(r,T(`${r.n}（${r.zh}）成為了你的熟客！熟客身上會發光，點餐多付 25%，亦會較常光顧。可到「熟客」頁查看資料卡。`,`${r.ne} (${r.en}) is now a regular! Regulars glow, pay 25% more and visit more often. See their profile card in "Guests".`),regWhy(r,st))}
+function regJoin(r,body,why){modal(`<div class="rgj">${spkBlock({n:regName(r),l:regLook(r)})}</div><div class="dlst rg won">${T('新熟客！','A new regular!')}</div><p>${body}</p><div class="why">${why}</div>`,[{t:T('太好了！','Great!'),cls:'shine'}]);setTimeout(()=>{burstAt(innerWidth/2,innerHeight*.3,28);setTimeout(()=>burstAt(innerWidth/2,innerHeight*.38,20),220)},80)}
 function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
 // profile card for an unlocked regular
 function regProfile(r){const st=regSt(r);
@@ -1560,13 +1570,56 @@ const STORIES=[
  ['{n}忘記帶錢包，十分不好意思。你會怎樣做？','{n} forgot their wallet and is embarrassed. What do you do?',[['說下次再付也可以','Say they can pay next time'],['要求對方留下手機作抵押','Ask them to leave their phone as a deposit'],['大聲告訴其他客人','Announce it to the other guests']]],
  ['{n}說最近當{j}的工作很忙，好久沒有好好吃一頓飯。你會怎樣做？','{n} says work as a {j} has been so busy they have not had a proper meal for ages. What do you do?',[['為對方配一份營養均衡的套餐','Put together a balanced set for them'],['只給對方最便宜的青瓜卷','Serve only the cheapest cucumber roll'],['說忙是對方自己的問題','Say being busy is their own problem']]],
 ];
+// the second half of the story: the guest is about to leave, and what you say now decides whether they come back
+const STORY2=[
+ ['{n}看了看手錶，開始收拾東西……','{n} checks the time and starts to pack up…',[['「下次想吃甚麼？我先為你預留。」','"What would you like next time? I will keep some for you."'],['「快一點，後面還有人等位。」','"Quickly please, others are waiting."'],['一句話也不說，繼續抹枱','Say nothing and go on wiping the table']]],
+ ['{n}站起來，輕輕嘆了一口氣：「其實附近也有別的壽司店……」','{n} stands up with a sigh: "There are other sushi places nearby, you know…"',[['「每家都有長處，不過我會記得你的口味。」','"They all have their strengths. But I will remember how you like it."'],['「那你去別家吧。」','"Then go to one of them."'],['「別家的魚全都不新鮮！」','"Their fish is never fresh!"']]],
+ ['{n}在門口停下腳步，似乎有話想說……','{n} stops at the door, as if about to say something…',[['走過去，輕聲問：「今天還合口味嗎？」','Walk over and ask softly: "Was everything to your taste today?"'],['指一指門，示意要關門','Point at the door: you want to close up'],['大聲問：「還有甚麼事？」','Shout: "What else do you want?"']]],
+ ['{n}忽然問：「你……真的記得我嗎？」','{n} suddenly asks: "Do you… really remember me?"',[['「當然！你最喜歡{f}。」','"Of course! You love our {f}."'],['「每天那麼多客人，誰記得住？」','"With so many guests a day, who could?"'],['「你是上次投訴的那位吧？」','"You are the one who complained last time, right?"']]],
+ ['{n}拿起外套：「謝謝，今天……就這樣吧。」','{n} picks up their coat: "Thanks. I think… that is it for today."',[['送對方到門口：「外面風大，路上小心。」','See them to the door: "It is windy out there. Take care."'],['「記得給五星好評！」','"Remember to leave five stars!"'],['「就這樣？不多點兩碟嗎？」','"Is that all? No more plates?"']]],
+ ['{n}的電話響了，看來要馬上離開……','{n}\'s phone rings. It looks like they must leave at once…',[['包好一份小食，讓對方帶在路上吃','Wrap up a little snack for them to take along'],['要求對方先吃完才可以走','Insist that they finish eating first'],['「你每次都這樣。」','"You always do this."']]]];
+const RGT={good:[['你……竟然留意到了。','You… actually noticed.'],['心裏突然暖了起來……','That is so kind…'],['沒想到這裏的人這麼細心。','I did not expect anyone to be this thoughtful.'],['（露出了笑容）','(smiles)']],
+ bad:[['……是嗎。','…I see.'],['（皺起了眉頭）','(frowns)'],['嗯，我明白了。','Right. I understand.'],['（低下頭，沒有說話）','(looks down and says nothing)']],
+ slow:[['……沒有人理會我。','…Nobody is paying attention to me.'],['（等了很久，移開了目光）','(waits a long while, then looks away)']],
+ up:[['老闆，對方笑了！再加把勁！','Boss, they smiled! One more push!'],['有效！老闆，別讓對方就這樣離開！','It is working! Do not let them go now, boss!']],
+ down:[['老闆，對方的臉色不太好……最後一次機會了！','Boss, they do not look happy… This is our last chance!'],['糟糕，對方好像要走了！老闆，快說點甚麼！','Oh no, they are about to leave! Boss, say something!']],
+ bye:[['……嗯，我先走了。','…Hmm. I should get going.'],['也許……這裏不太適合我。','Maybe… this is not the place for me.']]};
 let storyOn=false;
 function regStory(r){const st=regSt(r);st.next=st.v+5;storyOn=true;const s=STORIES[(r.id+(st.tries||0)*5)%STORIES.length];st.tries=(st.tries||0)+1;
  if(r.u==='c'&&!st.x){const cand=S.staff.filter(s=>!s.owner);st.x=cand.length?sName(pick(cand)):T('主廚','the head chef')}
- const fill=x=>x.replace(/\{n\}/g,T(r.n,r.ne)).replace(/\{j\}/g,T(r.zh,r.en.toLowerCase())),opts=s[2].map((o,i)=>({o,ok:i===0})).sort(()=>Math.random()-.5);
- const why=regReason(r,{why:r.u==='c'?'c':'v',x:st.x});
- modal(`<div class="cele">${emo(r.u==='c'?'💖':'👤')}</div><h2 style="text-align:center">${T(r.n+'的小故事','A moment with '+r.ne)}</h2><p class="ds" style="text-align:center">${regJob(r)}</p><p>${T(`${r.n}最近經常光顧，原來是因為${why}。`,`${r.ne} has been coming a lot lately. It turns out ${why}.`)}</p><p>${fill(T(s[0],s[1]))}</p>`,
-  opts.map(x=>({ghost:1,t:T(x.o[0],x.o[1]),fn:()=>{storyOn=false;if(x.ok)unlockReg(r,r.u==='c'?'c':'v',st.x);else toast('👤',T('有點失望','A little disappointed'),T('……嗯，我先走了。','…Hmm. I should get going.'),'',{n:regName(r),l:regLook(r)});save()}})))}
+ save();regShow({r,st,qs:[s,pick(STORY2)],n:0,ok:0,aff:40,why:regReason(r,{why:r.u==='c'?'c':'v',x:st.x})})}
+// wait for any open window, then the scene opens with a beat of suspense before the first choice
+async function regShow(R){while($('#modal').classList.contains('on')||$('#aucFx')||S.tut<99)await aucWait(400);const r=R.r;
+ modal(`<div id="rgW"></div>`,[{t:'',hide:1}]);rgDraw(R,`<div class="dlst rg">${T('關鍵時刻！','Make or break!')}</div><p class="rgp">${T(`${r.n}最近經常光顧，原來是因為${R.why}。`,`${r.ne} has been coming a lot lately. It turns out ${R.why}.`)}</p><p class="rgp"><b>${T('能否留住這位客人，就看你的了！','Whether they stay is up to you!')}</b></p>`);rgBuzz([30,60,30]);
+ const t0=performance.now();let go=0;$('#rgW').onclick=()=>{if(performance.now()-t0>500)go=1};while(!go&&performance.now()-t0<3800)await aucWait(60);if(rgOn(R)){$('#rgW').onclick=null;rgAsk(R)}}
+const rgBuzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+// is the scene still on screen? if something closed it, free the flag so later stories can still happen
+const rgOn=R=>{const v=!!$('#rgW')&&$('#modal').classList.contains('on');if(!v)storyOn=false;return v};
+const rgFill=(R,x)=>x.replace(/\{n\}/g,T(R.r.n,R.r.ne)).replace(/\{j\}/g,T(R.r.zh,R.r.en.toLowerCase())).replace(/\{f\}/g,favName(R.r));
+// portrait with a beating ring, the name, and a gauge of how the guest feels about the shop
+function rgDraw(R,body,mood){const w=$('#rgW');if(!w)return;const a=Math.max(4,Math.min(100,R.aff)),c=a>=70?'#43c06a':a>=35?'#f2a33a':'#e0322a';
+ w.innerHTML=`<div class="rgh"><div class="rgc ${mood||''}" style="--c:${c}">${spkCv(regLook(R.r))}</div><div><b>${regName(R.r)}</b><small>${regJob(R.r)}</small><div class="rgb"><i style="width:${R.pa??a}%;background:${c}"></i></div><small>${T('好感','Feelings')}</small></div></div>${deco(body)}`;
+ w.querySelectorAll('canvas[data-spk]').forEach(paintSpk);paintIcons();const i=w.querySelector('.rgb i');R.pa=a;requestAnimationFrame(()=>requestAnimationFrame(()=>i.style.width=a+'%'))}
+// one question with a clock running: the clock stops while the app is in the background
+function rgAsk(R){const q=R.qs[R.n],op=q[2].map((o,i)=>({o,ok:i===0})).sort(()=>Math.random()-.5),max=R.n?14:20;let left=max,done=0,last=performance.now(),sec=max;
+ const c=R.n?aucCrew():null,w=R.n&&!c?who('helper'):null;
+ rgDraw(R,`${R.n?`<div class="rgs">${c?stfIc(c):spkCv(w.l).replace('<canvas','<canvas class="aic"')}<span><b>${c?sName(c):w.n}</b>${T(...pick(R.ok?RGT.up:RGT.down))}</span></div>`:''}<p class="bub rgq">${rgFill(R,T(q[0],q[1]))}</p><div class="rgt"><i></i></div><div class="rgo">${op.map((x,i)=>`<button class="btn ghost" data-rg="${i}" disabled>${rgFill(R,T(x.o[0],x.o[1]))}</button>`).join('')}</div>`);
+ const W=$('#rgW'),bar=W.querySelector('.rgt i'),bt=[...W.querySelectorAll('[data-rg]')];setTimeout(()=>bt.forEach(b=>b.disabled=false),450);
+ const end=(x,b)=>{if(done)return;done=1;clearInterval(tm);bt.forEach(o=>{o.disabled=true;if(o!==b)o.classList.add('dim')});if(b)b.classList.add(x.ok?'good':'bad');rgReact(R,x)};
+ bt.forEach((b,i)=>b.onclick=()=>end(op[i],b));
+ const tm=setInterval(()=>{if(!rgOn(R)||!document.body.contains(W)){clearInterval(tm);return}const now=performance.now(),d=(now-last)/1000;last=now;if(document.hidden||d>1.5)return;left-=d;bar.style.width=Math.max(0,left/max*100)+'%';
+  const hot=left<5;W.classList.toggle('hot',hot);if(hot&&Math.ceil(left)<sec)rgBuzz(25);sec=Math.ceil(left);if(left<=0)end({slow:1})},100)}
+async function rgReact(R,x){if(x.ok){R.ok++;R.aff+=30}else R.aff-=x.slow?20:22;await aucWait(600);if(!rgOn(R))return;$('#rgW').classList.remove('hot');
+ rgDraw(R,`<p class="bub rgq">${T(...pick(x.ok?RGT.good:x.slow?RGT.slow:RGT.bad))}</p>`,x.ok?'joy':'sad');
+ if(x.ok){const q=$('#rgW .rgc').getBoundingClientRect();burstAt(q.left+q.width/2,q.top+q.height/2,14);rgBuzz(20)}else{const e=$('#rgW');e.classList.remove('boom');void e.offsetWidth;e.classList.add('boom');rgBuzz([60,40,60])}
+ await aucWait(1800);if(!rgOn(R))return;$('#rgW').classList.remove('boom');if(++R.n<R.qs.length)rgAsk(R);else rgEnd(R)}
+// the last beat: both answers kind = stays; one out of two = it can go either way; none = leaves
+async function rgEnd(R){const r=R.r,st=R.st,n=T(r.n,r.ne),win=R.ok===2||(R.ok===1&&Math.random()<.5);
+ for(const [l,ms] of [[T(`${n}走向門口……`,`${n} walks to the door…`),1300],[T('手放在門把上……','A hand on the handle…'),1300],[T('停下了腳步……','The footsteps stop…'),1500]]){rgDraw(R,`<p class="rgw">${l}</p>`,'beat');rgBuzz(35);await aucWait(ms);if(!rgOn(R)){storyOn=false;return}}
+ $('#modal').classList.remove('on');storyOn=false;
+ if(win)unlockReg(r,r.u==='c'?'c':'v',st.x);
+ else modal(`<div class="rgl">${spkBlock({n:regName(r),l:regLook(r)})}</div><div class="dlst rg lost">${T('對方離開了……','They left…')}</div><p class="bub">${T(...pick(RGT.bye))}</p><p class="ds">${T('不要灰心，對方或會再次光臨。下次好好把握機會！','Do not lose heart: they may come again. Make the most of it next time!')}</p>`,[{t:T('下次再努力','I will do better')}]);
+ save();render()}
 function codexHtml(){const n=REG.filter(r=>regSt(r).u).length;
  let h=`<div class="card"><div class="nm">${emo('👤')} ${T('熟客圖鑑','Regulars book')}：${n}/100</div></div>`;
  const hint={v:()=>T('經常光顧，或會發生一段小故事','Visits often; a small story may happen'),m:()=>T('接受雜誌採訪後或會成為熟客','May become a regular after a magazine interview'),s:()=>T('接受明星包場後成為熟客','Becomes a regular after a celebrity buy-out'),c:()=>T('經常光顧，似乎對某位員工有好感……','Visits often; seems to like one of your staff…')};
