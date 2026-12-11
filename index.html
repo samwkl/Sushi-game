@@ -79,7 +79,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ico{width:1.2em;height:1.2em;vertical-align:-.25em;flex:none;display:inline-block}
 .codex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .cx{background:rgba(255,255,255,.05);border-radius:10px;padding:6px 4px;text-align:center;min-width:0}
-.cx canvas{width:84px;height:84px;max-width:100%;display:block;margin:0 auto}
+.cx:not(.l) canvas{border-radius:50%;background:radial-gradient(circle at 50% 38%,#fff6e4,#e6cfa6);border:2px solid #c9a46e}.cx .nm{margin-top:4px}.prof canvas.spkf{width:200px;height:220px;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff6e4,#e6cfa6);border:2px solid #c9a46e}.cx canvas{width:72px;height:72px;max-width:100%;display:block;margin:0 auto}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
 .flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.pfr{text-align:left;font-size:15px;line-height:1.5;padding:7px 0;border-top:1px solid light-dark(#0000001a,#ffffff1a);overflow-wrap:anywhere}.pfr>b:first-child{font-weight:900}.pfr .pg{margin-left:0}body:has(#modal.on) #tutArw{visibility:hidden}.cx[data-act]{cursor:pointer}
@@ -1286,7 +1286,8 @@ function staffLook(st,cnd){const h=HAIR[(st.c||0)%6],P0=st.pi!=null&&staffPool()
 const SPKL={};let spkN=0;
 function spkCv(l){const id=++spkN;SPKL[id]=l;delete SPKL[id-60];return`<canvas class="spk" width="168" height="168" data-spk="${id}"></canvas>`}
 const spkBlock=w=>`<div class="spkm">${spkCv(w.l)}<b>${w.n}</b></div>`;
-function paintSpk(c){const l=SPKL[c.dataset.spk];if(!l)return;const g=c.getContext('2d'),s=c.width/56*1.3;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);person(g,21.5,60,{...l,dir:1})}
+function paintSpk(c){const l=SPKL[c.dataset.spk];if(!l)return;const g=c.getContext('2d'),s=c.width/56*1.3;
+ if(c.dataset.full){const k=c.height/74;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(k,0,0,k,0,0);person(g,c.width/k/2+1,68,{...l,dir:1});return}g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);g.setTransform(s,0,0,s,0,0);person(g,21.5,60,{...l,dir:1})}
 function migrateStaff(){S.cands=S.cands||[];if(S.clean==null)S.clean=100;S.branches=S.branches||[];
  for(const s of S.staff)if(s.ab&&s.ab.mgmt==null){s.ab.mgmt=Math.round((s.ab.bar||10)*.8)+(s.owner?15:0);delete s.ab.bar}
  for(const s of S.cands)if(s.ab&&s.ab.mgmt==null){s.ab.mgmt=Math.round((s.ab.bar||10)*.8);delete s.ab.bar}
@@ -1385,7 +1386,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v121';
+const GAMEV='v122';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1930,7 +1931,7 @@ function regJoin(r,body,why){modal(`<div class="rgj">${spkBlock({n:regName(r),l:
 function regWhy(r,st){return T('原因：','Reason: ')+regReason(r,st)}
 // profile card for an unlocked regular
 function regProfile(r,st=regSt(r)){
- modal(`<div class="prof">${spkCv(regLook(r))}<h2>${regName(r)}</h2>
+ modal(`<div class="prof">${spkCv(regLook(r)).replace('class="spk" width="168" height="168"','class="spkf" width="400" height="440" data-full="1"')}<h2>${regName(r)}</h2>
  ${r.nick&&(!EN()||r.kz)?pfRow(T('本名','Real name'),T(r.full,r.fe)):''}${pfRow(T('職業','Job'),regJob(r))}${pfRow(T('年齡','Age'),regAge(r))}${pfRow(T('夢想','Dream'),regDream(r))}${pfRow(T('成為熟客的原因','Why they are a regular'),regReason(r,st))}${r.why&&st.why&&st.why!=='v'?pfRow(T('喜歡這裏的地方','What they like here'),T(...r.why)):''}${pfRow(T('最愛','Favourite'),favName(r))}</div>`,[{t:T('關閉','Close')}]);paintIcons()}
 function regPaid(c,amt){if(c.star){c.bill=(c.bill||0)+amt;if(!c.fin)return;amt=c.bill}const r=REG[c.reg],st=regSt(r);st.v=(st.v||0)+1;
  if(c.star){toast('⭐',T('包場結帳','Buy-out bill'),T(`今天吃了 ${c.ate.length} 道菜，非常滿意！帳單一共 ¥${fmt(amt)}，我一定會再來！`,`I had ${c.ate.length} courses today and loved them all! The bill comes to ¥${fmt(amt)}. I will be back!`),'',{n:regName(r),l:regLook(r)});unlockReg(r,'s');return}
@@ -3193,9 +3194,9 @@ function paintIcons(){
   if(c.dataset.wall){g.setTransform(2,0,0,2*48/WALL,0,0);wallPaint(g,c.dataset.wall,48,0);return}
   const s=.62;g.setTransform(2*s,0,0,2*s,0,0);
   if(c.dataset.item&&ITEM[c.dataset.item].wall){withOrigin(22,72,()=>{const a=P(0,0),b=P(1,0);poly(g,[[a.x,a.y],[b.x,b.y],[b.x,b.y-76],[a.x,a.y-76]],'#a87a52');itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).forEach(p=>p.f())});return}
-  withOrigin(38.7,32,()=>{
+  withOrigin(38.7,c.dataset.item&&BK(c.dataset.item)==='part'?42:32,()=>{
    if(c.dataset.item)itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},0).sort((a,b)=>a.d-b.d).forEach(p=>p.f());
-   if(c.dataset.reg!=null){const [rl,ri]=c.dataset.reg.split(':'),ro=cxShop(rl),r=regList(rl,ro&&ro.reg)[+ri];g.save();g.setTransform(1.5,0,0,1.5,0,0);person(g,31,61,{...regLook(r),dir:1});g.restore()}
+   if(c.dataset.reg!=null){const [rl,ri]=c.dataset.reg.split(':'),ro=cxShop(rl),r=regList(rl,ro&&ro.reg)[+ri];g.save();g.setTransform(2.5,0,0,2.5,0,0);person(g,20,59,{...regLook(r),dir:1});g.restore()}
    if(c.dataset.staff){const cid=String(c.dataset.staff).replace('cand',''),cnd=String(c.dataset.staff).startsWith('cand');let st=(cnd?S.cands.find(s=>s.id==cid):S.staff.find(s=>s.id==c.dataset.staff))||{r:c.dataset.staff,c:2};if(c.dataset.asr)st={...st,r:c.dataset.asr};const q=P(.5,.5);
      g.save();g.setTransform(2.4,0,0,2.4,0,0);person(g,20,66,{...staffLook(st,cnd),dir:1});g.restore()}
   })});
@@ -3208,16 +3209,16 @@ function render(){
  const open=$('#sheet').classList.contains('on');document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',open&&b.dataset.t===tab));
  $('#sheetTitle').textContent=(document.querySelector('#tabs [data-t="'+tab+'"]')||{}).textContent||'';
  $('#shopname').textContent=shopN()+' ✎';
- const R=T('轉向','Rotate'),X=T('取消','Cancel'),need=s=>`<span class="unl">🔒 ${stgLock(SHOP.indexOf(s))}</span>`;
+ const R=T('轉向','Turn'),X=T('取消','Cancel'),need=s=>`<span class="unl">🔒 ${stgLock(SHOP.indexOf(s))}</span>`;
  let card='';
  if(doorMove)card+=`<div class="card"><div class="nm">${T('移動門口','Move the door')}</div><div class="ds">${T('點擊淺綠色的格子，客人會由新門口出入。紅色格子有傢俬，或者會封住通道。','Tap a light green square and guests will use the new door. Red squares have furniture on them or would cut off the way.')}</div>${doorMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${doorMsg}</div>`:''}<div class="acts"><button class="x xcl" data-act="doorX" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(doorSel)card+=`<div class="card"><div class="nm">${T('門口','Door')}</div><div class="ds">${T('客人由這裏出入。','Guests come and go here.')}</div><div class="acts">${btn('doorM',T('移位','Move'),null,'','alt')}${btn('doorR',T('旋轉到另一邊','Turn to other side'),null,'','alt')}${btn('doorX',T('完成','Done'),null,'','ghost')}</div></div>`;
- if(moving)card+=`<div class="card"><div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${isKC(moving.k)?KCTIP():T('點擊淺綠色的格子選擇新位置。紅色格子要留空，讓人走路。','Tap a light green square. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(moving.k)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y,moving)?'':'disabled')+btn('rotM',R,null,'','alt'):ROTATES[moving.k]?btn('rotM',R):''}${btn('stoIn',T('放入倉庫','Store'),null,'','alt')}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(moving)card+=`<div class="card">${ROTATES[moving.k]&&!isKC(moving.k)?`<canvas class="rpv" width="96" height="96" data-item="${moving.k}" data-r="${rot(moving)}"></canvas>`:''}<div class="nm">${T('搬移中：','Moving: ')}${NM(ITEM[moving.k])}</div><div class="ds">${isKC(moving.k)?KCTIP():T('點擊淺綠色的格子選擇新位置。紅色格子要留空，讓人走路。','Tap a light green square. Red squares must stay clear so people can walk.')}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(moving.k)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y,moving)?'':'disabled')+btn('rotM',R,null,'','alt'):ROTATES[moving.k]?btn('rotM',R):''}${btn('stoIn',T('放入倉庫','Store'),null,'','alt')}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  else if(sel){const d=ITEM[sel.k],b=busy(sel),bz=T('有客人正在使用','Occupied'),blk=needsWay(sel)&&!itemOK(sel);
   card+=`<div class="card"><div class="nm">${NM(d)} Lv${sel.l}</div>${blk?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${isKC(sel.k)?turnOK(sel.x,sel.y,sel.k,sel)?T('這個方向廚師沒有位置站，不能在這裏工作。請按「轉向」換另一邊。','The chef has no room to stand on this side and cannot work here. Tap "Turn" to use another side.'):T('四個方向廚師都沒有位置站。請把廚師枱移位，或者移開旁邊的傢俬。','The chef has no room to stand whichever way it faces. Move this counter, or move the furniture around it.'):isSink(sel.k)&&turnOK(sel.x,sel.y,sel.k,sel)?T('洗手盆正面被擋住，客人洗不到手。請按「轉向」，讓正面對着空地。','Something is in front of the sink, so guests cannot wash their hands. Tap "Turn" so it faces an open square.'):T('這件傢俬被其他傢俬（閃着紅色）圍住了，客人和員工走不進去，所以不會使用它。請把它移位或賣出，或者移開紅色的傢俬，留一條通道。','This item is boxed in by the furniture flashing red. Guests and staff cannot reach it, so it will not be used. Move or sell it, or move the red furniture to open a path.')}</div>`:''}<div class="ds">${d.seats?T(`座位 ${d.seats}｜客人多付 ${(sel.l-1)*10}%，滿意度 +${(sel.l-1)*3}`,`Seats ${d.seats} · guests pay +${(sel.l-1)*10}%, satisfaction +${(sel.l-1)*3}`)+T(`｜從附近得到氣氛 ${sg(seatNear(sel))}`,` · mood from around ${sg(seatNear(sel))}`):isKC(sel.k)?T('廚師從附近設備得到：','The chef gets from nearby equipment: ')+(auTxt(chefAura(sel))||T('暫時沒有','nothing yet')):''}</div><div class="ds"><b>${auraTxt(sel)}</b>${AURA[sel.k]&&!S.items.some(c=>isKC(c.k)&&inAura(sel,...standOf(c)))?`<br><span style="color:#e8a33a">${T('黃色範圍內沒有廚師。移近廚師站的格子，才會加能力。','No chef stands in the yellow area. Move it next to a chef to get the bonus.')}</span>`:''}</div>
   <div class="acts">${sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${b?'':btn('stoIn',T('放入倉庫','Store'),null,'','alt')}${btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
  const SKTIP=()=>(placeN?T(`已放置 ${placeN} 件。`,`${placeN} placed. `):'')+T('客人要站在正面洗手。點擊淺綠色的格子放置；黃色格子要先按「轉向」才可以用。','Guests wash from the front. Tap a light green square; yellow squares work once you tap "Turn".');
- if(placing)card+=`<div class="card">${isSink(placing)?`<canvas class="rpv" width="96" height="96" data-item="${placing}" data-r="${placeRot}"></canvas>`:''}<div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():isSink(placing)?SKTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(placing)card+=`<div class="card">${ROTATES[placing]&&!isKC(placing)?`<canvas class="rpv" width="96" height="96" data-item="${placing}" data-r="${placeRot}"></canvas>`:''}<div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():isSink(placing)?SKTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):(ROTATES[placing]?T('半透明的是預覽，按「轉向」可以換方向。','The see-through piece is a preview; tap "Turn" to turn it. '):'')+T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」（${sz}）`,`${shopN()} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -3967,7 +3968,7 @@ const onAct=e=>{
  if(a==='ext')extendShop();
  if(a==='stoIn'&&(moving||sel))putAway(moving||sel);
  if(a==='stoSell'&&takeOut&&outN()){S.store.splice(S.store.indexOf(stoPile(takeOut.k,takeOut.l)[0]),1);S.money+=ITEM[takeOut.k].cost/2;if(!outN())placing=null}
- if(a==='place'||a==='stoOut'){takeOut=a==='stoOut'?{k,l:+b.dataset.l}:null;placing=k;sel=null;moving=null;placeMsg='';placeN=0;lastPut=null;if(ITEM[k].cat==='kit')placeRot=1;ghost=isKC(k)?firstSpot():null}
+ if(a==='place'||a==='stoOut'){takeOut=a==='stoOut'?{k,l:+b.dataset.l}:null;placing=k;sel=null;moving=null;placeMsg='';placeN=0;lastPut=null;if(ITEM[k].cat==='kit')placeRot=1;ghost=isKC(k)?firstSpot():null;hover=null;sampleSpot()}
  if(a==='cancel'){placing=null;moving=null;ghost=null}
  if(a==='put'&&ghost){if(moving)putMoved(ghost);else if(placing)putNew(ghost);return}
  if(a==='desel')sel=null;
@@ -4058,7 +4059,12 @@ $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
 $('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>')+`<p class="ds">${T('版本','Version')} ${GAMEV}</p>`,[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
 // turn whatever is being placed or moved
-function turnPlan(){const kc=isKC(placing||moving.k);if(placing||kc)placeRot=(placeRot+1)%4;else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck()}
+// on a touch screen nothing hovers, so show the piece see-through on a free square: that way turning it can be seen before it is put down
+function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k].wall||!ROTATES[k]||(hover&&canPlace(hover.x,hover.y,moving)))return;
+ const c=moving||(lastPut&&S.items.includes(lastPut)?lastPut:{x:(COLS()-1)/2,y:(ROWS()-1)/2});let b=null,bd=1e9;
+ for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++){const d=Math.hypot(x-c.x,y-c.y);if(d<bd&&canPlace(x,y,moving)){b={x,y};bd=d}}
+ hover=b}
+function turnPlan(){const kc=isKC(placing||moving.k);if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
 function putMoved(p){if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
  moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();auraPop(sel);save();render()}
 function putNew(p){const d=ITEM[placing];if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
