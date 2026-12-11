@@ -89,9 +89,9 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bottom:has(~.sheet.on) .ticker{border-radius:0}
 .sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 1px);max-width:748px;margin:auto;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
-/* while a list is open, notices sit right above it instead of covering its title */
+/* while a list is open, notices and the old master move up over the row of round buttons, so they never cover the list's title */
 #app{--sh:min(58%,560px,calc(100% - var(--bot) - env(safe-area-inset-top) - 188px))}.sheet{height:var(--sh)}
-#app:has(.sheet.on) .toast{top:auto;bottom:calc(var(--bot) + var(--sh) + 5px);padding:7px 10px}#app:has(.sheet.on) .toast canvas{width:46px;height:46px}#app:has(.sheet.on) .toast .tx{font-size:13px;line-height:1.35;padding:5px 9px}
+.toast{top:calc(env(safe-area-inset-top) + 84px)}#app:has(.sheet.on) .toast{padding:7px 10px}#app:has(.sheet.on) .toast canvas{width:46px;height:46px}#app:has(.sheet.on) .toast .tx{font-size:13px;line-height:1.35;padding:5px 9px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .shead{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px;background:light-dark(#f0e2c8,#2a221a);border-radius:18px 18px 0 0}
 .stitle{flex:1;font-weight:900;font-size:17px}
@@ -192,6 +192,8 @@ h3{margin:16px 0 4px;font-size:17px}
 .coach .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.coach .acts button{border:0;border-radius:10px;padding:7px 12px;font:inherit;font-weight:900;background:var(--salmon);color:#fff;cursor:pointer}.coach .acts button.gh{background:#e8dcc4;color:#2a1d14}
 .coach .x{position:absolute;right:6px;top:4px;border:0;background:none;font:inherit;font-size:12px;color:#8a7a6a;cursor:pointer;text-decoration:underline}
 body.tuton .toast{top:calc(env(safe-area-inset-top) + 260px)}
+.coach{transition:top .18s ease}#app:has(.sheet.on) .coach{top:calc(env(safe-area-inset-top) + 80px);padding:7px 10px}#app:has(.sheet.on) .coach p{font-size:14px;line-height:1.38;margin-top:1px}#app:has(.sheet.on) .coach canvas{width:50px;height:50px}#app:has(.sheet.on) .coach .acts{margin-top:5px}#app:has(.sheet.on) .coach .acts button{padding:6px 12px}#app:has(.sheet.on) .coach .cst{margin-top:2px}#app:has(.sheet.on) .coach .x{top:5px;right:8px;padding:0;min-width:0;min-height:0;line-height:1.3}#app:has(.sheet.on) .coach .acts:not(:has(.gh))+.cst{margin-top:-24px;margin-bottom:6px;pointer-events:none}
+body.tuton #app{--sh:min(58%,560px,calc(100% - var(--bot) - env(safe-area-inset-top) - 85px - var(--ch,0px)))}
 .tutgl{position:relative;animation:tutgl 1s ease-in-out infinite;outline:4px solid #f2a33a;outline-offset:2px;z-index:7}
 @keyframes tutgl{50%{outline-color:rgba(242,163,58,.25);box-shadow:0 0 0 8px rgba(242,163,58,.35)}}
 @media(prefers-reduced-motion:reduce){.tutgl{animation:none}}
@@ -1273,7 +1275,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v104';
+const GAMEV='v105';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3193,6 +3195,8 @@ addEventListener('keydown',e=>{
 $('#reset').onclick=()=>modal(T('<h2>重新開始？</h2><p>所有進度（包括金盤和成就）將被刪除，且無法復原。</p>','<h2>Restart?</h2><p>All progress, including gold plates and achievements, will be deleted. This cannot be undone.</p>'),[{t:T('刪除並重新開始','Delete and restart'),fn:()=>{S=fresh({lang:S.lang,seen:1,acc:S.acc});migrate2();resetRuntime();applyTabs();save();render();welcome()}},{t:T('取消','Cancel')}]);
 function fitView(){const r=cv.getBoundingClientRect();W=Math.max(300,r.width);H=Math.max(300,r.height);document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px');setPix()}
 addEventListener('resize',()=>{fitView();fitCam()});
+// the old master's box changes height with each step: the list leaves exactly that much room
+new ResizeObserver(()=>document.documentElement.style.setProperty('--ch',$('#coach').offsetHeight+'px')).observe($('#coach'));
 // the tab bar can gain or lose a row at any time: keep the list sitting right on top of it
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px')).observe($('#bottom'));
 function setPix(){DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;}
