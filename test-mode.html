@@ -423,7 +423,7 @@ Object.assign(ITEM,{
  stove:{n:'爐灶',e:'Stove',cost:2500,kz:0,cat:'kit',ms:2,d:'煮湯和蒸煮用的爐灶',de:'A stove for soups and steaming.'},
  fridge:{n:'雪櫃',e:'Fridge',cost:1200,kz:0,cat:'kit',ms:0,d:'高身雙門雪櫃',de:'A tall double-door fridge.'},
  bcush:{n:'麻布座墊',e:'Hemp Cushion',v:'pstool',cost:130,seats:1,cm:-1,ms:0,pad:'#a8946a',d:'粗麻布座墊，可以轉向',de:'A rough hemp cushion. Can be turned.'},
- pchair:{n:'膠櫈',e:'Plastic Stool',v:'chair',cost:150,seats:1,cm:-1,ms:0,tb:'#d64545',pad:'#e85a5a',d:'街邊大排檔的紅色膠櫈',de:'The red plastic stool of every street stall.'},
+ pchair:{n:'膠櫈',e:'Plastic Stool',v:'chair',cost:150,seats:1,cm:-1,ms:0,tb:'#d64545',pad:'#e85a5a',d:'街邊小食攤的紅色膠櫈',de:'The red plastic stool of every street stall.'},
  pcush:{n:'珍珠座墊',e:'Pearl Cushion',v:'pstool',cost:12000,seats:1,cm:7,ms:4,pad:'#f2ece0',d:'綴滿珍珠的座墊，可以轉向',de:'A cushion sewn with pearls. Can be turned.'},
  ichair:{n:'御用座椅',e:'Imperial Chair',v:'chair',cost:18000,seats:1,cm:9,ms:4,back:1,tb:'#2a1414',pad:'#d4a537',d:'金漆雕花的高背座椅',de:'A high-backed chair carved and lacquered in gold.'},
  hinoki:{n:'檜木枱',e:'Hinoki Table',v:'table',cost:22000,seats:2,cm:10,ms:4,tb:'#e8cf9a',pad:'#6a8a4a',d:'散發清香的檜木二人枱',de:'A fragrant hinoki table for two.'},
@@ -539,7 +539,7 @@ const SUP=[
  {k:'tofu',n:'老字號豆腐店',e:'Old Tofu Shop',ings:['tofu','natto'],cost:400,at:1,fame:10},
  {k:'frozen',n:'凍肉舖',e:'Frozen Food Shop',ings:['crab','prawn'],cost:500,at:1,fame:20},
  // from here on each wholesaler sells two or three things of about the same price, listed from cheap to expensive
- {k:'salmon',n:'街市魚檔',e:'Market Fish Stall',ings:['salmon','bream'],cost:500,at:4,fame:70},
+ {k:'salmon',n:'市場魚檔',e:'Market Fish Stall',ings:['salmon','bream'],cost:500,at:4,fame:70},
  {k:'saba',n:'鹹水魚檔',e:'Sea Fish Stall',ings:['mackerel','sardine','aji'],cost:600,at:5,fame:100},
  {k:'kingf',n:'近海魚行',e:'Coastal Fish Dealer',ings:['kingfish','amberjack'],cost:800,at:6,fame:140},
  {k:'fruit',n:'生果檔',e:'Fruit Stall',ings:['avocado','ume'],cost:900,at:8,fame:190},
@@ -663,20 +663,20 @@ Object.assign(EN_TXT.dish,{inari:'Inari Sushi',kani:'Crab Stick Nigiri',saba:'Ma
 // fm: price level of the fish market, like: local favourites (ordered more, easier to learn), deco: styles that suit the area, hap/ev: things that tend to happen there
 const LOC={
  home:{n:['舊城區（總店）','Old town (main shop)'],s:['舊城區','Old town'],ty:['商住混合區','Mixed shops and homes'],x:184,y:158,rent:1,col:'#c8423a',fm:1,fl:['中等','Average'],
-  d:['唐樓林立的老街，樓下是小店，樓上是住家。街坊和上班族都會經過，早午晚的人流十分平均。','Old streets with small shops below and homes above. Neighbours and office workers both pass by, so the crowd is steady all day.'],
-  mix:[30,45,10,15],pk:['全日平均','Steady all day'],el:[['老字號小店','Long-running shops'],['露天街市','Street market'],['電車路','Tram lines'],['街坊情','Close neighbours'],['小學和補習社','Schools and tutors']],
+  d:['舊式樓房林立的老街，樓下是小店，樓上是住家。街坊和上班族都會經過，早午晚的人流十分平均。','Old streets of low buildings, with small shops below and homes above. Neighbours and office workers both pass by, so the crowd is steady all day.'],
+  mix:[30,45,10,15],pk:['全日平均','Steady all day'],el:[['老字號小店','Long-running shops'],['露天市集','Open-air market'],['老商店街','Old shopping arcade'],['街坊情','Close neighbours'],['小學和補習班','Schools and tutors']],
   hr:[1,1,1,1],pay:1,like:[],deco:['lantern','wood'],hap:['lotto','drunk'],ev:[]},
  biz:{n:['金融寫字樓區','Office district'],s:['金融區','Offices'],ty:['商業區','Business district'],x:160,y:212,rent:1.6,col:'#3a6ea5',fm:1.15,fl:['偏貴','Dear'],
   d:['高樓大廈密集，平日午飯時間人潮洶湧，入夜後街上變得冷清。','Packed with towers. Crowds pour out at lunchtime, and the streets go quiet after dark.'],
   mix:[70,8,17,5],pk:['中午最多人','Busiest at noon'],el:[['速食文化','Fast lunches'],['見客咖啡','Coffee with clients'],['人流車多','Heavy traffic'],['加班夜歸','Late nights at work'],['名店商場','Luxury malls']],
   hr:[1.1,1.65,.9,.8],pay:1.12,like:['tekka','cali','avoroll','dragon','kappa','katsuo','ume'],deco:['aquarium','wclock','wpaint','stone','ebony','gold'],hap:['road','fake','dark'],ev:['tv','critic']},
  sub:{n:['郊野小鎮','Countryside town'],s:['郊野小鎮','Countryside'],ty:['郊區','Countryside'],x:74,y:74,rent:.6,col:'#4f9a3e',fm:.94,fl:['中下','Below average'],
-  d:['山邊的寧靜小鎮，村屋和農田相間。平日以村民為主，白天有行山客經過，晚上很早便休息。','A quiet town by the hills, with village houses between the fields. Mostly locals, with hikers by day, and everyone sleeps early.'],
-  mix:[8,57,28,7],pk:['早上至中午較多人','Busier from morning to noon'],el:[['新鮮農產','Fresh farm produce'],['行山單車','Hiking and cycling'],['慢活步調','Slow living'],['節慶圍村宴','Village feasts'],['蟲鳴鳥叫','Birds and crickets']],
+  d:['山邊的寧靜小鎮，農舍和農田相間。平日以村民為主，白天有行山客經過，晚上很早便休息。','A quiet town by the hills, with village houses between the fields. Mostly locals, with hikers by day, and everyone sleeps early.'],
+  mix:[8,57,28,7],pk:['早上至中午較多人','Busier from morning to noon'],el:[['新鮮農產','Fresh farm produce'],['行山單車','Hiking and cycling'],['慢活步調','Slow living'],['豐收祭','Harvest festival'],['蟲鳴鳥叫','Birds and crickets']],
   hr:[1.1,1.1,.95,.7],pay:.92,like:['inari','kappa','tamago','unagi','saba','oshinko','natto','iwashi'],deco:['bonsai','bamboo','stonelamp','wood','tatami'],hap:['storm','pipe','gift'],ev:['festival']},
- res:{n:['住宅屋邨區','Housing estate'],s:['屋邨區','Estate'],ty:['住宅區','Residential area'],x:138,y:110,rent:.9,col:'#d9a020',fm:1.05,fl:['中上','Above average'],
-  d:['大型屋邨，一家大小住在附近。放學和放工後最熱鬧，假日常有家庭聚餐。','A big estate full of families. It comes alive after school and work, and families gather here for meals.'],
-  mix:[12,60,3,25],pk:['傍晚最多人','Busiest in the evening'],el:[['家庭聚餐','Family dinners'],['學生放學','After-school crowds'],['屋邨街市','Estate wet market'],['精打細算','Careful spenders'],['公園晨運','Morning exercise']],
+ res:{n:['新興住宅區','New residential district'],s:['住宅區','Residential'],ty:['住宅區','Residential area'],x:138,y:110,rent:.9,col:'#d9a020',fm:1.05,fl:['中上','Above average'],
+  d:['新建的大型住宅區，一家大小住在附近。放學和放工後最熱鬧，假日常有家庭聚餐。','A big new housing area full of families. It comes alive after school and work, and families gather here for meals.'],
+  mix:[12,60,3,25],pk:['傍晚最多人','Busiest in the evening'],el:[['家庭聚餐','Family dinners'],['學生放學','After-school crowds'],['社區市場','Neighbourhood market'],['精打細算','Careful spenders'],['公園晨運','Morning exercise']],
   hr:[.9,.9,1.1,1.25],pay:.96,like:['tamago','kani','salmon','cali','inari','prawn','tobiko','futo'],deco:['cat','booth','screen','shoji'],hap:['chop','poop','rat'],ev:['market']},
  sea:{n:['海濱旅遊區','Harbourfront'],s:['海濱','Harbour'],ty:['旅遊區','Tourist area'],x:272,y:116,rent:1.3,col:'#c0392b',fm:.85,fl:['比較便宜','Cheaper'],
   d:['依山傍海的碼頭，遊客絡繹不絕。黃昏和夜晚最熱鬧，夏天是旺季，冬天海風大，遊人較少。','A pier between hills and sea with a stream of visitors. Liveliest at dusk and after dark. Summer is high season; winter winds keep people away.'],
@@ -705,8 +705,8 @@ Object.assign(ING,{tomato:['番茄','Tomatoes','#e04a3a'],cheese:['芝士','Chee
 // the basic stalls go by local names in each district
 const SUPN={
  biz:{grocer:['寫字樓超級市場','Office Supermarket'],veg:['有機蔬菜店','Organic Greengrocer'],tofu:['精品豆品店','Boutique Tofu'],frozen:['進口凍肉公司','Import Frozen Foods'],salmon:['魚生專門店','Sashimi Fish Shop'],fruit:['進口生果店','Imported Fruit'],deep:['遠洋魚專門店','Ocean Fish Specialist'],shell:['鮮蝦進口商','Shrimp Importer'],squid:['海鮮批發行','Seafood Wholesaler']},
- sub:{grocer:['村口士多','Village Store'],veg:['農場菜檔','Farm Veg Stall'],tofu:['鄉村豆腐坊','Village Tofu Mill'],frozen:['墟市凍肉檔','Market-day Frozen Stall'],salmon:['漁村魚檔','Fishing Village Stall'],fruit:['果園直送','Orchard Direct'],deep:['遠洋漁船','Ocean Trawler'],shell:['漁塘蝦場','Pond Shrimp Farm'],squid:['漁民海產檔','Fisherfolk Seafood']},
- res:{grocer:['屋邨士多','Estate Store'],veg:['街市菜檔','Wet Market Greens'],tofu:['豆腐花店','Tofu Pudding Shop'],frozen:['屋邨凍肉舖','Estate Frozen Meat'],salmon:['屋邨魚檔','Estate Fish Stall'],fruit:['街市生果檔','Wet Market Fruit'],deep:['遠洋魚批發','Ocean Fish Wholesale'],shell:['海鮮蝦檔','Shrimp Stall'],squid:['街市海產檔','Wet Market Seafood']},
+ sub:{grocer:['村口雜貨店','Village Store'],veg:['農場菜檔','Farm Veg Stall'],tofu:['鄉村豆腐坊','Village Tofu Mill'],frozen:['市集凍肉檔','Market-day Frozen Stall'],salmon:['漁村魚檔','Fishing Village Stall'],fruit:['果園直送','Orchard Direct'],deep:['遠洋漁船','Ocean Trawler'],shell:['漁塘蝦場','Pond Shrimp Farm'],squid:['漁民海產檔','Fisherfolk Seafood']},
+ res:{grocer:['社區雜貨店','Corner Store'],veg:['市場菜檔','Market Greens'],tofu:['豆腐花店','Tofu Pudding Shop'],frozen:['社區凍肉舖','Corner Frozen Meat'],salmon:['社區魚檔','Corner Fish Stall'],fruit:['市場生果檔','Market Fruit'],deep:['遠洋魚批發','Ocean Fish Wholesale'],shell:['海鮮蝦檔','Shrimp Stall'],squid:['市場海產檔','Market Seafood']},
  sea:{grocer:['海濱便利店','Harbour Mini-mart'],veg:['碼頭菜檔','Pier Veg Stall'],tofu:['海旁豆品店','Seaside Tofu'],frozen:['碼頭凍肉倉','Pier Cold Store'],salmon:['碼頭魚市','Pier Fish Market'],fruit:['熱帶生果檔','Tropical Fruit Stall'],deep:['遠洋拍賣行','Ocean Auction'],shell:['海濱蝦場','Seaside Shrimp Farm'],squid:['碼頭海產檔','Pier Seafood']}};
 SUP.forEach(s=>{s.n0=s.n;s.e0=s.e});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
@@ -969,7 +969,7 @@ const GRADES=['E','D','C','B','A','S','SS'],GRC=['#8a8f96','#6f9a5a','#3f9a8a','
 const GRS=[[5,18,30,50],[12,26,45,66],[22,38,60,84],[34,52,76,102],[48,66,94,120],[62,82,114,140],[80,100,132,150]];
 const GRW=[1,1,1,1.1,1.3,1.8,2.5],GRN=[15,14,13,12,11,10,5];
 const ASP=[['開一間屬於自己的壽司店','Open a sushi shop of their own'],['成為名震全城的大廚','Become a famous head chef'],['儲錢環遊世界','Save up and travel the world'],['早日買樓','Buy a flat one day'],['養活一家大小','Support the whole family'],['去日本拜師學藝','Train under a master in Japan'],['成為美食網紅','Become a food influencer'],['找到真愛','Find true love'],['早日退休去釣魚','Retire early and go fishing'],['證明給父母看','Prove their parents wrong'],['發明一款新口味壽司','Invent a new kind of sushi'],['成為全城最快的侍應','Be the fastest server in town'],['考取調酒師牌照','Get a bartender licence'],['學好日文','Learn Japanese properly']];
-const BIO=[['以前在茶餐廳工作了五年，手腳很快。','Worked five years in a cha chaan teng and is very quick.'],['剛剛大學畢業，對壽司一竅不通，但很肯學。','Fresh out of university: knows nothing about sushi but keen to learn.'],['曾經在酒店廚房做學徒，刀工不錯。','Trained in a hotel kitchen and is handy with a knife.'],['做過速遞員，對附近的街道瞭如指掌。','Used to be a courier and knows every street around here.'],['在家中排行第五，最擅長照顧別人。','Fifth of six children and great at looking after people.'],['曾經在烹飪比賽中得到亞軍，至今仍然耿耿於懷。','Came second in a cooking contest and still talks about it.'],['退休後覺得太悶，於是重出江湖。','Got bored in retirement and came back to work.'],['每天第一個上班，最後一個下班。','First in every morning, last out every night.'],['夢想是做歌手，上班時經常哼歌。','Dreams of being a singer and hums at work.'],['有潔癖，看到污漬就忍不住要抹乾淨。','A neat freak who cannot leave a stain alone.'],['從日本回流，略懂日文和壽司禮儀。','Back from Japan; knows some Japanese and sushi manners.'],['曾經在多間名店工作，履歷非常漂亮。','Has worked at several famous shops and has a fine CV.'],['養了三隻貓，休息時只會看貓的影片。','Has three cats and only watches cat videos on breaks.'],['說話很少，但做事非常仔細。','Says little but is very careful.'],['很會說笑話，客人都喜歡和這位員工聊天。','Tells good jokes; guests love a chat.'],['曾經在漁船上工作，對魚非常熟悉。','Used to work on a fishing boat and knows fish inside out.']];
+const BIO=[['以前在小餐館工作了五年，手腳很快。','Worked five years in a diner and is very quick.'],['剛剛大學畢業，對壽司一竅不通，但很肯學。','Fresh out of university: knows nothing about sushi but keen to learn.'],['曾經在酒店廚房做學徒，刀工不錯。','Trained in a hotel kitchen and is handy with a knife.'],['做過速遞員，對附近的街道瞭如指掌。','Used to be a courier and knows every street around here.'],['在家中排行第五，最擅長照顧別人。','Fifth of six children and great at looking after people.'],['曾經在烹飪比賽中得到亞軍，至今仍然耿耿於懷。','Came second in a cooking contest and still talks about it.'],['退休後覺得太悶，於是重出江湖。','Got bored in retirement and came back to work.'],['每天第一個上班，最後一個下班。','First in every morning, last out every night.'],['夢想是做歌手，上班時經常哼歌。','Dreams of being a singer and hums at work.'],['有潔癖，看到污漬就忍不住要抹乾淨。','A neat freak who cannot leave a stain alone.'],['從日本回流，略懂日文和壽司禮儀。','Back from Japan; knows some Japanese and sushi manners.'],['曾經在多間名店工作，履歷非常漂亮。','Has worked at several famous shops and has a fine CV.'],['養了三隻貓，休息時只會看貓的影片。','Has three cats and only watches cat videos on breaks.'],['說話很少，但做事非常仔細。','Says little but is very careful.'],['很會說笑話，客人都喜歡和這位員工聊天。','Tells good jokes; guests love a chat.'],['曾經在漁船上工作，對魚非常熟悉。','Used to work on a fishing boat and knows fish inside out.']];
 const IMP=[['覺得老闆人很好，只是有點囉嗦。','Thinks you are kind, if a bit of a nag.'],['懷疑老闆其實不太懂得切魚。','Suspects you cannot really fillet a fish.'],['認為老闆將來一定會成為壽司之神。','Believes you will be a sushi legend one day.'],['覺得老闆的髮型很有個性。','Finds your haircut very… unique.'],['記得老闆欠自己一頓飯，一直耿耿於懷。','Remembers you owe them a meal.'],['覺得老闆太拼搏，擔心老闆的健康。','Worries you work too hard.'],['認為老闆的笑話一點也不好笑。','Thinks your jokes are not funny at all.'],['覺得老闆是全城最公道的老闆。','Thinks you are the fairest boss in town.'],['懷疑老闆偷偷吃了員工的零食。','Suspects you eat the staff snacks.'],['欣賞老闆白手興家的志氣。','Admires you for starting from nothing.'],['覺得老闆對魚比對人更溫柔。','Thinks you are gentler with fish than with people.'],['認為老闆應該加人工。','Thinks you should raise wages.']];
 const ATT=[['忠心耿耿','Totally loyal'],['十分尊敬','Very respectful'],['一般','Neutral'],['有點不服','A little defiant'],['表面服從','Polite to your face'],['非常崇拜','Hero worship'],['當老闆是朋友','Treats you as a friend'],['只為薪水','Only here for the pay']];
 const MOODS=[['準備跳槽','Ready to quit','#d8443a'],['憤怒','Angry','#e0632a'],['不滿','Grumpy','#e0932a'],['疲倦','Tired','#9a8a7a'],['普通','Okay','#8a9aa6'],['滿足','Content','#4f9a8a'],['開心','Happy','#3a9a4a']];
@@ -1471,7 +1471,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v131';
+const GAMEV='v132';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1589,7 +1589,7 @@ function spawn(opt={}){
 const SUR='陳:Chan,李:Lee,張:Cheung,黃:Wong,劉:Lau,林:Lam,吳:Ng,梁:Leung,何:Ho,鄭:Cheng,謝:Tse,郭:Kwok,羅:Law,蔡:Choi,馮:Fung,曾:Tsang,鄧:Tang,許:Hui,蕭:Siu,盧:Lo,葉:Yip,朱:Chu,潘:Poon,袁:Yuen,麥:Mak,方:Fong,姚:Yiu,歐陽:Au-Yeung,余:Yu,周:Chow,莫:Mok,雷:Lui,杜:To,文:Man,江:Kong,嚴:Yim,石:Shek,崔:Tsui,程:Ching,賴:Lai,范:Fan,彭:Pang,霍:Fok,薛:Sit,邵:Shiu,金:Kam,孔:Hung,韋:Wai,丁:Ting,傅:Foo'.split(',').map(s=>s.split(':'));
 const STARN=[['夏天朗','Blake Summers',0],['唐若曦','Rosie Lockwood',1],['程星宇','Jasper Starling',0],['白雪晴','Bianca Winters',1],['高子謙','Dominic Hale',0],['方晴','Sunny Fairfax',1],['蘇菲','Sophia Delmar',1],['雷霆','Damon Thorne',0],['霍凱文','Kelvin Hawke',0],['安琪','Angela Ashby',1],['金耀','Rex Goldwyn',0],['林海音','Marina Wells',1],['葉朗','Julian Ashwood',0]];
 const RJOB=[
- '地盤工人|Construction worker|v|H#f2c12e;的士司機|Taxi driver|v|C#2a3a4a;外賣員|Delivery rider|v|C#f26b2a;大學生|University student|v;中學教師|Schoolteacher|v;保安員|Security guard|v|C#1d2a40;文員|Office clerk|v;退休人士|Retiree|v|B#7a6a55;街市魚販|Fishmonger|v;理髮師|Barber|v;便利店店員|Convenience store clerk|v|C#3fa34d;巴士司機|Bus driver|v|C#c62828;郵差|Postal worker|v|C#2f7a3a;護士|Nurse|v;消防員|Firefighter|v|H#c62828;警員|Police officer|v|C#1d3557;補習老師|Tutor|c;地產經紀|Estate agent|v;清潔工人|Street cleaner|v|C#e8b84a;小販|Hawker|v;健身教練|Fitness coach|c;花店店主|Florist|c|B#e05a7a;報販|Newsstand vendor|m|C#5a4a3a;社區記者|Community reporter|m;電單車技工|Motorbike mechanic|v|C#3a3a3a',
+ '工地工人|Construction worker|v|H#f2c12e;計程車司機|Taxi driver|v|C#2a3a4a;外賣員|Delivery rider|v|C#f26b2a;大學生|University student|v;中學教師|Schoolteacher|v;保安員|Security guard|v|C#1d2a40;文員|Office clerk|v;退休人士|Retiree|v|B#7a6a55;市場魚販|Fishmonger|v;理髮師|Barber|v;便利店店員|Convenience store clerk|v|C#3fa34d;巴士司機|Bus driver|v|C#c62828;郵差|Postal worker|v|C#2f7a3a;護士|Nurse|v;消防員|Firefighter|v|H#c62828;警員|Police officer|v|C#1d3557;補習老師|Tutor|c;地產經紀|Estate agent|v;清潔工人|Street cleaner|v|C#e8b84a;小販|Hawker|v;健身教練|Fitness coach|c;花店店主|Florist|c|B#e05a7a;報販|Newsstand vendor|m|C#5a4a3a;社區記者|Community reporter|m;電單車技工|Motorbike mechanic|v|C#3a3a3a',
  '程式員|Programmer|v;會計師|Accountant|v;室內設計師|Interior designer|v|B#2a2a2a;攝影師|Photographer|m|C#2a2a2a;美食博客|Food blogger|m;牙醫|Dentist|v;藥劑師|Pharmacist|v;銀行職員|Bank teller|v;律師助理|Paralegal|v;空中服務員|Flight attendant|c|B#1d3557;機師|Airline pilot|c|C#1d2a40;獸醫|Vet|v;畫家|Painter|v|B#c62828;音樂教師|Music teacher|c;圖書館管理員|Librarian|v;研究生|Graduate student|v;雜誌編輯|Magazine editor|m;電台主持|Radio host|m;瑜伽導師|Yoga instructor|c;網店店主|Online shop owner|v;漫畫家|Manga artist|v|B#3b6fb6;樂隊結他手|Band guitarist|s;新晉偶像|Rising idol|s;舞蹈員|Dancer|c;社工|Social worker|v',
  '醫生|Doctor|v;大律師|Barrister|v;建築師|Architect|v;大學教授|Professor|v;公司經理|Company manager|v;酒店經理|Hotel manager|v;廣告總監|Advertising director|m;美食評論家|Food critic|m|B#5b3a1e;電視記者|TV reporter|m;作家|Novelist|v;時裝設計師|Fashion designer|c|B#111111;模特兒|Model|c;職業足球員|Pro footballer|s;電視演員|TV actor|s;歌手|Singer|s;創業家|Startup founder|v;投資分析師|Investment analyst|v;外科醫生|Surgeon|v;侍酒師|Sommelier|v;遊戲設計師|Game designer|c|C#7a4aa8',
  '上市公司董事|Company director|v;議員|Councillor|v;名廚|Celebrity chef|m;電影導演|Film director|s|B#2a2a2a;影后|Film queen|s;天王歌手|Pop king|s;奧運選手|Olympic athlete|s;富家千金|Heiress|c;珠寶商|Jeweller|v;古董收藏家|Antique collector|v|T#3a2a1a;船業世家繼承人|Shipping heir|c;交響樂指揮|Orchestra conductor|v;外交官|Diplomat|v;時裝雜誌總編輯|Fashion editor-in-chief|m;美食節目主持|Food show host|m;暢銷小說作家|Bestselling author|v;藝術家|Artist|c|B#e05a7a;賽車手|Racing driver|s|H#d62828',
@@ -1622,11 +1622,11 @@ const REGS={home:mkREG(RJOB,FAVP,STARN,0),
   '鄉議局主席|Rural council chair|v;隱世富豪|Hidden billionaire|c|T#2a2a2a;國寶級廚師|National treasure chef|m;古老家族後人|Old family heir|v|K;影帝|Film king|s;探險家|Explorer|v|H#f2f2f2'],
   [['tamago','inari','kappa'],['inari','saba','salmon'],['saba','hamachi','ika'],['unagi','hamachi','maguro'],['unagi','omakase','uni']],
   [['簡山','Cliff Kendrick',0],['伍清泉','Brooke Newell',1],['黎天恩','Grace Lyndon',1]],14),
- res:mkREG(['屋邨主婦|Estate housewife|v;中學生|Secondary student|v;小巴司機|Minibus driver|v|C#2a7a4a;街市菜販|Market vendor|v;外賣員|Delivery rider|v|C#f26b2a;退休伯伯|Retired uncle|v|B#7a6a55',
+ res:mkREG(['住宅區主婦|Local homemaker|v;中學生|Secondary student|v;校巴司機|School bus driver|v|C#2a7a4a;市場菜販|Market vendor|v;外賣員|Delivery rider|v|C#f26b2a;退休伯伯|Retired uncle|v|B#7a6a55',
   '社工|Social worker|v;護士|Nurse|v;補習老師|Tutor|v;健身教練|Fitness coach|c;議員助理|Councillor\'s aide|v;美食頻道主|Food vlogger|m',
   '小學校長|Headteacher|v;中醫師|Chinese medicine doctor|v;舞蹈老師|Dance teacher|c;社區報記者|Community reporter|m;消防隊長|Fire captain|v|H#c62828;兒童節目主持|Kids show host|s',
   '連鎖藥房老闆|Pharmacy chain owner|v;廚藝世家傳人|Chef family heir|m;地產經紀天后|Top estate agent|c;足球教練|Football coach|v;電台主持|Radio host|s;區內富商|Local tycoon|v|T#3a2a1a',
-  '屋邨出身巨星|Estate-born superstar|s;慈善基金主席|Charity chair|v;國際名廚|International chef|m;奧運金牌得主|Olympic champion|s;科學家|Scientist|v;神秘食家|Mystery gourmet|m'],
+  '住宅區出身巨星|Hometown superstar|s;慈善基金主席|Charity chair|v;國際名廚|International chef|m;奧運金牌得主|Olympic champion|s;科學家|Scientist|v;神秘食家|Mystery gourmet|m'],
   [['tamago','kani','inari'],['cali','kani','salmon'],['cali','avoroll','tekka'],['ebi','avoroll','unagi'],['ikura','otoro','maguro']],
   [['馬可兒','Coco Marlowe',1],['游子健','Kieran Yates',0],['范晴天','Skye Fenwick',1],['龐建峰','Brandon Peake',0]],21),
  sea:mkREG(['旅客|Tourist|v|C#d62828;導遊|Tour guide|v|C#f2c12e;碼頭工人|Dock worker|v|H#f2c12e;小販|Street vendor|v;街頭藝人|Busker|v;渡輪船員|Ferry crew|v|C#1d3557',
@@ -1639,35 +1639,35 @@ const REGS={home:mkREG(RJOB,FAVP,STARN,0),
 // v121: every district has its own cast, drawn from what the place is like. One guest a line, a blank line between stages:
 // job | en | how they join | look | why they like the shop | en | nickname | en
 // look: m/f, old, yg (young), gl glasses, bd beard, B? shirt, P? trousers, T? shirt style, X:? hat with its colour letter, and things they carry (see accDraw)
-const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，只有這裏還亮着燈|this is the only light still on after the last tram|叮叮哥|Mr Ding-Ding
-街市魚販|Fishmonger|v|m Bb Pn apron:t|自己賣了一輩子魚，也認得出這裏的魚夠新鮮|after a lifetime of selling fish, they can tell the fish here is fresh|魚王輝|Fish King
-唐樓裁縫|Tenement tailor|v|f old Bp Pd gl tape|這裏的刀工像縫紉一樣細緻|the knife work here is as neat as needlework
-涼茶舖老闆|Herbal tea shop owner|v|m old Be Pc T0|喝了一整天苦茶，想吃點鮮甜的|after a day of bitter tea, they want something sweet and fresh|廿四味先生|Mr Bitter Tea
+const CAST={home:`夜班巴士司機|Night bus driver|v|m Bg Pd C:g T1|每晚收車後，只有這裏還亮着燈|this is the only light still on after the last bus|尾班車哥|Mr Last Bus
+市場魚販|Fishmonger|v|m Bb Pn apron:t|自己賣了一輩子魚，也認得出這裏的魚夠新鮮|after a lifetime of selling fish, they can tell the fish here is fresh|魚王輝|Fish King
+老街裁縫|Old-street tailor|v|f old Bp Pd gl tape|這裏的刀工像縫紉一樣細緻|the knife work here is as neat as needlework
+茶葉店老闆|Tea shop owner|v|m old Be Pc T0|喝了一整天苦茶，想吃點鮮甜的|after a day of bitter tea, they want something sweet and fresh|濃茶先生|Mr Bitter Tea
 跌打師傅|Bone-setter|v|m Bd Pd T0 bd|推拿之後手累了，來這裏休息一會|their hands are tired after a day of treatments, and this is where they rest
 報販|Newsstand vendor|m|m old Bs Pc C:c|讀遍每份報紙的飲食版，最後還是選了這裏|they read every food page in town and still chose this place|頭條伯|Uncle Headline
 小學教師|Primary school teacher|v|f Be Pn gl T3 lany:r|學校就在街尾，批改完作業便來|the school is at the end of the street, and they come once the marking is done
 補習老師|Tutor|c|m By Pn gl bag:c|學生考試及格，就來這裏慶祝|they celebrate here whenever a pupil passes
-地盤工人|Construction worker|v|m Bo Pc H:y vest|正在隔壁維修唐樓，午飯就在這裏解決|they are repairing the old building next door and have lunch here
+工地工人|Construction worker|v|m Bo Pc H:y vest|正在隔壁維修舊樓，午飯就在這裏解決|they are repairing the old building next door and have lunch here
 外賣員|Delivery rider|v|m Bo Pd H:o pack:r|送過全區的外賣，自己最想吃這一家|they deliver for the whole district, and this is what they want for themselves
-冰室侍應|Ice café waiter|v|m Bw Pd T1 towel|在冰室站了一整天，也想有人招呼自己|after serving all day at the café, it is nice to be served|走冰哥|No-Ice Bro
+咖啡店侍應|Café waiter|v|m Bw Pd T1 towel|在咖啡店站了一整天，也想有人招呼自己|after serving all day at the café, it is nice to be served|拿鐵哥|Latte Bro
 理髮師傅|Barber|v|m old Bw Pd T1 comb|客人在理髮椅上常常提起這裏|customers in the barber chair keep talking about this place
 退休街坊|Retired neighbour|v|f old Bk Pp T3|看着這條街長大，喜歡看到有新店用心經營|they grew up on this street and love to see a new shop doing things properly|三樓婆婆|Granny from 3/F
 郵差|Postal worker|v|m Bg Pn C:g bag:g|每天派信都會經過，聞到飯香便走不動|they pass by on their round every day and cannot resist the smell of rice
-的士司機|Taxi driver|v|m Br Pd C:d|全城的食店都載客去過，最後還是在這裏停車|they have driven to every restaurant in town and still park here
+計程車司機|Taxi driver|v|m Br Pd C:d|全城的食店都載客去過，最後還是在這裏停車|they have driven to every restaurant in town and still park here
 花店店主|Florist|c|f Bk Pg L:r apron:g|每星期都會為這裏留一枝最好的花|they save the best flower of the week for this shop
 補鞋匠|Cobbler|v|m old Bc Pd apron:c|看一個人的鞋就知道對方可不可靠，廚師的鞋很乾淨|they judge people by their shoes, and the chef keeps a clean pair
 鐘錶匠|Watchmaker|v|m old Bd Pd gl T3|這裏上菜的時間準確得像鐘錶一樣|the plates arrive here like clockwork|分秒先生|Mr Tick-Tock
 麵包師傅|Baker|v|m Bw Pw apron:e|每天凌晨起床烤麵包，午後最想吃米飯|after baking bread since before dawn, what they want is rice
 中藥店學徒|Herbalist's apprentice|v|f yg Bt Pd T1|師傅說味道要慢慢記，這裏的味道最難忘|their master says to learn every taste by heart, and this one stays with them
-大學生|University student|v|m yg Bb Pn T2 pack:b P:r|在附近租了唐樓小房間，這裏就像自己的飯廳|they rent a tiny room upstairs, and this feels like their dining room
-文員|Office clerk|v|f Bw Pn lany:b|坐電車上班，寧願早一站下車來吃|they get off the tram one stop early just to eat here
+大學生|University student|v|m yg Bb Pn T2 pack:b P:r|在附近租了舊樓小房間，這裏就像自己的飯廳|they rent a tiny room upstairs, and this feels like their dining room
+文員|Office clerk|v|f Bw Pn lany:b|坐巴士上班，寧願早一站下車來吃|they get off the bus one stop early just to eat here
 社區記者|Community reporter|m|f Bt Pd cam|想寫一篇老街新店的故事|they want to write about a new shop on an old street
 清潔工人|Street cleaner|v|m old Bo Pn S:e vest|每天清晨掃過門前，這裏的門口總是最整潔|they sweep the street at dawn, and this doorstep is always the tidiest
 小販|Hawker|v|f Br Pc apron:b S:e|收檔後數完零錢，剛好夠吃一碟|after counting the day's coins, there is just enough for a plate
 
 書法家|Calligrapher|v|m old Bd Pd bd gl|喜歡這裏招牌上的字|they admire the lettering on the sign|墨水先生|Mr Ink
-麻雀館東主|Mahjong parlour owner|v|f old Br Pd beads:y|贏了要來慶祝，輸了要來散心|they come to celebrate a win, or to get over a loss|十三幺姐|Sister Thirteen
-粵劇花旦|Cantonese opera singer|c|f Bk Pr L:k scarf:r|開場前只敢吃清淡的，這裏的壽司剛剛好|before a show they only dare eat something light, and the sushi here is just right
+棋社東主|Board game club owner|v|f old Br Pd beads:y|贏了要來慶祝，輸了要來散心|they come to celebrate a win, or to get over a loss|將軍姐|Sister Checkmate
+劇團女主角|Stage actress|c|f Bk Pr L:k scarf:r|開場前只敢吃清淡的，這裏的壽司剛剛好|before a show they only dare eat something light, and the sushi here is just right
 舊書店店主|Second-hand bookseller|v|m old Bc Pd gl scarf:g|在這裏可以一邊吃一邊看完一章書|they can finish a chapter over a meal here
 印章師傅|Seal carver|v|m old Bn Pd gl apron:d|師傅握刀的手勢，與自己刻印時一模一樣|the chef holds a knife just as they do when carving a seal
 護士|Nurse|v|f Bw Pw steth|通宵當值後，想吃一頓安安靜靜的飯|after a night shift they want a quiet meal
@@ -1683,7 +1683,7 @@ const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，�
 音樂教師|Music teacher|c|f Bk Pn T3 scarf:y|店裏切菜的節奏很好聽|they love the rhythm of the knives
 圖書館管理員|Librarian|v|f Be Pc gl T3|這裏和圖書館一樣令人平靜|it is as calm here as in the library
 漫畫家|Manga artist|v|m Bb Pd B:d gl|截稿日只想吃可以一口放進嘴裏的食物|on deadline day they only want food that fits in one bite
-樂隊結他手|Band guitarist|s|m Bd Pd|在唐樓天台排練後，整隊人都餓了|the whole band is starving after practice on the rooftop
+樂隊結他手|Band guitarist|s|m Bd Pd|在舊樓天台排練後，整隊人都餓了|the whole band is starving after practice on the rooftop
 新晉偶像|Rising idol|s|f Bk Pw|出道前就住在這條街|they lived on this street before their debut
 舞蹈員|Dancer|c|f Bp Pd R:p|跳完舞要補充體力，又不想太飽|they need energy after dancing, but nothing heavy
 社工|Social worker|v|f Bg Pb lany:o|探訪完獨居長者，會順便帶一盒壽司回去|after visiting elderly people who live alone, they take a box back for them
@@ -1691,8 +1691,8 @@ const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，�
 街坊會幹事|Neighbourhood association officer|v|f Bt Pn gl beads:r|街坊聚會總有人提議來這裏|someone at every neighbourhood meeting suggests coming here
 黑膠唱片店主|Vinyl record shop owner|v|m Bp Pd P:r bd|喜歡這裏播放的舊歌|they like the old songs played here|唱片哥|Mr Vinyl
 
-燒臘店老闆|Roast meat shop owner|v|m Bw Pd apron:r|天天對着燒味，反而愛上魚生|surrounded by roast meat all day, they fell for raw fish
-茶樓點心師傅|Dim sum chef|v|m old Bw Pw apron:e|同行之間，一吃就知道有沒有偷工減料|one professional can always tell if another cuts corners|蝦餃師傅|Master Har Gow
+熟食店老闆|Deli owner|v|m Bw Pd apron:r|天天對着熟食，反而愛上魚生|surrounded by cooked meats all day, they fell for raw fish
+麵包店師傅|Baker|v|m old Bw Pw apron:e|同行之間，一吃就知道有沒有偷工減料|one professional can always tell if another cuts corners|牛角包師傅|Master Croissant
 霓虹燈師傅|Neon sign maker|v|m old Bd Pd gl|想在退休前為這裏造一個招牌|they hope to make one last neon sign for this shop
 旗袍師傅|Cheongsam tailor|v|f old Bt Pd tape beads:w|做衣服和做壽司一樣，差一分也不行|a dress is like sushi: a hair's breadth makes all the difference
 醫生|Doctor|v|f Bw Pn steth|在樓上開診所三十年，常勸病人多吃魚|their clinic has been upstairs for thirty years, and they tell patients to eat more fish
@@ -1719,7 +1719,7 @@ const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，�
 影后|Film queen|s|f Br Pd|在這裏沒有人會打擾自己吃飯|nobody disturbs their meal here
 天王歌手|Pop king|s|m Bd Pd|成名前在隔壁的琴行打工|before they were famous they worked in the music shop next door
 奧運選手|Olympic athlete|s|m Bw Pr|比賽後第一餐就想吃這裏|this is the first meal they want after a competition
-富家千金|Heiress|c|f Bk Pw beads:w L:w|第一次自己坐電車，就在門前下了車|they took the tram alone for the first time and got off right outside
+富家千金|Heiress|c|f Bk Pw beads:w L:w|第一次自己坐巴士，就在門前下了車|they took the bus alone for the first time and got off right outside
 珠寶商|Jeweller|v|f old Bp Pd beads:y gl|魚籽比寶石還要晶瑩|the roe shines brighter than gems
 古董收藏家|Antique collector|v|m old Bc Pd T:c bd|看中了店裏的舊茶杯，老闆卻只肯讓自己用來喝茶|they have their eye on an old teacup here, but may only drink from it
 船業世家繼承人|Shipping heir|c|m Bw Pn T3 scarf:n|祖父常說，最好的魚要在岸上吃|their grandfather always said the best fish is eaten ashore
@@ -1741,14 +1741,14 @@ const CAST={home:`電車司機|Tram driver|v|m Bg Pd C:g T1|每晚收車後，�
 億萬富翁|Billionaire|c|m old Bd Pd T:d|吃過最貴的，才知道最好吃的是這裏|after the dearest food in the world, they found the best was here
 傳奇壽司師傅|Legendary sushi master|v|m old Bw Pw R:n bd|在這裏看到年輕時的自己|they see their younger self here
 國際名模|Supermodel|s|f Bd Pw|每次回家，下機後第一站就是這裏|it is their first stop from the airport every time they come home
-粵劇泰斗|Cantonese opera legend|v|m old Br Pd scarf:y|戲台拆了，但這條街的味道還在|the old theatre is gone, but the flavour of the street remains|伶王|King of the Stage
+戲劇泰斗|Theatre legend|v|m old Br Pd scarf:y|戲台拆了，但這條街的味道還在|the old theatre is gone, but the flavour of the street remains|戲王|King of the Stage
 神秘美食家|Mysterious gourmet|m|m Bc Pd T:c gl scarf:d|在舊城的小巷裏找了二十年，終於找到|they searched the old town lanes for twenty years and finally found it`,
 biz:`寫字樓文員|Office clerk|v|f Bw Pn lany:b T1|午飯只有一小時，這裏上菜最快|lunch is only an hour long, and this place is the quickest|十二點半小姐|Miss 12:30
 速遞員|Courier|v|m Bo Pd H:o pack:o|在大廈之間跑了一整天，只有這裏會叫自己慢慢吃|after a day of running between towers, this is the only place that tells them to slow down
 大廈保安|Building guard|v|m old Bn Pn C:n lany:w|大廈裏的人問哪裏好吃，自己總是指向這裏|everyone in the tower asks where to eat, and they always point here|大堂叔叔|Lobby Uncle
 實習生|Intern|v|f yg Bs Pd lany:g gl|第一份薪金就是在這裏花掉的|this is where they spent their first pay
-茶水阿姐|Tea lady|v|f old Bp Pd apron:w|沖了一整天咖啡，想有人為自己倒一杯茶|after making coffee all day, they like someone to pour them tea|奶茶姐|Sister Milk Tea
-的士司機|Taxi driver|v|m Br Pd C:d|在塞車時記下了這個招牌|they memorised the sign while stuck in traffic
+茶水阿姐|Tea lady|v|f old Bp Pd apron:w|沖了一整天咖啡，想有人為自己倒一杯茶|after making coffee all day, they like someone to pour them tea|咖啡姐|Sister Coffee
+計程車司機|Taxi driver|v|m Br Pd C:d|在塞車時記下了這個招牌|they memorised the sign while stuck in traffic
 
 秘書|Secretary|c|f Be Pd T3 scarf:r|替老闆訂座多次，終於自己也來了|after booking for the boss so many times, they finally came themselves
 程式員|Programmer|v|m Bd Pb T2 P:d gl|程式出錯時，來這裏坐一會就想通了|whenever the code breaks, the answer comes to them here
@@ -1782,14 +1782,14 @@ sub:`農夫|Farmer|v|m old Bb Pc N:y towel|用自己種的青瓜換過一碟壽�
 單車手|Cyclist|v|m By Pd H:y|踏了四十公里，就為了這一頓飯|they cycled forty kilometres for this meal|四十公里哥|Mr 40K
 村長|Village chief|v|m old Bw Pc gl bd|全村人的喜事都想在這裏辦|the whole village wants to hold its celebrations here
 養蜂人|Beekeeper|v|f Bw Pw N:e|想知道自己的蜜糖配玉子燒好不好吃|they want to know how their honey goes with tamago|蜜糖小姐|Miss Honey
-士多婆婆|Village store granny|v|f old Bp Pd apron:y|關上士多後，走三分鐘就到|it is a three-minute walk after closing up the store|汽水婆婆|Granny Soda
+雜貨店婆婆|Village store granny|v|f old Bp Pd apron:y|關上雜貨店後，走三分鐘就到|it is a three-minute walk after closing up the store|汽水婆婆|Granny Soda
 
 果園主人|Orchard owner|v|m Bg Pc S:y towel|收成最好的水果，會先送來這裏|the best fruit of the harvest comes here first
 露營客|Camper|v|m Br Pg W:e pack:g|帳篷被雨打濕的那一晚，是這裏收留了自己|this shop took them in the night rain soaked their tent
 觀鳥攝影師|Birdwatching photographer|m|f Bg Pg W:g cam|等雀鳥等了八小時，才發現自己餓了|after eight hours waiting for a bird, they realised they were starving
 騎師|Jockey|c|m Br Pw H:r|要控制體重，一碟壽司剛剛好|they have to watch their weight, and one plate is just right
 茶園主人|Tea grower|v|f old Bg Pd N:e|這裏沖茶的水溫剛好，沒有浪費好茶葉|the tea here is brewed at just the right heat, so good leaves are not wasted
-圍村大廚|Village feast chef|v|m old Bw Pd apron:r towel|煮慣百人宴席，喜歡看人專心做一件壽司|used to cooking for hundreds, they love watching one piece made with care|盆菜王|The Feast King
+宴席大廚|Banquet chef|v|m old Bw Pd apron:r towel|煮慣百人宴席，喜歡看人專心做一件壽司|used to cooking for hundreds, they love watching one piece made with care|宴席王|The Feast King
 
 民宿老闆|Guesthouse owner|v|f Be Pb T3 scarf:o|住客問晚飯去哪裏吃，答案只有一個|when guests ask where to have dinner, there is only one answer
 生態導賞員|Nature guide|v|m Bg Pg C:g lany:y|喜歡這裏不浪費任何一條魚|they like that no fish is ever wasted here
@@ -1811,38 +1811,38 @@ sub:`農夫|Farmer|v|m old Bb Pc N:y towel|用自己種的青瓜換過一碟壽�
 古老家族後人|Old family heir|v|f Bp Pd K beads:y|祖先留下的族譜裏，記載着這裏的舊食舖|the family records mention an old eating house on this very spot
 影帝|Film king|s|m Bd Pd|在村裏可以不化妝、不戴墨鏡……只是還未習慣|in the village they need no make-up or shades… they are just not used to it yet
 探險家|Explorer|v|m Be Pc W:e pack:c bd|走遍五大洲，最後在山腳找到想停留的地方|after five continents, they found where they want to stay at the foot of this hill`,
-res:`屋邨主婦|Estate housewife|v|f Bk Pn bag:r|街市的阿姐說，這裏買魚從不講究便宜，只講究新鮮|the market ladies say this shop buys its fish for freshness, never for the price|格價師奶|Mrs Bargain
+res:`住宅區主婦|Local homemaker|v|f Bk Pn bag:r|市場的阿姐說，這裏買魚從不講究便宜，只講究新鮮|the market ladies say this shop buys its fish for freshness, never for the price|精明太太|Mrs Bargain
 中學生|Secondary student|v|m yg Bw Pn T1 tie:n pack:b|放學後和同學分一碟，剛好夠零用錢|sharing a plate with classmates after school just fits the pocket money
-小巴司機|Minibus driver|v|m Bg Pd C:g towel|這裏就在總站旁邊，十分鐘便可以吃完|it is right by the terminus, and ten minutes is enough|飛站哥|Mr Non-Stop
-街市菜販|Market vendor|v|f Bg Pc apron:g|這裏用的青瓜，是自己每天早上親手挑的|they pick the cucumbers used here by hand every morning
+校巴司機|School bus driver|v|m Bg Pd C:g towel|這裏就在總站旁邊，十分鐘便可以吃完|it is right by the terminus, and ten minutes is enough|飛站哥|Mr Non-Stop
+市場菜販|Market vendor|v|f Bg Pc apron:g|這裏用的青瓜，是自己每天早上親手挑的|they pick the cucumbers used here by hand every morning
 晨運伯伯|Morning exerciser|v|m old Bw Pb R:r towel|公園晨運隊每逢星期一都在這裏聚會|the park exercise group meets here every Monday|耍太極伯|Uncle Tai Chi
 補習老師|Tutor|v|f By Pn gl bag:b|每天連教六課，中間只有這一頓飯|they teach six classes in a row with only this meal in between
 
-護士|Nurse|v|f Bw Pw steth|下班回到屋邨時，只有這裏還有熱茶|when they get back to the estate after work, only this place still has hot tea
+護士|Nurse|v|f Bw Pw steth|下班回到住宅區時，只有這裏還有熱茶|when they get back to the neighbourhood after work, only this place still has hot tea
 社工|Social worker|v|m Bt Pb lany:o gl|青少年肯和自己傾談，就是在這裏開始的|this is where the teenagers first opened up to them
 幼稚園老師|Kindergarten teacher|c|f By Pb apron:k L:y|小朋友說這裏的玉子壽司像小枕頭|the children say the tamago here looks like a little pillow
 電器維修師傅|Appliance repairman|v|m Bb Pn C:b bag:d|修好雪櫃後，老闆請吃了一碟，從此便常來|after fixing the fridge they were treated to a plate, and have been coming ever since|冷氣佬|The Air-Con Guy
-美食頻道主|Food vlogger|m|m Br Pd T2 cam P:r|「屋邨美食」系列最多人看的就是這一集|this was the most-watched episode of their estate food series
-公屋管理員|Estate caretaker|v|f old Bs Pn lany:r gl|每一戶的小朋友都在這裏慶祝過生日|the children of every floor have had a birthday here
+美食頻道主|Food vlogger|m|m Br Pd T2 cam P:r|「住宅區美食」系列最多人看的就是這一集|this was the most-watched episode of their neighbourhood food series
+大廈管理員|Building caretaker|v|f old Bs Pn lany:r gl|每一戶的小朋友都在這裏慶祝過生日|the children of every floor have had a birthday here
 
 小學校長|Headteacher|v|f old Bn Pn T3 gl beads:w|在這裏遇到的舊生，個個都會過來打招呼|every former pupil they meet here comes over to say hello
 中醫師|Chinese medicine doctor|v|m old Bd Pd bd gl|常說食療為先，飲食要定時|they always say food comes before medicine, and meals should be on time
 舞蹈老師|Dance teacher|c|f Bp Pd R:k|在社區中心教完舞，學生都嚷着要來|after class at the community centre, the pupils beg to come here
 社區報記者|Community reporter|m|m Bo Pd cam lany:b|想寫一個令街坊開心的封面故事|they want a cover story that will make the neighbours smile
-消防隊長|Fire captain|v|m Bn Pn H:r vest|救過屋邨的一隻貓，全邨人在這裏設宴道謝|the estate treated them to a meal here for rescuing a cat
+消防隊長|Fire captain|v|m Bn Pn H:r vest|救過住宅區的一隻貓，整區的居民在這裏設宴道謝|the whole neighbourhood treated them to a meal here for rescuing a cat
 兒童節目主持|Kids show host|s|f By Pk|小朋友認得出自己，也會乖乖吃飯|the kids recognise them, and then finish their rice
 
 連鎖藥房老闆|Pharmacy chain owner|v|m Bw Pd T1 lany:g|第一間藥房就開在隔壁|their first pharmacy opened right next door
 廚藝世家傳人|Chef family heir|m|f Bw Pd apron:r R:w|祖母叫自己來看看，甚麼叫家常的功夫|their grandmother sent them to see what home-style skill looks like
 樓盤經紀|Estate agent|c|m Bn Pd tie:o|帶客看樓時，一定會說樓下有一間好壽司店|when showing flats, they always mention the good sushi shop downstairs|筍盤王子|Prince of Good Deals
 足球教練|Football coach|v|m Br Pd C:r whis|贏了比賽，全隊在這裏慶祝|the whole team celebrates here after a win
-電台主持|Radio host|s|m Bd Pd P:r|清晨節目開始前，喜歡在屋邨走一圈|they like a walk round the estate before the morning show
-茶餐廳老闆|Cha chaan teng owner|v|m old Bw Pd towel gl|鬥了多年生意，最後成為了好朋友|after years of rivalry, they became good friends|菠蘿油先生|Mr Pineapple Bun
+電台主持|Radio host|s|m Bd Pd P:r|清晨節目開始前，喜歡在住宅區走一圈|they like a walk round the neighbourhood before the morning show
+小餐館老闆|Diner owner|v|m old Bw Pd towel gl|鬥了多年生意，最後成為了好朋友|after years of rivalry, they became good friends|蛋包飯先生|Mr Omelette
 
-屋邨出身巨星|Estate-born superstar|s|m Bd Pd|無論多紅，都記得自己住過十二樓|however famous they get, they remember growing up on the twelfth floor
-慈善基金主席|Charity chair|v|f old Bt Pd beads:w|請過全邨長者在這裏吃團年飯|they treated every elderly resident to a New Year meal here
+住宅區出身巨星|Hometown superstar|s|m Bd Pd|無論多紅，都記得自己住過十二樓|however famous they get, they remember growing up on the twelfth floor
+慈善基金主席|Charity chair|v|f old Bt Pd beads:w|請過區內長者在這裏吃新年飯|they treated every elderly resident to a New Year meal here
 國際名廚|International chef|m|m Bw Pd apron:d bd|得獎感言裏提到的小店，就是這裏|this is the little shop they thanked in their award speech
-奧運金牌得主|Olympic champion|s|f Bw Pr|在屋邨的泳池學會游泳|they learned to swim in the estate pool
+奧運金牌得主|Olympic champion|s|f Bw Pr|在住宅區的泳池學會游泳|they learned to swim in the community pool
 科學家|Scientist|v|f Bw Pd gl lany:b|在這裏的餐巾上寫下了得獎的公式|they wrote their prize-winning formula on a napkin here|餐巾博士|Dr Napkin
 神秘食家|Mystery gourmet|m|f Bd Pd S:d scarf:d|每次都坐在最角落，吃完會留下一張字條|they always sit in the far corner and leave a note behind`,
 sea:`旅客|Tourist|v|m Br Pb C:r cam|旅遊書上沒有寫，是跟着香味找到的|it was not in the guidebook; they followed the smell
@@ -1886,23 +1886,23 @@ const FAVS={home:FAVP,biz:[['tamago','kappa','tekka'],['salmon','cali','avoroll'
 // colour letters used in the looks
 const LKC={r:'#c8423a',o:'#e8843a',y:'#e9c04a',g:'#5a9a4a',t:'#2a9d8f',b:'#457b9d',n:'#1d3557',p:'#7d5a8f',k:'#e08aa0',w:'#f2f2f2',s:'#9aa3ab',d:'#2a2a30',c:'#7a5434',e:'#e8dcc0'};
 // who the district draws, shown at the top of its page in the book
-const CXI={home:['電車司機、街市小販、唐樓街坊，還有守住老手藝的師傅。','Tram drivers, market hawkers, tenement neighbours, and masters of the old crafts.'],
+const CXI={home:['夜班巴士司機、市場小販、老街街坊，還有守住老手藝的師傅。','Night bus drivers, market hawkers, old-street neighbours, and masters of the old crafts.'],
  biz:['趕着吃午飯的上班族、帶客戶來的經理，還有加班到深夜的人。','Workers in a hurry at lunch, managers with clients, and people who stay late at the office.'],
- sub:['農夫、行山客、圍村長輩，還有搬到山邊慢慢生活的人。','Farmers, hikers, village elders, and people who moved to the hills for a slower life.'],
- res:['放學的學生、買菜的主婦、晨運的長者，個個都是鄰居。','Students after school, shoppers from the wet market, early-morning exercisers: everyone is a neighbour.'],
+ sub:['農夫、行山客、村中長輩，還有搬到山邊慢慢生活的人。','Farmers, hikers, village elders, and people who moved to the hills for a slower life.'],
+ res:['放學的學生、買菜的主婦、晨運的長者，個個都是鄰居。','Students after school, shoppers from the market, early-morning exercisers: everyone is a neighbour.'],
  sea:['遊客、船員、街頭藝人，還有從海上遠道而來的客人。','Tourists, sailors, buskers, and guests who arrive from far across the sea.']};
 // dreams that belong to the place
-const LDREAM={home:'把舊招牌一個一個保存下來|save the old shop signs one by one;學會一門快要失傳的手藝|learn a craft that is about to disappear;和老街坊一起過一百歲生日|celebrate a hundredth birthday with the old neighbours;在唐樓天台種滿花|fill a tenement rooftop with flowers;坐一次頭班電車到總站|ride the first tram all the way to the terminus;把這條街的故事寫下來|write down the story of this street',
+const LDREAM={home:'把舊招牌一個一個保存下來|save the old shop signs one by one;學會一門快要失傳的手藝|learn a craft that is about to disappear;和老街坊一起過一百歲生日|celebrate a hundredth birthday with the old neighbours;在舊樓天台種滿花|fill an old rooftop with flowers;坐一次頭班車到總站|ride the first bus all the way to the terminus;把這條街的故事寫下來|write down the story of this street',
  biz:'準時下班一整個月|leave work on time for a whole month;在頂樓擁有一張看到日落的辦公桌|have a desk at the top with a sunset view;四十歲前退休|retire before forty;午飯可以吃足兩小時|take a full two hours for lunch;創立一間不用開會的公司|start a company with no meetings;放一次不用帶電腦的假期|take one holiday without a laptop',
  sub:'種出全區最大的南瓜|grow the biggest pumpkin around;走完每一條山徑|walk every trail in the hills;在田邊建一間木屋|build a wooden cabin beside the fields;看到一次罕有的候鳥|see a rare migrating bird;辦一場全村人都來的宴席|hold a feast for the whole village;每天聽着蟲鳴入睡|fall asleep to crickets every night',
- res:'一家人住進有窗台的單位|move the family into a flat with a window seat;看着孩子大學畢業|see the children graduate from university;贏一次邨際足球賽|win the estate football cup;帶全家人坐一次飛機|take the whole family on a plane;在公園教更多人耍太極|teach more people tai chi in the park;在樓下開一間小店|open a little shop downstairs',
+ res:'一家人搬進有窗台的新家|move the family into a flat with a window seat;看着孩子大學畢業|see the children graduate from university;贏一次社區足球賽|win the neighbourhood football cup;帶全家人坐一次飛機|take the whole family on a plane;在公園教更多人耍太極|teach more people tai chi in the park;在樓下開一間小店|open a little shop downstairs',
  sea:'駕船環遊世界|sail around the world;看遍世界各地的燈塔|see every lighthouse in the world;在海邊看一百次日出|watch a hundred sunrises by the sea;和海豚一起游泳|swim with dolphins;在大海中央看一次流星雨|watch a meteor shower from the middle of the ocean;收到來自五大洲的明信片|receive postcards from every continent'};
 for(const k in LDREAM)LDREAM[k]=LDREAM[k].split(';').map(s=>s.split('|'));
 // small scenes that could only happen in this district; the first answer is the kind one
 const LSTORY={home:[
- ['{n}拿着一張發黃的照片，說這裏從前是一間老茶樓。你會怎樣做？','{n} holds a faded photo and says this used to be an old tea house. What do you do?',[['請對方坐下，慢慢說從前的故事','Ask them to sit and tell you the old stories'],['說舊事物早就應該拆掉','Say old things should have been torn down long ago'],['說你只對租金有興趣','Say you only care about the rent']]],
- ['電車突然停駛，{n}趕不及回家吃飯。你會怎樣做？','The trams have stopped, and {n} cannot get home for dinner. What do you do?',[['先上一碗熱湯，請對方安心等','Bring hot soup and tell them to wait in comfort'],['說等車請到外面等','Tell them to wait for the tram outside'],['建議對方跑步回家','Suggest they run home']]],
- ['{n}剛從街市回來，手上的菜掉了一地。你會怎樣做？','{n} is back from the market and drops vegetables everywhere. What do you do?',[['一起拾起來，再送一個結實的袋子','Help pick them up and offer a strong bag'],['提醒對方不要弄髒地板','Warn them not to dirty the floor'],['踏過去繼續送菜','Step over them and carry on']]]],
+ ['{n}拿着一張發黃的照片，說這裏從前是一間老戲院。你會怎樣做？','{n} holds a faded photo and says this used to be an old cinema. What do you do?',[['請對方坐下，慢慢說從前的故事','Ask them to sit and tell you the old stories'],['說舊事物早就應該拆掉','Say old things should have been torn down long ago'],['說你只對租金有興趣','Say you only care about the rent']]],
+ ['巴士突然停駛，{n}趕不及回家吃飯。你會怎樣做？','The buses have stopped, and {n} cannot get home for dinner. What do you do?',[['先上一碗熱湯，請對方安心等','Bring hot soup and tell them to wait in comfort'],['說等車請到外面等','Tell them to wait for the bus outside'],['建議對方跑步回家','Suggest they run home']]],
+ ['{n}剛從市場回來，手上的菜掉了一地。你會怎樣做？','{n} is back from the market and drops vegetables everywhere. What do you do?',[['一起拾起來，再送一個結實的袋子','Help pick them up and offer a strong bag'],['提醒對方不要弄髒地板','Warn them not to dirty the floor'],['踏過去繼續送菜','Step over them and carry on']]]],
  biz:[
  ['{n}看着手錶說：「我十五分鐘後要開會。」你會怎樣做？','{n} looks at the time: "I have a meeting in fifteen minutes." What do you do?',[['推介最快上桌的壽司，先送上熱茶','Suggest the quickest sushi and bring tea at once'],['叫對方不如改期','Tell them to move the meeting'],['說趕時間就不要來','Say people in a hurry should not come']]],
  ['{n}帶着重要客戶前來，神情十分緊張。你會怎樣做？','{n} arrives with an important client, looking very nervous. What do you do?',[['安排安靜的座位，細心介紹每一道菜','Give them a quiet table and explain every dish'],['大聲問誰付錢','Ask loudly who is paying'],['向客戶推銷包場服務','Try to sell the client a buy-out']]],
@@ -2250,9 +2250,9 @@ const hapCrew=()=>{const c=aucCrew();return c?{n:sName(c),l:staffLook(c)}:who('h
 const DAYOFF=()=>T('今天不會再有客人','No more guests today');
 const HAPS=[
  // surprises that only happen in one district
- {k:'l_home',lc:'home',g:1,t:['老街美食節','Old street food fair'],run:()=>{hapSet(4,1.5,['老街美食節舉行中','Old street food fair']);boost(15,20);return{w:who('community'),b:T('老闆，這個星期是老街美食節！整條街都掛滿燈籠，電車上的乘客也特地下車來逛，你的店就在路線圖的正中間！','Boss, it is the old street food fair this week! Lanterns are up along the whole road, even the tram riders are getting off to look around, and your shop is right in the middle of the route map!'),f:[T('未來 4 日，客人會增加','More guests for 4 days'),fxTxt(15,20)]}}},
+ {k:'l_home',lc:'home',g:1,t:['老街美食節','Old street food fair'],run:()=>{hapSet(4,1.5,['老街美食節舉行中','Old street food fair']);boost(15,20);return{w:who('community'),b:T('老闆，這個星期是老街美食節！整條街都掛滿燈籠，巴士上的乘客也特地下車來逛，你的店就在路線圖的正中間！','Boss, it is the old street food fair this week! Lanterns are up along the whole road, even bus passengers are getting off to look around, and your shop is right in the middle of the route map!'),f:[T('未來 4 日，客人會增加','More guests for 4 days'),fxTxt(15,20)]}}},
  {k:'l_biz',lc:'biz',g:1,t:['公司大額訂單','A big office order'],run:()=>{const f=hapGain(.4);return{w:{n:T('行政秘書方小姐','Miss Fong, executive secretary'),l:{body:'#3a4a6a',pants:'#23283a',hair:'#2b2118',hs:4,skirt:1,glasses:1}},b:T('你好，我們公司今天要開一整天的會議，老闆指定要吃你的壽司！五十份外賣，帳單請直接寄到我們公司，不用替我們省錢。','Hello, our company is in meetings all day and the boss insists on your sushi! Fifty takeaway boxes, please, and send the bill straight to the office. No need to save us money.'),f:[f]}}},
- {k:'l_res',lc:'res',g:1,t:['屋邨生日會','A birthday on the estate'],run:()=>{const f=hapGain(.2);hapSet(3,1.35,['街坊互相介紹','Neighbours spreading the word']);return{w:{n:T('區太太','Mrs Au'),l:{body:'#c86a9a',pants:'#4a3a4a',hair:'#4a3626',hs:1}},b:T('老闆，我女兒今天八歲生日，她不要蛋糕，只要你做的壽司！我們一家十六口全部都來了，鄰居還說下次要跟我們一起來呢。','Boss, my daughter turns eight today, and she does not want cake, only your sushi! All sixteen of us are here, and the neighbours say they are coming along next time.'),f:[f,T('未來 3 日，客人會增加','More guests for 3 days')]}}},
+ {k:'l_res',lc:'res',g:1,t:['社區生日會','A birthday in the neighbourhood'],run:()=>{const f=hapGain(.2);hapSet(3,1.35,['街坊互相介紹','Neighbours spreading the word']);return{w:{n:T('區太太','Mrs Au'),l:{body:'#c86a9a',pants:'#4a3a4a',hair:'#4a3626',hs:1}},b:T('老闆，我女兒今天八歲生日，她不要蛋糕，只要你做的壽司！我們一家十六口全部都來了，鄰居還說下次要跟我們一起來呢。','Boss, my daughter turns eight today, and she does not want cake, only your sushi! All sixteen of us are here, and the neighbours say they are coming along next time.'),f:[f,T('未來 3 日，客人會增加','More guests for 3 days')]}}},
  {k:'l_sub',lc:'sub',g:1,t:['村民送來收成','A gift from the harvest'],run:()=>{const p=30+S.shop*25,f=hapGain(.15);S.rp+=p;return{w:{n:T('農夫何伯','Old Ho the farmer'),l:{body:'#6a8a5a',pants:'#4a3f2f',hair:'#d8d8d8',hs:0,hat:{t:'H',c:'#d9b86a'}}},b:T('今年大豐收！這幾籮青瓜和雞蛋是剛剛收成的，你拿去用吧，不用付錢。還有，我教你一個分辨新鮮蔬菜的方法，我們村裏代代相傳的。','What a harvest this year! These baskets of cucumbers and eggs are fresh from the farm. Take them, no charge. And let me teach you how our village has always told fresh greens from old ones.'),f:[f,T(`研究點 +${p}`,`Research points +${p}`)]}}},
  {k:'l_sea',lc:'sea',g:1,t:['郵輪泊岸','A cruise ship docks'],run:()=>{hapSet(4,1.7,['郵輪旅客上岸中','Cruise passengers ashore']);boost(10,25);return{w:{n:T('導遊小美','May the tour guide'),l:{body:'#e0554a',pants:'#2a3a5a',hair:'#2b2118',hs:4,hat:{t:'C',c:'#f2c12e'}}},b:T('老闆，準備好沒有？郵輪剛剛泊岸，船上有二千位旅客，旅遊書上寫着「到了這個碼頭，一定要吃這一間」。我帶第一團過來了！','Boss, are you ready? A cruise ship has just docked with two thousand passengers, and the guidebook says "at this pier, eat here". I have brought you the first group!'),f:[T('未來 4 日，客人會大增','Far more guests for 4 days'),fxTxt(10,25)]}}},
  {k:'lotto',g:1,t:['彩票中獎','A winning lottery ticket'],run:()=>({w:{n:T('常客陳伯','Old Mr Porter'),l:{body:'#8a6a4a',pants:'#3a3a3a',hair:'#d8d8d8',hs:0}},b:T('老闆！我昨天吃完你的壽司，順路買了張彩票，竟然中獎了！一定是你的壽司帶來好運。來，這份是給你的，千萬別客氣！','Boss! I bought a lottery ticket after eating your sushi yesterday, and I won! Your sushi must have brought me luck. Here, this share is for you. I insist!'),f:[hapGain(.35)]})},
