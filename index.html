@@ -87,8 +87,11 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .placebar .card{margin:0;box-shadow:0 8px 22px rgba(0,0,0,.35)}
 /* menu sheet */
 .bottom:has(~.sheet.on) .ticker{border-radius:0}
-.sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 1px);max-width:748px;margin:auto;height:min(58%,560px);display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
+.sheet{position:absolute;left:0;right:0;bottom:calc(var(--bot) - 1px);max-width:748px;margin:auto;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.4);transform:translateY(16px);transition:transform .18s ease;z-index:3;visibility:hidden}
 .sheet.on{transform:none;visibility:visible}
+/* while a list is open, notices sit right above it instead of covering its title */
+#app{--sh:min(58%,560px,calc(100% - var(--bot) - env(safe-area-inset-top) - 188px))}.sheet{height:var(--sh)}
+#app:has(.sheet.on) .toast{top:auto;bottom:calc(var(--bot) + var(--sh) + 5px);padding:7px 10px}#app:has(.sheet.on) .toast canvas{width:46px;height:46px}#app:has(.sheet.on) .toast .tx{font-size:13px;line-height:1.35;padding:5px 9px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
 .shead{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 16px;background:light-dark(#f0e2c8,#2a221a);border-radius:18px 18px 0 0}
 .stitle{flex:1;font-weight:900;font-size:17px}
@@ -1270,7 +1273,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v103';
+const GAMEV='v104';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1592,7 +1595,9 @@ function newsEvent(){const sh=shopN(),m=pick(MAGS),opts=[['reporter',T('飲食�
 const toastQ=[];let toastOn=false;
 // w: who says it, a speaker key or {n,l}; without one, the icon picks the speaker
 function toast(icon,title,text,fx,w){if(S.tut<99&&!S.gOn)return;if(!w||typeof w==='string')w=who(w||ICOSPK[icon]||'neighbour');toastQ.push({title,text,fx,w});if(toastQ.length>4)toastQ.shift();if(!toastOn)nextToast()}
-function nextToast(){const el=$('#toast'),t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
+function nextToast(){const el=$('#toast');
+ if(toastQ.length&&document.body.classList.contains('tuton')&&$('#sheet').classList.contains('on')){toastOn=true;setTimeout(nextToast,900);return}// the old master is already talking above the open list: wait
+ const t=toastQ.shift();if(!t){toastOn=false;el.classList.remove('on');return}toastOn=true;
  el.innerHTML=`${spkCv(t.w.l)}<div class="tb"><div class="tn">${t.w.n}<span>｜${deco(t.title)}</span></div><div class="tx bub">${deco(t.text)}</div>${t.fx?`<div class="tf">${t.fx}</div>`:''}</div>`;
  el.querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},5500)}
