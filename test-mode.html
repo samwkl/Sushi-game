@@ -909,6 +909,8 @@ const kCounters=()=>S.items.filter(i=>BK(i.k)==='kcounter').sort((a,b)=>a.x-b.x)
 const kitMax=()=>2*S.shop+Math.min(2,1+Math.floor((S.ext||0)/2));
 const chefCap=()=>Math.max(1,kCounters().length);
 const itemOk=k=>{const d=ITEM[k];return S.shop>=d.ms&&(BASE_ITEMS.includes(k)||S.unAll||has('i_'+k))};
+// the roadside stall gets extra guests at the start, so the first minutes are not a wait; it fades with every extension and is gone after the fifth
+const earlyFlow=()=>S.shop?1:1+.8*(1-(S.ext||0)/5);
 const spawnMult=()=>(1+(has('flyer')?.25:0)+(has('sns')?.4:0)+(has('tv')?.6:0))*(1+S.plates*.05);
 // kitchen furniture adds a little sushi quality; each upgrade level adds a quarter more (up to +20 in all)
 const kitQ=()=>Math.min(20,S.items.reduce((t,i)=>t+(ITEM[i.k].kq||0)*(1+.25*((i.l||1)-1)),0));
@@ -1465,7 +1467,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v127';
+const GAMEV='v128';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2415,7 +2417,7 @@ function checkAch(){for(const a of ACH)if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=1;S.
 function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
  S.trend=Math.max(0,(S.trend||0)-dt*.2);
- const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*aucFlow()*hapFlow()*locHr()*(1-.3*looDirty())*flowNow().pct/30;
+ const rate=.06*earlyFlow()*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*aucFlow()*hapFlow()*locHr()*(1-.3*looDirty())*flowNow().pct/30;
  regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  // a buy-out clears the shop first: guests mid-meal pay and go, the rest leave, and the star walks in once it is empty
  if(S.buyout&&S.buyout.on){if(!S.buyout.done){for(const c of cust)if(!c.gone){if(dining(c))pay(c);leave(c)}if(!cust.length){S.buyout.done=1;spawn({star:S.buyout.reg})}}}
