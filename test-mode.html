@@ -155,8 +155,9 @@ h3{margin:16px 0 4px;font-size:17px}
 .aucacts.aucacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aucacts .btn{padding-left:6px;padding-right:6px}.aucacts .btn:nth-child(1){order:2}.aucacts .btn:nth-child(2){order:1}.aucacts .btn:nth-child(3){order:4}.aucacts .btn:nth-child(4){order:3}.aucacts .btn:nth-child(5){order:5;grid-column:1/-1}
 .am.hot .amb>span,.am.me.hot .amb>span{background:linear-gradient(#ffd75a,#ff9a3c);color:#2a1508;font-weight:900;font-size:1.15em;box-shadow:0 0 0 2px #fff3,0 0 14px #ff9a3c99}#aucSt.duel{color:#ff8a5c;font-weight:900}
 #aucW .aucl{max-height:30vh}#mbox .aucacts .btn{justify-content:center;text-align:center;min-height:46px;padding-top:6px;padding-bottom:6px}
-.dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:#6fd36a;background:rgba(111,211,106,.14)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
-.dlst{width:max-content;max-width:100%;margin:6px auto 12px;padding:2px 18px 4px;border:4px solid #e0322a;border-radius:12px;color:#ff5a4a;font-size:38px;font-weight:900;line-height:1.3;letter-spacing:3px;text-align:center;transform:rotate(-5deg);animation:dlst .5s cubic-bezier(.2,1.6,.4,1)}.dlbig{font-size:22px}@keyframes dlst{0%{transform:scale(2.6) rotate(8deg);opacity:0}60%{opacity:1}100%{transform:rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.dlst{animation:none}}
+.dlb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:8px 0}.dlb>div{background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:10px;padding:6px 4px;text-align:center;min-width:0}.dlb b{display:block;font-size:12px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dlb strong{display:block;font-size:17px;line-height:1.4}.dlb i{display:block;font-style:normal;font-size:11px;opacity:.75}.dlb .lo{border-color:var(--c);background:color-mix(in srgb,var(--c) 28%,transparent)}.dlb .lo i{color:#8fe38a;opacity:1}.dlb .fin:not(.lo){opacity:.6}
+.dlst{width:max-content;max-width:100%;margin:6px auto 12px;padding:2px 18px 4px;border:4px solid #e0322a;border-radius:12px;color:#ff5a4a;font-size:38px;font-weight:900;line-height:1.3;letter-spacing:3px;text-align:center;transform:rotate(-5deg);animation:dlst .5s cubic-bezier(.2,1.6,.4,1)}.dlbig{font-size:22px}.am.co .amb>span{background:var(--b)}.am.co .amb>i{opacity:1;font-weight:700;color:#fff}.dlb~#aucW .am.hot .amb>span{background:var(--b,#fff8ea);color:#2a2018;font-size:1em;font-weight:900;box-shadow:none}.dlb~#aucW .am.me.hot .amb>span{background:#f0705a;color:#fff}
+#mbox .dlb>div{position:relative;padding-top:13px}#mbox .dlb{margin-top:18px}#mbox .dlb .aic{display:flex;position:absolute;top:-14px;left:50%;margin-left:-12px;width:24px;height:24px;font-size:13px;line-height:1;overflow:visible}@media(max-height:700px){.dlb~#aucW .aucl{max-height:22vh!important}#mbox:has(.dlp) #aucW .aucl{max-height:13vh!important}}#mbox .spkm .dlci{width:76px;height:76px;font-size:38px;margin:4px 0}.trow .dlnm{flex:1;min-width:0;text-align:left}#mbox .trow b.aic{display:flex;line-height:1}#mbox:has(.dlp) .dlb{display:none}@keyframes dlst{0%{transform:scale(2.6) rotate(8deg);opacity:0}60%{opacity:1}100%{transform:rotate(-5deg)}}@media(prefers-reduced-motion:reduce){.dlst{animation:none}}
 #mbox:has(.dlst),#mbox:has(#rgW){overflow-x:hidden}.rgh{display:flex;align-items:center;gap:14px;margin-bottom:10px}.rgh>div:last-child{flex:1;min-width:0}.rgh b{display:block;font-size:19px;line-height:1.25}.rgh small{display:block;font-size:12px;opacity:.75}
 .rgc{--c:#f2a33a;flex:none;border-radius:50%;animation:rgbeat 1.1s infinite}.rgc canvas{display:block;width:96px;height:96px;margin:0}.rgc.sad canvas{filter:saturate(.35) brightness(.8)}.rgc.joy{animation:rgjoy .5s 3}.rgc.beat,.hot .rgc{animation-duration:.55s}
 @keyframes rgbeat{0%{box-shadow:0 0 0 0 var(--c);transform:scale(1)}18%{transform:scale(1.05)}36%{transform:scale(1)}70%,100%{box-shadow:0 0 0 14px transparent}}@keyframes rgjoy{50%{transform:translateY(-8px)}}
@@ -1052,7 +1053,8 @@ function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.inn
    const o=c?Math.min(1,(t-c[0])/.4,(c[1]-t)/.4):0;tx.style.opacity=o;tx.style.transform=`translateY(${(1-o)*10}px)`}
   g.setTransform(dpr,0,0,dpr,0,0);const fa=t<.5?1-t/.5:t>3.5&&t<4?(t-3.5)/.5:t>=4&&t<4.5?1-(t-4)/.5:t>9.5?(t-9.5)/.5:0;if(fa>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fa)})`;g.fillRect(0,0,W,H)}
   requestAnimationFrame(fr)})(t0)}
-function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}${m.hot?" hot":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
+const coSt=c=>c?` co" style="--c:${c[0]};--b:${c[1]}`:'';
+function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}${m.hot?" hot":""}${coSt(m.c)}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
 const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
 // the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
 // if another window popped up meanwhile (a month report, a review...), wait for it to close: a queued auction window would open empty
@@ -1335,7 +1337,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v113';
+const GAMEV='v114';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3201,12 +3203,16 @@ const DLST={go:[['老闆，{r}暫時最便宜，再壓一壓！','Boss, {r} is t
  one:[['老闆，只剩{r}還肯談，最後機會了！','Boss, only {r} is still willing to talk. Last chance!']],
  end:[['老闆，大家都報了最後價錢，由你決定！','Boss, everyone has given a final price. It is up to you!']],
  back:[['老闆，線路又接通了。上次{r}最便宜，我們繼續！','Boss, they are back on the line. {r} was the cheapest last time. Let us go on!']]};
-const dealWho=(s,d)=>who('supplier',{n:dealN(s,d),l:{body:['#6a8a4a','#7a3f5a','#3f5f7a','#b0702a'][d.c],pants:'#3a3a3a',hair:HAIR[(s.k.length+d.r+7)%6],hs:d.c===3?4:0}});
+// each company keeps one colour (solid, pale) and one character of its name as its sign; two companies on the line never share a character
+const DLC=[['#2f6fd0','#d5e5ff'],['#2c8f4e','#d2f1da'],['#8a45c2','#ead9fb']];
+const dlCol=(s,d)=>DLC[Math.max(0,dealers(s).indexOf(d))%DLC.length];
+function dlCh(s,d){const used=[];let c='';for(const x of dealers(s)){const n=dealN(s,x).replace(/[^\p{L}]/gu,'').toUpperCase();c=[...n].find(k=>!used.includes(k))||n[0];used.push(c);if(x===d)break}return c}
+const dlIc=(s,d,big)=>`<b class="aic${big?' dlci':''}" style="background:${dlCol(s,d)[0]}">${dlCh(s,d)}</b>`;
 const isMine=(s,i)=>!!S.sup[s.k]&&S.supD[s.k]===i;
 const dlLow=R=>R.L.reduce((a,d)=>d.q<a.q?d:a),dlLive=R=>R.L.filter(d=>d.tr>0);
 function dealRoom(s){if($('#modal').classList.contains('on'))return;const L=dealers(s),nw=!L.every(d=>d.called),R={s,L,log:[],used:{},f:ingName(s.ings[0]),ic:new Map()};
  // oq = the first price heard this year, to show how much the bargaining saved
- for(const d of L){if(d.oq==null)d.oq=d.q;const w=dealWho(s,d);R.ic.set(d,{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')})}
+ for(const d of L){if(d.oq==null)d.oq=d.q;R.ic.set(d,{w:dealN(s,d),ic:dlIc(s,d),c:dlCol(s,d)})}
  {const c=aucCrew(),w=c?null:who('helper');R.st=c?{w:sName(c),ic:stfIc(c)}:{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')}}
  modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T('一箱有 10 份。出價太低，他們會失去耐性。點擊對話可以加快。','A box is 10 servings. Offer too little and they lose patience. Tap the chat to speed up.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  $('#aucW').onclick=()=>{R.fast=1};dlDraw(R);
@@ -3214,13 +3220,13 @@ function dealRoom(s){if($('#modal').classList.contains('on'))return;const L=deal
 // a line from a list, without repeating one until the list is used up
 function dlF(R,list,key,o){let u=R.used[key];if(!u||!u.length)u=R.used[key]=list.slice().sort(()=>Math.random()-.5);return aucF(u.pop(),{f:R.f,...o})}
 const dlP=(R,d)=>fmt(boxP(R.s,d.q));
-function dlSay(R,w,txt,hot,me){R.log.push({w:w.w,ic:w.ic,txt,hot,me});while(R.log.length>40)R.log.shift()}
+function dlSay(R,w,txt,hot,me){R.log.push({w:w.w,ic:w.ic,c:w.c,txt,hot,me});while(R.log.length>40)R.log.shift()}
 const dlOn=()=>!!$('#aucW')&&$('#modal').classList.contains('on');
 async function dlWait(R,ms){for(let t=0;t<ms&&!R.fast;t+=60)await aucWait(60);if(R.fast)await aucWait(40);return dlOn()}
 // the scoreboard: each company, its price now, and whether it is still willing to talk
-function dlDraw(R,ty){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(R);const l=w.querySelector('.aucl');if(ty)l.insertAdjacentHTML('beforeend',`<div class="am">${ty.ic}<div class="amb"><i>${ty.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;
+function dlDraw(R,ty){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(R);const l=w.querySelector('.aucl');if(ty)l.insertAdjacentHTML('beforeend',`<div class="am${coSt(ty.c)}">${ty.ic}<div class="amb"><i>${ty.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;
  const lo=R.L.every(d=>d.said!==0)?boxP(R.s,dlLow(R).q):-1;
- $('#aucSt').innerHTML=deco(R.L.map((d,i)=>`<div class="${boxP(R.s,d.q)===lo?'lo':''}${d.tr>0?'':' fin'}"><b>${dealN(R.s,d)}</b><strong>${d.said===0?'…':'¥'+dlP(R,d)}</strong><i>${d.said===0?T('接通中','Connecting'):isMine(R.s,i)?T('合作中','Signed'):boxP(R.s,d.q)===lo?T('現時最低','Lowest now'):d.tr>0?T('還可以談','Still talking'):T('最後價錢','Final price')}</i></div>`).join(''));paintIcons()}
+ $('#aucSt').innerHTML=deco(R.L.map((d,i)=>`<div class="${boxP(R.s,d.q)===lo?'lo':''}${d.tr>0?'':' fin'}" style="--c:${dlCol(R.s,d)[0]}">${dlIc(R.s,d)}<b>${dealN(R.s,d)}</b><strong>${d.said===0?'…':'¥'+dlP(R,d)}</strong><i>${d.said===0?T('接通中','Connecting'):isMine(R.s,i)?T('合作中','Signed'):boxP(R.s,d.q)===lo?T('現時最低','Lowest now'):d.tr>0?T('還可以談','Still talking'):T('最後價錢','Final price')}</i></div>`).join(''));paintIcons()}
 async function dlOpen(R){const s=R.s;R.L.forEach(d=>Object.defineProperty(d,'said',{value:0,writable:1,configurable:1,enumerable:false}));
  dlSay(R,R.st,T(`老闆，我把 ${R.L.length} 間賣${R.f}的公司都叫來了，讓他們當面競價！`,`Boss, I got all ${R.L.length} companies that sell ${R.f} on the line. Let them compete face to face!`));dlDraw(R);
  for(const [i,d] of R.L.entries()){d.called=1;dlDraw(R,R.ic.get(d));if(!await dlWait(R,1000)){R.L.forEach(d=>{d.said=1;d.called=1});save();return}d.said=1;const m=isMine(s,i);dlSay(R,R.ic.get(d),aucF(m?pick(DLN.mine):DLN.hi[d.c],{f:R.f,p:dlP(R,d)}))}
@@ -3247,7 +3253,7 @@ async function dlRound(R,v,lv){const s=R.s,me={w:T('你','You'),ic:meIc()};let m
  dlDraw(R);live.length?dlBtns(R):dlPick(R)}
 // choose a company: prices and signing fees side by side
 function dlPick(R){const b=$('#aucB'),s=R.s;if(!b)return;R.fast=0;b.className='acts dlp';const live=dlLive(R).length,lo=boxP(s,dlLow(R).q);
- b.innerHTML=R.L.map((d,i)=>[d,i]).sort((a,b)=>a[0].q-b[0].q).map(([d,i])=>{const m=isMine(s,i),fee=dealFee(s,d),poor=!m&&S.money<fee;return`<button class="trow" data-ds="${i}"${poor?' disabled style="opacity:.45"':''}><span><b>${dealN(s,d)}</b><small>${deco(T(`每箱 ¥${dlP(R,d)}`,`¥${dlP(R,d)} a box`)+(m?'':T(`｜簽約費 ¥${fmt(fee)}`,` · fee ¥${fmt(fee)}`)))}</small>${poor?`<small class="cost">${T('資金不足','Not enough money')}</small>`:boxP(s,d.q)===lo?`<small class="inc">${T('入貨價最低','Lowest price')}</small>`:''}</span><span class="inc">${m?T('繼續合作','Keep'):T('簽約','Sign')}</span></button>`}).join('')+`<div class="acts">${live?`<button class="btn" data-ds="b">${T('繼續講價','Keep bargaining')}</button>`:''}<button class="btn ghost" data-ds="x">${T('先考慮','Think it over')}</button></div>`;
+ b.innerHTML=R.L.map((d,i)=>[d,i]).sort((a,b)=>a[0].q-b[0].q).map(([d,i])=>{const m=isMine(s,i),fee=dealFee(s,d),poor=!m&&S.money<fee;return`<button class="trow" data-ds="${i}"${poor?' disabled style="opacity:.45"':''}>${dlIc(s,d)}<span class="dlnm"><b>${dealN(s,d)}</b><small>${deco(T(`每箱 ¥${dlP(R,d)}`,`¥${dlP(R,d)} a box`)+(m?'':T(`｜簽約費 ¥${fmt(fee)}`,` · fee ¥${fmt(fee)}`)))}</small>${poor?`<small class="cost">${T('資金不足','Not enough money')}</small>`:boxP(s,d.q)===lo?`<small class="inc">${T('入貨價最低','Lowest price')}</small>`:''}</span><span class="inc">${m?T('繼續合作','Keep'):T('簽約','Sign')}</span></button>`}).join('')+`<div class="acts">${live?`<button class="btn" data-ds="b">${T('繼續講價','Keep bargaining')}</button>`:''}<button class="btn ghost" data-ds="x">${T('先考慮','Think it over')}</button></div>`;
  {const l=$('#aucW .aucl');if(l)l.scrollTop=1e6}
  b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>{const k=x.dataset.ds;if(k==='b'){dlBtns(R);return}if(k==='x'){dlClose();return}b.innerHTML='';dlDeal(R,+k)})}
 function dlClose(){$('#modal').classList.remove('on');save();render();if(mq.length){const [h,bs]=mq.shift();modal(h,bs)}}
@@ -3260,7 +3266,7 @@ async function dlDeal(R,i){const s=R.s,d=R.L[i],m=isMine(s,i),old=S.sup[s.k]?R.L
 // the closing screen: a big stamp, the final price and what the bargaining saved
 function dlResult(R,d,m,can){const s=R.s,p=boxP(s,d.q),o=boxP(s,d.oq),sv=o-p,fee=R.fee,rw=(a,b,c)=>`<tr><td>${a}</td><td class="n ${c||''}">${b}</td></tr>`;$('#modal').classList.remove('on');
  const next=()=>{save();render()};
- modal(`${spkBlock(dealWho(s,d))}<div class="dlst">${m?T('繼續合作！','Still partners!'):T('成交！','Deal!')}</div><table>
+ modal(`<div class="spkm">${dlIc(s,d,1)}<b>${dealN(s,d)}</b></div><div class="dlst">${m?T('繼續合作！','Still partners!'):T('成交！','Deal!')}</div><table>
   ${sv>0?rw(T('最初報價（每箱）','First price (per box)'),`<s>¥${fmt(o)}</s>`):''}${rw(`<b>${T(`${R.f}入貨價（每箱）`,`${R.f} price (per box)`)}</b>`,`<b class="dlbig">¥${fmt(p)}</b>`)}
   ${sv>0?rw(T('每箱節省','Saved per box'),`<b>¥${fmt(sv)}</b>`,'inc'):''}${fee?rw(T('簽約費（已付）','Signing fee (paid)'),`−¥${fmt(fee)}`,'cost'):''}</table>
   <p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
