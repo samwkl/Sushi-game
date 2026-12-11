@@ -70,7 +70,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* a floating card while placing, moving or editing furniture */
 .placebar{position:absolute;left:0;right:0;bottom:calc(var(--bot) + 8px);max-width:560px;margin:auto;padding:0 10px;display:none;z-index:4}
 .placebar.on{display:block}
-.ing{display:inline-flex;align-items:center;gap:4px;margin:3px 6px 0 0;padding:1px 8px;border-radius:10px;background:light-dark(#f3e4c9,#30271e);color:var(--ink);font-size:13px;white-space:nowrap}
+.ing{display:inline-flex;align-items:center;gap:4px;margin:3px 6px 0 0;padding:1px 8px;border-radius:10px;background:light-dark(#f3e4c9,#30271e);color:var(--ink);font-size:13px;white-space:nowrap;max-width:100%;box-sizing:border-box;flex-wrap:wrap;row-gap:0}
 .ing i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.35);flex:none}
 .ing.no{opacity:.55;outline:1px dashed var(--salmon)}
 .supic{width:48px;height:48px;border-radius:10px;background:light-dark(#f3e4c9,#30271e);display:grid;place-items:center;font-size:26px}
@@ -312,6 +312,27 @@ const DISH=[
  {k:'tekka',n:'吞拿魚卷',p:105,t:4.4,c:'#c8323c',roll:1},
  {k:'tako',n:'八爪魚壽司',p:112,t:4.6,c:'#c9504a'},
  {k:'hotate',n:'帶子壽司',p:175,t:5.5,c:'#f6e6cc'},
+ // v125: one more sushi for every new ingredient
+ {k:'oshinko',n:'新香卷',p:46,t:3.2,c:'#f3c62a',roll:1},
+ {k:'natto',n:'納豆卷',p:52,t:3.4,c:'#b5803a',roll:1},
+ {k:'prawn',n:'熟蝦壽司',p:58,t:3.6,c:'#ff9a6a'},
+ {k:'tai',n:'鯛魚壽司',p:66,t:4,c:'#fbe3dc'},
+ {k:'iwashi',n:'沙甸魚壽司',p:70,t:4,c:'#8fa9bd'},
+ {k:'aji',n:'竹莢魚壽司',p:75,t:4.1,c:'#e3b7ac'},
+ {k:'kanpachi',n:'章紅魚壽司',p:82,t:4.2,c:'#f3d9b8'},
+ {k:'ume',n:'梅子紫蘇卷',p:85,t:4.3,c:'#d8476a',roll:1},
+ {k:'tobiko',n:'飛魚籽軍艦',p:94,t:4.4,c:'#ff8a1f',gun:1},
+ {k:'hokki',n:'北寄貝壽司',p:96,t:4.4,c:'#fbeee4'},
+ {k:'katsuo',n:'鰹魚壽司',p:102,t:4.5,c:'#a8283a'},
+ {k:'tsubu',n:'海螺壽司',p:118,t:4.7,c:'#f3e2bd'},
+ {k:'futo',n:'太卷',p:128,t:5,c:'#f6d04d',roll:1},
+ {k:'botan',n:'牡丹蝦壽司',p:165,t:5.4,c:'#ff8f86'},
+ {k:'akagai',n:'赤貝壽司',p:182,t:5.6,c:'#f0743a'},
+ {k:'anago',n:'穴子壽司',p:198,t:6,c:'#a8692f'},
+ {k:'zuwai',n:'松葉蟹壽司',p:255,t:6.5,c:'#fff1ea'},
+ {k:'kazu',n:'希靈魚籽壽司',p:310,t:6.8,c:'#f5d04a'},
+ {k:'kinme',n:'金目鯛壽司',p:390,t:7.2,c:'#fbd9cf'},
+ {k:'awabi',n:'鮑魚壽司',p:490,t:8,c:'#e8d2a4'},
 ];
 const ITEM={
  pstool:{n:'座墊',cost:100,seats:1,cm:-2,ms:0,d:'1 個座位，客人跪坐在墊上，可以轉向'},
@@ -486,6 +507,7 @@ const RES=[
 // every dish is learned in the Lab, and only once its ingredients are in stock
 RES.push({k:'d_inari',n:'豆皮壽司',c:8},{k:'d_kani',n:'蟹柳壽司',c:12},{k:'d_saba',n:'鯖魚壽司',c:30},{k:'d_ika',n:'魷魚壽司',c:50},{k:'d_cali',n:'加州卷',c:70},{k:'d_tako',n:'八爪魚壽司',c:80},{k:'d_tekka',n:'吞拿魚卷',c:90},{k:'d_hotate',n:'帶子壽司',c:250});
 RES.push({k:'d_tamago',n:'玉子壽司',c:0},{k:'d_hamachi',n:'油甘魚壽司',c:45},{k:'d_avoroll',n:'牛油果三文魚卷',c:100},{k:'d_ikura',n:'三文魚籽軍艦',c:1400});
+Object.entries({oshinko:6,natto:10,prawn:15,tai:24,iwashi:28,aji:36,kanpachi:48,ume:60,tobiko:66,hokki:74,katsuo:85,tsubu:105,futo:120,botan:200,akagai:280,anago:380,zuwai:1200,kazu:1600,kinme:2300,awabi:4500}).forEach(([k,c])=>RES.push({k:'d_'+k,n:DISH.find(d=>d.k===k).n,c}));
 // every item you can build has its own research, and only items you can build can be researched
 for(const k in ITEM){if(BASE_ITEMS.includes(k)||ITEM[k].uq||RES.some(r=>r.k==='i_'+k))continue;RES.push({k:'i_'+k,n:ITEM[k].n,c:Math.max(3,Math.round(ITEM[k].cost/12))})}
 RES.forEach(r=>{if(r.k.startsWith('i_'))r.ms=ITEM[r.k.slice(2)].ms});
@@ -498,30 +520,38 @@ RES.forEach(r=>{if(!r.d)r.d='解鎖'+r.n});
 const ING={rice:['壽司米','Sushi rice','#f4efe0'],egg:['雞蛋','Eggs','#f6d04d'],nori:['紫菜','Nori','#2c3a2c'],cucumber:['青瓜','Cucumber','#6dbb5a'],avocado:['牛油果','Avocado','#9ccc65'],
  salmon:['三文魚','Salmon','#f58b5e'],kingfish:['油甘魚','Kingfish','#f1d2c0'],tuna:['吞拿魚','Tuna','#c8323c'],shrimp:['甜蝦','Sweet shrimp','#f7a39a'],roe:['三文魚籽','Salmon roe','#ff7a2f'],
  eel:['鰻魚','Eel','#7a4a22'],uni:['海膽','Sea urchin','#e8a23a'],toro:['拖羅','Toro','#f2a0a8'],gold:['金箔','Gold leaf','#d4af37'],
- tofu:['豆皮','Tofu pouches','#c98a3a'],crab:['蟹柳','Crab sticks','#e8503a'],mackerel:['鯖魚','Mackerel','#8aa0b0'],squid:['魷魚','Squid','#f2efe6'],octopus:['八爪魚','Octopus','#c9504a'],scallop:['帶子','Scallops','#f6e6cc']};
+ tofu:['豆皮','Tofu pouches','#c98a3a'],crab:['蟹柳','Crab sticks','#e8503a'],mackerel:['鯖魚','Mackerel','#8aa0b0'],squid:['魷魚','Squid','#f2efe6'],octopus:['八爪魚','Octopus','#c9504a'],scallop:['帶子','Scallops','#f6e6cc'],
+ oshinko:['醃蘿蔔','Pickled radish','#f3c62a'],shiso:['紫蘇','Shiso','#4f9a3e'],natto:['納豆','Natto','#b5803a'],prawn:['熟蝦','Cooked prawns','#ff9a6a'],ume:['梅子','Pickled plums','#d8476a'],
+ bream:['鯛魚','Sea bream','#f0827a'],sardine:['沙甸魚','Sardines','#5f86a5'],aji:['竹莢魚','Horse mackerel','#9aa878'],amberjack:['章紅魚','Amberjack','#d9a45a'],tobiko:['飛魚籽','Flying fish roe','#ff8a1f'],
+ surfclam:['北寄貝','Surf clams','#e8506a'],bonito:['鰹魚','Bonito','#a8283a'],whelk:['海螺','Whelks','#c9a46a'],botan:['牡丹蝦','Botan shrimp','#ff6f6a'],arkshell:['赤貝','Ark shells','#f0743a'],
+ conger:['穴子','Conger eel','#a8692f'],snowcrab:['松葉蟹','Snow crab','#d8502e'],herring:['希靈魚籽','Herring roe','#f5d04a'],kinme:['金目鯛','Splendid alfonsino','#d8352f'],abalone:['鮑魚','Abalone','#8a7a5a']};
 const DISH_ING={tamago:['rice','egg','nori'],kappa:['rice','nori','cucumber'],salmon:['rice','salmon'],hamachi:['rice','kingfish'],maguro:['rice','tuna'],avoroll:['rice','nori','salmon','avocado'],
  ebi:['rice','shrimp'],unagi:['rice','eel','nori'],uni:['rice','nori','uni'],ikura:['rice','nori','roe'],otoro:['rice','toro'],dragon:['rice','nori','eel','avocado'],omakase:['toro','uni','roe','gold'],
- inari:['rice','tofu'],kani:['rice','nori','crab'],saba:['rice','mackerel'],cali:['rice','nori','crab','avocado'],ika:['rice','squid'],tekka:['rice','nori','tuna'],tako:['rice','octopus'],hotate:['rice','scallop']};
+ inari:['rice','tofu'],kani:['rice','nori','crab'],saba:['rice','mackerel'],cali:['rice','nori','crab','avocado'],ika:['rice','squid'],tekka:['rice','nori','tuna'],tako:['rice','octopus'],hotate:['rice','scallop'],
+ oshinko:['rice','nori','oshinko'],natto:['rice','nori','natto'],prawn:['rice','prawn'],tai:['rice','bream'],iwashi:['rice','sardine'],aji:['rice','aji','shiso'],kanpachi:['rice','amberjack'],ume:['rice','nori','ume','shiso'],
+ tobiko:['rice','nori','tobiko'],hokki:['rice','surfclam'],katsuo:['rice','bonito'],tsubu:['rice','whelk'],futo:['rice','nori','egg','cucumber','prawn','tobiko'],botan:['rice','botan'],akagai:['rice','arkshell'],
+ anago:['rice','conger'],zuwai:['rice','nori','snowcrab'],kazu:['rice','nori','herring'],kinme:['rice','kinme'],awabi:['rice','nori','abalone']};
 // at = months after opening day when the supplier shows up at the market; fame = fame needed too
 const SUP=[
  {k:'grocer',n:'街坊雜貨舖',e:'Corner Grocer',ings:['rice','egg','nori'],cost:0,at:0,fame:0},
- {k:'veg',n:'菜攤婆婆',e:'Vegetable Stall',ings:['cucumber'],cost:300,at:0,fame:0},
- {k:'tofu',n:'老字號豆腐店',e:'Old Tofu Shop',ings:['tofu'],cost:400,at:1,fame:10},
- {k:'frozen',n:'凍肉舖',e:'Frozen Food Shop',ings:['crab'],cost:500,at:1,fame:20},
- {k:'salmon',n:'街市魚檔',e:'Market Fish Stall',ings:['salmon'],cost:500,at:4,fame:70},
- {k:'fruit',n:'生果檔',e:'Fruit Stall',ings:['avocado'],cost:600,at:5,fame:100},
- {k:'saba',n:'鹹水魚檔',e:'Sea Fish Stall',ings:['mackerel'],cost:800,at:6,fame:140},
- {k:'kingf',n:'油甘魚專門店',e:'Kingfish Specialist',ings:['kingfish'],cost:900,at:8,fame:190},
- {k:'squid',n:'海產小販',e:'Seafood Hawker',ings:['squid'],cost:1200,at:10,fame:250},
- {k:'tako',n:'八爪魚漁戶',e:'Octopus Fisher',ings:['octopus'],cost:1600,at:12,fame:330},
- {k:'deep',n:'深海漁船隊',e:'Deep-sea Fleet',ings:['tuna'],cost:2500,at:14,fame:430},
- {k:'shell',n:'甜蝦養殖場',e:'Sweet Shrimp Farm',ings:['shrimp'],cost:3500,at:16,fame:560},
- {k:'roe',n:'北海魚卵行',e:'Northern Roe Dealer',ings:['roe'],cost:5000,at:19,fame:720},
- {k:'scallop',n:'帶子漁場',e:'Scallop Farm',ings:['scallop'],cost:7000,at:22,fame:900},
- {k:'river',n:'河鮮老字號',e:'Old River Market',ings:['eel'],cost:10000,at:25,fame:1150},
- {k:'north',n:'北國直送',e:'Northern Direct',ings:['uni'],cost:18000,at:29,fame:1500},
- {k:'auction',n:'魚市拍賣行',e:'Fish Auction House',ings:['toro'],cost:35000,at:35,fame:2200},
- {k:'luxe',n:'高級食材商',e:'Luxury Purveyor',ings:['gold'],cost:80000,at:45,fame:4000}];
+ {k:'veg',n:'菜攤婆婆',e:'Vegetable Stall',ings:['cucumber','oshinko','shiso'],cost:300,at:0,fame:0},
+ {k:'tofu',n:'老字號豆腐店',e:'Old Tofu Shop',ings:['tofu','natto'],cost:400,at:1,fame:10},
+ {k:'frozen',n:'凍肉舖',e:'Frozen Food Shop',ings:['crab','prawn'],cost:500,at:1,fame:20},
+ // from here on each wholesaler sells two or three things of about the same price, listed from cheap to expensive
+ {k:'salmon',n:'街市魚檔',e:'Market Fish Stall',ings:['salmon','bream'],cost:500,at:4,fame:70},
+ {k:'saba',n:'鹹水魚檔',e:'Sea Fish Stall',ings:['mackerel','sardine','aji'],cost:600,at:5,fame:100},
+ {k:'kingf',n:'近海魚行',e:'Coastal Fish Dealer',ings:['kingfish','amberjack'],cost:800,at:6,fame:140},
+ {k:'fruit',n:'生果檔',e:'Fruit Stall',ings:['avocado','ume'],cost:900,at:8,fame:190},
+ {k:'squid',n:'海產小販',e:'Seafood Hawker',ings:['squid','tobiko','surfclam'],cost:1200,at:10,fame:250},
+ {k:'deep',n:'深海漁船隊',e:'Deep-sea Fleet',ings:['tuna','bonito'],cost:1600,at:12,fame:330},
+ {k:'tako',n:'岩岸漁戶',e:'Rocky Shore Fisher',ings:['octopus','whelk'],cost:2500,at:14,fame:430},
+ {k:'shell',n:'鮮蝦養殖場',e:'Shrimp Farm',ings:['shrimp','botan'],cost:3500,at:16,fame:560},
+ {k:'scallop',n:'貝類漁場',e:'Shellfish Farm',ings:['scallop','arkshell'],cost:5000,at:19,fame:720},
+ {k:'river',n:'鰻魚老字號',e:'Old Eel House',ings:['eel','conger'],cost:7000,at:22,fame:900},
+ {k:'north',n:'北國直送',e:'Northern Direct',ings:['uni','snowcrab'],cost:10000,at:25,fame:1150},
+ {k:'roe',n:'北海魚卵行',e:'Northern Roe Dealer',ings:['roe','herring'],cost:18000,at:29,fame:1500},
+ {k:'auction',n:'魚市拍賣行',e:'Fish Auction House',ings:['toro','kinme'],cost:35000,at:35,fame:2200},
+ {k:'luxe',n:'高級食材商',e:'Luxury Purveyor',ings:['gold','abalone'],cost:80000,at:45,fame:4000}];
 // suppliers that used to sell two things now sell one each: carry an older signing over
 const SUPOLD={veg:['fruit'],port:['salmon','kingf'],shell:['roe']};
 const haveIng=i=>SUP.some(s=>S.sup&&S.sup[s.k]&&s.ings.includes(i));
@@ -568,11 +598,13 @@ function bookIng(k,n,b,c,o){const M=S.ingM=S.ingM||{},e=M[k]=M[k]||{n:0,b:0,c:0,
 function bookDish(d){const B=d.p*.25,I=dishIng(d.k);if(!I.length){bookIng('_',1,0,B,B);return}
  const w=i=>negOf(i)?4:1,W=I.reduce((a,i)=>a+w(i),0);for(const i of I){const s=negOf(i),D=s&&S.dlr&&S.dlr[s.k]&&S.dlr[s.k][(S.supD||{})[s.k]],q=D?D.q:1,v=B*w(i)/W;bookIng(i,1,v/ingBox(i),v*q,v*dealRef(D))}}
 // shown as the price of one box (10 servings)
-const boxP=(s,q)=>Math.max(1,Math.round(2.5*q*Math.min(...DISH.filter(d=>dishIng(d.k).includes(s.ings[0])).map(d=>d.p))));
+const boxP=(s,q,i=s.ings[0])=>Math.max(1,Math.round(q*ingBox(i)));
+// "salmon and sea bream"
+const supIngs=s=>{const L=s.ings.map(ingName);return L.length<2?L[0]:T(L.slice(0,-1).join('、')+'和'+L[L.length-1],L.slice(0,-1).join(', ')+' and '+L[L.length-1])};
 const dealFee=(s,d)=>Math.round(supCost(s)*d.fe);
 const supCost=s=>Math.round(s.cost*(S.mktIdx||1)*locF().fm*(S.ev&&S.ev.k==='market'?.7:1));
 const ingName=i=>EN()?ING[i][1]:ING[i][0];
-const ingChip=(i,chk)=>`<span class="ing${chk&&!haveIng(i)?' no':''}"><i style="background:${ING[i][2]}"></i>${ingName(i)}${inSeason(i)?`<b class="szn">${T('當造','in season')}</b>`:''}</span>`;
+const ingChip=(i,chk,pr)=>`<span class="ing${chk&&!haveIng(i)?' no':''}"><i style="background:${ING[i][2]}"></i>${ingName(i)}${pr?` ¥${fmt(pr)}`:''}${inSeason(i)?`<b class="szn">${T('當造','in season')}</b>`:''}</span>`;
 // old saves: give them the suppliers behind the dishes they already serve
 function migrateSup(){dropFz();S.sup=S.sup||{grocer:1};for(const k in S.dl)for(const i of dishIng(k)){if(!haveIng(i)){const s=SUP.find(s=>s.ings.includes(i));if(s)S.sup[s.k]=1}}
  S.supSeen=S.supSeen||{};SUP.forEach(s=>{if(S.sup[s.k]||supOpen(s))S.supSeen[s.k]=1})}
@@ -592,7 +624,7 @@ const EN_TXT={
  tabs:{build:['建設','Shop'],deco:['裝修','Decor'],menu:['餐牌','Menu'],mkt:['市場','Market'],staff:['員工','Staff'],res:['研究','Lab'],goal:['營運','Biz'],fr:['連鎖','Chain'],reg:['熟客','Regulars'],ach:['成就','Awards']}
 };
 SHOP.forEach((s,i)=>{s.e=EN_TXT.shop[i][0];s.de=EN_TXT.shop[i][1]});
-Object.assign(EN_TXT.dish,{inari:'Inari Sushi',kani:'Crab Stick Nigiri',saba:'Mackerel Nigiri',cali:'California Roll',ika:'Squid Nigiri',tekka:'Tuna Roll',tako:'Octopus Nigiri',hotate:'Scallop Nigiri'});
+Object.assign(EN_TXT.dish,{inari:'Inari Sushi',kani:'Crab Stick Nigiri',saba:'Mackerel Nigiri',cali:'California Roll',ika:'Squid Nigiri',tekka:'Tuna Roll',tako:'Octopus Nigiri',hotate:'Scallop Nigiri',oshinko:'Pickled Radish Roll',natto:'Natto Roll',prawn:'Prawn Nigiri',tai:'Sea Bream Nigiri',iwashi:'Sardine Nigiri',aji:'Horse Mackerel Nigiri',kanpachi:'Amberjack Nigiri',ume:'Plum and Shiso Roll',tobiko:'Flying Fish Roe Gunkan',hokki:'Surf Clam Nigiri',katsuo:'Bonito Nigiri',tsubu:'Whelk Nigiri',futo:'Thick Roll',botan:'Botan Shrimp Nigiri',akagai:'Ark Shell Nigiri',anago:'Conger Eel Nigiri',zuwai:'Snow Crab Nigiri',kazu:'Herring Roe Nigiri',kinme:'Alfonsino Nigiri',awabi:'Abalone Nigiri'});
 // ---- chain districts: every area has its own crowd, rent, fish market and local character. The player sees the character; what it does stays a secret ----
 // mix: who walks by (office workers, residents, visitors, students), hr: guests in the morning, at noon, in the afternoon and evening, pay: how freely they spend,
 // fm: price level of the fish market, like: local favourites (ordered more, easier to learn), deco: styles that suit the area, hap/ev: things that tend to happen there
@@ -604,19 +636,19 @@ const LOC={
  biz:{n:['金融寫字樓區','Office district'],s:['金融區','Offices'],ty:['商業區','Business district'],x:160,y:212,rent:1.6,col:'#3a6ea5',fm:1.15,fl:['偏貴','Dear'],
   d:['高樓大廈密集，平日午飯時間人潮洶湧，入夜後街上變得冷清。','Packed with towers. Crowds pour out at lunchtime, and the streets go quiet after dark.'],
   mix:[70,8,17,5],pk:['中午最多人','Busiest at noon'],el:[['速食文化','Fast lunches'],['見客咖啡','Coffee with clients'],['人流車多','Heavy traffic'],['加班夜歸','Late nights at work'],['名店商場','Luxury malls']],
-  hr:[1.1,1.65,.9,.8],pay:1.12,like:['tekka','cali','avoroll','dragon','kappa'],deco:['aquarium','wclock','wpaint','stone','ebony','gold'],hap:['road','fake','dark'],ev:['tv','critic']},
+  hr:[1.1,1.65,.9,.8],pay:1.12,like:['tekka','cali','avoroll','dragon','kappa','katsuo','ume'],deco:['aquarium','wclock','wpaint','stone','ebony','gold'],hap:['road','fake','dark'],ev:['tv','critic']},
  sub:{n:['郊野小鎮','Countryside town'],s:['郊野小鎮','Countryside'],ty:['郊區','Countryside'],x:74,y:74,rent:.6,col:'#4f9a3e',fm:.94,fl:['中下','Below average'],
   d:['山邊的寧靜小鎮，村屋和農田相間。平日以村民為主，白天有行山客經過，晚上很早便休息。','A quiet town by the hills, with village houses between the fields. Mostly locals, with hikers by day, and everyone sleeps early.'],
   mix:[8,57,28,7],pk:['早上至中午較多人','Busier from morning to noon'],el:[['新鮮農產','Fresh farm produce'],['行山單車','Hiking and cycling'],['慢活步調','Slow living'],['節慶圍村宴','Village feasts'],['蟲鳴鳥叫','Birds and crickets']],
-  hr:[1.1,1.1,.95,.7],pay:.92,like:['inari','kappa','tamago','unagi','saba'],deco:['bonsai','bamboo','stonelamp','wood','tatami'],hap:['storm','pipe','gift'],ev:['festival']},
+  hr:[1.1,1.1,.95,.7],pay:.92,like:['inari','kappa','tamago','unagi','saba','oshinko','natto','iwashi'],deco:['bonsai','bamboo','stonelamp','wood','tatami'],hap:['storm','pipe','gift'],ev:['festival']},
  res:{n:['住宅屋邨區','Housing estate'],s:['屋邨區','Estate'],ty:['住宅區','Residential area'],x:138,y:110,rent:.9,col:'#d9a020',fm:1.05,fl:['中上','Above average'],
   d:['大型屋邨，一家大小住在附近。放學和放工後最熱鬧，假日常有家庭聚餐。','A big estate full of families. It comes alive after school and work, and families gather here for meals.'],
   mix:[12,60,3,25],pk:['傍晚最多人','Busiest in the evening'],el:[['家庭聚餐','Family dinners'],['學生放學','After-school crowds'],['屋邨街市','Estate wet market'],['精打細算','Careful spenders'],['公園晨運','Morning exercise']],
-  hr:[.9,.9,1.1,1.25],pay:.96,like:['tamago','kani','salmon','cali','inari'],deco:['cat','booth','screen','shoji'],hap:['chop','poop','rat'],ev:['market']},
+  hr:[.9,.9,1.1,1.25],pay:.96,like:['tamago','kani','salmon','cali','inari','prawn','tobiko','futo'],deco:['cat','booth','screen','shoji'],hap:['chop','poop','rat'],ev:['market']},
  sea:{n:['海濱旅遊區','Harbourfront'],s:['海濱','Harbour'],ty:['旅遊區','Tourist area'],x:272,y:116,rent:1.3,col:'#c0392b',fm:.85,fl:['比較便宜','Cheaper'],
   d:['依山傍海的碼頭，遊客絡繹不絕。黃昏和夜晚最熱鬧，夏天是旺季，冬天海風大，遊人較少。','A pier between hills and sea with a stream of visitors. Liveliest at dusk and after dark. Summer is high season; winter winds keep people away.'],
   mix:[8,17,65,10],pk:['黃昏至夜晚最多人','Busiest from dusk'],el:[['漁船鮮貨','Fresh off the boats'],['遊客打卡','Photo spots'],['海旁夜景','Harbour night view'],['街頭表演','Street performers'],['夏天旺季','Summer high season']],
-  hr:[.8,1.05,1.15,1.3],pay:1.08,like:['ebi','uni','ikura','hotate','ika','tako'],deco:['aquarium','koi','wfan','indigo'],hap:['storm','chop','fake'],ev:['festival','rain'],sea:[.85,.85,.9,1,1.05,1.2,1.25,1.2,1.05,1,.95,.9]}};
+  hr:[.8,1.05,1.15,1.3],pay:1.08,like:['ebi','uni','ikura','hotate','ika','tako','hokki','tsubu','akagai'],deco:['aquarium','koi','wfan','indigo'],hap:['storm','chop','fake'],ev:['festival','rain'],sea:[.85,.85,.9,1,1.05,1.2,1.25,1.2,1.05,1,.95,.9]}};
 function locF(){return LOC[(S&&S.chain&&S.chain.cur)||'home']||LOC.home}
 const locHr=()=>{const p=S.t/DAY,L=locF();return L.hr[p<.2?0:p<.45?1:p<.6?2:3]*(L.sea?L.sea[S.month-1]:1)};
 const locLike=k=>locF().like.includes(k),locDeco=k=>locF().deco.includes(BK(k))||locF().deco.includes(k);
@@ -639,9 +671,9 @@ Object.assign(ING,{tomato:['番茄','Tomatoes','#e04a3a'],cheese:['芝士','Chee
  gochu:['韓式辣醬','Gochujang','#c02a2a'],kimchi:['泡菜','Kimchi','#e05a3a'],friedchk:['韓式炸雞','Korean fried chicken','#c98a3a'],hanwoo:['韓牛','Hanwoo beef','#a8303a']});
 // the basic stalls go by local names in each district
 const SUPN={
- biz:{grocer:['寫字樓超級市場','Office Supermarket'],veg:['有機蔬菜店','Organic Greengrocer'],tofu:['精品豆品店','Boutique Tofu'],frozen:['進口凍肉公司','Import Frozen Foods'],salmon:['魚生專門店','Sashimi Fish Shop'],fruit:['進口生果店','Imported Fruit'],deep:['吞拿魚專門店','Tuna Specialist'],shell:['甜蝦進口商','Shrimp Importer'],squid:['海鮮批發行','Seafood Wholesaler']},
+ biz:{grocer:['寫字樓超級市場','Office Supermarket'],veg:['有機蔬菜店','Organic Greengrocer'],tofu:['精品豆品店','Boutique Tofu'],frozen:['進口凍肉公司','Import Frozen Foods'],salmon:['魚生專門店','Sashimi Fish Shop'],fruit:['進口生果店','Imported Fruit'],deep:['遠洋魚專門店','Ocean Fish Specialist'],shell:['鮮蝦進口商','Shrimp Importer'],squid:['海鮮批發行','Seafood Wholesaler']},
  sub:{grocer:['村口士多','Village Store'],veg:['農場菜檔','Farm Veg Stall'],tofu:['鄉村豆腐坊','Village Tofu Mill'],frozen:['墟市凍肉檔','Market-day Frozen Stall'],salmon:['漁村魚檔','Fishing Village Stall'],fruit:['果園直送','Orchard Direct'],deep:['遠洋漁船','Ocean Trawler'],shell:['漁塘蝦場','Pond Shrimp Farm'],squid:['漁民海產檔','Fisherfolk Seafood']},
- res:{grocer:['屋邨士多','Estate Store'],veg:['街市菜檔','Wet Market Greens'],tofu:['豆腐花店','Tofu Pudding Shop'],frozen:['屋邨凍肉舖','Estate Frozen Meat'],salmon:['屋邨魚檔','Estate Fish Stall'],fruit:['街市生果檔','Wet Market Fruit'],deep:['吞拿魚批發','Tuna Wholesale'],shell:['海鮮蝦檔','Shrimp Stall'],squid:['街市海產檔','Wet Market Seafood']},
+ res:{grocer:['屋邨士多','Estate Store'],veg:['街市菜檔','Wet Market Greens'],tofu:['豆腐花店','Tofu Pudding Shop'],frozen:['屋邨凍肉舖','Estate Frozen Meat'],salmon:['屋邨魚檔','Estate Fish Stall'],fruit:['街市生果檔','Wet Market Fruit'],deep:['遠洋魚批發','Ocean Fish Wholesale'],shell:['海鮮蝦檔','Shrimp Stall'],squid:['街市海產檔','Wet Market Seafood']},
  sea:{grocer:['海濱便利店','Harbour Mini-mart'],veg:['碼頭菜檔','Pier Veg Stall'],tofu:['海旁豆品店','Seaside Tofu'],frozen:['碼頭凍肉倉','Pier Cold Store'],salmon:['碼頭魚市','Pier Fish Market'],fruit:['熱帶生果檔','Tropical Fruit Stall'],deep:['遠洋拍賣行','Ocean Auction'],shell:['海濱蝦場','Seaside Shrimp Farm'],squid:['碼頭海產檔','Pier Seafood']}};
 SUP.forEach(s=>{s.n0=s.n;s.e0=s.e});
 DISH.forEach(d=>{d.e=EN_TXT.dish[d.k];d.dish=1});
@@ -702,7 +734,7 @@ const PANTS=['#3a3a4a','#2f4a6e','#5a4a3a','#4a3a5a','#2a2a2a','#7a3b3b'];
 const HAIR=['#2b2118','#5a3b22','#1b1b1b','#8c5a2b','#c49a6c','#3b3b5a'];
 const SKIN=['#f7d4ae','#f1c08f','#e2a97a','#c98d5e'];
 
-const fresh=(keep={})=>({v:2,m118:1,fg:{},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
+const fresh=(keep={})=>({v:2,m118:1,fg:{s125:1},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
  res:{},dl:{},nid:10,ext:0,trash:[],hist:[],newsCd:0,sup:{grocer:1},supSeen:{grocer:1,veg:1},mktIdx:1,
  items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:2,y:0,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
@@ -859,6 +891,8 @@ const evMult=()=>S.ev?({festival:2,rain:.6,tv:1.4}[S.ev.k]||1):1;
 // dishes stop at Lv20; Lv10 doubles the price
 const DMAX=20,mile=l=>l>=10?1:0;
 const price=(d,l)=>d.p*(1+.12*(l-1))*2**mile(l);
+// guests order the sushi you have perfected more often, so a newly learned one does not push the good ones aside
+const pickLv=L=>{let r=Math.random()*L.reduce((a,d)=>a+3+(S.dl[d.k]||0),0);for(const d of L)if((r-=3+(S.dl[d.k]||0))<0)return d;return L[L.length-1]};
 const dishCost=(d,l)=>Math.round(d.p*6*1.17**(l-1)*(S.ev&&S.ev.k==='market'?.7:1));
 const itemCost=it=>Math.round(ITEM[it.k].cost*1.7**it.l);
 // ---- staff: five abilities (max 150), four roles, hiring through recruitment channels ----
@@ -953,7 +987,8 @@ function poach(s){if(!S.staff.includes(s))return;const who={n:T('熟客','A regu
   {t:T('由他離開','Let them go'),ghost:1,fn:()=>{S.staff=S.staff.filter(o=>o!==s);syncStaff();save();render();log(T(`${sName(s)} 離開了`,`${sName(s)} has left`));
    modal(`${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${T('謝謝老闆體諒。這段日子學到很多，我會記住這裏的。','Thank you for understanding, boss. I learned a lot here and will remember it.')}</p>`,[{t:T('再見','Goodbye')}])}}])}
 // in-season ingredients: dishes using one sell for 10% more that month
-const SEASON={salmon:[9,10,11,12,1,2],kingfish:[12,1,2],tuna:[11,12,1,2],shrimp:[1,2,3],roe:[9,10,11],eel:[6,7,8],uni:[6,7,8],scallop:[11,12,1,2,3],mackerel:[10,11,12],squid:[4,5,6],octopus:[6,7,8],crab:[11,12,1],cucumber:[6,7,8],avocado:[3,4,5],tofu:[3,4,5]};
+const SEASON={salmon:[9,10,11,12,1,2],kingfish:[12,1,2],tuna:[11,12,1,2],shrimp:[1,2,3],roe:[9,10,11],eel:[6,7,8],uni:[6,7,8],scallop:[11,12,1,2,3],mackerel:[10,11,12],squid:[4,5,6],octopus:[6,7,8],crab:[11,12,1],cucumber:[6,7,8],avocado:[3,4,5],tofu:[3,4,5],
+ oshinko:[12,1,2],shiso:[6,7,8],ume:[6,7],bream:[3,4,5],sardine:[6,7,8,9],aji:[5,6,7],amberjack:[6,7,8,9],tobiko:[5,6,7],surfclam:[12,1,2,3],bonito:[4,5,9,10],whelk:[3,4,5],botan:[10,11,12,1,2],arkshell:[1,2,3],conger:[6,7,8],snowcrab:[11,12,1,2],herring:[2,3,4],kinme:[12,1,2],abalone:[7,8,9]};
 const inSeason=i=>!!(SEASON[i]&&SEASON[i].includes(S.month));
 // a prime lot lasts 15 days from the day it is won (older saves stored the month instead)
 const LIMD=15,limOn=()=>!!S.lim&&(S.lim.d!=null?gDay()<S.lim.d:S.lim.m===monthsNow());
@@ -967,7 +1002,7 @@ function primeSpark(g,x,y,r){g.save();{const gr=g.createRadialGradient(x,y,0,x,y
 // the fish market auction: a prime lot of something you already buy, bid against two to four rival shops
 const AUC_RV=[['海鮮亭','Kaisen-tei','#c0392b'],['鮨政','Sushi Masa','#2c6e9b'],['魚河岸食堂','Riverside Diner','#2e8b57'],['潮見屋','Shiomi-ya','#8e44ad'],['銀鱗壽司','Ginrin Sushi','#5d6d7e'],['一心鮨','Isshin Sushi','#d35400']];
 // the fish market only sells seafood, so nothing else can ever be "prime"
-const SEAFOOD=['salmon','kingfish','tuna','shrimp','roe','eel','uni','toro','mackerel','squid','octopus','scallop'];
+const SEAFOOD=['salmon','kingfish','tuna','shrimp','roe','eel','uni','toro','mackerel','squid','octopus','scallop','bream','sardine','aji','amberjack','tobiko','surfclam','bonito','whelk','botan','arkshell','conger','snowcrab','herring','kinme','abalone'];
 function aucLots(){const own=new Set();for(const s of SUP)if(S.sup[s.k])s.ings.forEach(i=>own.add(i));
  return [...own].filter(i=>SEAFOOD.includes(i)&&Object.keys(S.dl).some(k=>S.dl[k]&&dishIng(k).includes(i)))}
 // the auction plays out as a conversation: the seller company, the rival shops and your own staff, each with an icon
@@ -1192,6 +1227,7 @@ function limArt(c,A){const g=c.getContext('2d'),W=c.width,H=c.height,i=A.i,col=(
   requestAnimationFrame(fr)})(t0)}
 // a simple picture of each lot, centred on 0,0 and about 260 wide
 function limCreature(g,i,col){g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';const E=(x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.stroke()};
+ if(ART[i]){g.save();g.scale(3.6,3.6);ART[i](g);g.restore();return}
  if(i==='squid'){g.fillStyle='#f3e3e8';g.beginPath();g.moveTo(-40,-26);g.quadraticCurveTo(80,-34,130,0);g.quadraticCurveTo(80,34,-40,26);g.closePath();g.fill();g.stroke();g.beginPath();g.moveTo(95,-12);g.lineTo(140,-40);g.lineTo(130,0);g.lineTo(140,40);g.lineTo(95,12);g.closePath();g.fill();g.stroke();
   g.fillStyle='rgba(200,90,120,.5)';for(let k=0;k<9;k++){g.beginPath();g.arc(-20+k*13,-8+(k%3)*8,3,0,7);g.fill()}for(let k=0;k<6;k++){g.strokeStyle='#e8c8d2';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(-42,-15+k*6);g.bezierCurveTo(-80,-25+k*10,-100,-10+k*8,-130,-30+k*13);g.stroke()}g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';E(-30,-6,6,6,'#fff');E(-30,-6,3,3,'#222');return}
  if(i==='octopus'){for(let k=0;k<8;k++){const a=Math.PI*(.05+k*.128);g.strokeStyle='#b8473f';g.lineWidth=14;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.bezierCurveTo(Math.cos(a)*-70,20,Math.cos(a)*-110,30,Math.cos(a)*-120,10+Math.sin(k)*10);g.stroke()}g.lineWidth=3;g.strokeStyle='rgba(30,20,20,.8)';E(0,-30,52,44,'#c9564c');E(-18,-24,7,7,'#fff');E(18,-24,7,7,'#fff');E(-18,-24,3,3,'#222');E(18,-24,3,3,'#222');return}
@@ -1216,7 +1252,9 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${moodBoost(s)>1?T('，幹勁十足，工作表現更好',', fired up and working better'):''}${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
-function migrate2(){regMig();for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
+function migrate2(){regMig();
+ // v125: the suppliers you already work with sell more than before
+ if(S.fg&&!S.fg.s125){S.fg.s125=1;if(S.sup&&Object.keys(S.sup).length>1)setTimeout(()=>toast('🏪',T('供應商有新貨','Suppliers have new goods'),T('老闆，我們多了新食材！和你合作中的供應商，現在每間供應兩至三種食材。到「研究」看看，可以學習新的壽司了。','Boss, we have new ingredients! The suppliers you work with now sell two or three each. Have a look in the "Lab": there is new sushi to learn.')),1500)}for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]())S.tabs[k]=1;
  if(S.fzR){const [m,rp]=S.fzR;delete S.fzR;setTimeout(()=>toast('',T('分店菜單更新','Branch menus have changed'),T(`老闆，分店的特色 fusion 菜式已經取消，各區改為供應正宗壽司。之前花在這些菜式上的 ¥${fmt(m)} 和 ${rp} 研究點已經全數退回。`,`Boss, the fusion specials at the branches are gone and every district now serves proper sushi. The ¥${fmt(m)} and ${rp} research points you spent on them have been returned in full.`),'','accountant'),2500)}
  // older versions could auction curry and the like: swap such a lot for seafood already on the menu, keeping its days
  for(const k of ['lim','limL'])if(S[k]&&!SEAFOOD.includes(S[k].i)){const L=aucLots();if(L.length)S[k].i=pick(L);else S[k]=null}
@@ -1390,7 +1428,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v124';
+const GAMEV='v125';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2349,7 +2387,7 @@ function step(dt){
  critStep(dt);
  if(S.limWin&&(S.limWin.t-=dt)<=0&&!$('#modal').classList.contains('on')){const o=S.limWin;S.limWin=null;limWinPop(o)}
  for(const c of cust){if(c.star)c.inT=(c.inT||0)+dt;
-  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d)),F=O.filter(d=>locLike(d.k));return P.length&&(!O.length||Math.random()<.4)?pick(P):F.length&&Math.random()<.35?pick(F):pick(O.length?O:L)})();orders.push({c,d:c.dish})}}
+  if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d)),F=O.filter(d=>locLike(d.k));return P.length&&(!O.length||Math.random()<.4)?pick(P):F.length&&Math.random()<.35?pickLv(F):pickLv(O.length?O:L)})();orders.push({c,d:c.dish})}}
   else if(c.st==='wait'){c.wait+=dt;if(c.wait>(c.star?150:45))leave(c,1)}
   else if(c.st==='eat'){c.eatT-=dt;if(c.eatT<=0)afterMeal(c)}
   else if(dining(c))drinkStep(c,dt);
@@ -2435,14 +2473,22 @@ function sushi(g,cx,cy,d,s=1){
  if(d.k==='omakase'){g.save();g.translate(cx,cy);g.scale(s,s);ell(g,0,3,15,7,'#b8902a',1);ell(g,0,2,12,5,'#f0d27a');g.restore();sushi(g,cx-5*s,cy,DISH[7],.55*s);sushi(g,cx+6*s,cy,DISH[6],.55*s);return}
  g.save();g.translate(cx,cy);g.scale(s,s);
  if(d.k==='inari'){rr(g,-9,-5,18,12,6,'#c98a3a',1);rr(g,-7,-4,14,4,2,'#d9a35a');ell(g,-3,-3,3,1,'rgba(255,255,255,.35)');g.restore();return}
- if(d.roll){ell(g,0,1,9,8,'#1f2b1f',1);ell(g,0,0,6.5,5.5,'#fffaf0');ell(g,0,0,3,2.6,d.c);if(d.k==='dragon'){ell(g,-3,-1.5,1.6,1.4,'#f58b5e');ell(g,3,1.5,1.6,1.4,'#e8c547')}}
- else if(d.gun){rr(g,-9,-3,18,11,4,'#1f2b1f',1);ell(g,0,-4,8,4,d.c,1);ell(g,-3,-5,2,1.2,'rgba(255,255,255,.5)')}
+ if(d.k==='futo'){ell(g,0,1,11,9.6,'#1f2b1f',1);ell(g,0,0,8.6,7.3,'#fffaf0');rr(g,-4.4,-3.4,4,3.6,.8,'#f6d04d');rr(g,.6,-3.6,3.8,3.4,.8,'#6dbb5a');ell(g,-2,2.4,2.2,1.8,'#ff9a6a');ell(g,2.4,2.2,2,1.7,'#ff7a1f');g.restore();return}
+ if(d.roll){ell(g,0,1,9,8,'#1f2b1f',1);ell(g,0,0,6.5,5.5,'#fffaf0');ell(g,0,0,3,2.6,d.c);
+  if(d.k==='natto')for(const [x,y] of [[-1.2,-.8],[1,-.9],[0,.9]])ell(g,x,y,1,.8,'#e0b060');if(d.k==='ume')ell(g,1.6,.8,1.7,1.2,'#4f9a3e');if(d.k==='dragon'){ell(g,-3,-1.5,1.6,1.4,'#f58b5e');ell(g,3,1.5,1.6,1.4,'#e8c547')}}
+ else if(d.gun){rr(g,-9,-3,18,11,4,'#1f2b1f',1);ell(g,0,-4,8,4,d.c,1);if(d.k==='tobiko')for(let i=0;i<12;i++)ell(g,-5.6+(i%6)*2.2,-5.2+(i>5?2.2:0),.7,.7,i%3?'#ffc27a':'#fff0d0');else ell(g,-3,-5,2,1.2,'rgba(255,255,255,.5)')}
  else{rr(g,-9,-1,18,8,4,'#fffaf0',1);g.fillStyle='rgba(0,0,0,.09)';for(let i=-6;i<=6;i+=3)g.fillRect(i,3,1.5,1.5);
   rr(g,-10,-6,20,7,3.5,d.c,1);ell(g,-4,-4.5,4,1.1,'rgba(255,255,255,.45)');
   if(d.k==='tamago')rr(g,-2,-6,4,13,1,'#1f2b1f');
   if(d.k==='kani'||d.k==='saba'){g.fillStyle=d.k==='kani'?'rgba(255,255,255,.75)':'rgba(40,60,80,.45)';for(let i=-7;i<=5;i+=4)g.fillRect(i,-6,1.6,7)}
   if(d.k==='tako'){g.fillStyle='rgba(255,230,230,.7)';for(const [cx2,cy2] of [[-5,-3],[0,-4],[5,-3]]){g.beginPath();g.arc(cx2,cy2,1.3,0,7);g.fill()}}
   if(d.k==='ika'){g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=.8;g.beginPath();for(let i=-6;i<=6;i+=3){g.moveTo(i,-5.5);g.lineTo(i+1,-1)}g.stroke()}
+  // toppings of the v125 sushi: bars = stripes across the fish, belt = a strip of seaweed, dab = ginger and spring onion
+  {const bars=(c,w=1.6,s=4,k=0)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();for(let i=-7;i<=7;i+=s){g.moveTo(i,-5.4);g.lineTo(i+k,.2)}g.stroke()},belt=()=>rr(g,-1.8,-6.2,3.6,13.4,1,'#1f2b1f'),dab=(a,b)=>{ell(g,1,-6.4,2.4,1.4,a,.6);ell(g,2.6,-6.8,1.2,.9,b)},edge=(c,h=2)=>rr(g,-9.4,-6+6-h+.6,18.8,h,1,c);
+   const K={prawn:()=>{bars('#fff3ea',1.8,4,1);poly(g,[[9,-4],[14,-7],[13,-2.600],[14,1],[9,-1]],'#ff7a4a',.8)},tai:()=>{edge('#f0827a',2.2);bars('rgba(240,130,122,.45)',.9,3.5,2)},iwashi:()=>{edge('#3f6480',2);bars('rgba(255,255,255,.7)',.9,3.5,2);dab('#f4e6a8','#6dbb5a')},aji:()=>{edge('#7f95a5',2);dab('#f4e6a8','#4f9a3e')},
+    kanpachi:()=>{edge('#c9834a',1.8);bars('rgba(255,255,255,.75)',1,4,2)},hokki:()=>{poly(g,[[1,-6],[10,-4.600],[12,-2],[9.500,.6],[1,1]],'#e8506a',.8);bars('rgba(120,40,50,.15)',.8,3,0)},katsuo:()=>{edge('#4a3a3a',1.8);bars('rgba(255,255,255,.35)',.9,4,2);dab('#f4e6a8','#6dbb5a')},tsubu:()=>{bars('rgba(150,105,50,.45)',1,3.5,-2);edge('#c9a46a',1.4)},
+    botan:()=>{bars('rgba(255,255,255,.7)',1.4,3.500,1);poly(g,[[9,-4],[14,-7],[13,-2.600],[14,1],[9,-1]],'#d8404a',.8)},akagai:()=>{bars('rgba(255,235,215,.75)',1.1,3,-1.500);edge('#c9481f',1.6)},anago:()=>{g.fillStyle='rgba(80,35,10,.55)';g.fillRect(-9,-4.6,18,2);bars('rgba(255,225,170,.4)',.8,4,1)},zuwai:()=>{bars('#e8604a',1.5,4,1);belt()},
+    kazu:()=>{bars('rgba(190,130,20,.5)',.8,2,1);belt()},kinme:()=>{edge('#d8352f',2.6);bars('rgba(255,255,255,.8)',1,4,2)},awabi:()=>{edge('#6a5a3a',2);bars('rgba(150,115,60,.35)',.8,3,2);belt()}}[d.k];if(K)K()}
   if(d.k==='hotate'){g.strokeStyle='rgba(200,150,90,.5)';g.lineWidth=.8;g.beginPath();g.arc(0,-3,3,0,7);g.stroke()}
   if(d.k==='salmon'||d.k==='otoro'){g.strokeStyle='rgba(255,255,255,.65)';g.lineWidth=1;g.beginPath();for(let i=-6;i<=4;i+=4){g.moveTo(i,-6);g.lineTo(i+3,0)}g.stroke()}
   if(d.k==='ebi'){g.fillStyle='rgba(255,255,255,.6)';for(let i=-6;i<=6;i+=4)g.fillRect(i,-6,1.5,6)}
@@ -3153,7 +3199,9 @@ function supIcon(g,k,bare){if(bare)g.setTransform(1.35,0,0,1.35,48-48*1.35,48-54
  Rr(6,72,84,12,3,'#b07a48');F('rgba(255,255,255,.18)');g.fillRect(8,73,80,3)}
  const fish=(x,y,s,body,belly)=>{g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(-22,0);g.quadraticCurveTo(-4,-13,16,-2);g.lineTo(26,-10);g.lineTo(24,0);g.lineTo(26,10);g.lineTo(16,2);g.quadraticCurveTo(-4,13,-22,0);F(body);g.fill();O();
   g.beginPath();g.moveTo(-18,2);g.quadraticCurveTo(-2,9,14,2);g.strokeStyle=belly;g.lineWidth=2.4;g.stroke();E(-14,-2,1.8,1.8,'#111');g.restore()};
- const y=56;
+ // a stall with two or three goods shows them side by side, each a little smaller
+ const y=56,X=bare||k==='grocer'?[]:(SUP.find(s=>s.k===k)||{ings:[]}).ings.slice(1);
+ g.save();if(X.length){const [a,b,c]=X.length>1?[29,44,.54]:[31,57,.64];g.translate(a,b);g.scale(c,c);g.translate(-48,-52)}
  if(k==='grocer'){Rr(16,40,30,32,8,'#efe6cc');F('#b8a77a');g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('米',31,61);E(62,62,9,11,'#fbf6ea');E(76,64,8,10,'#f6d04d')}
  else if(k==='veg'){for(let i=0;i<3;i++){g.save();g.translate(30+i*18,y+4);g.rotate(-.5);Rr(-5,-18,10,36,5,'#5fae4c');g.restore()}}
  else if(k==='tofu'){Rr(18,46,26,22,3,'#fbf8ee');Rr(50,46,26,22,3,'#fbf8ee');Rr(34,30,26,18,3,'#f4f0e2')}
@@ -3172,9 +3220,37 @@ function supIcon(g,k,bare){if(bare)g.setTransform(1.35,0,0,1.35,48-48*1.35,48-54
  else if(k==='north'){E(48,y,20,14,'#3a2a3a');for(let i=0;i<14;i++){const a=i/14*Math.PI*2;g.beginPath();g.moveTo(48+Math.cos(a)*18,y+Math.sin(a)*12);g.lineTo(48+Math.cos(a)*26,y+Math.sin(a)*18);g.strokeStyle='#2a1a2a';g.lineWidth=2;g.stroke()}E(48,y,11,7,'#f0a03a')}
  else if(k==='auction'){Rr(20,44,56,24,5,'#f5a8b8');for(let i=0;i<4;i++){g.beginPath();g.moveTo(26+i*12,46);g.quadraticCurveTo(32+i*12,56,26+i*12,66);g.strokeStyle='#fff3f5';g.lineWidth=2.4;g.stroke()}}
  else if(k==='luxe'){Rr(26,40,44,30,4,'#2a2a2a');g.beginPath();g.moveTo(40,46);g.lineTo(58,44);g.lineTo(62,60);g.lineTo(44,64);g.closePath();F('#e8c050');g.fill();O();F('rgba(255,255,255,.6)');g.fillRect(46,49,8,2)}
+ g.restore();X.forEach((i,n)=>{const [a,b,c]=X.length>1?[[68,43,.56],[50,62,.58]][n]:[66,58,.64];g.save();g.translate(a,b);g.scale(c,c);ART[i](g);g.restore()});
 }
+// the v125 ingredients, each drawn around 0,0 in a space of about 60 by 44
+const ART=(()=>{const LN='rgba(40,25,15,.75)';
+ const P=(g,d,c,w=2)=>{const p=new Path2D(d);if(c){g.fillStyle=c;g.fill(p)}if(w){g.strokeStyle=LN;g.lineWidth=w;g.stroke(p)}},L=(g,d,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.stroke(new Path2D(d));g.lineCap='butt'},E=(g,x,y,a,b,c,w=2,r=0)=>{g.beginPath();g.ellipse(x,y,a,b,r,0,7);g.fillStyle=c;g.fill();if(w){g.strokeStyle=LN;g.lineWidth=w;g.stroke()}};
+ const fish=(g,b,bl,h,ex,eye='#fff',er=2.6)=>{g.save();g.scale(1,h);P(g,'M-6-9L4-17 11-8Z',b);P(g,'M-29 1Q-8-18 17-3L29-12 25 0 29 12 17 3Q-8 18-29 1Z',b);P(g,'M-27 3Q-8 15 16 3Q-6 7-27 3Z',bl,0);L(g,'M-16-6Q-11 0-16 6',LN,1.6);if(ex)ex(g);g.restore();E(g,-21.5,-1.5*h,er,er,eye,1);E(g,-21.5,-1.5*h,er*.5,er*.5,'#1a1414',0)};
+ const shrimp=(g,c,st)=>{L(g,'M-18-8Q-30-18-28 2M-16-10Q-24-22-10-20',c,1.6);P(g,'M-22-6Q-12-20 8-14Q26-8 22 10L14 10Q14 0 4-2Q-10-4-18 2Z',c);P(g,'M22 8L28 18 18 15 10 19 14 8Z',c);L(g,'M-6-14Q-6-8-8-3M4-14Q4-8 2-2M13-10Q11-5 9 0M19-2Q15 1 13 4',st,2.2);L(g,'M-10-2L-13 7M-3-2L-5 8M4-1L4 9',c,2);E(g,-17,-5,1.8,1.8,'#1a1414',0)};
+ const shell=(g,c,m)=>{P(g,'M0 18Q-30 8-25-8Q-18-21 0-21Q18-21 25-8Q30 8 0 18Z',c);for(const x of [-18,-11,-4,4,11,18])L(g,`M0 17Q${x*.9} 2 ${x} -15`,'rgba(70,40,20,.4)',1.5);if(m)m(g)};
+ return{
+  oshinko:g=>{for(const [x,y] of [[-14,-4],[12,-7],[0,8]]){E(g,x,y,14,11,'#f3c62a');E(g,x,y,9.5,7,'#fbe27a',0);L(g,`M${x-6} ${y}H${x+6}M${x} ${y-4}V${y+4}`,'rgba(200,140,20,.5)',1.4)}},
+  shiso:g=>{P(g,'M0 21L-4 14-12 15-14 9-21 7-19 1-24-5-17-8-15-14-8-13 0-22 8-13 15-14 17-8 24-5 19 1 21 7 14 9 12 15 4 14Z','#4f9a3e');L(g,'M0 17V-15M0 8L-13 2M0 8L13 2M0-1L-11-7M0-1L11-7','#b9dd8f',1.8)},
+  natto:g=>{P(g,'M-26-2H26Q24 19 0 19Q-24 19-26-2Z','#8a2f2a');E(g,0,-3,26,9,'#f3ead2');for(const [x,y] of [[-15,-5],[-6,-8],[4,-7],[14,-5],[-10,0],[0,-1],[10,0]])E(g,x,y,5,3.8,'#b5803a',1.3);L(g,'M-12-9Q-4-18 4-9M2-10Q10-19 15-8','#f3e2b8',1.4)},
+  prawn:g=>shrimp(g,'#ff9a6a','#fff3ea'),
+  ume:g=>{E(g,-10,4,14,13,'#d8476a');E(g,13,6,13,12,'#c23356');L(g,'M-14-5Q-9 2-12 12M14-3Q10 4 13 14','rgba(90,10,30,.4)',1.8);E(g,-16,-1,3,2,'rgba(255,255,255,.55)',0);P(g,'M-4-8Q2-24 20-18Q14-6-4-8Z','#5fae4c')},
+  bream:g=>fish(g,'#f0827a','#fde6de',1.22,g=>{for(const [x,y] of [[-7,-6],[0,-7],[6,-5],[-3,-2],[4,-2]])E(g,x,y,1,1,'#6ab0e0',0)}),
+  sardine:g=>{for(const y of [-9,8]){g.save();g.translate(0,y);fish(g,'#4f7a9a','#e8f0f4',.6,g=>{for(let x=-11;x<14;x+=5)E(g,x,1,1.1,1.6,'#22394a',0)});g.restore()}},
+  aji:g=>fish(g,'#93a578','#f2f2e2',.98,g=>L(g,'M-13 0Q0-5 8 1L22 0','#e8c83a',2.4)),
+  amberjack:g=>fish(g,'#b08a5a','#f3e6cf',1.02,g=>L(g,'M-25-2Q-4-7 22 0','#f0b93a',3)),
+  bonito:g=>fish(g,'#2f3f6b','#dfe6ee',1.16,g=>L(g,'M-10 4Q2 7 14 3M-12 7Q0 11 11 5','#2f3f6b',1.3)),
+  kinme:g=>fish(g,'#d8352f','#f7a79c',1.2,g=>L(g,'M-8-8Q2-10 12-4','rgba(255,220,200,.6)',1.6),'#f5c842',5),
+  tobiko:g=>{P(g,'M-26 0H26L20 17H-20Z','#b07a48');P(g,'M-24 1Q0-30 24 1Z','#ff8a1f');for(let i=0;i<22;i++){const r=i%6,c=Math.floor(i/6);E(g,-15+r*6+(c%2)*2,-2-c*4.4+Math.abs(r-2.5)*.9,1.8,1.8,i%3?'#ffb25a':'#ffe0a8',0)}},
+  surfclam:g=>{for(const [x,y] of [[-6,-7],[6,8]]){P(g,`M${x-21} ${y}Q${x-14} ${y-10} ${x+2} ${y-8}L${x+21} ${y}L${x+2} ${y+8}Q${x-14} ${y+10} ${x-21} ${y}Z`,'#fdf1e8');P(g,`M${x+3} ${y-7.500}L${x+21} ${y}L${x+3} ${y+7.500}Q${x+8} ${y} ${x+3} ${y-7.500}Z`,'#e8506a',1)}},
+  whelk:g=>{P(g,'M-28-4Q-22-9-14-12Q0-21 14-14Q28-6 24 8Q18 20 4 16Q-4 14-8 6Q-18 4-28-4Z','#d9b47a');P(g,'M6-2Q20-4 20 8Q12 16 4 12Q0 4 6-2Z','#fbe6cf',1.4);L(g,'M-19-8Q-17-2-14 2M-10-14Q-9-5-5 5M2-17Q0-9 4-3','rgba(110,70,30,.6)',1.8)},
+  botan:g=>{shrimp(g,'#e8504a','rgba(255,255,255,.85)');for(const [x,y] of [[-2,-9],[8,-8],[17,2]])E(g,x,y,1.3,1.3,'#fff',0)},
+  arkshell:g=>shell(g,'#b89a7a',g=>{P(g,'M-15 8Q-9-4 1-3Q14-3 15 7Q8 16 0 16Q-9 16-15 8Z','#f0743a',1.6);L(g,'M-8 8Q0 1 9 7','#ffd0a8',1.8)}),
+  conger:g=>{const d='M-26 8Q-14-20 0-2T26-8';L(g,d,LN,15);L(g,d,'#a8743f',11.5);L(g,'M-22 5Q-12-14 1 1T24-5','#f0dfba',2.4);for(const [x,y] of [[-17,-4],[-10,-8],[-2,0],[6,6],[14,3],[21,-3]])E(g,x,y,1.1,1.1,'#fff',0);E(g,-25,6,1.8,1.8,'#fff',.8);E(g,-25,6,.9,.9,'#111',0)},
+  snowcrab:g=>{for(const s of [-1,1])for(const [a,b,c,d] of [[9,-5,24,-18],[11,-1,29,-6],[11,3,29,9],[8,7,21,19]])L(g,`M${s*a} ${b}L${s*c} ${b-5}L${s*(c+1)} ${d}`,LN,5.4),L(g,`M${s*a} ${b}L${s*c} ${b-5}L${s*(c+1)} ${d}`,'#e8784a',3.2);E(g,0,1,14,11,'#d8502e');E(g,-4,-7,2,2.4,'#1a1414',0);E(g,4,-7,2,2.4,'#1a1414',0);L(g,'M-6 4Q0 8 6 4','#f6b89a',2)},
+  herring:g=>{for(const [x,y] of [[-9,-8],[9,-1],[-7,9]]){P(g,`M${x-18} ${y}Q${x-12} ${y-8} ${x+6} ${y-7}Q${x+19} ${y-4} ${x+17} ${y+2}Q${x+6} ${y+8} ${x-18} ${y}Z`,'#f5d04a');for(let i=0;i<7;i++)E(g,x-9+i*3.7,y-1.5+(i%2)*2,1,1,'#c9921f',0)}},
+  abalone:g=>{E(g,0,0,27,18,'#6f6048',2.4,-.12);E(g,1,1,21,13,'#cfe0d6',1.2,-.12);E(g,2,2,15,9.5,'#e8d2a4',1.6,-.12);L(g,'M-7 2Q2-4 11 0','rgba(140,105,60,.6)',1.8);for(const x of [-18,-11,-4])E(g,x,-12.5+(x+18)*-.16,1.5,1.5,'#2f281c',0)}}})();
 // one ingredient on its own: what its supplier's stall shows, or a small drawing for the grocer's goods and anything else
-function ingIcon(g,i){const s=SUP.find(s=>s.ings.includes(i));if(s&&s.k!=='grocer'){supIcon(g,s.k,1);return}
+function ingIcon(g,i){if(ART[i]){g.setTransform(1.45,0,0,1.45,48,50);ART[i](g);return}const s=SUP.find(s=>s.ings.includes(i));if(s&&s.k!=='grocer'){supIcon(g,s.k,1);return}
  g.setTransform(1,0,0,1,0,0);g.lineWidth=2.4;g.strokeStyle='rgba(0,0,0,.5)';const R=(x,y,w,h,r,c)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=c;g.fill();g.stroke()},E=(x,y,a,b,c)=>{g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fillStyle=c;g.fill();g.stroke()};
  if(i==='rice'){R(22,26,52,58,12,'#efe6cc');R(32,14,32,16,6,'#dccfa8');g.fillStyle='#c8423a';g.beginPath();g.arc(48,56,15,0,7);g.fill();g.fillStyle='#fff';g.font='bold 19px sans-serif';g.textAlign='center';g.fillText('米',48,63)}
  else if(i==='egg'){E(34,52,18,23,'#fbf1dc');E(62,56,18,23,'#f3d9b0');g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.ellipse(28,42,4,7,.4,0,7);g.fill()}
@@ -3268,12 +3344,12 @@ function render(){
    h+=`<div class="row ${own?'':'lock'}">${icon('drink',d.k)}<div><div class="nm">${NM(d)}</div><div class="ds">${T(`售價 ¥${d.p}｜${d.b==='f'?'飲品雪櫃':'飲品櫃檯'}`,`Price ¥${d.p} · ${d.b==='f'?'drinks fridge':'drinks counter'}`)}</div>${w}</div>${can?`<span class="done">${T('供應中','On sale')}</span>`:'<span></span>'}</div>`}}
  if(tab==='mkt'){
   const mi=S.mktIdx||1,ml=mi<.9?T('便宜','cheap'):mi>1.1?T('偏貴','pricey'):T('正常','normal');
-  h+=`<div class="ds">${T(`新供應商會隨時間和人氣出現。由三文魚開始，每種食材都有幾間公司供應，打電話讓他們互相競價，再選一間簽約；入貨價越低，每月的食材開支越少。本月簽約市況：<b>${ml}</b>`,`New suppliers appear over time and as your fame grows. From salmon on, several companies sell each ingredient: call them, let them compete, then sign with one. The lower the price, the smaller your monthly grocery bill. Signing fees this month: <b>${ml}</b>`)}</div>`;
+  h+=`<div class="ds">${T(`由平價貨到貴價貨排列，新供應商會隨時間和人氣出現，大多供應兩至三種食材。由三文魚開始，每類食材都有幾間公司供應，打電話讓他們互相競價，再選一間簽約；入貨價越低，每月的食材開支越少。本月簽約市況：<b>${ml}</b>`,`Listed from cheap to expensive. New suppliers appear over time and as your fame grows, and most sell two or three ingredients. From salmon on, several companies sell the same goods: call them, let them compete, then sign with one. The lower the price, the smaller your monthly grocery bill. Signing fees this month: <b>${ml}</b>`)}</div>`;
   for(const s of SUP){const own=S.sup[s.k],open=supOpen(s),cost=supCost(s),y=Math.floor(s.at/12)+1,m=s.at%12+1;
    const conds=[[monthsNow()>=s.at,T(`經營至第${y}年${m}月`,`Reach Year ${y} · ${EN_TXT.mon[m-1]}`)]];if(s.fame)conds.push([S.fame>=s.fame,T(`人氣達到 ${s.fame}（現在 ${Math.floor(S.fame)}）`,`Reach ${s.fame} fame (now ${Math.floor(S.fame)})`)]);
    const why=`<span class="unl">🔒 ${T('解鎖條件：','To unlock:')}</span>`+conds.map(c=>`<div class="ds">${c[0]?'✅':'⬜'} ${c[1]}</div>`).join('');
    if(negS(s)&&(own||open)){const L=dealers(s),D=own&&L[S.supD[s.k]],c=L.filter(d=>d.called).length;
-    h+=`<div class="row">${icon('sup',s.k)}<div><div class="nm">${D?dealN(s,D):T(`${ingName(s.ings[0])}供應商`,`${ingName(s.ings[0])} suppliers`)}</div><div class="ds">${s.ings.map(i=>ingChip(i)).join('')}</div><div class="ds">${D?T(`每箱入貨價 ¥${fmt(boxP(s,D.q))}`,`¥${fmt(boxP(s,D.q))} a box`):L.every(d=>d.gone)?T('所有公司都離開了，下個月再打電話','They all walked out. Call again next month'):T(`${L.length} 間公司供應｜已問價 ${c} 間`,`${L.length} companies · ${c} called`)}</div>${D&&D.tr>0?`<div class="ds inc">${T('今年可以重新講價','Open to a new price this year')}</div>`:''}</div>${btn('supc',D?D.tr>0?T('重新講價','Renegotiate'):T('比較報價','Compare'):T('打電話','Call'),0,`data-k="${s.k}"`)}</div>`;continue}
+    h+=`<div class="row">${icon('sup',s.k)}<div><div class="nm">${D?dealN(s,D):T(`${supIngs(s)}供應商`,`${supIngs(s)} suppliers`)}</div><div class="ds">${s.ings.map(i=>ingChip(i,0,D&&boxP(s,D.q,i))).join('')}</div><div class="ds">${D?T('以上是每箱入貨價','Prices are per box'):L.every(d=>d.gone)?T('所有公司都離開了，下個月再打電話','They all walked out. Call again next month'):T(`${L.length} 間公司供應｜已問價 ${c} 間`,`${L.length} companies · ${c} called`)}</div>${D&&D.tr>0?`<div class="ds inc">${T('今年可以重新講價','Open to a new price this year')}</div>`:''}</div>${btn('supc',D?D.tr>0?T('重新講價','Renegotiate'):T('比較報價','Compare'):T('打電話','Call'),0,`data-k="${s.k}"`)}</div>`;continue}
    h+=`<div class="row ${own||open?'':'lock'}">${icon('sup',s.k)}<div><div class="nm">${NM(s)}</div><div class="ds">${s.ings.map(i=>ingChip(i)).join('')}</div>${!own&&!open?why:''}</div>${own?`<span class="done">${T('已合作','Signed')}</span>`:open?btn('sup',T('合作 ¥','Sign ¥')+fmt(cost),cost,`data-k="${s.k}"`):''}</div>`}
  }
  if(tab==='staff'){
@@ -3530,7 +3606,7 @@ const HELP=[
   ['🍣','餐牌','The menu',['學會的壽司會自動加入餐牌，客人會隨機點選。','在「餐牌」可以為壽司改名。'],['Sushi you learn goes on the menu automatically, and guests choose at random.','You can rename a dish in "Menu".']],
   ['🍣','升級菜式','Upgrading dishes',['在「餐牌」按「升級」可以提高壽司的售價和品質，最高 Lv20。','升至 Lv10 時售價翻倍，越高級的壽司升級越貴。'],['Tap "Upgrade" in "Menu" to raise a dish\'s price and quality, up to Lv20.','At Lv10 the price doubles. Fancier sushi costs more to upgrade.']],
   ['🍸','飲品','Drinks',['在「研究」的「飲品」學會綠茶，再放置一部飲品雪櫃，就可以開始賣飲品。客人吃完壽司後想喝的話，員工會去雪櫃拿給他，喝完才結帳。','酒類要在飲品櫃檯調製：擴建 10 次後，研究並添置櫃檯，再聘請一位飲品員。調好的飲品會放在櫃檯，由侍應送到客人面前；沒有侍應時，飲品員會自己送。飲品員能力越高，賣得越貴。','開始賣飲品之後，想喝卻沒有飲品的客人會有點失望，滿意度會稍為下降。夏天特別多人想喝飲品。'],['Learn Green Tea in "Lab", under "Drinks", and place a drinks fridge to start selling drinks. When a guest is thirsty after their sushi, staff fetch a drink from the fridge; guests pay when they finish.','Alcohol is made at a drinks counter: from 10 extensions, research and buy one, then hire drinks staff. Finished drinks wait on the counter for a waiter; without waiters, drinks staff carry them over. The better your drinks staff, the more each one sells for.','Once you sell drinks, guests who want one and find none are a little let down, and their satisfaction dips. Summer makes everyone thirstier.']],
-  ['🏪','市場與供應商','Market and suppliers',['不同供應商提供不同食材，在「市場」與他們合作後，就會一直供應。','新供應商會隨經營時間和人氣逐個出現，簽約費每月隨市況改變。','由三文魚開始，每種食材有兩至三間公司供應。打電話後，所有公司會同時在線，聽到你的還價就會互相競價。比較後才決定與哪一間簽約，之後亦可以轉用另一間。','入貨價越低，每月的食材開支越少。壓價太狠，對方會生氣，甚至離開群組；報了最後價錢的公司也不會一直等你。離開的公司要到下個月才肯再接電話。','如果合作中的供應商離開，合約仍然有效，但那一年會回復最初的報價。','每間公司每年可以重新講價一次，合作中的供應商也可以。'],['From salmon on, two or three companies sell each ingredient. When you call, every company is on the line at once: name a price and they compete with each other. Compare, then decide who to sign with. You can switch later.','The lower the price, the smaller your monthly grocery bill. Push too hard and they get angry or even leave the group, and a company that gave its final price will not wait for ever. Those who leave only take calls again next month.','If the supplier you work with leaves, the contract stands, but at the first price of that year.','You can bargain with each company once a year, including the one you work with.','Each supplier offers different ingredients. Sign with one in "Market" and they supply you from then on.','New suppliers appear with time and fame. Fees change each month with the market.']],
+  ['🏪','市場與供應商','Market and suppliers',['「市場」由平價貨到貴價貨排列。大多供應商供應兩至三種食材，合作後就會一直供應。','新供應商會隨經營時間和人氣逐個出現，簽約費每月隨市況改變。','由三文魚開始，每種食材有兩至三間公司供應。打電話後，所有公司會同時在線，聽到你的還價就會互相競價。比較後才決定與哪一間簽約，之後亦可以轉用另一間。','入貨價越低，每月的食材開支越少。壓價太狠，對方會生氣，甚至離開群組；報了最後價錢的公司也不會一直等你。離開的公司要到下個月才肯再接電話。','如果合作中的供應商離開，合約仍然有效，但那一年會回復最初的報價。','每間公司每年可以重新講價一次，合作中的供應商也可以。'],['From salmon on, two or three companies sell each ingredient. When you call, every company is on the line at once: name a price and they compete with each other. Compare, then decide who to sign with. You can switch later.','The lower the price, the smaller your monthly grocery bill. Push too hard and they get angry or even leave the group, and a company that gave its final price will not wait for ever. Those who leave only take calls again next month.','If the supplier you work with leaves, the contract stands, but at the first price of that year.','You can bargain with each company once a year, including the one you work with.','Each supplier offers different ingredients. Sign with one in "Market" and they supply you from then on.','New suppliers appear with time and fame. Fees change each month with the market.']],
   ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.']],
   ['🍣','研究：食物','Lab: food',['「研究」一開始有「食物」和「建設」，「飲品」和「營運」會隨店舖發展逐步開放。「食物」學習新壽司，每款都要先集齊所需食材。'],['"Lab" starts with "Food" and "Build"; "Drinks" and "Business" open as the shop grows. "Food" teaches new sushi; each one needs its ingredients first.']],
   ['🔨','研究：建設','Lab: build',['「建設」解鎖新傢俬。學習後就可以在「建設」頁購買。','每件傢俬都有對應的研究，次序由便宜到昂貴；擴建越多，可以研究的款式越多。'],['"Build" unlocks new furniture, which you can then buy in "Shop".','Every piece of furniture has its own research, from cheap to expensive. The more you extend, the more kinds you can research.']],
@@ -3687,7 +3763,7 @@ function dealRoom(s){if($('#modal').classList.contains('on'))return;const L=deal
  // oq = the first price heard this year, to show how much the bargaining saved
  for(const d of L){if(d.oq==null)d.oq=d.q;R.ic.set(d,{w:dealN(s,d),ic:dlIc(s,d),c:dlCol(s,d)})}
  {const c=aucCrew(),w=c?null:who('helper');R.st=c?{w:sName(c),ic:stfIc(c)}:{w:w.n,ic:spkCv(w.l).replace('<canvas','<canvas class="aic"')}}
- modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T(`一箱有 10 份｜現有資金 ¥${fmt(S.money)}`,`10 servings a box · You have ¥${fmt(S.money)}`)}<br>${T('壓價太狠，對方會直接離開！點擊對話可以加快。','Push too hard and they walk out! Tap chat to skip.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
+ modal(`<h2>${T(`${R.f}供應商競價`,`${R.f}: price battle`)}</h2><p class="ds">${T(`一箱有 10 份｜現有資金 ¥${fmt(S.money)}`,`10 servings a box · You have ¥${fmt(S.money)}`)}${s.ings.length>1?'<br>'+T(`價錢以${R.f}計算，${s.ings.slice(1).map(ingName).join('和')}會按同一折扣一併供應。`,`Prices are for ${R.f}; ${s.ings.slice(1).map(ingName).join(' and ')} come along at the same discount.`):''}<br>${T('壓價太狠，對方會直接離開！點擊對話可以加快。','Push too hard and they walk out! Tap chat to skip.')}</p><div class="dlb" id="aucSt"></div><div id="aucW"></div><div class="acts aucacts" id="aucB"></div>`,[{t:'',hide:1}]);
  $('#aucW').onclick=()=>{R.fast=1};dlDraw(R);
  if(nw)dlOpen(R);else if(!dlIn(R).length)dlNone(R);else{dlSay(R,R.st,dlF(R,dlLive(R).length?DLST.back:DLST.end,'b',{r:dealN(s,dlLow(R))}));dlDraw(R);dlNext(R)}}
 // a line from a list, without repeating one until the list is used up
@@ -3747,7 +3823,7 @@ async function dlDeal(R,i){const s=R.s,d=R.L[i],m=isMine(s,i),old=S.sup[s.k]?R.L
 function dlResult(R,d,m,can){const s=R.s,p=boxP(s,d.q),o=boxP(s,d.oq),sv=o-p,fee=R.fee,rw=(a,b,c)=>`<tr><td>${a}</td><td class="n ${c||''}">${b}</td></tr>`;$('#modal').classList.remove('on');
  const next=()=>{save();render()};
  modal(`<div class="spkm">${dlIc(s,d,1)}<b>${dealN(s,d)}</b></div><div class="dlst">${m?T('繼續合作！','Still partners!'):T('成交！','Deal!')}</div><table>
-  ${sv>0?rw(T('最初報價（每箱）','First price (per box)'),`<s>¥${fmt(o)}</s>`):''}${rw(`<b>${T(`${R.f}入貨價（每箱）`,`${R.f} price (per box)`)}</b>`,`<b class="dlbig">¥${fmt(p)}</b>`)}
+  ${sv>0?rw(T('最初報價（每箱）','First price (per box)'),`<s>¥${fmt(o)}</s>`):''}${rw(`<b>${T(`${R.f}入貨價（每箱）`,`${R.f} price (per box)`)}</b>`,`<b class="dlbig">¥${fmt(p)}</b>`)}${s.ings.slice(1).map(i=>rw(T(`${ingName(i)}（每箱）`,`${ingName(i)} (per box)`),`¥${fmt(boxP(s,d.q,i))}`)).join('')}
   ${sv>0?rw(T('每箱節省','Saved per box'),`<b>¥${fmt(sv)}</b>`,'inc'):''}${fee?rw(T('簽約費（已付）','Signing fee (paid)'),`−¥${fmt(fee)}`,'cost'):''}</table>
   <p class="ds">${sv>0?T('講價成功！以後每月的食材開支會減少。','Well bargained! Your monthly grocery bill will be smaller.'):d.tr>0?T('價錢已經定好。今年仍然可以到「市場」再講價。','The price is set. You can still bargain again this year from the "Market".'):T('今次沒有減到價，明年可以再講價。','No discount this time. You can bargain again next year.')}</p>${can.length?`<p class="ds"><b>${T(`現在可以到「研究」學習：${can.join('、')}`,`You can now learn in "Lab": ${can.join(', ')}`)}</b></p>`:''}`,[{t:T('太好了','Great'),fn:next}])}
 // signs with a company and returns the dishes that can now be learned
