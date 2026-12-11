@@ -147,7 +147,10 @@ h3{margin:16px 0 4px;font-size:17px}
 .am .typing b{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#8a7a68;animation:tdot 1s infinite}
 .am .typing b:nth-child(2){animation-delay:.2s}.am .typing b:nth-child(3){animation-delay:.4s}
 @keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-.aucacts{flex-wrap:wrap;gap:6px}
+.aucacts.aucacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.aucacts .btn{padding-left:6px;padding-right:6px}.aucacts .btn:nth-child(1){order:2}.aucacts .btn:nth-child(2){order:1}.aucacts .btn:nth-child(3){order:4}.aucacts .btn:nth-child(4){order:3}.aucacts .btn:nth-child(5){order:5;grid-column:1/-1}
+.am.hot .amb>span,.am.me.hot .amb>span{background:linear-gradient(#ffd75a,#ff9a3c);color:#2a1508;font-weight:900;font-size:1.15em;box-shadow:0 0 0 2px #fff3,0 0 14px #ff9a3c99}#aucSt.duel{color:#ff8a5c;font-weight:900}
+#aucW .aucl{max-height:30vh}#mbox .aucacts .btn{justify-content:center;text-align:center;min-height:46px;padding-top:6px;padding-bottom:6px}
+.boom{animation:aboom .55s}@keyframes aboom{0%{transform:none;filter:brightness(2)}15%{transform:translateX(-9px) rotate(-.6deg)}30%{transform:translateX(8px) rotate(.6deg)}45%{transform:translateX(-6px)}60%{transform:translateX(5px)}80%{transform:translateX(-2px)}100%{transform:none;filter:none}}@media(prefers-reduced-motion:reduce){.boom{animation:none}}
 .pg.prime{background:linear-gradient(110deg,#b8860b 20%,#ffe27a 45%,#b8860b 70%);background-size:250% 100%;animation:primeSh 1.6s linear infinite;color:#2a1a00}
 @keyframes primeSh{from{background-position:120% 0}to{background-position:-130% 0}}
 .row:has(.pg.prime){box-shadow:inset 0 0 0 2px #f2c14e,0 0 14px rgba(242,193,78,.45);animation:primeRow 1.8s ease-in-out infinite}
@@ -883,6 +886,13 @@ const AUC_SZ=[['{f}本來已經當造，竟然還讓我們遇上極上級數！�
 const AUC_SZ0=['別忘記{f}現在當造！當造加上極上，客人一定搶着吃，我們等着數錢吧！','Remember, it is {f} season now! In season plus prime, guests will fight over it. Get ready to count the money!'];
 // the next of those lines, without repeating until all have been used
 const aucSz=A=>{if(!A.szl||!A.szl.length)A.szl=AUC_SZ.slice().sort(()=>Math.random()-.5);return aucF(A.szl.pop(),{f:ingName(A.i)})};
+// big moments: someone names a huge price, others are scared off, and a rival may storm back at the very last second
+const AUC_HOT=[['夠了！¥{p}！我看誰還敢跟！','Enough! ¥{p}! Let us see who dares to follow!'],['別浪費時間了。¥{p}，今天這批{f}一定是我們的！','Stop wasting time. ¥{p}! This {f} is ours today!'],['¥{p}！你沒有聽錯，是 ¥{p}！','¥{p}! You heard me right: ¥{p}!'],['老闆說不惜一切代價……¥{p}！','The boss said whatever it takes… ¥{p}!'],['¥{p}！我們要讓全城知道誰才是第一！','¥{p}! The whole city will know who is number one!']];
+const AUC_SCARE=[['甚……甚麼？這個價錢太瘋狂了，我們退出！','Wh… what? That price is madness. We are out!'],['嚇死我了……我們不玩了。','You scared me to death… We are done.'],['一出手就這麼狠？好，你贏了。','Hitting that hard already? Fine, you win.'],['我的計算機也按不下去了……退出。','Even my calculator gave up… We are out.'],['走吧走吧，再留下來會破產的。','Let us go. Any longer and we go bankrupt.'],['這位老闆不好惹……我們放棄。','Not someone to mess with… We give up.']];
+const AUC_LATE=[['等一等！！¥{p}！我們還未認輸！','WAIT!! ¥{p}! We have not given up yet!'],['慢着！！我剛收到老闆的電話……¥{p}！','Hold it!! The boss just called… ¥{p}!'],['且慢！！你以為我們走了嗎？¥{p}！','Not so fast!! Did you think we had left? ¥{p}!'],['停！！把家底都拿出來了，¥{p}！','STOP!! Everything we have got: ¥{p}!'],['不！！就這樣回去，我一輩子都會後悔！¥{p}！','NO!! I would regret it all my life! ¥{p}!']];
+const AUC_DUEL=[['還不肯放手？¥{p}！','Still not letting go? ¥{p}!'],['今天不是你死就是我亡！¥{p}！','It is you or me today! ¥{p}!'],['¥{p}！！我跟你拼到底！','¥{p}!! I will fight you to the end!'],['我……我還可以……¥{p}！','I… I can still… ¥{p}!'],['¥{p}！來吧，看誰先眨眼！','¥{p}! Come on, let us see who blinks first!']];
+const AUC_STF_HOT=[['嘩！{r}瘋了嗎？一口氣叫到這個價錢！','Whoa! Has {r} gone mad? What a price!'],['老闆……我有沒有聽錯？{r}是認真的！','Boss… did I hear that right? {r} is serious!'],['全場都靜了……老闆，我們還跟不跟？','The whole room went quiet… Boss, do we follow?']];
+const AUC_STF_LATE=[['甚麼！？{r}竟然殺回來了！老闆，最後一口氣，跟他們拼了！','What!? {r} is back! Boss, one last push. Let us fight them!'],['差一點就是我們的了！老闆，不要輸給{r}！','It was almost ours! Boss, do not lose to {r} now!'],['我的心快跳出來了！老闆，只剩{r}，打倒他們就贏了！','My heart is pounding! Boss, only {r} is left. Beat them and we win!']];
 const AUC_LAST=['只剩最後機會了，老闆！','This is our last chance, boss!'];
 const aucF=(a,o)=>T(a[0],a[1]).replace(/\{(\w)\}/g,(_,k)=>o[k]);
 const aucN=r=>T(r[0],r[1]);
@@ -891,12 +901,17 @@ function aucCrew(){const c=S.staff.filter(s=>!s.owner);return c.length?pick(c):n
 const aucIc=a=>`<b class="aic" style="background:${a[2]}">${aucN(a).slice(0,1)}</b>`;
 const stfIc=s=>`<canvas class="aic" data-staff="${s.id}" width="96" height="96"></canvas>`;
 const meIc=()=>{const o=S.staff.find(s=>s.owner);return o?stfIc(o):`<b class="aic" style="background:#f0705a">${T('你','Y')}</b>`};
-function aucSay(A,w,txt,me,ic){A.log.push({w,txt,me,ic:ic||''})}
+function aucSay(A,w,txt,me,ic,hot){A.log.push({w,txt,me,ic:ic||'',hot})}
+const aucHot=(A,w,txt,me,ic)=>aucSay(A,w,txt,me,ic,1);
+// the room shakes and flashes on a shock bid
+function aucBoom(){const e=$('#aucW');if(!e)return;e.classList.remove('boom');void e.offsetWidth;e.classList.add('boom')}
 const sayCo=(A,txt)=>aucSay(A,aucN(A.co),txt,0,aucIc(A.co)),sayRv=(A,r,txt)=>aucSay(A,aucN(r.n),txt,0,aucIc(r.n)),sayStf=(A,s,txt)=>aucSay(A,sName(s),txt,0,stfIc(s));
 function auction(){const lots=aucLots();if(!lots.length)return;const i=pick(lots),h=S.hist||[],inc=h.length?h[h.length-1].inc:0;
- const nR=2+Math.floor(Math.random()*3),base=Math.max(200,Math.round(inc*.12/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,nR);
+ const nR=2+Math.floor(Math.random()*3),base=Math.max(200,Math.round(inc*.09/50)*50),step=Math.max(50,Math.round(base*.25/50)*50),rv=AUC_RV.slice().sort(()=>Math.random()-.5).slice(0,nR);
  // 5 to 10 rounds; sometimes one rival is only there to push the price up, and bids past what it would really pay
- const mR=5+Math.floor(Math.random()*6),A={co:pick(AUC_CO),i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[],sz:inSeason(i)};
+ const mR=5+Math.floor(Math.random()*6),A={co:pick(AUC_CO),i,P:base,step,round:1,mR,lead:null,rv:rv.map((r,j)=>({n:r,max:base*(1.3+Math.random()*2.7),sh:j===0&&Math.random()<.35})),log:[],sz:inSeason(i),base};
+ // most auctions have one rival who will pay a really high price
+ if(Math.random()<.65){const f=A.rv[A.rv.length-1];f.fg=1;f.max=base*(3.5+Math.random()*2.5)}
  sayCo(A,aucF(pick(AUC_CALL),{f:ingName(i),p:fmt(base)}));
  const c=aucCrew();if(c)sayStf(A,c,T(`老闆，今天${rv.map(r=>aucN(r)).join('、')}都來了，我們要小心。`,`Boss, ${rv.map(r=>aucN(r)).join(', ')} are all here today. Careful.`));
  if(c&&A.sz)sayStf(A,aucCrew(),T('老闆，','Boss! ')+aucF(AUC_SZ0,{f:ingName(i)}));
@@ -969,7 +984,7 @@ function aucIntro(A,cb){const d=document.createElement('div');d.id='aucFx';d.inn
    const o=c?Math.min(1,(t-c[0])/.4,(c[1]-t)/.4):0;tx.style.opacity=o;tx.style.transform=`translateY(${(1-o)*10}px)`}
   g.setTransform(dpr,0,0,dpr,0,0);const fa=t<.5?1-t/.5:t>3.5&&t<4?(t-3.5)/.5:t>=4&&t<4.5?1-(t-4)/.5:t>9.5?(t-9.5)/.5:0;if(fa>0){g.fillStyle=`rgba(0,0,0,${Math.min(1,fa)})`;g.fillRect(0,0,W,H)}
   requestAnimationFrame(fr)})(t0)}
-function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
+function aucLogHtml(A,raw){return `<div class="aucl">${A.log.map(m=>`<div class="am${m.me?" me":""}${m.hot?" hot":""}">${m.ic}<div class="amb"><i>${m.w}</i><span>${raw?m.txt:deco(m.txt)}</span></div></div>`).join("")}</div>`}
 const aucWait=ms=>new Promise(r=>setTimeout(r,ms));
 // the auction stays in one open window: lines appear one at a time, and the bid choices only come back once the room has spoken
 // if another window popped up meanwhile (a month report, a review...), wait for it to close: a queued auction window would open empty
@@ -979,27 +994,41 @@ function aucShow(A){if($('#modal').classList.contains('on')){setTimeout(()=>aucS
 function aucDraw(A,typing){const w=$('#aucW');if(!w)return;w.innerHTML=aucLogHtml(A);const l=w.querySelector('.aucl');
  if(typing)l.insertAdjacentHTML('beforeend',`<div class="am">${typing.ic||''}<div class="amb"><i>${typing.w}</i><span class="typing"><b></b><b></b><b></b></span></div></div>`);l.scrollTop=1e6;paintIcons();
  const live=A.rv.filter(r=>!r.out).length;
- $('#aucSt').innerHTML=deco(T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}｜對手 ${live} 間`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)} · ${live} rivals left`)+(A.lead?T(`（${A.lead==='you'?'你':aucN(A.lead)}領先）`,` (${A.lead==='you'?'you':aucN(A.lead)} leading)`):''))}
+ $('#aucSt').classList.toggle('duel',!!A.duel);
+ $('#aucSt').innerHTML=deco((A.duel?T('最後對決！','Final duel! '):'')+T(`第 ${A.round}／${A.mR} 輪｜現時出價 ¥${fmt(A.P)}｜對手 ${live} 間`,`Round ${A.round}/${A.mR} · Current bid ¥${fmt(A.P)} · ${live} rival${live===1?"":"s"} left`)+(A.lead?T(`（${A.lead==='you'?'你':aucN(A.lead)}領先）`,` (${A.lead==='you'?'you':aucN(A.lead)} leading)`):''))}
 const tyCo=A=>({w:aucN(A.co),ic:aucIc(A.co)}),tyRv=r=>({w:aucN(r.n),ic:aucIc(r.n)}),tySt=s=>({w:sName(s),ic:stfIc(s)});
-// three ways to raise: the minimum, a firm raise and a big jump that may scare the others off
-function aucBtns(A){const b=$('#aucB');if(!b)return;const first=A.lead?A.P+A.step:A.P,opts=[[first,T('跟價','Match')],[first+A.step,T('加碼','Raise')],[first+A.step*3,T('大手加價','Big jump')]];
+// four ways to raise: the minimum, a firm raise, a big jump and a shock price; the bigger the jump, the more rivals are scared off
+function aucBtns(A){const b=$('#aucB');if(!b)return;const first=A.lead?A.P+A.step:A.P,opts=[[first,T('跟價','Match')],[first+A.step,T('加碼','Raise')],[first+A.step*3,T('大手加價','Big jump')],[first+A.step*8,T("震撼價","Shock")]];
  b.innerHTML=opts.map((o,i)=>`<button class="btn ${i?'ghost':'shine'}" data-ab="${o[0]}"${S.money<o[0]?' disabled style="opacity:.4"':''}>${deco(`${o[1]} ¥${fmt(o[0])}`)}</button>`).join('')+`<button class="btn ghost" data-ab="0">${T('放棄','Pass')}</button>`;
  b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>{const v=+x.dataset.ab;if(x.disabled)return;b.innerHTML='';if(!v){aucLose(A,1);return}aucBid(A,v)})}
-async function aucBid(A,v){const nm=ingName(A.i);A.P=v;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(v)}！`,`¥${fmt(v)}!`),1,meIc());
- aucDraw(A,{w:T('對手考慮中','Rivals thinking')});await aucWait(2000);if(!$('#aucW'))return;
- // rivals who cannot go higher drop out, and say so
- const outs=A.rv.filter(r=>!r.out&&r.max<A.P+A.step&&(!r.sh||A.round>=A.mR-1));outs.forEach(r=>r.out=1);
- const ol=AUC_OUT.slice().sort(()=>Math.random()-.5);for(const [j,r] of outs.slice(0,2).entries()){sayRv(A,r,aucF(ol[j],{}));aucDraw(A);await aucWait(800);if(!$('#aucW'))return}
- const up=A.rv.filter(r=>!r.out&&(r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7)));
- if(!up.length){sayCo(A,T(`¥${fmt(A.P)}，還有人出價嗎？……`,`¥${fmt(A.P)}, any more bids?…`));aucDraw(A,tyCo(A));await aucWait(1500);if(!$('#aucW'))return;aucWin(A);return}
- const r=pick(up),jump=Math.random()<.2?2:1;A.P+=A.step*jump;A.lead=r.n;A.round++;
- sayRv(A,r,jump>1?T(`¥${fmt(A.P)}！一口氣加兩口價！`,`¥${fmt(A.P)}! A double raise!`):aucF(pick(AUC_RVL),{p:fmt(A.P),f:nm}));
+async function aucBid(A,v){const nm=ingName(A.i),gap=v-A.P,big=gap>=A.step*3,huge=gap>=A.step*8,mix=a=>a.slice().sort(()=>Math.random()-.5);A.P=v;A.lead='you';aucSay(A,T('你','You'),T(`¥${fmt(v)}！`,`¥${fmt(v)}!`),1,meIc(),huge);
+ if(huge){aucDraw(A);aucBoom();await aucWait(700);if(!$('#aucW'))return;sayCo(A,T(`¥${fmt(v)}！？全場嘩然！各位，還有人敢跟嗎？`,`¥${fmt(v)}!? The whole room gasps! Does anyone dare to follow?`))}
+ aucDraw(A,{w:T('對手考慮中','Rivals thinking')});await aucWait(1800);if(!$('#aucW'))return;
+ // rivals who cannot go higher drop out, and a big jump scares off some who could have
+ const outs=A.rv.filter(r=>{if(r.out)return 0;r.sc=big&&!A.duel&&Math.random()<(huge?.8:.35)*(r.fg?.5:1);return r.sc||(r.max<A.P+A.step&&(!r.sh||A.round>=A.mR-1))});outs.forEach(r=>r.out=1);
+ const ol=mix(AUC_OUT),sl=mix(AUC_SCARE);for(const [j,r] of outs.slice(0,2).entries()){sayRv(A,r,A.duel?T('……我們真的到極限了。你贏了，佩服！','…That is truly our limit. You win. Respect!'):aucF((r.sc?sl:ol)[j],{}));aucDraw(A);await aucWait(800);if(!$('#aucW'))return}
+ const up=A.rv.filter(r=>!r.out&&(r.max>=A.P+A.step||(r.sh&&A.round<A.mR-1&&Math.random()<.7)));let r,hot=0,late=0;
+ if(!up.length){
+  // going once, going twice... and sometimes a rival storms back at the last second
+  for(const l of [T(`¥${fmt(A.P)}，第一次！……`,`¥${fmt(A.P)}, going once!…`),T(`¥${fmt(A.P)}，第二次！……`,`¥${fmt(A.P)}, going twice!…`)]){sayCo(A,l);aucDraw(A,tyCo(A));await aucWait(1200);if(!$('#aucW'))return}
+  if(!A.late&&Math.random()<(big?.6:.45)){late=A.late=A.duel=1;r=A.rv.find(x=>x.fg)||A.rv.find(x=>x.sc)||pick(A.rv);A.rv.forEach(x=>x.out=x===r?0:1);r.sh=0;
+   r.max=A.P+A.step*(2+Math.random()*6);A.P+=A.step*(1+Math.floor(Math.random()*2));A.round++;A.mR=Math.max(A.mR,A.round+1+Math.floor(Math.random()*2))}
+  else{sayCo(A,T('第三次！','Going three times!'));aucDraw(A,tyCo(A));await aucWait(900);if(!$('#aucW'))return;aucWin(A);return}}
+ else{const f=up.find(x=>x.fg),k=f&&!A.crz&&!A.duel&&A.round>=2&&Math.random()<.6?Math.min(4+Math.floor(Math.random()*4),Math.floor((f.max-A.P)/A.step)):0;
+  if(k>=3){r=f;hot=A.crz=1;A.P+=A.step*k;A.round++;A.mR=Math.max(A.mR,A.round+1)}
+  else{r=pick(up);A.P+=A.step*(Math.random()<.2&&r.max>=A.P+A.step*2?2:1);A.round++}}
+ A.lead=r.n;sayRv(A,r,aucF(pick(late?AUC_LATE:hot?AUC_HOT:A.duel?AUC_DUEL:AUC_RVL),{p:fmt(A.P),f:nm}));
+ if(late||hot){A.log[A.log.length-1].hot=1;aucDraw(A);aucBoom();await aucWait(1300);if(!$('#aucW'))return}
+ // a huge price from a rival also sends others home
+ if(hot){const go=A.rv.filter(x=>x!==r&&!x.out&&(x.max<A.P+A.step||Math.random()<.5));go.forEach(x=>x.out=1);if(go[0]){sayRv(A,go[0],aucF(sl[3],{}));aucDraw(A);await aucWait(800);if(!$('#aucW'))return}}
  if(A.round>A.mR){aucDraw(A);await aucWait(1200);if(!$('#aucW'))return;aucLose(A);return}
  aucDraw(A,tyCo(A));await aucWait(900);if(!$('#aucW'))return;
- sayCo(A,A.round===A.mR?T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Any higher?`));
+ sayCo(A,late?T(`最後一刻有人出價！¥${fmt(A.P)}！現在是${aucN(r.n)}和你的最後對決！`,`A bid at the very last second! ¥${fmt(A.P)}! It is now a final duel between ${aucN(r.n)} and you!`):A.round===A.mR?T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！最後一輪，還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Final round. Any higher?`):T(`${aucN(r.n)}出價 ¥${fmt(A.P)}！還有更高的嗎？`,`${aucN(r.n)} bids ¥${fmt(A.P)}! Any higher?`));
  // your staff egg you on, one after another
  const say=[];if(r.sh&&A.P>r.max&&!A.hint&&Math.random()<.5){A.hint=1;const c=aucCrew();if(c)say.push([c,T(`老闆，我覺得${aucN(r.n)}是故意抬價的，小心別出太高。`,`Boss, I think ${aucN(r.n)} is just pushing the price up. Do not go too high.`)])}
- const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
+ const one=aucCrew();if(one&&(late||hot))say.push([one,aucF(pick(late?AUC_STF_LATE:AUC_STF_HOT),{r:aucN(r.n)})]);
+ if(one&&!A.warn&&A.P>A.base*4){A.warn=1;say.push([one,T('老闆，這個價錢已經很高了，未必賺得回來，要想清楚啊。','Boss, this price is very high now. We may not earn it back, so think it over.')])}
+ const crew=S.staff.filter(s=>!s.owner).sort(()=>Math.random()-.5).slice(0,say.length?(A.sz&&A.round===2?1:0):A.round>=A.mR-1?2:1),lines=AUC_STF.slice().sort(()=>Math.random()-.5);
  crew.forEach((c,j)=>say.push([c,A.sz&&!j&&A.round===2?T('老闆，','Boss! ')+aucSz(A):aucF(A.round===A.mR&&j===crew.length-1?AUC_LAST:lines[j],{r:aucN(r.n),f:nm})]));
  for(const s of say){aucDraw(A,tySt(s[0]));await aucWait(800);if(!$('#aucW'))return;sayStf(A,s[0],s[1])}
  aucDraw(A);aucBtns(A)}
@@ -1013,7 +1042,7 @@ function aucWin(A){S.money-=A.P;S.lim={i:A.i,d:gDay()+LIMD,w:1};S.limL=null;S.fa
 function aucLose(A,quit){const r=A.lead&&A.lead!=='you'?A.lead:(A.rv.find(x=>!x.out)||A.rv[0]).n;
  if(quit)aucSay(A,T('你','You'),T('我們放棄。','We pass.'),1,meIc());
  sayCo(A,T(`成交！極上${ingName(A.i)}由${aucN(r)}以 ¥${fmt(A.P)} 投得！`,`Sold! Prime ${ingName(A.i)} goes to ${aucN(r)} for ¥${fmt(A.P)}!`));
- const c=aucCrew();if(c)sayStf(A,c,A.sz?T(`唉，當造又極上的${ingName(A.i)}，就這樣讓給別人……下次一定要買到，老闆。`,`Oh no, ${ingName(A.i)} in season and prime grade, gone to someone else… We must win the next one, boss.`):T('唉，可惜……下次再來吧，老闆。','Oh, what a pity… Next time, boss.'));
+ const c=aucCrew();if(c&&A.P>A.base*4)sayStf(A,c,T(`${aucN(r)}出這麼高的價錢，回去一定睡不着！我們不算輸，老闆。`,`${aucN(r)} will not sleep tonight after paying that much! I would not call it a loss, boss.`));else if(c)sayStf(A,c,A.sz?T(`唉，當造又極上的${ingName(A.i)}，就這樣讓給別人……下次一定要買到，老闆。`,`Oh no, ${ingName(A.i)} in season and prime grade, gone to someone else… We must win the next one, boss.`):T('唉，可惜……下次再來吧，老闆。','Oh, what a pity… Next time, boss.'));
  S.limL={d:gDay()+LIMD,r:[r[0],r[1]],i:A.i};save();
  aucEnd(T('拍賣結束','Auction over'),A,[{t:T('確定','OK'),fn:()=>limLostPop(A,r)}])}
 function limLostPop(A,r){const nm=ingName(A.i),c=aucCrew();
@@ -1232,7 +1261,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v95';
+const GAMEV='v96';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
