@@ -200,6 +200,7 @@ body.tuton .toast{top:calc(env(safe-area-inset-top) + 260px)}
 .catw{display:flex;gap:8px;align-items:stretch;margin:10px 0 6px}.catw .cats{flex:1;margin:0;align-content:flex-start}.stob{position:relative;flex:none;min-width:70px;border:0;border-radius:14px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;font-size:14px;font-weight:900;line-height:1.2;background:#2c8c84;color:#fff;cursor:pointer}.stob.on{background:#1f6f69;box-shadow:0 0 0 3px #bdf0e6 inset}.stob svg{display:block}.stob b{position:absolute;right:-4px;top:-6px;min-width:22px;background:var(--salmon);color:#fff;border-radius:999px;padding:1px 6px;font-size:13px;text-align:center}
 .satb{display:grid;grid-template-columns:1fr;gap:3px;text-align:left;margin:8px 0;position:relative}.satb span{font-size:14px;font-weight:700}.satb i{display:block;position:relative;height:14px;border-radius:7px;background:light-dark(#ead9bb,#3a3026);margin-right:62px}.satb i b{display:block;height:100%;border-radius:7px}.satb i u{position:absolute;left:80%;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.satb em{position:absolute;right:0;bottom:-3px;width:54px;font-style:normal;font-weight:900;display:flex;gap:4px;align-items:center}
 .rcats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 8px}.rcatb{border:0;border-radius:14px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:15px;font-weight:900;line-height:1.2;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer}.rcatb.on{background:var(--salmon);color:#fff}.rcatb svg{display:block}.rico svg{display:block;width:40px;height:40px}
+.hapl{list-style:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;display:grid;gap:6px;font-weight:700;font-size:15px}.hapl.g{background:light-dark(#dff3df,#1f3a26)}.hapl.b{background:light-dark(#fbe0da,#43211c)}
 .stog{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin:8px 0}.stoi{position:relative;border:0;border-radius:14px;padding:8px 4px;font:inherit;color:var(--ink);background:light-dark(#f3e4c9,#30271e);cursor:pointer;text-align:center}.stoi canvas{width:64px;height:64px;display:block;margin:0 auto}.stoi b{position:absolute;right:6px;top:6px;background:var(--salmon);color:#fff;border-radius:999px;padding:1px 8px;font-size:15px}.stoi span{display:block;font-size:13px;font-weight:900;line-height:1.25}.stoi small{font-size:12px;opacity:.8}.stoi:disabled{opacity:.5}
 .cats{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.cat{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;font-weight:900;background:light-dark(#f3e4c9,#30271e);color:var(--ink);cursor:pointer}.cat.on{background:var(--salmon);color:#fff}.cat.ext{background:#f2c14e;color:#3a2a10}.cat.ext.on{background:#e8a92e;color:#fff;box-shadow:0 0 0 2px #fff6d8 inset}
 .ab.on span{color:var(--salmon);font-weight:700}.ab.on u{background:var(--salmon)}
@@ -377,6 +378,12 @@ Object.assign(ITEM,{
  ichair:{n:'御用座椅',e:'Imperial Chair',v:'chair',cost:18000,seats:1,cm:9,ms:4,back:1,tb:'#2a1414',pad:'#d4a537',d:'金漆雕花的高背座椅',de:'A high-backed chair carved and lacquered in gold.'},
  hinoki:{n:'檜木枱',e:'Hinoki Table',v:'table',cost:22000,seats:2,cm:10,ms:4,tb:'#e8cf9a',pad:'#6a8a4a',d:'散發清香的檜木二人枱',de:'A fragrant hinoki table for two.'},
  jbooth:{n:'翡翠卡位',e:'Jade Booth',v:'booth',cost:45000,seats:4,cm:14,ms:4,pad:'#2f8a6a',tb:'#1e1612',d:'翡翠綠絲絨卡位',de:'A booth in jade-green velvet.'}});
+// one-of-a-kind gifts (uq): never sold or researched, they only arrive through a lucky event and go to storage; otherwise they behave like any other furniture
+Object.assign(ITEM,{
+ udaruma:{n:'百年達摩',e:'Century Daruma',uq:1,cost:3000,ap:10,tip:.12,ms:0,d:'獨一無二的禮物。福氣滿滿，附近客人多付 12%',de:'A one-of-a-kind gift full of luck. Nearby guests pay 12% more.'},
+ ufish:{n:'木雕鯛魚',e:'Carved Sea Bream',uq:1,cost:3000,ap:14,ms:0,d:'獨一無二的禮物。老漁夫親手雕刻，十分有氣氛',de:'A one-of-a-kind gift, carved by an old fisherman. Very atmospheric.'},
+ ushell:{n:'夜光寶貝',e:'Glowing Pearl Shell',uq:1,cost:3000,ap:16,ms:0,d:'獨一無二的禮物。來自深海，晚上會發出柔和的光',de:'A one-of-a-kind gift from the deep sea that glows softly.'},
+ usign:{n:'巨星簽名板',e:'Superstar Autograph',uq:1,cost:3000,ap:10,tip:.1,ms:0,wall:1,tab:'deco',d:'獨一無二的禮物，掛在牆上。附近客人多付 10%',de:'A one-of-a-kind gift for the wall. Nearby guests pay 10% more.'}});
 // better kitchen styles unlock with research as the shop grows; each also upgrades to Lv5 like other furniture
 Object.assign(ITEM,{
  kcounter2:{n:'柚木廚師枱',e:'Teak Chef Counter',v:'kcounter',cost:2000,kz:1,cat:'kit',ms:1,ksp:.08,glass:1,c1:'#d9b07a',c2:'#8a5a34',c3:'#6b4426',d:'附玻璃展示櫃，製作速度 +8%',de:'With a glass display case. Making speed +8%.'},
@@ -434,7 +441,7 @@ const RES=[
 RES.push({k:'d_inari',n:'豆皮壽司',c:8},{k:'d_kani',n:'蟹柳壽司',c:12},{k:'d_saba',n:'鯖魚壽司',c:30},{k:'d_ika',n:'魷魚壽司',c:50},{k:'d_cali',n:'加州卷',c:70},{k:'d_tako',n:'八爪魚壽司',c:80},{k:'d_tekka',n:'吞拿魚卷',c:90},{k:'d_hotate',n:'帶子壽司',c:250});
 RES.push({k:'d_tamago',n:'玉子壽司',c:0},{k:'d_hamachi',n:'油甘魚壽司',c:45},{k:'d_avoroll',n:'牛油果三文魚卷',c:100},{k:'d_ikura',n:'三文魚籽軍艦',c:1400});
 // every item you can build has its own research, and only items you can build can be researched
-for(const k in ITEM){if(BASE_ITEMS.includes(k)||RES.some(r=>r.k==='i_'+k))continue;RES.push({k:'i_'+k,n:ITEM[k].n,c:Math.max(3,Math.round(ITEM[k].cost/12))})}
+for(const k in ITEM){if(BASE_ITEMS.includes(k)||ITEM[k].uq||RES.some(r=>r.k==='i_'+k))continue;RES.push({k:'i_'+k,n:ITEM[k].n,c:Math.max(3,Math.round(ITEM[k].cost/12))})}
 RES.forEach(r=>{if(r.k.startsWith('i_'))r.ms=ITEM[r.k.slice(2)].ms});
 // one more staff slot for every two extensions (counted across all your shops)
 ['I','II','III','IV','V','VI','VII','VIII','IX','X'].forEach((rn,i)=>RES.push({k:'slot'+(i+1),n:'員工名額 '+rn,c:[20,60,150,300,500,800,1200,1700,2400,3200][i],ext:2*(i+1),req:i?'slot'+i:undefined,d:'可以多聘請一位員工',en:['Staff Slot '+rn,'Hire one more staff member']}));
@@ -1261,7 +1268,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v96';
+const GAMEV='v97';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1592,8 +1599,72 @@ const quiet=()=>typeof S.tut==='number'&&(S.tut<99||gDay()<(S.tutEnd==null?-99:S
 // a day after posting an ad, the applications come in
 function recArrive(){const p=S.pendRec;if(!p||gDay()<=p.d)return;delete S.pendRec;const ch=CHANNEL[p.k],[lo,hi]=ch[4],n=lo+Math.floor(Math.random()*(hi-lo+1));S.cands=[];for(let i=0;i<n;i++){const c=makeCand(p.k);if(c)S.cands.push(c)}
  modal(`<h2>${T('有人應徵！','Applications are in!')}</h2><p>${T(`${ch[1]}的招聘顧問來電：這次一共收到 ${S.cands.length} 份求職申請，請到「員工」頁挑選。`,`The ${ch[2]} recruiter called: ${S.cands.length} applications came in. Pick from them in "Staff".`)}</p>`,[{t:T('查看應徵者','See candidates'),fn:()=>{const b=document.querySelector('[data-t="staff"]');if(b&&!shOpen('staff'))b.click();else render()}}])}
+// ---- surprises: 10 lucky and 10 unlucky events the player cannot control. At most two a year, never two unlucky ones in the same year ----
+const hapFx=()=>{const f=S.hap&&S.hap.fx;return f&&f.lc===curLoc()&&gDay()<f.d?f:null},hapFlow=()=>{const f=hapFx();return f?f.m:1};
+const hapInc=()=>{const h=S.hist||[];return Math.max(1000,h.length?h[h.length-1].inc:0)};
+const hapGain=p=>{const n=Math.round(hapInc()*p/10)*10;S.money+=n;return T(`資金 +¥${fmt(n)}`,`Money +¥${fmt(n)}`)};
+const hapLoss=p=>{const n=Math.max(0,Math.round(Math.min(hapInc()*p,S.money*.3)/10)*10);S.money-=n;return n?T(`資金 −¥${fmt(n)}`,`Money −¥${fmt(n)}`):T('幸好沒有金錢損失','Luckily no money was lost')};
+const hapFame=f=>{const n=Math.round(f);boost(n,0);return T(`人氣 +${n}`,`Fame +${n}`)},hapDrop=p=>{const n=Math.round(Math.min(S.fame,3+S.fame*p));S.fame-=n;return T(`人氣 −${n}`,`Fame −${n}`)};
+const hapSet=(days,m,t,o)=>{S.hap.fx={d:gDay()+days,m,t,lc:curLoc(),...o}};
+const hapTile=()=>{const C=COLS(),D=DOOR(),R=[...reachSet()].filter(t=>t!==D.y*C+D.x),t=R.length?pick(R):0;return{x:t%C+.5,y:Math.floor(t/C)+.5}};
+// everyone inside gets up and leaves without paying
+function hapClear(cry){let n=0;for(const c of cust)if(!c.gone){c.lpen=0;if(n++<4)floats.push({x:c.x,y:c.y,z:c.seat.z,txt:T(...cry),col:'#ffb0a0',t:2.4});leave(c)}}
+const hapCrew=()=>{const c=aucCrew();return c?{n:sName(c),l:staffLook(c)}:who('helper')};
+const DAYOFF=()=>T('今天不會再有客人','No more guests today');
+const HAPS=[
+ {k:'lotto',g:1,t:['彩票中獎','A winning lottery ticket'],run:()=>({w:{n:T('常客陳伯','Old Mr Porter'),l:{body:'#8a6a4a',pants:'#3a3a3a',hair:'#d8d8d8',hs:0}},b:T('老闆！我昨天吃完你的壽司，順路買了張彩票，竟然中獎了！一定是你的壽司帶來好運。來，這份是給你的，千萬別客氣！','Boss! I bought a lottery ticket after eating your sushi yesterday, and I won! Your sushi must have brought me luck. Here, this share is for you. I insist!'),f:[hapGain(.35)]})},
+ {k:'gift',g:1,t:['神秘禮物','A mysterious gift'],ok:()=>Object.keys(ITEM).some(k=>ITEM[k].uq&&!(S.uq||[]).includes(k)),run:()=>{const L=Object.keys(ITEM).filter(k=>ITEM[k].uq&&!(S.uq||[]).includes(k)),k=pick(L.length?L:Object.keys(ITEM).filter(k=>ITEM[k].uq)),n=NM(ITEM[k]);(S.uq=S.uq||[]).push(k);(S.store=S.store||[]).push({k,l:1,r:1});
+  return{it:k,w:{n:T('神秘老人','Mysterious old man'),l:{body:'#4a4a6a',pants:'#2a2a3a',hair:'#f0f0f0',hs:0,glasses:1}},b:T(`我走遍天下，很久沒有吃過這麼有心思的壽司了。這件「${n}」陪了我大半生，世上只有一件。我想把它送給你，請好好珍惜。`,`I have travelled the world, and it is a long time since I had sushi made with such care. This "${n}" has been with me most of my life, and there is only one. I want you to have it.`),f:[T(`得到獨一無二的「${n}」`,`Received the one and only "${n}"`),T('已放入「建設」的「倉庫」，可以隨時取出擺放','It is in "Storage" under "Shop", ready to be placed')]}}},
+ {k:'chop',g:1,t:['筷子挑戰爆紅','The chopstick challenge'],run:()=>{hapSet(5,1.8,['筷子挑戰爆紅中','Chopstick challenge craze']);boost(0,50);return{w:{n:T('中學生小傑','Teenager Jake'),l:{body:'#3fa3d8',pants:'#2a3a5a',hair:'#2b2118',hs:2}},b:T('老闆，你上網看看！我們在你店裏拍的「用筷子頂着壽司不准掉」挑戰爆紅了，全城的學生都在模仿！大家都說要親身來這裏挑戰！','Boss, look online! Our "balance the sushi on your chopsticks" challenge, filmed right here, has gone viral! Every student in town is copying it, and they all want to try it here!'),f:[T('熱度大幅上升','Trend soars'),T('未來 5 日，客人會多很多','Far more guests for 5 days')]}}},
+ {k:'wallet',g:1,t:['失主的謝禮','A grateful owner'],run:()=>({w:{n:T('富商','Wealthy businessman'),l:{body:'#1f2430',pants:'#151820',hair:'#5a5a5a',hs:3,glasses:1}},b:T('上星期我在這裏遺失了錢包，你們原封不動地送還給我，連一張鈔票都沒有少。現在這樣誠實的店真難得，這是我的一點心意。','Last week I lost my wallet here, and you returned it with every note still inside. Honest shops like this are rare. Please accept this token of thanks.'),f:[hapGain(.15),hapFame(5+S.shop*4)]})},
+ {k:'notes',g:1,t:['退休名廚的筆記','A retired chef\'s notebook'],run:()=>{const p=20+S.shop*25;S.rp+=p;return{w:{n:T('退休名廚','Retired master chef'),l:{kind:'chef',body:'#f7f7f7',hair:'#c8c8c8'}},b:T('年輕人，你握壽司的手勢，令我想起年輕時的自己。這本筆記寫滿了我四十年的心得，我已經用不着了，就傳給你吧。','Young one, the way you shape sushi reminds me of myself. This notebook holds forty years of what I learned. I no longer need it, so it is yours.'),f:[T(`研究點 +${p}`,`Research points +${p}`)]}}},
+ {k:'wedding',g:1,t:['婚宴大訂單','A wedding order'],run:()=>({w:{n:T('準新娘','Bride-to-be'),l:{body:'#fff5f8',pants:'#f2d6de',hair:'#3a2a1a',hs:4,skirt:1}},b:T('我們第一次約會就是在這裏！下個月結婚，想請你為婚宴準備壽司，全部賓客都要吃到。這是全數費用，拜託你了！','Our first date was right here! We are getting married and want your sushi at the wedding, enough for every guest. Here is the full payment. We are counting on you!'),f:[hapGain(.2),hapFame(8+S.shop*6)]})},
+ {k:'catch',g:1,t:['漁夫的大豐收','The fisherman\'s big catch'],ok:()=>!limOn()&&aucLots().length>0,run:()=>{const L=aucLots(),i=pick(L.length?L:['salmon']);S.lim={i,d:gDay()+6};return{w:{n:T('老漁夫','Old fisherman'),l:{body:'#2f5d8a',pants:'#3a3a3a',hair:'#b8b8b8',hs:0}},b:T(`老闆，今天出海滿載而歸！這箱極上${ingName(i)}我自己吃不完，送給你吧。平時你總是請我喝熱茶，這次輪到我了。`,`Boss, what a haul today! I could never finish this crate of prime ${ingName(i)}, so take it. You always give me hot tea. Now it is my turn.`),f:[T(`得到極上${ingName(i)}，可以賣 6 日`,`Prime ${ingName(i)} to sell for 6 days`)]}}},
+ {k:'cat',g:1,t:['招財小貓','A lucky stray cat'],run:()=>{hapSet(7,1.35,['小貓駐店中','A cat is visiting'],{v:'cat'});return{w:hapCrew(),b:T('老闆，你看！有隻流浪小貓走了進來，賴着不肯走。客人都搶着和牠拍照，連路過的人也忍不住進來看看呢！','Boss, look! A stray kitten walked in and will not leave. Guests are queuing for photos, and passers-by keep coming in to see it!'),f:[T('小貓會在店裏逗留 7 日','The kitten stays for 7 days'),T('客人會比平時多','More guests than usual')]}}},
+ {k:'prize',g:1,t:['員工比賽得獎','A prize-winning worker'],run:()=>{const s=aucCrew()||S.staff.find(x=>x.owner)||S.staff[0],own=s.owner;ROLES[s.r][3].forEach(a=>grow(s,a,8));s.md=95;return{w:own?who('community'):{n:sName(s),l:staffLook(s)},b:own?T('恭喜老闆！你在社區廚藝比賽中奪得冠軍，評判都讚不絕口，獎盃就擺在社區中心的大堂！','Congratulations! You won the neighbourhood cooking contest. The judges could not stop praising you, and the trophy is on show in the hall!'):T('老闆！我偷偷報名參加了全城餐飲比賽，竟然拿了冠軍！上台領獎時，我第一個感謝的就是你！','Boss! I secretly entered the city catering contest, and I won! You were the first person I thanked on stage!'),f:[T(`${sName(s)}的主要能力提升`,`Job skills up: ${sName(s)}`),hapFame(8+S.shop*5)]}}},
+ {k:'rent',g:1,t:['業主免租','A rent-free month'],run:()=>{const n=rentNow();S.money+=n;return{w:{n:T('業主太太','Landlady'),l:{body:'#8a3a6a',pants:'#3a2a3a',hair:'#6a6a6a',hs:4,skirt:1,glasses:1}},b:T('我孫兒平時甚麼都不肯吃，唯獨你做的壽司，他一口氣吃了八件！我高興得睡不着。這個月的租金，我退回給你！','My grandson refuses to eat anything, yet he finished eight pieces of your sushi! I was too happy to sleep. I am giving you this month\'s rent back!'),f:[T(`退回租金 ¥${fmt(n)}`,`Rent returned: ¥${fmt(n)}`)]}}},
+ {k:'poop',t:['店內有人大便','Someone pooped in the shop'],run:()=>{hapClear(['好臭！','It stinks!']);hapSet(1,0,['清潔及消毒中','Closed for cleaning'],{v:'poop',p:hapTile()});return{w:hapCrew(),b:T('老……老闆！出大事了！有人在店裏的地上大便！臭得不得了，客人全部掩着鼻子跑掉了！今天要全店消毒，做不成生意了……','B… Boss! Disaster! Someone pooped on the floor! The smell is unbearable and every guest ran out holding their nose! We have to disinfect the whole shop, so no more business today…'),f:[T('所有客人離開，沒有付錢','Every guest left without paying'),DAYOFF(),hapDrop(.04)]}}},
+ {k:'rat',t:['老鼠出沒','A rat on the loose'],run:()=>{hapClear(['有老鼠！','A rat!']);hapSet(2,.45,['老鼠出沒，客人減少','Rat sighting: fewer guests'],{v:'rat'});return{w:hapCrew(),b:T('哇呀！！有隻大老鼠從牆角跑出來，在客人腳邊亂竄！客人都尖叫着跑了出去，還有人拍了影片……','Eeek!! A huge rat shot out of the corner and ran around the guests\' feet! Everyone ran out screaming, and somebody filmed it…'),f:[T('所有客人離開，沒有付錢','Every guest left without paying'),T('老鼠會出沒 2 日，客人會減少','The rat stays for 2 days: fewer guests'),hapDrop(.04)]}}},
+ {k:'thief',t:['食材被偷','Stolen ingredients'],run:()=>({w:hapCrew(),b:T('老闆，昨晚有小偷從後門溜了進來，把雪櫃裏最貴的海鮮全部偷走了！只剩下一條青瓜……我們要立刻重新入貨。','Boss, a thief sneaked in through the back door last night and took all our most expensive seafood! They left one cucumber… We need to restock right away.'),f:[hapLoss(.15)]})},
+ {k:'dark',t:['大停電','Power cut'],run:()=>{hapSet(1,.3,['停電中','Power cut'],{v:'dark'});return{w:hapCrew(),b:T('老闆，整條街突然停電了！店裏黑漆漆的，只能點蠟燭。有客人說很浪漫，不過大部分人都直接回家了……','Boss, the whole street lost power! It is pitch dark and we only have candles. One guest called it romantic, but most people just went home…'),f:[T('停電一整天，客人會大減','No power all day: far fewer guests')]}}},
+ {k:'pipe',t:['水管爆裂','Burst pipe'],run:()=>{const f=hapLoss(.08);hapSet(2,.6,['水管維修中','Pipe being repaired'],{v:'wet',ps:[0,1,2,3,4].map(hapTile)});return{w:who('builder'),b:T('老闆，你的水管爆了，水浸滿地！我已經盡快趕來，不過要兩天才可以完全修好。地面濕滑，請大家小心。','Boss, your pipe burst and the floor is flooded! I came as fast as I could, but a full repair takes two days. Mind your step, it is slippery.'),f:[f,T('維修 2 日，客人會減少','Repairs take 2 days: fewer guests')]}}},
+ {k:'fake',t:['網上造謠','Fake reviews online'],run:()=>{const f=hapDrop(.08);hapSet(3,.75,['網上謠言流傳中','False rumours online']);boost(0,-40);return{w:{n:T('街坊','Neighbour'),l:SPK.neighbour.l},b:T('老闆，你得罪了誰嗎？網上一夜之間多了幾十個差評，說你用隔夜魚，還附上根本不是你店的照片！好多人都信以為真了。','Boss, have you upset someone? Dozens of bad reviews appeared overnight saying you use old fish, with photos that are not even your shop! Plenty of people believe it.'),f:[f,T('熱度大幅下跌','Trend drops sharply'),T('未來 3 日，客人會減少','Fewer guests for 3 days')]}}},
+ {k:'dash',t:['有人吃霸王餐','Dine and dash'],run:()=>({w:hapCrew(),b:T('老闆！剛才那十幾個人點了滿桌最貴的壽司，說要出去抽口煙，結果一個接一個全部跑掉了！我追了三條街都追不到……','Boss! That big group ordered a whole table of our priciest sushi, said they were popping out for air, and one by one they all ran off! I chased them for three streets…'),f:[T('沒有收到這一餐的錢','That meal was never paid for'),hapLoss(.1)]})},
+ {k:'road',t:['門外掘路','Roadworks outside'],run:()=>{hapSet(4,.6,['門外掘路中','Roadworks outside']);return{w:{n:T('工程人員','Road worker'),l:{body:'#f28c2a',pants:'#3a4a5a',hair:'#2b2118',hs:0,hat:{t:'H',c:'#f2c12e'}}},b:T('不好意思，我們要緊急維修地底的電纜，門口這段路會封四天。噪音和灰塵難免會有一點，請多多包涵！','Sorry, we have to repair an underground cable urgently. This stretch of road will be closed for four days. There will be some noise and dust, so please bear with us!'),f:[T('未來 4 日，客人會減少','Fewer guests for 4 days')]}}},
+ {k:'storm',t:['颱風來襲','Typhoon'],run:()=>{const f=hapLoss(.08);hapClear(['快回家！','Get home!']);hapSet(1,0,['颱風來襲，休息一天','Typhoon: closed today'],{v:'storm'});return{w:who('community'),b:T('各位街坊請注意，颱風正在迫近，風勢非常猛烈！請大家立即回家。老闆，你的招牌剛剛被吹飛了，人沒事就好！','Attention everyone, a typhoon is closing in and the wind is fierce! Please go home at once. Boss, your sign just blew away, but at least nobody is hurt!'),f:[DAYOFF(),f]}}},
+ {k:'drunk',t:['醉漢鬧事','A drunken brawl'],run:()=>{hapClear(['快走！','Let us go!']);for(let i=0;i<8;i++){const p=hapTile();S.trash=S.trash||[];if(S.trash.length<15)S.trash.push({id:S.nid++,x:p.x,y:p.y,k:i%5})}return{w:hapCrew(),b:T('老闆，有個醉漢闖進來，硬說我們的芥末在瞪他！他把碟子全部掃到地上，客人都被嚇跑了。警察已經把他帶走了……','Boss, a drunk burst in and insisted our wasabi was staring at him! He swept all the plates onto the floor and scared everyone away. The police have taken him…'),f:[T('所有客人離開，沒有付錢','Every guest left without paying'),T('地上一片狼藉，需要清理','The floor is a mess and needs cleaning'),hapLoss(.05)]}}},
+];
+let hapW=0;
+// each year picks two days, one early and one late; a surprise waits if the day is already busy with something else
+function hapDay(){const h=S.hap=S.hap||{},di=(S.month-1)*MDAYS+S.day;if(h.fx&&gDay()>=h.fx.d)h.fx=null;
+ if(h.y!==S.year){h.y=S.year;h.b=0;h.ds=[14+Math.floor(Math.random()*44),66+Math.floor(Math.random()*48)].filter(d=>d>=di)}
+ if(!h.ds.length||di<h.ds[0]||S.day===1||S.day>MDAYS||quiet()||S.life.served<30||S.buyout||S.tour||S.ev||hapFx()||hapW)return;
+ hapW=1;const go=()=>{if($('#modal').classList.contains('on')||$('#aucFx')||storyOn||placing||moving||S.tut<99){setTimeout(go,800);return}hapW=0;h.ds.shift();h.ds=h.ds.map(d=>Math.max(d,di+20));
+  const good=h.b||Math.random()<.5?1:0,ok=HAPS.filter(x=>!!x.g===!!good&&(!x.ok||x.ok()));h.u=h.u||[];let L=ok.filter(x=>!h.u.includes(x.k));if(!L.length){h.u=h.u.filter(k=>!ok.some(x=>x.k===k));L=ok}
+  const e=pick(L);h.u.push(e.k);if(!good)h.b=1;hapRun(e.k)};setTimeout(go,900)}
+function hapRun(k){const e=HAPS.find(x=>x.k===k);S.hap=S.hap||{};const r=e.run();dirty=1;save();log(T(...e.t));
+ modal(`${spkBlock(r.w)}<h2 style="text-align:center">${T(...e.t)}</h2><p class="bub">${r.b}</p>${r.it?`<div style="text-align:center">${`<canvas class="hapit" width="96" height="96" data-item="${r.it}"></canvas>`}</div>`:''}<ul class="hapl ${e.g?'g':'b'}">${r.f.map(x=>`<li>${x}</li>`).join('')}</ul>`,[{t:e.g?T('太好了！','Wonderful!'):T('唉，知道了','Oh no… understood'),cls:e.g?'shine':''}]);paintIcons();
+ if(e.g)setTimeout(()=>burstAt(innerWidth/2,innerHeight*.35,26),60)}
+// the rat or kitten that wanders around the shop
+let crit=null;
+function critStep(dt){const f=hapFx(),v=f&&(f.v==='rat'||f.v==='cat')?f.v:0;if(!v){crit=null;return}
+ if(!crit||crit.v!==v||!inRoom(Math.floor(crit.x),Math.floor(crit.y)))crit={v,...hapTile(),path:[],rest:0,fl:1};
+ if(crit.path.length){const p=crit.path[0],s=(p.x-crit.x)-(p.y-crit.y);if(Math.abs(s)>.05)crit.fl=s>0?1:-1;if(move(crit,v==='rat'?3.4:1,dt))crit.rest=v==='rat'?Math.random()*.7:2+Math.random()*4}
+ else if((crit.rest-=dt)<=0){const t=hapTile();crit.path=route(crit.x,crit.y,t.x,t.y)}}
+function hapDraw(g,parts){const f=hapFx();if(!f)return;
+ if(f.ps)for(const p of f.ps)if(inRoom(Math.floor(p.x),Math.floor(p.y)))parts.push({d:p.x+p.y-1.2,f:()=>{const q=P(p.x,p.y),w=1+Math.sin(clock*2+p.x)*.04;ell(g,q.x,q.y,21*w,10*w,'rgba(90,170,220,.5)');ell(g,q.x-6,q.y-3,7,2.5,'rgba(255,255,255,.45)')}});
+ if(f.v==='poop'&&f.p&&inRoom(Math.floor(f.p.x),Math.floor(f.p.y)))parts.push({d:f.p.x+f.p.y,f:()=>{const q=P(f.p.x,f.p.y);ell(g,q.x,q.y+1,13,6,'rgba(0,0,0,.18)');ell(g,q.x,q.y-3,11,5.5,'#7a4a24',1.3);ell(g,q.x,q.y-9,8,4.5,'#8a552b',1.3);ell(g,q.x+.5,q.y-14,4.6,3.4,'#96602f',1.2);ell(g,q.x-3,q.y-10.5,2,1,'rgba(255,255,255,.35)');
+  for(let i=-1;i<2;i++){const x=q.x+i*9,o=clock*2+i,a=[];for(let j=0;j<6;j++)a.push([x+Math.sin(o+j*1.1)*2.4,q.y-20-j*3.4]);line(g,a,'rgba(150,180,70,.8)',1.8)}for(let i=0;i<2;i++)ell(g,q.x+Math.cos(clock*5+i*3)*14,q.y-14+Math.sin(clock*7+i*2)*7,1.5,1.3,'#1a1a1a')}});
+ if(crit&&(f.v==='rat'||f.v==='cat'))parts.push({d:crit.x+crit.y+.01,f:()=>{const q=P(crit.x,crit.y),mv=crit.path.length>0,s=Math.sin(clock*(f.v==='rat'?26:10))*(mv?1.6:0);g.save();g.translate(q.x,q.y);g.scale(crit.fl,1);
+  if(f.v==='rat'){ell(g,0,1,11,4,'rgba(0,0,0,.2)');line(g,[[-9,-4],[-15,-5+s],[-20,-2-s]],'#d69a9a',1.8);ell(g,-4,-1+s*.5,2,1.5,'#d69a9a');ell(g,5,-1-s*.5,2,1.5,'#d69a9a');ell(g,-1,-6,9.5,5.8,'#7c7c88',1.2);ell(g,8,-7,5.2,4.2,'#8a8a96',1.2);ell(g,5.5,-11.5,2.6,2.6,'#d69a9a',1);ell(g,9.5,-8.2,1.1,1.2,'#111');ell(g,13,-6.2,1.2,1.1,'#e07a8a')}
+  else{ell(g,0,1,13,5,'rgba(0,0,0,.2)');line(g,[[-10,-8],[-16,-14+Math.sin(clock*3)*2],[-14,-21]],'#f0a04a',3.4);for(const [x,o] of [[-7,s],[-3,-s],[4,s],[8,-s]])rr(g,x-1.6,-5+o*.4,3.2,6,1.4,'#f0a04a',.9);ell(g,0,-9,11,6.5,'#f0a04a',1.2);line(g,[[-4,-15],[-5,-10]],'#c8702a',1.6);line(g,[[1,-15],[0,-10]],'#c8702a',1.6);
+   poly(g,[[6,-20],[7,-27],[11,-22]],'#f0a04a',1.1);poly(g,[[13,-22],[17,-26],[17,-19]],'#f0a04a',1.1);ell(g,11.5,-16,7,6.3,'#f0a04a',1.2);ell(g,13,-13.5,3.8,2.8,'#fff3e0');ell(g,9.5,-17,1.2,1.6,'#1a1208');ell(g,15,-17,1.2,1.6,'#1a1208');ell(g,13,-14.8,1,.8,'#e07a8a')}g.restore()}})}
+// power cut: the screen goes dark; typhoon: gloom and slanting rain
+function hapShade(g){const f=hapFx();if(!f||(f.v!=='dark'&&f.v!=='storm'))return;g.fillStyle=f.v==='dark'?'rgba(6,8,26,.62)':'rgba(20,32,52,.42)';g.fillRect(0,0,W,H);
+ if(f.v==='dark'){const q=c=>{const p=P(c.x,c.y);return[(p.x-cam.x)*cam.z+W/2,(p.y-40-cam.y)*cam.z+H/2]},gl=(p,r)=>{const a=g.createRadialGradient(p[0],p[1],2,p[0],p[1],r);a.addColorStop(0,'rgba(255,190,90,.5)');a.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=a;g.fillRect(p[0]-r,p[1]-r,r*2,r*2)};for(const a of chefs.concat(waiters))gl(q(a),(70+Math.sin(clock*7+a.x)*5)*cam.z)}
+ else{g.strokeStyle='rgba(200,225,255,.5)';g.lineWidth=1.4;g.beginPath();for(let i=0;i<70;i++){const x=(i*97+clock*-520)%(W+80),y=(i*61+clock*900)%(H+60);const X=x<0?x+W+80:x;g.moveTo(X,y-30);g.lineTo(X-12,y-4)}g.stroke()}}
 function newDay(){
- S.day++;S.dayRev=0;rankCheck();{const nk=chefs.find(a=>a.noK);if(nk&&kCounters().length>=roleCount('chef'))toast('',T('廚師枱沒有位置站','No room at the counter'),T('老闆，我的廚師枱後面被堵住了，我站不進去。請點擊那張廚師枱按「轉向」，或者移開旁邊的傢俬。','Boss, the space behind my counter is blocked, so I cannot get in. Please tap the counter and turn it, or move the furniture next to it.'),'',{n:sName(nk.s),l:staffLook(nk.s)});else if(nk)toast('',T('沒有廚師枱','No counter'),T('老闆，我還沒有廚師枱，沒法做壽司。可以為我添置一張嗎？','Boss, I still have no counter, so I cannot make sushi. Could you get me one?'),'',{n:sName(nk.s),l:staffLook(nk.s)})}S.regDay=0;checkTabs();moodDay();hireTutCheck();recArrive();satTalk();
+ S.day++;S.dayRev=0;rankCheck();{const nk=chefs.find(a=>a.noK);if(nk&&kCounters().length>=roleCount('chef'))toast('',T('廚師枱沒有位置站','No room at the counter'),T('老闆，我的廚師枱後面被堵住了，我站不進去。請點擊那張廚師枱按「轉向」，或者移開旁邊的傢俬。','Boss, the space behind my counter is blocked, so I cannot get in. Please tap the counter and turn it, or move the furniture next to it.'),'',{n:sName(nk.s),l:staffLook(nk.s)});else if(nk)toast('',T('沒有廚師枱','No counter'),T('老闆，我還沒有廚師枱，沒法做壽司。可以為我添置一張嗎？','Boss, I still have no counter, so I cannot make sushi. Could you get me one?'),'',{n:sName(nk.s),l:staffLook(nk.s)})}S.regDay=0;checkTabs();moodDay();hireTutCheck();recArrive();satTalk();hapDay();
  // news: random, but never more than 8 days without some coverage
  if(!quiet())S.newsCd=(S.newsCd||0)+1;
  if(!quiet()&&(S.newsCd>=8||Math.random()<.1+(S.trend>40?.05:0))){newsEvent();S.newsCd=0}
@@ -1665,12 +1736,13 @@ function checkAch(){for(const a of ACH)if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=1;S.
 function step(dt){
  S.t+=dt;if(S.t>=DAY){S.t-=DAY;newDay();dirty=1}
  S.trend=Math.max(0,(S.trend||0)-dt*.2);
- const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*aucFlow()*(1-.3*looDirty())*flowNow().pct/30;
+ const rate=.06*(1+Math.sqrt(S.fame)/9)*(1+totalAp()/40)*spawnMult()*evMult()*aucFlow()*hapFlow()*(1-.3*looDirty())*flowNow().pct/30;
  regT+=dt;if(regT>=DAY/12){regT-=DAY/12;if((S.regDay||0)<7&&Math.random()<.3)regPend=true}// each game hour: 30% chance a regular walks in, at most 7 a day
  // a buy-out clears the shop first: guests mid-meal pay and go, the rest leave, and the star walks in once it is empty
  if(S.buyout&&S.buyout.on){if(!S.buyout.done){for(const c of cust)if(!c.gone){if(c.st==='eat')pay(c);leave(c)}if(!cust.length){S.buyout.done=1;spawn({star:S.buyout.reg})}}}
  else if(S.tour)tourStep(dt);
  else{spawnAcc+=dt*rate;if(spawnAcc>=1){spawnAcc-=1;spawn()}}
+ critStep(dt);
  if(S.limWin&&(S.limWin.t-=dt)<=0&&!$('#modal').classList.contains('on')){const o=S.limWin;S.limWin=null;limWinPop(o)}
  for(const c of cust){if(c.star)c.inT=(c.inT||0)+dt;
   if(c.st==='in'){if(move(c,2.2,dt)){if(looTurn(c))continue;c.st='wait';const fv=c.reg!=null&&S.dl[REG[c.reg].fav]?DISH.find(d=>d.k===REG[c.reg].fav):null;c.dish=fv||(()=>{const L=DISH.filter(d=>S.dl[d.k]),P=L.filter(primeD),O=L.filter(d=>!primeD(d)),F=O.filter(d=>d.loc);return P.length&&(!O.length||Math.random()<.4)?pick(P):F.length&&Math.random()<.5?pick(F):pick(O.length?O:L)})();orders.push({c,d:c.dish});
@@ -1989,6 +2061,7 @@ function itemParts(g,it,tm){
    if(k==='wnoren'){line(g,[Wp(.1,71),Wp(.9,71)],'#5b3a1e',2.5);for(const [a,e2] of [[.13,.48],[.52,.87]]){poly(g,[Wp(a,70),Wp(e2,70),Wp(e2,36),Wp(a,36)],V.c1,1);const m=Wp((a+e2)/2,56);ell(g,m[0],m[1],4.5,5,'#f6efdc')}}
    else if(k==='wclock'){const m=Wp(.5,52);ell(g,m[0],m[1],9,10,V.c1||'#5b3a1e',1);ell(g,m[0],m[1],7,8,'#fffdf5');line(g,[[m[0],m[1]],[m[0],m[1]-6]],'#222',1.6);line(g,[[m[0],m[1]],[m[0]+4,m[1]+1]],'#222',1.6);const a=tm*1.5;line(g,[[m[0],m[1]],[m[0]+Math.sin(a)*6,m[1]-Math.cos(a)*7]],'#c62828',.8)}
    else if(k==='wpaint'){poly(g,[Wp(.1,28),Wp(.9,28),Wp(.9,64),Wp(.1,64)],'#5b3a1e',1);poly(g,[Wp(.17,32),Wp(.83,32),Wp(.83,60),Wp(.17,60)],V.c1||'#cfe3ef');poly(g,[Wp(.2,33),Wp(.5,53),Wp(.8,33)],V.c2||'#5d7f9a');poly(g,[Wp(.42,47),Wp(.5,53),Wp(.58,47)],'#fff');const s=Wp(.7,55);ell(g,s[0],s[1],3,3,V.c3||'#d62828')}
+   else if(k==='usign'){poly(g,[Wp(.14,28),Wp(.86,28),Wp(.86,68),Wp(.14,68)],'#e3b34a',1.2);poly(g,[Wp(.2,32),Wp(.8,32),Wp(.8,64),Wp(.2,64)],'#fffdf4');line(g,[Wp(.28,46),Wp(.36,58),Wp(.4,42),Wp(.5,56),Wp(.55,44),Wp(.64,54),Wp(.72,46)],'#1a1a2a',2);line(g,[Wp(.3,39),Wp(.66,42)],'#1a1a2a',1.4);const s=Wp(.7,38);ell(g,s[0],s[1],3.2,3.2,'#d62828')}
    else if(k==='wscroll'){poly(g,[Wp(.3,72),Wp(.7,72),Wp(.7,69),Wp(.3,69)],'#3a2416',1);poly(g,[Wp(.33,20),Wp(.67,20),Wp(.67,69),Wp(.33,69)],V.c1||'#f6efdc',1);poly(g,[Wp(.33,62),Wp(.67,62),Wp(.67,69),Wp(.33,69)],V.c3||'#3e6b5a');
     if(V.ch){const m=Wp(.5,44);g.fillStyle=V.c2;g.font='900 12px "Noto Sans HK",sans-serif';g.textAlign='center';g.fillText(V.ch,m[0],m[1]+4)}
     else{const ik=V.c2||'#222';line(g,[Wp(.44,58),Wp(.52,52)],ik,2);line(g,[Wp(.56,55),Wp(.47,44)],ik,2);line(g,[Wp(.44,40),Wp(.57,33)],ik,2)}poly(g,[Wp(.3,20),Wp(.7,20),Wp(.7,17),Wp(.3,17)],'#3a2416',1)}
@@ -2058,6 +2131,15 @@ function itemParts(g,it,tm){
  else if(k==='bamboo')add(b,()=>{shadow(14,7);cyl(g,c.x,c.y,10,0,12,'#4a3424','#8b5a2b',1.2);
   [[-5,48],[0,58],[5,44],[2,36]].forEach(([dx,h],i)=>{rr(g,c.x+dx-1.8,c.y-12-h,3.6,h,1.5,i%2?V.c1||'#7cb342':V.c2||'#5a9a32',1);for(let n=1;n<4;n++)line(g,[[c.x+dx-2,c.y-12-h*n/4],[c.x+dx+2,c.y-12-h*n/4]],'#3e6b22',1);
    g.save();g.translate(c.x+dx,c.y-12-h+4);g.rotate((i%2?.6:-.6)+Math.sin(tm*1.5+i)*.08);ell(g,6,0,7,2,'#6fb35f',.8);g.restore()})});
+ else if(k==='udaruma')add(b,()=>{shadow(17,8);const q=Math.sin(tm*1.6)*.05;g.save();g.translate(c.x,c.y);g.rotate(q);ell(g,0,-16,16,17,'#cf2a2a',1.4);ell(g,-6,-25,5,4,'rgba(255,255,255,.28)');ell(g,0,-20,11,8.5,'#fbe3c0',1.2);
+  ell(g,-4.5,-20,3.6,3.8,'#fff',1);ell(g,4.5,-20,3.6,3.8,'#fff',1);ell(g,-4.2,-19.8,1.7,1.9,'#1a1208');ell(g,4.2,-19.8,1.7,1.9,'#1a1208');line(g,[[-9,-25.5],[-3,-24.5]],'#1a1208',2.2);line(g,[[9,-25.5],[3,-24.5]],'#1a1208',2.2);line(g,[[-3,-14],[0,-15],[3,-14]],'#8a2a1a',1.4);
+  g.fillStyle='#ffd75a';g.font='900 9px "Noto Sans HK",sans-serif';g.textAlign='center';g.fillText('福',0,-3.500);line(g,[[-13,-9],[-8,-4]],'#ffd75a',1.6);line(g,[[13,-9],[8,-4]],'#ffd75a',1.6);g.restore()});
+ else if(k==='ufish')add(b,()=>{shadow(19,8);box(g,x+.2,y+.3,.6,.4,0,7,'#5b3a1e');const fy=c.y-25;line(g,[[c.x,c.y-8],[c.x,fy+6]],'#5b3a1e',4);
+  poly(g,[[c.x-13,fy],[c.x-25,fy-10],[c.x-22,fy],[c.x-25,fy+10]],'#a8582e',1.3);poly(g,[[c.x-6,fy-9],[c.x+2,fy-18],[c.x+9,fy-8]],'#a8582e',1.2);ell(g,c.x,fy,17,10.5,'#cf7c48',1.4);ell(g,c.x+1,fy+4,12,5,'#e6a878');
+  g.strokeStyle='rgba(90,40,15,.55)';g.lineWidth=1.1;for(const [u,v] of [[-8,-2],[-3,-4],[-3,2],[2,-1],[-8,3]]){g.beginPath();g.arc(c.x+u,fy+v,2.8,-1.2,1.2);g.stroke()}g.beginPath();g.arc(c.x+4,fy,8,-1,1);g.stroke();ell(g,c.x+11,fy-3,2.3,2.3,'#fff',.8);ell(g,c.x+11.4,fy-3,1.1,1.1,'#1a1208')});
+ else if(k==='ushell')add(b,()=>{shadow(17,8);const p=.55+.25*Math.sin(tm*1.8),gl=g.createRadialGradient(c.x,c.y-20,3,c.x,c.y-20,42);gl.addColorStop(0,`rgba(140,240,255,${p})`);gl.addColorStop(1,'rgba(140,240,255,0)');g.fillStyle=gl;g.fillRect(c.x-42,c.y-62,84,84);
+  box(g,x+.28,y+.28,.44,.44,0,6,'#3a5a7a');const o=[c.x,c.y-12],arc=[];for(let a=-1.25;a<=1.26;a+=.25)arc.push([c.x+19*Math.sin(a),c.y-13-21*Math.cos(a)]);poly(g,[o,...arc],'#bfe6f2',1.4);arc.forEach(q=>line(g,[o,q],'#6fb0cc',1));
+  poly(g,[[c.x-15,c.y-12],[c.x+15,c.y-12],[c.x+9,c.y-5],[c.x-9,c.y-5]],'#8fcbe0',1.3);ell(g,c.x,c.y-15,5.5,5.5,'#fffdf8',1.1);ell(g,c.x-1.8,c.y-16.8,1.6,1.4,'#fff')});
  else if(k==='cat')add(b,()=>{shadow(14,7);box(g,x+.28,y+.28,.44,.44,0,8,'#7a4a28');g.save();g.translate(c.x,c.y-14);if(r===1||r===2)g.scale(-1,1);const w=Math.sin(tm*4)*2;
   const cb=V.c1||'#fff';ell(g,0,0,10,9,cb,1.2);ell(g,10,-15+w,3.8,5.5,cb,1.2);poly(g,[[-8,-17],[-6,-28],[-1,-22]],cb,1.2);poly(g,[[8,-17],[6,-28],[1,-22]],cb,1.2);
   ell(g,0,-15,9.5,8.5,cb,1.2);ell(g,4,-19,3.5,2.5,'#f08a3c');ell(g,-5,-18,2.5,2,'#2a1d14');poly(g,[[-7,-7],[7,-7],[0,-2]],'#d62828',1);ell(g,0,2,4,5,'#e9b44c',1);
@@ -2295,6 +2377,7 @@ function draw(){
    poly(g,[[p0.x,p0.y-hh+6],[p1.x,p1.y-hh+6],[p1.x+sw,p1.y-hh+6+len],[p0.x+sw,p0.y-hh+6+len]],lv?'#1d3557':'#6b7a90',1)}
   const m={x:(a.x+b.x)/2+sw/2,y:(a.y+b.y)/2-hh+21};g.fillStyle=lv?'#fff':'#dde';g.font='900 11px "Noto Sans HK",sans-serif';g.textAlign='center';g.fillText('鮨',m.x,m.y);
   if(lv===0){g.save();g.translate(b.x+10,b.y-30);g.rotate(.08);rr(g,-12,-9,26,18,1,'#c9a67a',.8);g.fillStyle='#2a1d14';g.font='700 7px "Noto Sans HK",sans-serif';g.fillText(T('營業中','OPEN'),1,3);g.restore()}}});
+ hapDraw(g,parts);
  parts.sort((a,b)=>a.d-b.d).forEach(p=>p.f());
  for(const c of cust){const q=P(c.x,c.y),zz=c.seat.z;
   if(c.st==='wait'){const hot=c.wait>25,x=q.x+(hot?Math.sin(clock*30)*1.2:0),y=q.y-zz-59,col=hot?'#ffd2cc':primeD(c.dish)?'#ffd75a':'#fff';poly(g,[[x-4,y+7],[x+4,y+7],[x,y+13]],col,1.2);rr(g,x-14,y-11,28,20,8,col,1.2);sushi(g,x,y,c.dish,.6)}}
@@ -2303,7 +2386,7 @@ function draw(){
   if(f.txt==='♥')heart(g,q.x,y,f.col);else{let x=q.x;if(f.coin){const w=g.measureText(f.txt).width,cx=x-w/2-3;x+=6;
     ell(g,cx,y-4.5,6.5,6.5,'#f2c14e',1.4);ell(g,cx,y-4.5,4.3,4.3,'#e9a92e');g.fillStyle='#7a4a0c';g.font='900 7px sans-serif';g.fillText('¥',cx,y-2);g.font='900 13px "Noto Sans HK",sans-serif'}
    g.lineWidth=3.5;g.strokeStyle='rgba(40,20,5,.85)';g.strokeText(f.txt,x,y);g.fillStyle=f.col;g.fillText(f.txt,x,y)}g.globalAlpha=1}
- g.setTransform(DPR,0,0,DPR,0,0);g.drawImage(vig,0,0,W,H);
+ g.setTransform(DPR,0,0,DPR,0,0);hapShade(g);g.drawImage(vig,0,0,W,H);
 }
 function cookOverlay(g,a){
  const H=a.H||{fx:0,fy:1},bx=a.x+H.fx*.48,by=a.y+H.fy*.48;
@@ -2471,7 +2554,7 @@ function render(){
     +(P.length?`<div class="stog">${P.map(p=>{const full=kLim(p.k)&&kCount(p.k)>=kitMax();return`<button class="stoi" data-act="stoOut" data-k="${p.k}" data-l="${p.l}" ${full?'disabled':''}>${icon('item',p.k)}${p.n>1?`<b>x${p.n}</b>`:''}<span>${NM(ITEM[p.k])}</span><small>${full?T('店內已達上限','At limit'):'Lv'+p.l}</small></button>`}).join('')}</div>`:`<div class="card"><div class="ds">${T('倉庫現在是空的。','The storage is empty.')}</div></div>`)}
   if(bcat!=='ext'&&bcat!=='store')h+=`<div class="ds">${{kit:T(`廚師枱：${kCounters().length}／${kitMax()} 張（每位廚師需要一張）；雪櫃：${kCount('fridge')}／${kitMax()} 部。每完成兩次擴建多放一張，大型擴建後上限更高。所有廚房設備（包括廚師枱）都可以放在店內任何位置；並且可以轉向。廚師只會站在廚師枱後的一格，那一格要有路走得到。冷凍櫃、雪櫃、備料枱等設備放在廚師周圍八格，會增加他的廚藝和速度。`,`Chef counters: ${kCounters().length}/${kitMax()} (one per chef); fridges: ${kCount('fridge')}/${kitMax()}. Every two extensions add one more, and big extensions raise the limit further. All kitchen equipment, chef counters included, can go anywhere in the shop and be turned. A chef stands only on the square behind the counter, so keep that square reachable. Freezers, fridges, prep counters and the like raise the cooking and speed of a chef standing within the 8 squares around them.`),seat:T('座位越舒適，客人滿意度越高，付錢亦越多。','Comfier seats mean happier guests who pay more.'),hyg:T('擴建 5 次後，客人需要洗手間。較好的座廁要更多人次才會變髒，洗手盆亦可以增加氣氛。','From 5 extensions guests need a toilet. Better toilets take more visits before they get dirty; nicer sinks add mood.'),deco:T('擺放在地上的裝飾，會為附近 3×3 範圍內的座位增加氣氛；招財貓等還會令客人多付錢。','Floor decor adds mood to seats within its 3×3 area; lucky cats and the like make guests pay more.'),wall:T('牆上裝飾可以掛在左面或右面牆上，會為附近 3×3 範圍內的座位增加氣氛。按「放置」後點擊牆身即可掛上；點擊牆上的裝飾可以選取及移位。','Wall decor hangs on the left or right wall and adds mood to seats within its 3×3 area. Tap "Place", then tap a wall. Tap decor on a wall to select or move it.'),part:T('假牆用來分隔地方，例如圍起洗手間，客人會更舒適；部分款式亦有少量氣氛。','Partitions divide the floor, for example to wall off the toilet so guests feel at ease. Some styles add a little mood.')}[bcat]}</div>`;
   const eff=d=>[d.seats?T(`座位 ${d.seats}`,`Seats ${d.seats}`):'',d.cm?T(`滿意度 ${d.cm>0?'+':''}${d.cm}`,`satisfaction ${d.cm>0?'+':''}${d.cm}`):'',d.cap?T(`每 ${d.cap} 人次後要清潔`,`needs cleaning every ${d.cap} uses`):''].filter(Boolean).join(T('｜',' · '));
-  for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=kLim(k)&&kCount(k)>=kitMax();
+  for(const k of Object.keys(ITEM).sort((a,b)=>ITEM[a].cost-ITEM[b].cost)){if(catOf(k)!==bcat||ITEM[k].uq)continue;const d=ITEM[k],ok=itemOk(k),rs=RES.find(r=>r.k==='i_'+k),why=S.shop<d.ms?need(SHOP[d.ms]):`<span class="unl">🔒 ${T(`在「研究」學習「${rs?rs.n:d.n}」後解鎖`,`Unlocks after researching "${rs?rs.e:d.e}" in "Lab"`)}</span>`,full=kLim(k)&&kCount(k)>=kitMax();
    h+=`<div class="row ${ok?'':'lock'}">${icon('item',k)}<div><div class="nm">${NM(d)}</div><div class="ds">${DS(d)}</div><div class="ds"><b>${[eff(d),auraTxt({k,l:1})].filter(Boolean).join('<br>')}</b></div>${ok?'':why}</div>${ok?(full?`<span class="done">${T('已達上限','At limit')}</span>`:btn('place','¥'+fmt(d.cost),d.cost,`data-k="${k}"`)):''}</div>`}
  }
  if(tab==='deco'){
@@ -2557,7 +2640,7 @@ function hud(){
  $('#hFame').innerHTML=IC.star+fmt(S.fame);$('#hRp').innerHTML=IC.bulb+fmt(S.rp);$('#hPlates').innerHTML=IC.plate+S.plates;$('#hTrend').innerHTML=IC.flame+Math.round(S.trend||0);$('#today').innerHTML=T('今日 ','Today ')+`<span class="inc">${IC.coin}+${fmt(S.dayRev||0)}</span>`;
  $('#hDate').textContent=dateT();
  {const e=$('#limSt'),lw=limOn(),ll=!lw&&S.limL&&gDay()<S.limL.d,h=lw?`<b>${T(`極上${ingName(S.lim.i)}活動`,`Prime ${ingName(S.lim.i)} event`)}</b>${S.lim.d!=null?`<i>${T(`剩 ${S.lim.d-gDay()} 日`,`${S.lim.d-gDay()} days left`)}</i>`:''}`:ll?`<b>${T(`客人流向${T(...S.limL.r)}`,`Guests going to ${T(...S.limL.r)}`)}</b><i>${T(`剩 ${S.limL.d-gDay()} 日`,`${S.limL.d-gDay()} days left`)}</i>`:'';if(e._h!==h){e._h=h;e.innerHTML=h;e.className='limst'+(ll?' bad':'')}}
- $('#ev').innerHTML=S.ev?deco(evT(S.ev)):(S.speed?'':T('暫停中','Paused'));
+ $('#ev').innerHTML=S.ev?deco(evT(S.ev)):(S.speed?hapFx()?T(...hapFx().t):'':T('暫停中','Paused'));
  {const pb=$('#playBtn');pb.textContent=S.speed?'■':'▶';pb.classList.toggle('on',!S.speed);pb.setAttribute('aria-label',S.speed?T('暫停','Pause'):T('開始','Play'))}
 }
 const nextRot=(k,r)=>(r+1)%(ROTATES[k]||1);
@@ -2738,6 +2821,7 @@ const HELP=[
  ['經營','Running the business',[
   ['📰','每月收支','Monthly accounts',['每月尾會結算租金、電費、水費及煤氣、薪金和食材費，並顯示財務報告。','資金不足時要小心，先賺錢再擴充。'],['At month end you pay rent, power, water and gas, wages and ingredients, and get a financial report.','Watch your cash: earn first, then expand.']],
   ['📰','新聞報道','News coverage',['記者、網紅和電視台會不時報道你的店，帶來人氣和客人。'],['Reporters, influencers and TV shows feature your shop from time to time, bringing fame and guests.']],
+  ['⭐','意想不到的事','Surprises',['一年之中，總有一兩次意想不到的事發生，有好有壞，事前無法知道，亦無法選擇。','好事可能帶來金錢、客人，甚至獨一無二的擺設；擺設會放入「建設」的「倉庫」，可以隨時取出擺放。遇上壞事也不用灰心，影響很快就會過去。'],['Once or twice a year something unexpected happens, good or bad. You cannot see it coming, and you cannot choose.','Good luck may bring money, guests or even a one-of-a-kind ornament, which goes to "Storage" in "Shop" ready to be placed. Do not lose heart over bad luck: it soon passes.']],
   ['🌧️','每日事件','Daily events',['有時會遇到祭典、大雨、電視台採訪、食評家到訪或魚市場特價，影響當日的客人或價錢。'],['Some days bring a festival, heavy rain, a TV crew, a food critic or a fish market sale, changing guests or prices for the day.']],
   ['💬','特別邀請','Special offers',['雜誌、明星、學校、慈善團體等會上門提出邀請，你可以選擇接受或拒絕；接受通常要付出時間或金錢，但會帶來人氣或熟客。'],['Magazines, celebrities, schools, charities and others bring offers. Accept or decline: accepting usually costs time or money but brings fame or regulars.']],
   ['🧐','食評家','Food critics',['食評家到店時，他的評價會大幅影響人氣，記得保持清潔和盡快上菜。'],['A critic\'s verdict moves your fame a lot. Keep the shop clean and serve fast.']],
@@ -2870,7 +2954,7 @@ function upgradeShop(){
  S.money-=nx.cost;S.shop++;S.ext=0;streetC=null;S.extAt=mIdx();S.extSv=S.life.served;
  if(S.shop===1){S.ownF.wood=1;S.ownW.wood=1;S.floor='wood';S.wall='wood'}
  syncStaff();bgC=null;fitCam();log(T('大型擴建完成！','Big extension done!'));
- const newIt=Object.keys(ITEM).filter(k=>ITEM[k].ms===S.shop&&itemOk(k)).map(k=>NM(ITEM[k])),newDeco=[...Object.values(FLOORS),...Object.values(WALLS)].filter(f=>f.ms===S.shop).map(NM);
+ const newIt=Object.keys(ITEM).filter(k=>!ITEM[k].uq&&ITEM[k].ms===S.shop&&itemOk(k)).map(k=>NM(ITEM[k])),newDeco=[...Object.values(FLOORS),...Object.values(WALLS)].filter(f=>f.ms===S.shop).map(NM);
  celebrate('🔨',T('大型擴建完成！','Big extension done!'),
   (S.shop===1?T('裝修師傅贈送了木地板和木牆。','The builder threw in a wood floor and walls.')+'<br>':'')+T(`店面加了一列，現在是 ${COLS()}×${DEP()}，員工名額 ${genCap()}${S.shop===1?'，另設一個清潔專位':S.shop===2?'，另設一個飲品專位':''}。每月租金變為 ¥${fmt(rentNow())}。`,`The floor gained a column and is now ${COLS()}×${DEP()}. Staff slots ${genCap()}${S.shop===1?', plus a cleaner slot':S.shop===2?', plus a drinks slot':''}. Rent is now ¥${fmt(rentNow())}/month.`)
   +(newIt.length?'<br>'+T('新傢俬：','New furniture: ')+newIt.join(T('、',', ')):'')+(newDeco.length?'<br>'+T('新裝修：','New decor: ')+newDeco.join(T('、',', ')):''),
@@ -2881,7 +2965,7 @@ function extendShop(){const e=S.ext||0;if(e>=4)return;const x=extInfo(e+1);if(S.
  celebrate('🔨',T('擴建完成！','Extension done!'),T(`店面${x.row?'加了一行':'加了一列'}，現在是 ${COLS()}×${DEP()}。每月租金變為 ¥${fmt(rentNow())}。`,`Your shop gained a ${x.row?'row':'column'} and is now ${COLS()}×${DEP()}. Rent is now ¥${fmt(rentNow())}/month.`)+(S.ext>=4?'<br>'+T('下一次是大型擴建，會解鎖更多傢俬和功能！','Next is a big extension, with more furniture and features!'):''),
   [T(`人氣達到 ${x.fame}`,`Reached ${x.fame} fame`),T('上次工程後已營業 2 個月','2 months since the last works'),T('招待了足夠的客人，座位亦已善用','Served enough guests and used the seats well'),T(`支付 ¥${fmt(x.cost)} 擴建費`,`Paid ¥${fmt(x.cost)} for the work`),T('新的地方會閃動數秒','The new floor flashes for a few seconds')])}
 // ===== chain: every shop sits on one map; you run one at a time, and managers keep the others going =====
-const SHARED=new Set(['v','fg','fgInit','money','fame','rp','day','month','year','t','res','nid','plates','fr','ach','life','speed','saved','seen','acc','pix','tabs','lang','tut','tutEnd','htut','hired','tutTr','chain','gOn','yearRev','runEarned','newsCd','mktIdx','satTut','branches','dname','aucM','aucMs','ev','store']);
+const SHARED=new Set(['v','fg','fgInit','money','fame','rp','day','month','year','t','res','nid','plates','fr','ach','life','speed','saved','seen','acc','pix','tabs','lang','tut','tutEnd','htut','hired','tutTr','chain','gOn','yearRev','runEarned','newsCd','mktIdx','satTut','hap','uq','branches','dname','aucM','aucMs','ev','store']);
 const BR_NEED=150000,chainOf=()=>S.chain||(S.chain={cur:'home',shops:{}}),ownedLoc=k=>curLoc()===k||!!chainOf().shops[k],locN=k=>T(...LOC[k].n);
 const shopLabel=k=>k===curLoc()?shopN():((chainOf().shops[k]||{}).sname||locN(k));
 const awayRate=o=>{const m=(o.staff||[]).find(s=>s.mgr);return m?.55+ab(m,'mgmt')/600:.3};
@@ -3120,6 +3204,8 @@ function testPanel(){const B=(k,zh,en)=>`<button class="btn alt" data-tst="${k}"
  <h3>${T('資源','Resources')}</h3>${G([B('money','資金 +¥1,000,000','Money +¥1,000,000'),B('fm','人氣 +500','Fame +500'),B('rp','研究點 +500','Research +500'),B('td','熱度 100','Trend 100')])}
  <h3>${T('店舖','Shop')}</h3>${G([0,1,2,3,4].map(i=>B('shop'+i,`擴建 ${i*5} 次`,`${i*5} extensions`)).concat(B('ext','擴建 +1','Extend +1'),B('all','解鎖全部研究及供應商','Unlock all research and suppliers'),B('staff','員工能力全滿','Max staff abilities'),B('items','解鎖全部傢俬','Unlock all furniture')))}
  <h3>${T('事件','Events')}</h3>${G(CHOICES.map((c,i)=>B('ch'+i,c.t[0],c.t[1])).concat(B('buyNow','今日立即包場','Buy-out today'),B('critic','食評家到店','Critic visits'),B('news','新聞報道','News story')))}
+ <h3>${T('意外好事','Lucky surprises')}</h3>${G(HAPS.filter(h=>h.g).map(h=>B('hap_'+h.k,h.t[0],h.t[1])))}
+ <h3>${T('意外壞事','Unlucky surprises')}</h3>${G(HAPS.filter(h=>!h.g).map(h=>B('hap_'+h.k,h.t[0],h.t[1])).concat(B('hapX','清除意外的影響','Clear the effect')))}
  <h3>${T('熟客','Regulars')}</h3>${G([B('reg','熟客到店','A regular visits'),B('regU','解鎖一位熟客','Unlock one regular'),B('regAll','解鎖全部熟客','Unlock all regulars'),B('regReset','重設熟客圖鑑','Reset regulars book')])}
  <h3>${T('員工心情','Staff mood')}</h3>${G([B('mdHi','全員心情最好（幹勁十足）','Everyone at top mood'),B('mdMid','全員心情普通','Everyone at okay mood'),B('mdLo','全員心情最差','Everyone at worst mood'),B('poach','立即出現挖角消息','Poaching tip-off now')])}
  <h3>${T('時令與拍賣','Seasons and auction')}</h3>${G([B('mon','轉到下個月份（不結算）','Next month (no settlement)'),B('szn','查看時令表','Season chart'),B('auc','立即舉行魚市拍賣','Fish auction now'),B('limX','取消極上食材及客人流失','Clear prime lot and guest loss')])}
@@ -3133,6 +3219,8 @@ function testAct(k){const closeP=()=>$('#modal').classList.remove('on');let msg=
  if(k==='all'){RES.forEach(r=>{S.res[r.k]=1;if(r.k.startsWith('d_'))S.dl[r.k.slice(2)]=S.dl[r.k.slice(2)]||1});SUP.forEach(s=>{S.sup[s.k]=1;S.supSeen[s.k]=1});syncStaff()}
  if(k==='staff')S.staff.forEach(s=>{s.pt=s.pt||{};ABK.forEach(a=>{s.ab[a]=150;s.pt[a]=150})});
  if(k.startsWith('ch')){closeP();choiceEvent(+k.slice(2));return}
+ if(k.startsWith('hap_')){closeP();hapRun(k.slice(4));return}
+ if(k==='hapX'&&S.hap)S.hap.fx=null;
  if(k==='buyNow'){const r=lockedReg('s')||REG.find(r=>r.u==='s');S.buyout={reg:r.id,wait:0,on:1};msg=T('今日由'+r.n+'包場','Buy-out by '+r.ne)}
  if(k==='critic'){critic=true;spawn()}
  if(k==='news')newsEvent();
