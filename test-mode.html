@@ -1506,7 +1506,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v153';
+const GAMEV='v154';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4438,21 +4438,22 @@ function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k
  hover=b}
 // while placing, "Turn" turns the piece just put down (until a new square is chosen); the next piece then keeps that direction
 function turnPlan(){const kc=isKC(placing||moving.k);
- if(placing&&!kc&&!hover&&!wallHover&&lastPut&&S.items.includes(lastPut)&&lastPut.k===placing&&ROTATES[placing]){rotateSel(lastPut);placeRot=rot(lastPut);placeMsg='';save();render();return}if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
+ if(placing&&!kc&&turnLast&&lastPut&&S.items.includes(lastPut)&&ROTATES[lastPut.k]){rotateSel(lastPut);placeRot=rot(lastPut);hover=null;wallHover=null;placeMsg='';auraPop(lastPut);syncStaff();reroute();save();render();return}if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
 function putMoved(p){if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
  moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();auraPop(sel);save();render()}
 function putNew(p){const d=ITEM[placing];if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
  if(takeOut){const e=stoPile(takeOut.k,takeOut.l)[0];if(!e){placing=null;render();return}
   S.store.splice(S.store.indexOf(e),1);S.items.push({...e,id:S.nid++,x:p.x,y:p.y,r:placeRot})}
- else{if(S.money<d.cost)return;S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot})}placeN++;placeMsg='';hover=null;wallHover=null;ghost=null;lastPut=S.items[S.items.length-1];syncStaff();reroute();auraPop(lastPut);
+ else{if(S.money<d.cost)return;S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot})}placeN++;placeMsg='';hover=null;wallHover=null;ghost=null;lastPut=S.items[S.items.length-1];turnLast=1;syncStaff();reroute();auraPop(lastPut);
  // stay in placing mode for the next one, unless the money or the counter limit has run out (or a lesson is waiting for its next step)
  // a lesson only ends placing when this very piece was what it was waiting for
  const poor=!takeOut&&S.money<d.cost,ls=S.tut<99?TUT[S.tut]:null;
  if(poor||(takeOut&&!outN())||(kLim(placing)&&kCount(placing)>=kitMax())||(ls&&ls.ok&&ls.ok())){if(poor){log(T('資金不足，暫時不能再放置','Not enough money to place another'));toast('',T('資金不足','Not enough money'),T(`「${d.n}」每件 ¥${fmt(d.cost)}，現在的資金不夠再買一件，所以先停止放置。`,`${d.e} costs ¥${fmt(d.cost)} each. There is not enough money for another, so placing has stopped.`),'',MENTORW())}placing=null}
  else if(isKC(placing))ghost=firstSpot();
  save();render()}
+let turnLast=0;// 1 right after a piece is put down: "Turn" then turns that piece, until the next tap on the shop
 function clickAt(p,wh){
- hover=p;wallHover=wh||null;
+ hover=p;wallHover=wh||null;turnLast=0;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);reroute();doorMove=false;doorSel=false;doorMsg='';save();render()}else doorSay(p.x,p.y);return}
  // the player can pick up food scraps by tapping them
  if(!placing&&!moving&&p.fx!=null){const t=(S.trash||[]).map(t=>[t,Math.hypot(t.x-p.fx,t.y-p.fy)]).filter(a=>a[1]<.7).sort((a,b)=>a[1]-b[1])[0];if(t){pickTrash(t[0]);return}}
