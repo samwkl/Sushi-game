@@ -1480,7 +1480,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v147';
+const GAMEV='v148';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4330,18 +4330,18 @@ function openSet(){const on=v=>v?' on':'',mus=S.mus??1,vol=S.volP??[35,65,100][(
   <div class="setr ${mus?'':'dim'}" id="sVolR"><span>${T('音量','Volume')}</span><div class="setv"><svg class="vic" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" ${mus?'':'disabled'}><b id="sVolN">${vol}</b></div></div></div>
  <div class="setg"><div class="seth">${T('顯示','Display')}</div>
   <div class="setr"><span>${T('語言','Language')}</span><div class="seg"><button class="${EN()?'':'on'}" data-lang="zh">中文</button><button class="${EN()?'on':''}" data-lang="en">English</button></div></div>
-  <div class="setr"><span>${T('像素風格','Pixel style')}</span>${sw('sPix',S.pix)}</div>
+
   <div class="setn">${T('雙指放大縮小，拖動畫面查看不同位置。','Pinch to zoom, drag to look around.')}</div></div>
  <div class="setg"><div class="seth">${T('遊戲','Game')}</div>
   <button class="setb" id="sHelp"><span>${T('遊戲方式','How to play')}</span><em>›</em></button>
   <button class="setb" id="sSave"><span>${T('立即儲存','Save now')}</span><em>›</em></button>
   <button class="setb" id="sTest"><span>${TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode')}</span><em>›</em></button>
   <button class="setb danger" id="sReset"><span>${T('重新開始','Restart')}</span><em>›</em></button></div>
- <p class="setver">${T('版本','Version')} ${GAMEV}</p>`,[{t:T('完成','Done')}]);
+ <p class="setver">${T('版本','Version')} ${GAMEV}</p>`,[{t:T('取消','Cancel')}]);
  const M=$('#mbox'),close=()=>$('#modal').classList.remove('on');
  $('#sMus').onclick=e=>{S.mus=(S.mus??1)?0:1;e.currentTarget.classList.toggle('on',!!S.mus);e.currentTarget.setAttribute('aria-checked',!!S.mus);$('#sVolR').classList.toggle('dim',!S.mus);$('#sVol').disabled=!S.mus;BGM.set();save()};
  $('#sVol').oninput=e=>{S.volP=+e.target.value;$('#sVolN').textContent=S.volP;BGM.set()};$('#sVol').onchange=()=>save();
- $('#sPix').onclick=e=>{$('#pixBtn').click();e.currentTarget.classList.toggle('on',!!S.pix)};
+
  M.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if((b.dataset.lang==='en')!==EN()){S.lang=b.dataset.lang;applyLang();save();close();openSet()}});
  $('#sHelp').onclick=()=>{close();helpBox(-1)};
  $('#sSave').onclick=e=>{save();log(T('已儲存進度','Progress saved'));const s=e.currentTarget.querySelector('em');s.textContent='✓';setTimeout(()=>s.textContent='›',1500)};
@@ -4397,7 +4397,7 @@ addEventListener('resize',()=>{fitView();fitCam()});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--ch',$('#coach').offsetHeight+'px')).observe($('#coach'));
 // the tab bar can gain or lose a row at any time: keep the list sitting right on top of it
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bot',$('#bottom').offsetHeight+'px')).observe($('#bottom'));
-function setPix(){DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;}
+function setPix(){S.pix=0;DPR=S.pix?.5:Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.classList.toggle('pix',!!S.pix);bgC=null;vig=null;}
 // put the chosen language on the fixed page text, then redraw
 function applyLang(){
  document.documentElement.lang=EN()?'en':'zh-HK';
