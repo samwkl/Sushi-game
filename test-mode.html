@@ -1480,7 +1480,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v146';
+const GAMEV='v147';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4342,7 +4342,7 @@ function openSet(){const on=v=>v?' on':'',mus=S.mus??1,vol=S.volP??[35,65,100][(
  $('#sMus').onclick=e=>{S.mus=(S.mus??1)?0:1;e.currentTarget.classList.toggle('on',!!S.mus);e.currentTarget.setAttribute('aria-checked',!!S.mus);$('#sVolR').classList.toggle('dim',!S.mus);$('#sVol').disabled=!S.mus;BGM.set();save()};
  $('#sVol').oninput=e=>{S.volP=+e.target.value;$('#sVolN').textContent=S.volP;BGM.set()};$('#sVol').onchange=()=>save();
  $('#sPix').onclick=e=>{$('#pixBtn').click();e.currentTarget.classList.toggle('on',!!S.pix)};
- M.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if((b.dataset.lang==='en')!==EN()){S.lang=b.dataset.lang;applyLang();save();openSet()}});
+ M.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if((b.dataset.lang==='en')!==EN()){S.lang=b.dataset.lang;applyLang();save();close();openSet()}});
  $('#sHelp').onclick=()=>{close();helpBox(-1)};
  $('#sSave').onclick=e=>{save();log(T('已儲存進度','Progress saved'));const s=e.currentTarget.querySelector('em');s.textContent='✓';setTimeout(()=>s.textContent='›',1500)};
  $('#sTest').onclick=()=>{save();location.href=TEST?'./':'test-mode.html'};
