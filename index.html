@@ -1010,7 +1010,11 @@ const roleN=r=>T(ROLES[r][0],ROLES[r][1]);
 const roleCap=r=>r==='chef'?chefCap():genCap();
 const roleCount=r=>S.staff.filter(s=>s.r===r).length;
 const trainCost=s=>Math.round((300+roleMain(s)**1.6*3)/10)*10;
-const salary=s=>s.owner?0:Math.round((100+absum(s)*1.5)*(s.mgr?1.5:1)*(s.g!=null?GRW[s.g]:s.el?2.5:1)*(s.wm||1));
+// monthly wage: the worker's skill and grade, times the going rate for a shop of this size (bigger, busier shops pay more)
+const WAGE=[.8,3,6,10,15];
+const salary=s=>s.owner?0:Math.round((250+absum(s)*3)*WAGE[Math.min(4,S.shop||0)]*(s.mgr?1.5:1)*(s.g!=null?GRW[s.g]:s.el?2.5:1)*(s.wm||1)/10)*10;
+// job ranks follow skill alone (the older wage scale), so a big extension does not promote everyone at once
+const rankPay=s=>Math.round((100+absum(s)*1.5)*(s.mgr?1.5:1)*(s.g!=null?GRW[s.g]:s.el?2.5:1)*(s.wm||1));
 const CHANNEL={news:['📰','報紙招聘','Newspaper ad',200,[2,3],[0,0],'只有 E、D 級新手','Only E and D grade beginners'],web:['💻','網上招聘','Online job post',600,[2,3],[0,0],'以 D、C 級為主','Mostly D and C grades'],hunt:['🕵️','獵頭公司','Headhunter',2500,[2,3],[0,0],'C 至 A 級的人才','C to A grade talent'],star:['⭐','星級人才中介','Star talent agency',6000,[1,2],[0,0],'A、S 級，偶爾有 SS 級名廚','A and S grades, now and then an SS master']};
 const chanCost=k=>CHANNEL[k][3]*(1+S.shop);
 // a manager needs the abilities and a full year in the shop
@@ -1527,7 +1531,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v155';
+const GAMEV='v156';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3580,7 +3584,7 @@ function render(){
   if(e<4){const x=extInfo(e+1),nc=COLS()+(x.row?0:1),nd=DEP()+(x.row?1:0),rq=extReq(e+1),okF=rq.every(r=>r.ok);
    h+=`<div class="ds">${T(`下一次擴建：${x.row?'加一行':'加一列'}，店面變成 ${nc}×${nd}，租金增加 15%。`,`Next extension: one more ${x.row?'row':'column'}, floor becomes ${nc}×${nd}, rent +15%.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div>${rq.map(r=>`<div class="ds" style="color:${r.ok?'#43a95a':'#e0554a'}">${r.ok?'✓':'✗'} ${r.t}</div>`).join('')}<div class="acts">${okF?btn('ext',T('擴建 ¥','Extend ¥')+fmt(x.cost),x.cost):''}</div></div>`}
   else h+=
-   (nx?`<div class="ds" style="margin-top:6px">${T(`下一次是大型擴建：加一列，店面變成 ${nx.cols}×${nx.depth}，同時解鎖新傢俬、員工名額和功能，每月租金變為 ¥${fmt(RENT[S.shop+1])}。店內傢俬全部保留在原位。`,`Next is a big extension: one more column, floor becomes ${nx.cols}×${nx.depth}, and new furniture, staff slots and features unlock. Rent becomes ¥${fmt(RENT[S.shop+1])}/month. All your furniture stays where it is.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div><div class="ds" style="color:${S.fame>=nx.fame?'#43a95a':'#e0554a'}">${S.fame>=nx.fame?'✓':'✗'} ${T(`人氣達到 ${nx.fame}（現在 ${Math.floor(S.fame)}）`,`Fame ${nx.fame} (now ${Math.floor(S.fame)})`)}</div><div class="acts">${S.fame>=nx.fame?btn('shop',T('大型擴建 ¥','Big extension ¥')+fmt(nx.cost),nx.cost):''}</div>`:`<div class="ds" style="margin-top:6px">${T('店舖已經擴建到最大！下一步可以前往「連鎖」開設分店，建立壽司帝國。','Your shop is as big as it gets! Next, open branches in "Chain" to build an empire.')}</div>`)+`</div>`;
+   (nx?`<div class="ds" style="margin-top:6px">${T(`下一次是大型擴建：加一列，店面變成 ${nx.cols}×${nx.depth}，同時解鎖新傢俬、員工名額和功能，每月租金變為 ¥${fmt(RENT[S.shop+1])}，員工月薪亦會跟隨店舖規模提高。店內傢俬全部保留在原位。`,`Next is a big extension: one more column, floor becomes ${nx.cols}×${nx.depth}, and new furniture, staff slots and features unlock. Rent becomes ¥${fmt(RENT[S.shop+1])}/month, and wages rise with the size of the shop. All your furniture stays where it is.`)}</div><div class="ds">${T('擴建條件：','Requirements:')}</div><div class="ds" style="color:${S.fame>=nx.fame?'#43a95a':'#e0554a'}">${S.fame>=nx.fame?'✓':'✗'} ${T(`人氣達到 ${nx.fame}（現在 ${Math.floor(S.fame)}）`,`Fame ${nx.fame} (now ${Math.floor(S.fame)})`)}</div><div class="acts">${S.fame>=nx.fame?btn('shop',T('大型擴建 ¥','Big extension ¥')+fmt(nx.cost),nx.cost):''}</div>`:`<div class="ds" style="margin-top:6px">${T('店舖已經擴建到最大！下一步可以前往「連鎖」開設分店，建立壽司帝國。','Your shop is as big as it gets! Next, open branches in "Chain" to build an empire.')}</div>`)+`</div>`;
 
   // the shop card (rent, extension progress and requirements) only shows under the yellow Extend category
   const shopI=h.lastIndexOf('<div class="card shop">'),shopH=h.slice(shopI);h=h.slice(0,shopI);
@@ -3954,7 +3958,7 @@ const ICO_R='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M1
 const ICO_C='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 1.5 9 12 14 22.5 9Z" fill="#f2c14e" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/><path d="M6 11.5V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-4.5L12 14.5Z" fill="#e8a92e"/><path d="M21 9.5V15" stroke="#7a5a12" stroke-width="1.6"/></svg>';
 // job rank: every ¥200 the monthly wage has risen since hiring is one rank up
 const RANKT=[['見習','Trainee'],['初級','Junior'],['中級','Mid-level'],['高級','Senior'],['資深','Veteran'],['首席','Head'],['傳奇','Legendary']];
-const rankOf=s=>{if(s.sb==null)s.sb=salary(s);return Math.max(0,Math.floor((salary(s)-s.sb)/200))};
+const rankOf=s=>{if(s.sb==null)s.sb=rankPay(s);return Math.max(0,Math.floor((rankPay(s)-s.sb)/200))};
 const rankName=s=>{if(s.mgr)return T('店長','Manager');const r=s.rk||0,t=RANKT[Math.min(r,6)];return T(`${t[0]}${ROLES[s.r][0]}`,`${t[1]} ${ROLES[s.r][1].toLowerCase()}`)+(r>6?` +${r-6}`:'')};
 function rankCheck(){for(const s of S.staff){if(s.owner)continue;const r=rankOf(s);if(s.rk==null){s.rk=r;continue}if(r<=s.rk)continue;s.rk=r;if(s.mgr)continue;
  modal(`<h2 style="text-align:center">${T('人事公告','Staff announcement')}</h2>${spkBlock({n:sName(s),l:staffLook(s)})}<p class="bub">${T(`恭喜 ${sName(s)} 晉升為「${rankName(s)}」，月薪調整至 ¥${fmt(salary(s))}。${sName(s)} 將繼續為「${shopN()}」發光發熱，助我成就壽司帝國大業！`,`Congratulations to ${sName(s)}, now a ${rankName(s)} on a wage of ¥${fmt(salary(s))}. ${sName(s)} will keep shining for ${shopN()} and help me build my sushi empire!`)}</p>`,[{t:T('恭喜！','Congratulations!')}])}}
