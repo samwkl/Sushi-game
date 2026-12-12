@@ -489,8 +489,8 @@ const RICO={flyer:svgI('<path d="M9 5h22v30H9z" fill="#fffaf0"/><path d="M13 10h
 Object.assign(ITEM,{dfridge:{n:'飲品雪櫃',e:'Drinks Fridge',cost:500,kz:0,cat:'kit',ms:0,c1:'#2f7f8f',d:'存放綠茶、汽水等飲品，由員工拿給客人，要留一條通道',de:'Keeps tea, soda and the like cold. Staff fetch them for guests, so leave a way to it.'},
  dcounter:{n:'飲品櫃檯',e:'Drinks Counter',cost:4500,kz:0,cat:'kit',ms:2,c1:'#7a2e3a',d:'飲品員在這裏調製清酒、雞尾酒等飲品，每張枱容納一位飲品員',de:'Drinks staff pour sake and mix cocktails here. One person per counter.'}});
 const BASE_ITEMS=['dfridge','pstool','stool','crate','lantern','toilet','sink','part','wclock','kcounter','freezer','fridge','prep','stove','cabinet','ksink'];
-const FLOORS={concrete:{n:'水泥地',cost:0,ap:0,ms:0},wood:{n:'木地板',cost:1500,ap:3,ms:1},tatami:{n:'榻榻米',cost:6000,ap:8,ms:1},stone:{n:'石板地',cost:15000,ap:14,ms:2},ebony:{n:'黑檀木',cost:40000,ap:26,ms:3}};
-const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:1500,ap:3,ms:1},shoji:{n:'和紙格窗',cost:5000,ap:7,ms:1},indigo:{n:'藍染青海波',cost:12000,ap:12,ms:2},gold:{n:'金箔牆',cost:50000,ap:28,ms:3}};
+const FLOORS={concrete:{n:'水泥地',cost:0,ap:0,ms:0},wood:{n:'木地板',cost:1500,ap:3,ms:0},tatami:{n:'榻榻米',cost:6000,ap:8,ms:1},stone:{n:'石板地',cost:15000,ap:14,ms:2},ebony:{n:'黑檀木',cost:40000,ap:26,ms:3}};
+const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:1500,ap:3,ms:0},shoji:{n:'和紙格窗',cost:5000,ap:7,ms:1},indigo:{n:'藍染青海波',cost:12000,ap:12,ms:2},gold:{n:'金箔牆',cost:50000,ap:28,ms:3}};
 const RES=[
  {k:'d_kappa',n:'青瓜卷食譜',c:1},{k:'i_table',n:'二人枱',c:10},
  {k:'d_salmon',n:'三文魚壽司',c:20,req:'d_kappa'},{k:'i_bonsai',n:'盆栽',c:25},
@@ -1330,13 +1330,13 @@ function migrate2(){regMig();
   const D=DOOR(),fs=flood(floorSet(),D.x,D.y);for(const i of S.items)if(isKC(i.k)&&!okWay(i,fs,S.items)){const o=rot(i);i.r=[1,0,2,3].find(r=>okWay({...i,r},fs,S.items.filter(q=>q!==i)))??o}}
  for(const s of S.staff.concat(S.cands)){if(!s.ab)continue;if(!s.pt)s.pt=s.owner?{cook:150,serve:140,speed:140,clean:120,mgmt:150}:mkPot(s.ab,20,60);ABK.forEach(k=>s.pt[k]=Math.max(s.pt[k],Math.ceil(s.ab[k]||0)))}}
 // ---- tabs open one by one as the shop grows; someone comes to tell you ----
-const TABOK={mkt:()=>true,deco:()=>S.shop>=1,goal:()=>(S.hist||[]).length>=1,ach:()=>(S.hist||[]).length>=1,fr:()=>(S.shop>=4&&(S.ext||0)>=4)||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
+const TABOK={mkt:()=>true,deco:()=>S.shop>=1||(S.ext||0)>=1,goal:()=>(S.hist||[]).length>=1,ach:()=>(S.hist||[]).length>=1,fr:()=>(S.shop>=4&&(S.ext||0)>=4)||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
 function applyTabs(){let ch=0;document.querySelectorAll('#tabs button').forEach(b=>{const h=!S.tabs[b.dataset.t];if(b.hidden!==h){b.hidden=h;ch=1}});return ch}
 // the accountant only explains the first month report once; after that the report just pops up
 function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;if(k==='ach'||k==='goal'&&S.acc)continue;if(k==='goal')S.acc=1;tabNews(k)}if(applyTabs()||n)fitView()}
 function tabNews(k){const tn=T(...EN_TXT.tabs[k]),M={
  mkt:[who('supplier',{n:T('菜攤婆婆','Grandma from the veg stall'),l:{body:'#8a6a9a',pants:'#4a3a3a',hair:'#c8c8c8',hs:4,skirt:1}}),T('年輕人，你的小攤生意不錯啊！我在附近開菜攤，青瓜很新鮮。想合作的話，就到「市場」找我吧。','Young one, your stall is doing well! I run the veg stall nearby, and my cucumbers are lovely and fresh. Come and find me at the "Market" if you want to work together.')],
- deco:[who('builder'),T('老闆，店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls in your new place can be changed now. If you want it to look nicer, find me in "Decor"!')],
+ deco:[who('builder'),T('老闆，店舖的地板和牆身都可以更換了。想裝修得漂亮一點，就到「裝修」找我吧！','Boss, the floors and walls of your shop can be changed now. If you want it to look nicer, find me in "Decor"!')],
  goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支和營業額排名都放在「營運」頁，成就就在旁邊的「成就」頁。另外，「研究」的「營運」可以學習宣傳和廚藝技術。','Boss, your first month of accounts is ready. Monthly accounts and the sales ranking are in "Biz", and your achievements are in "Awards". Also, "Business" in the "Lab" teaches advertising and kitchen skills.')],
  fr:[who('consultant'),T('恭喜！由一個路邊小攤，做到全城最大的壽司店，你做到了！不過，故事還未完結。只要有一位能幹的店長，就可以開設連鎖分店，詳情請看「連鎖」頁。','Congratulations! From a roadside stall to the biggest sushi house in town: you made it! But the story is not over. With a capable manager you can open branches. See "Chain" for details.')],
  reg:[who('helper'),T('老闆，我們終於有第一位熟客了！熟客的資料我都記在「熟客」頁。','Boss, we finally have our first regular! I have written everything about them in "Regulars".')]}[k];
@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v135';
+const GAMEV='v136';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
