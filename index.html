@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v139';
+const GAMEV='v140';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2437,6 +2437,9 @@ function salesChart(small,hh){const h=hh||S.hist||[];if(!h.length)return`<p clas
  return`<div class="chart"><div class="ds"><b>${T('銷售分析（最近 10 個月）','Sales analysis (last 10 months)')}</b> <span class="inc">■ ${T('收入','Income')}</span> <span class="cost">■ ${T('開支','Costs')}</span> <span style="color:#e8b84a">— ${T('利潤','Profit')}</span></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${T('每月收入及開支圖表','Monthly income and costs chart')}"><line x1="0" y1="${H-16}" x2="${W}" y2="${H-16}" stroke="currentColor" opacity=".25"/>${bars}${h.length>1?`<polyline points="${pts}" fill="none" stroke="#e8b84a" stroke-width="2"/>`:''}</svg>${cmp}</div>`}
 // ---- the accounts: what each bill is made of. Kept for the last 10 months, and worked out live for the month in progress ----
 // names are not stored as text, so old months still read correctly after changing the language
+// only things that really run on electricity add to the power bill (¥ a month each); cushions, tables and counters do not
+const PWR={fridge:30,freezer:40,dfridge:25,aquarium:15,tropical:18,koi:10,goldkoi:12,stoilet:12,gtoilet:12,asink:5,lantern:5,wlantern:5,glantern:6};
+const pwrOf=k=>PWR[k]??PWR[BK(k)]??0;
 function bookNow(){const r=Math.round,sv=S.monthServed||0,inc=Math.floor(S.monthRev||0),div=r((S.branches||[]).reduce((a,b)=>a+b.div,0)),rt=rentNow(),b0=RENT[S.shop],x0=r(b0*.15*(S.ext||0)),it={};
  for(const i of S.items)it[i.k]=(it[i.k]||0)+1;
  const ing=r(S.monthIng||0),L=Object.entries(S.ingM||{}).map(([k,e])=>({k,n:e.n,b:+e.b.toFixed(2),p:e.b?r(e.c/e.b):0,q:e.b?r(e.o/e.b):0,v:r(e.c),o:r(e.o)})).sort((a,b)=>b.v-a.v),gap=ing-L.reduce((a,e)=>a+e.v,0);
@@ -2444,7 +2447,7 @@ function bookNow(){const r=Math.round,sv=S.monthServed||0,inc=Math.floor(S.month
  if(L.length&&Math.abs(gap)<=L.length){L[0].v+=gap;L[0].o+=gap}else if(gap)L.push({k:'_',n:0,b:0,v:gap,o:gap});
  const bd={sal:S.staff.filter(s=>!s.owner).map(s=>({s:{pi:s.pi,g:s.g,n:s.n,cn:s.cn,c:s.c},r:s.r,m:s.mgr?1:0,v:salary(s)})).sort((a,b)=>b.v-a.v),ing:L,
   rent:[{k:'base',v:b0},...(x0?[{k:'ext',v:x0}]:[]),...(rt-b0-x0?[{k:'loc',v:rt-b0-x0}]:[])],
-  pow:[{k:'base',v:POWER[S.shop]},...Object.entries(it).map(([k,n])=>({k,n,v:n*8})).sort((a,b)=>b.v-a.v)],
+  pow:[{k:'base',v:POWER[S.shop]},...Object.entries(it).filter(([k])=>pwrOf(k)).map(([k,n])=>({k,n,p:pwrOf(k),v:n*pwrOf(k)})).sort((a,b)=>b.v-a.v)],
   wat:[{k:'base',v:WATER[S.shop]},...(sv?[{k:'use',n:sv,v:r(WATER[S.shop]+sv*.5)-WATER[S.shop]}]:[])]};
  const tt={};for(const k in bd)tt[k]=bd[k].reduce((a,e)=>a+e.v,0);
  return{y:S.year,m:S.month,inc,div,dn:(S.branches||[]).length,sv,cost:Object.values(tt).reduce((a,b)=>a+b,0),tt,bd}}
@@ -2455,7 +2458,7 @@ const bkSaved=h=>h.bd?h.bd.ing.reduce((a,e)=>a+Math.max(0,e.o-e.v),0):0;
 function bkLine(k,e,h){
  if(k==='sal')return[sName(e.s),(e.m?T('店長','Manager'):roleN(e.r)),e.v];
  if(k==='rent')return[{base:T('基本租金','Basic rent'),ext:T('擴建附加租金','Extra rent for extensions'),loc:T('地區調整','District adjustment')}[e.k],'',e.v];
- if(k==='pow')return e.k==='base'?[T('基本電費','Basic charge'),'',e.v]:[NM(ITEM[e.k]||{n:e.k,e:e.k}),T(`${e.n} 件 × ¥8`,`${e.n} × ¥8`),e.v];
+ if(k==='pow')return e.k==='base'?[T('基本電費','Basic charge'),'',e.v]:[NM(ITEM[e.k]||{n:e.k,e:e.k}),T(`${e.n} 件 × ¥${e.p||8}`,`${e.n} × ¥${e.p||8}`),e.v];
  if(k==='wat')return e.k==='base'?[T('基本收費','Basic charge'),'',e.v]:[T('按用量計算','By usage'),T(`服務了 ${e.n} 位客人`,`${e.n} guests served`),e.v];
  if(e.k==='_')return[T('其他食材','Other ingredients'),'',e.v];
  if(e.k.startsWith('d:')){const d=DRINK.find(d=>d.k===e.k.slice(2));return[d?NM(d):T('飲品','Drinks'),T(`${e.n} 杯`,`${e.n} cups`),e.v]}
