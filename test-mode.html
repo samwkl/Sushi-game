@@ -996,17 +996,20 @@ const earlyFlow=()=>S.shop?1:1+.8*(1-(S.ext||0)/5);
 const spawnMult=()=>1.25*(1+S.plates*.05)*(1+adFx('g'));// advertising now lives only in the Ads tab (timed campaigns)
 // ---- ad campaigns: bought in the Ads tab, each runs for some days; g = more guests, s = happier guests (tastings), f = more fame per guest (press) ----
 const ADS=[
- {k:'flyer',n:'派傳單',e:'Hand out flyers',c:300,dy:2,g:.2,ic:'flyer',d:'請人在街口派傳單，附近的人會多來一點。',de:'Someone hands out flyers at the corner. A few more locals drop by.'},
- {k:'sample',n:'派試食',e:'Free tastings',c:800,dy:3,g:.15,s:5,d:'在門口請路人試食。客人會多一點，亦會更喜歡你的壽司。',de:'Passers-by get a free bite at the door. More guests come, and they like your sushi more.'},
- {k:'paper',n:'報紙廣告',e:'Newspaper ad',c:1800,dy:5,g:.3,ms:1,d:'在本地報紙刊登廣告，全區的人都會看到。',de:'An ad in the local paper. The whole district sees it.'},
- {k:'post',n:'社交媒體貼文',e:'Social media post',c:2500,dy:4,g:.4,ms:1,ic:'sns',d:'請人拍照寫貼文，年輕人會一傳十、十傳百。',de:'Photos and a post online. Young people share it with their friends.'},
- {k:'press',n:'請記者訪問',e:'Press interview',c:6000,dy:6,g:.2,f:.5,ms:2,d:'邀請記者來店採訪。客人會多一點，每位客人帶來的人氣亦更多。',de:'A reporter comes to write about the shop. More guests come, and each one brings more fame.'},
- {k:'board',n:'大型廣告牌',e:'Big billboard',c:15000,dy:10,g:.6,ms:3,d:'在大街租一塊大型廣告牌，整整一個月都有人看到。',de:'A huge billboard on the main road. People see it for a whole month.'}];
+ {k:'flyer',n:'派傳單',e:'Hand out flyers',c:1200,dy:8,g:.2,ic:'flyer',d:'請人在街口派傳單，附近的人會多來一點。',de:'Someone hands out flyers at the corner. A few more locals drop by.'},
+ {k:'sample',n:'派試食',e:'Free tastings',c:3200,dy:12,g:.15,s:5,d:'在門口請路人試食。客人會多一點，亦會更喜歡你的壽司。',de:'Passers-by get a free bite at the door. More guests come, and they like your sushi more.'},
+ {k:'paper',n:'報紙廣告',e:'Newspaper ad',c:7200,dy:20,g:.3,ms:1,d:'在本地報紙刊登廣告，全區的人都會看到。',de:'An ad in the local paper. The whole district sees it.'},
+ {k:'post',n:'社交媒體貼文',e:'Social media post',c:10000,dy:16,g:.4,ms:1,ic:'sns',d:'請人拍照寫貼文，年輕人會一傳十、十傳百。',de:'Photos and a post online. Young people share it with their friends.'},
+ {k:'press',n:'請記者訪問',e:'Press interview',c:24000,dy:24,g:.2,f:.5,ms:2,d:'邀請記者來店採訪。客人會多一點，每位客人帶來的人氣亦更多。',de:'A reporter comes to write about the shop. More guests come, and each one brings more fame.'},
+ {k:'board',n:'大型廣告牌',e:'Big billboard',c:60000,dy:40,g:.6,ms:3,d:'在大街租一塊大型廣告牌，整整四個月都有人看到。',de:'A huge billboard on the main road. People see it for four whole months.'}];
+// after a campaign ends, the same one needs three months to work again
+const AD_REST=3*MDAYS;
 const adCost=a=>Math.round(a.c*[1,1.6,2.6,4,6][Math.min(4,S.shop)]/10)*10,
  adOn=k=>!!(S.ads&&S.ads[k]>gDay()),adOk=a=>S.shop>=(a.ms||0),
  adFx=f=>ADS.reduce((s,a)=>s+(adOn(a.k)?(a[f]||0):0),0),
- adEnd=k=>{const e=S.ads[k]-1;return T(`${Math.floor((e-1)/MDAYS)%12+1}月${(e-1)%MDAYS+1}日`,`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor((e-1)/MDAYS)%12]} ${(e-1)%MDAYS+1}`)};
-function adBuy(k){const a=ADS.find(x=>x.k===k);if(!a||!adOk(a)||adOn(k))return;const c=adCost(a);if(S.money<c)return;S.money-=c;S.ads=S.ads||{};S.ads[k]=gDay()+a.dy;
+ adWait=k=>!!(S.ads&&S.ads[k]&&!adOn(k)&&S.ads[k]+AD_REST>gDay()),
+ adEnd=(k,x=0)=>{const e=S.ads[k]+x-1;return T(`${Math.floor((e-1)/MDAYS)%12+1}月${(e-1)%MDAYS+1}日`,`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor((e-1)/MDAYS)%12]} ${(e-1)%MDAYS+1}`)};
+function adBuy(k){const a=ADS.find(x=>x.k===k);if(!a||!adOk(a)||adOn(k)||adWait(k))return;const c=adCost(a);if(S.money<c)return;S.money-=c;S.ads=S.ads||{};S.ads[k]=gDay()+a.dy;
  popEl('[data-act="ad"][data-k="'+k+'"]');log(T(`開始宣傳：${a.n}`,`Campaign started: ${a.e}`));save();render()}
 // kitchen furniture adds a little sushi quality; each upgrade level adds a quarter more (up to +20 in all)
 const kitQ=()=>Math.min(20,S.items.reduce((t,i)=>t+(ITEM[i.k].kq||0)*(1+.25*((i.l||1)-1)),0));
@@ -1570,7 +1573,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v159';
+const GAMEV='v160';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3692,9 +3695,9 @@ function render(){
    h+=`<div class="row ${(ok&&ing)||done?'':'lock'}">${rcat==='biz'?`<div class="supic rico">${RICO[r.k.startsWith('slot')?'slot':r.k]||''}</div>`:`<canvas width="96" height="96" data-${dish?'dish':rcat==='drink'?'drink':'item'}="${r.k.slice(2)}"></canvas>`}<div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}</div>${!ok&&!done?resWhy(r):''}${dish&&!done?`<div class="ds">${dishIng(r.k.slice(2)).map(i=>ingChip(i,1)).join('')}${ing?'':`<span class="unl">🔒 ${T('缺少食材：','Missing: ')}${dishIng(r.k.slice(2)).filter(i=>!haveIng(i)).map(i=>{const s=SUP.find(s=>s.ings.includes(i));return ingName(i)+T(`（${s.n}）`,` (${s.e})`)}).join(T('、',', '))}${T('，到「市場」與供應商合作後解鎖',' — sign them at "Market" to unlock')}</span>`}</div>`:''}</div>${done?`<span class="done">${T('完成','Done')}</span>`:ok&&ing?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${resC(r)}">${IC.bulb}${resC(r)}</button>`:`<span class="ds">${!ing?T('缺少食材','Need items'):''}</span>`}</div>`}
  }
  if(tab==='ad'){
-  h+=`<div class="ds">${T('每個宣傳活動都會維持一段日子，期間客人會多一點。不同的活動可以同時進行，效果會疊加；同一個活動要等它結束才可以再做。店舖越大，宣傳費亦越高。','Each campaign runs for a number of days and brings in more guests. Different campaigns can run at once and add up; the same one can only be run again once it ends. Bigger shops pay more for promotion.')}</div>`;
-  for(const a of ADS){if(!adOk(a))continue;const on=adOn(a.k),c=adCost(a),fx=[a.g?T(`客人 +${Math.round(a.g*100)}%`,`guests +${Math.round(a.g*100)}%`):'',a.s?T('客人更滿意','happier guests'):'',a.f?T('人氣增加更多','more fame'):''].filter(Boolean).join(T('｜',' · '));
-   h+=`<div class="row ${on?'adon':''}"><div class="supic rico">${RICO['ad_'+a.k]||RICO[a.ic]||''}</div><div><div class="nm">${NM(a)}</div><div class="ds">${DS(a)}</div><div class="ds"><b>${fx}</b>${T(`｜維持 ${a.dy} 日`,` · lasts ${a.dy} days`)}</div>${on?`<div class="ds adst">${T(`宣傳中，到 ${adEnd(a.k)} 結束`,`Running until ${adEnd(a.k)}`)}</div>`:''}</div>${on?`<span class="done">${T('進行中','Running')}</span>`:btn('ad',`¥${fmt(c)}`,c,`data-k="${a.k}"`)}</div>`}
+  h+=`<div class="ds">${T('每個宣傳活動都會維持一段日子，期間客人會多一點。不同的活動可以同時進行，效果會疊加；同一個活動結束後，要等三個月才可以再做。店舖越大，宣傳費亦越高。','Each campaign runs for a number of days and brings in more guests. Different campaigns can run at once and add up; once one ends, it can be run again after three months. Bigger shops pay more for promotion.')}</div>`;
+  for(const a of ADS){if(!adOk(a))continue;const on=adOn(a.k),wt=adWait(a.k),c=adCost(a),fx=[a.g?T(`客人 +${Math.round(a.g*100)}%`,`guests +${Math.round(a.g*100)}%`):'',a.s?T('客人更滿意','happier guests'):'',a.f?T('人氣增加更多','more fame'):''].filter(Boolean).join(T('｜',' · '));
+   h+=`<div class="row ${on?'adon':''}"><div class="supic rico">${RICO['ad_'+a.k]||RICO[a.ic]||''}</div><div><div class="nm">${NM(a)}</div><div class="ds">${DS(a)}</div><div class="ds"><b>${fx}</b>${T(`｜維持 ${a.dy} 日`,` · lasts ${a.dy} days`)}</div>${on?`<div class="ds adst">${T(`宣傳中，到 ${adEnd(a.k)} 結束`,`Running until ${adEnd(a.k)}`)}</div>`:wt?`<div class="ds">${T(`效果已過，${adEnd(a.k,AD_REST)}之後可以再做`,`Over. Can run again after ${adEnd(a.k,AD_REST)}`)}</div>`:''}</div>${on?`<span class="done">${T('進行中','Running')}</span>`:wt?`<span class="done">${T('休息中','Resting')}</span>`:btn('ad',`¥${fmt(c)}`,c,`data-k="${a.k}"`)}</div>`}
   if(pmOpen())h+=pmHtml()}
  else if(tab==='reg')h+=codexHtml();
  else if(tab==='goal'){
