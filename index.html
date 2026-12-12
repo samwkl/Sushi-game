@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v134';
+const GAMEV='v135';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2093,8 +2093,10 @@ const RGT={good:[['你……竟然留意到了。','You… actually noticed.'],[
 let storyOn=false;
 // one question per visit, spread over several visits: kind answers fill the guest's heart, and a full heart makes a regular
 const RGUP=34,RGDN=10;
-const regDue=(r,st)=>(r.u==='v'||r.u==='c')&&!storyOn&&st.v>=(st.a==null?1:st.next||1)&&S.rgq!==`${S.year}-${S.month}-${S.day}`;
-function regStory(r){const st=regSt(r);storyOn=true;S.rgq=`${S.year}-${S.month}-${S.day}`;st.next=(st.v||0)+Math.round(needV(r)*.35);st.a=st.a||0;const n=st.tries=(st.tries||0)+1,last=st.a+RGUP>=100;
+// regulars chat at most once every few days in total, and each one waits several visits between chats
+const RGGAP=3,dayNo=()=>((S.year*12+S.month)*MDAYS+S.day);
+const regDue=(r,st)=>(r.u==='v'||r.u==='c')&&!storyOn&&st.v>=(st.a==null?2:st.next||2)&&dayNo()-(S.rgd??-99)>=RGGAP;
+function regStory(r){const st=regSt(r);storyOn=true;S.rgd=dayNo();st.next=(st.v||0)+Math.round(needV(r)*.55);st.a=st.a||0;const n=st.tries=(st.tries||0)+1,last=st.a+RGUP>=100;
  if(r.u==='c'&&!st.x){const cand=S.staff.filter(s=>!s.owner);st.x=cand.length?sName(pick(cand)):T('主廚','the head chef')}
  let k=(r.id+n*5)%STORIES.length;if(k===7&&n<2)k=8;// nobody complains about "last time" on a first visit
  let j=(r.id+(n>>1))%3;if(r.lk&&r.lk.includes('yg')){if(k===6)k=3;if(curLoc()==='res'&&j===2)j=0}// students do not bring children
