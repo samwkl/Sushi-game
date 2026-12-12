@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v142';
+const GAMEV='v143';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4313,7 +4313,9 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>')+`<p class="ds">${T('版本','Version')} ${GAMEV}</p>`,[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
+$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>')+`<p class="ds">${T('版本','Version')} ${GAMEV}</p>`,[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('音樂：','Music: ')+((S.mus??1)?T('開','on'):T('關','off')),fn:()=>{S.mus=(S.mus??1)?0:1;BGM.set();save();setTimeout(()=>$('#zset').click(),0)}},
+{t:T('音量：','Volume: ')+T(...[['低','low'],['中','medium'],['高','high']][(S.vol??2)-1]),fn:()=>{S.vol=(S.vol??2)%3+1;BGM.set();save();setTimeout(()=>$('#zset').click(),0)}},
+{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
 // turn whatever is being placed or moved
 // on a touch screen nothing hovers, so show the piece see-through on a free square: that way turning it can be seen before it is put down
 function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k].wall||!ROTATES[k]||(hover&&canPlace(hover.x,hover.y,moving)))return;
@@ -4384,6 +4386,38 @@ function offline(){
 }
 let last=performance.now();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();last=performance.now()}});
+// ---- background music: a soft koto-like melody over a warm pad, made live with Web Audio (no files) ----
+// it starts on the first tap (browsers only allow sound after one) and can be switched off or made quieter in Settings
+const BGM=(()=>{let ac=null,out=null,dly=null,timer=0,t0=0,step=0,on=false,last=-1,phr=0;
+ const BPM=64,E8=60/BPM/2,hz=m=>440*Math.pow(2,(m-69)/12),
+  SC=[62,64,67,69,71,74,76,79,81,83,86],// D major pentatonic, D4 to D6
+  CH=[[50,57,64,69],[47,54,62,66],[43,50,59,66],[45,52,57,64]],// D add9, B minor 7, G major 7, A sus
+  VOL=[0,.05,.09,.14],
+  lvl=()=>VOL[S.vol??2]*((S.mus??1)?1:0);
+ function init(){if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();out=ac.createGain();out.gain.value=0;
+  const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;out.connect(lp);lp.connect(ac.destination);
+  // a soft echo makes the plucks ring like a small wooden room
+  dly=ac.createDelay(1);dly.delayTime.value=E8*3;const fb=ac.createGain();fb.gain.value=.32;const wet=ac.createGain();wet.gain.value=.35;dly.connect(fb);fb.connect(dly);dly.connect(wet);wet.connect(out)}
+ function pluck(m,t,v){const o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();o.type='triangle';o2.type='sine';o.frequency.value=hz(m);o2.frequency.value=hz(m+12);
+  f.type='lowpass';f.frequency.setValueAtTime(hz(m)*6,t);f.frequency.exponentialRampToValueAtTime(hz(m)*1.5,t+.6);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+1.9);
+  const g2=ac.createGain();g2.gain.value=.18;o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(out);g.connect(dly);o.start(t);o2.start(t);o.stop(t+2);o2.stop(t+2)}
+ function pad(ch,t,len){for(const [i,m] of ch.entries()){const o=ac.createOscillator(),g=ac.createGain();o.type=i?'sine':'triangle';o.frequency.value=hz(m);o.detune.value=(i%2?4:-4);
+  const v=i?.05:.07;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+1.6);g.gain.setValueAtTime(v,t+len-1.4);g.gain.linearRampToValueAtTime(0,t+len+.4);o.connect(g);g.connect(out);o.start(t);o.stop(t+len+.5)}}
+ function tick(){if(!ac)return;const ahead=ac.currentTime+.6;
+  while(t0<ahead){const bar=Math.floor(step/8),pos=step%8,ch=CH[Math.floor(bar/2)%CH.length];
+   if(pos===0&&bar%2===0)pad(ch,t0,E8*16);
+   if(pos===0)pluck(ch[0]-12+12,t0,.10);// a low note on each bar
+   // the melody wanders up and down the scale, resting now and then so it never feels busy
+   if(bar%8===7&&pos>3){}else if(Math.random()<(pos%2?.28:.55)){let i=last<0?4:clamp(last+Math.round((Math.random()-.5)*4),0,SC.length-1);
+    if(pos===0&&!ch.some(n=>(n-SC[i])%12===0))i=clamp(i+1,0,SC.length-1);last=i;pluck(SC[i],t0+(pos%2?E8*.06:0),.13+Math.random()*.05)}
+   t0+=E8;step++}}
+ function fade(){if(!out)return;const t=ac.currentTime;out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(lvl(),t+1.5)}
+ function start(){if(!(S.mus??1))return;init();if(!ac)return;if(ac.state==='suspended')ac.resume();if(!on){on=true;t0=ac.currentTime+.15;timer=setInterval(tick,200);tick()}fade()}
+ function stop(){if(!ac)return;fade();clearInterval(timer);timer=0;on=false;setTimeout(()=>{if(!on&&ac)ac.suspend()},1700)}
+ return{get st(){return ac?{state:ac.state,gain:+out.gain.value.toFixed(3),step,on}:null},start,stop,set(){(S.mus??1)?start():stop()},hide(){if(ac&&on){clearInterval(timer);timer=0;ac.suspend()}},show(){if(ac&&on&&!document.hidden){ac.resume();t0=Math.max(t0,ac.currentTime+.1);if(!timer)timer=setInterval(tick,200)}}}})();
+document.addEventListener('pointerdown',()=>BGM.start(),{capture:true});
+document.addEventListener('visibilitychange',()=>document.hidden?BGM.hide():BGM.show());
 
 const iosTip=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!navigator.standalone&&window.top===window.self?T('<p class="ds">💡 點擊瀏覽器的「分享」→「加入主畫面」，即可像 App 一樣全螢幕遊玩，存檔亦更穩定。</p>','<p class="ds">💡 Tap Share → "Add to Home Screen" to play full screen like an app. Saves are safer too.</p>'):'';
 if('serviceWorker' in navigator&&window.top===window.self&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
