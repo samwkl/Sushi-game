@@ -62,7 +62,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bar button.on{background:var(--salmon)}
 #tabs{flex-wrap:wrap}#tabs button{flex:1 1 calc(12.5% - 3px)}#tabs button:is([data-t="reg"],[data-t="ach"]){flex-basis:calc(50% - 3px);min-height:38px}
 .bk,.bl{display:flex;justify-content:space-between;align-items:center;gap:10px}.bk>:last-child,.bl>:last-child{flex:none;font-weight:700;white-space:nowrap}.bk small,.bl small{display:block;font-size:12px;line-height:1.45;opacity:.8;font-weight:400}.bl s{opacity:.7}
-.bk>span:nth-last-child(2),.bl>span:nth-last-child(2){flex:1;min-width:0}.bl>canvas{width:40px;height:40px;flex:none}.bl>svg{width:30px;height:30px;margin:5px;flex:none}.bk>svg{width:24px;height:24px;flex:none}.bkt{font-size:15px}.bkt .bk{padding:6px 4px;border-bottom:1px solid var(--line)}.bkt summary{list-style:none;cursor:pointer}.bkt summary::-webkit-details-marker{display:none}.bkt summary>span:first-child::after{content:'▸';display:inline-block;margin-left:6px;opacity:.7;font-size:17px;line-height:1}.bkt details[open] summary>span:first-child::after{transform:rotate(90deg)}
+.bk>span:nth-last-child(2),.bl>span:nth-last-child(2){flex:1;min-width:0}.bl>canvas{width:40px;height:40px;flex:none}.bl>svg{width:30px;height:30px;margin:5px;flex:none}.bk>svg{width:24px;height:24px;flex:none}.bkt{font-size:15px}.bkt .bk{padding:6px 4px;border-bottom:1px solid var(--line)}.bkt summary{list-style:none;cursor:pointer}.bkt summary::-webkit-details-marker{display:none}.bkt summary::after{content:'›';display:inline-block;flex:none;width:14px;margin-left:6px;text-align:center;opacity:.65;font-size:22px;font-weight:700;line-height:1;transition:transform .2s}.bkt .bkt details[open]>summary::after{transform:rotate(90deg)}.bkt>.bk::after{content:'';width:14px;margin-left:6px;flex:none}
 .bls{background:rgba(255,255,255,.05);border-radius:0 0 10px 10px;padding:2px 10px;font-size:14px}.bls .bl{padding:6px 0;border-bottom:1px solid var(--line)}.bls .bl:last-child{border-bottom:0}.bls.pg1{border-radius:10px;margin:8px 0;font-size:15px}
 .gc.cxl .rcatb{font-size:13px;gap:3px;padding:6px 2px}.gc.cxl svg{width:20px;height:20px}.rcats.gc{grid-template-columns:repeat(3,minmax(0,1fr))}.gc .rcatb{flex-direction:row;justify-content:center;gap:5px;min-height:44px;padding:6px 4px;font-size:14px}.gc svg{width:24px;height:24px;flex:none}.gms{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}.gms .btn{padding:6px 16px;min-height:40px}.gbig{font-size:20px}.gsv{display:grid;grid-template-columns:1fr auto;align-items:center}.gsv small{grid-column:1/-1;font-size:12px;opacity:.8}
 .bar button:active{transform:translateY(1px)}
@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v137';
+const GAMEV='v138';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
