@@ -60,7 +60,7 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bar{pointer-events:auto;display:flex;gap:3px;padding:6px calc(env(safe-area-inset-right) + 6px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 6px);border-radius:0;background:var(--indigo);box-shadow:0 6px 14px rgba(0,0,0,.3)}
 .bar button{flex:1 1 0;min-height:50px;border:0;border-radius:10px;background:rgba(255,255,255,.1);color:#fff;font-weight:900;font-size:min(15px,3.3vw);padding:0 1px;white-space:nowrap;letter-spacing:-.01em}
 .bar button.on{background:var(--salmon)}
-#tabs{flex-wrap:wrap}#tabs button{flex:1 1 calc(12.5% - 3px)}#tabs button:is([data-t="reg"],[data-t="ach"]){flex-basis:calc(50% - 3px);min-height:38px}
+#tabs{flex-wrap:wrap}#tabs button{flex:1 1 calc(12.5% - 3px)}#tabs button:is([data-t="reg"],[data-t="ad"],[data-t="ach"]){flex-basis:calc(30% - 3px);min-height:38px}
 .bk,.bl{display:flex;justify-content:space-between;align-items:center;gap:10px}.bk>:last-child,.bl>:last-child{flex:none;font-weight:700;white-space:nowrap}.bk small,.bl small{display:block;font-size:12px;line-height:1.45;opacity:.8;font-weight:400}.bl s{opacity:.7}
 .bk>span:nth-last-child(2),.bl>span:nth-last-child(2){flex:1;min-width:0}.bl>canvas{width:40px;height:40px;flex:none}.bl>svg{width:30px;height:30px;margin:5px;flex:none}.bk>svg{width:24px;height:24px;flex:none}.bkt{font-size:15px}.bkt .bk{padding:6px 4px;border-bottom:1px solid var(--line)}.bkt summary{list-style:none;cursor:pointer}.bkt summary::-webkit-details-marker{display:none}.bkt summary::after{content:'›';display:inline-block;flex:none;width:14px;margin-left:6px;text-align:center;opacity:.65;font-size:22px;font-weight:700;line-height:1;transition:transform .2s}.bkt details[open]>summary::after{transform:rotate(90deg)}.bkt>.bk::after{content:'';width:14px;margin-left:6px;flex:none}
 .bls{background:rgba(255,255,255,.05);border-radius:0 0 10px 10px;padding:2px 10px;font-size:14px}.bls .bl{padding:6px 0;border-bottom:1px solid var(--line)}.bls .bl:last-child{border-bottom:0}.bls.pg1{border-radius:10px;margin:8px 0;font-size:15px}
@@ -276,7 +276,7 @@ tr.me td{font-weight:900;color:var(--salmon)}
   <div class="coach" id="coach" role="status"></div>
   <footer class="bottom" id="bottom">
     <div class="ticker"><span class="ev" id="ev"></span><span class="msg" id="log"></span><span class="today" id="today">今日 ¥0</span></div>
-    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">營運</button><button data-t="ad">廣告</button><button data-t="fr">連鎖</button><button data-t="reg">熟客</button><button data-t="ach">成就</button></nav>
+    <nav class="bar tabs" id="tabs"><button data-t="build">建設</button><button data-t="deco">裝修</button><button data-t="menu">餐牌</button><button data-t="mkt">市場</button><button data-t="staff">員工</button><button data-t="res">研究</button><button data-t="goal">營運</button><button data-t="fr">連鎖</button><button data-t="reg">熟客</button><button data-t="ad">廣告</button><button data-t="ach">成就</button></nav>
   </footer>
   <section class="sheet" id="sheet" aria-label="選單">
     <div class="shead"><span class="stitle" id="sheetTitle"></span><button class="x" id="sheetX" aria-label="關閉"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
@@ -501,21 +501,21 @@ let bcat='seat',rcat='dish',gcat='rep',gm=0;// gm = how many months back the acc
 // ---- staff skill tree (Lab › Business): four branches of three steps; each step needs the one before it ----
 const STREE=[
  {b:'tip',n:'待客之道',e:'Hospitality',ic:'🍽️',s:[
-  {k:'tip1',n:'笑容迎客',e:'Service with a smile',c:80,d:'員工笑着迎接客人，客人付貼士時大方一點。',de:'Staff greet guests with a smile, so tips are a little more generous.',fx:['貼士 +1%','Tips +1%']},
-  {k:'tip2',n:'細心招呼',e:'Attentive service',c:400,d:'記得客人的喜好，主動添茶。',de:'Staff remember what guests like and top up their tea unasked.',fx:['貼士 +5%','Tips +5%']},
-  {k:'tip3',n:'貴賓禮遇',e:'VIP treatment',c:2400,d:'每位客人都像貴賓一樣被招待。',de:'Every guest is treated like a VIP.',fx:['貼士 +20%','Tips +20%']}]},
+  {k:'tip1',n:'笑容迎客',e:'Service with a smile',c:300,d:'員工笑着迎接客人，客人付貼士時大方一點。',de:'Staff greet guests with a smile, so tips are a little more generous.',fx:['貼士 +1%','Tips +1%']},
+  {k:'tip2',n:'細心招呼',e:'Attentive service',c:1500,d:'記得客人的喜好，主動添茶。',de:'Staff remember what guests like and top up their tea unasked.',fx:['貼士 +5%','Tips +5%']},
+  {k:'tip3',n:'貴賓禮遇',e:'VIP treatment',c:7000,d:'每位客人都像貴賓一樣被招待。',de:'Every guest is treated like a VIP.',fx:['貼士 +20%','Tips +20%']}]},
  {b:'run',n:'樓面效率',e:'Floor speed',ic:'🍣',s:[
-  {k:'run1',n:'輕快腳步',e:'Light feet',c:80,d:'侍應和飲品員走路更快。',de:'Waiters and drinks staff walk faster.',fx:['走路 +10%','Walking +10%']},
-  {k:'run2',n:'默契上菜',e:'Teamwork',c:400,d:'樓面員工互相配合，上菜更順。',de:'The floor staff work as one, so dishes go out faster.',fx:['走路 +20%','Walking +20%']},
-  {k:'run3',n:'從容待客',e:'Calm and kind',c:2000,d:'員工會先和等候的客人聊幾句，客人更有耐性。',de:'Staff chat with waiting guests, who become more patient.',fx:['客人更有耐性','Guests wait longer']}]},
+  {k:'run1',n:'輕快腳步',e:'Light feet',c:300,d:'侍應和飲品員走路更快。',de:'Waiters and drinks staff walk faster.',fx:['走路 +10%','Walking +10%']},
+  {k:'run2',n:'默契上菜',e:'Teamwork',c:1500,d:'樓面員工互相配合，上菜更順。',de:'The floor staff work as one, so dishes go out faster.',fx:['走路 +20%','Walking +20%']},
+  {k:'run3',n:'從容待客',e:'Calm and kind',c:5000,d:'員工會先和等候的客人聊幾句，客人更有耐性。',de:'Staff chat with waiting guests, who become more patient.',fx:['客人更有耐性','Guests wait longer']}]},
  {b:'grow',n:'員工培訓',e:'Training',ic:'💡',s:[
-  {k:'grow1',n:'員工餐',e:'Staff meals',c:100,d:'一起吃飯，一起討論工作，員工進步更快。',de:'Eating together and talking shop helps staff improve faster.',fx:['成長 +10%','Growth +10%']},
-  {k:'grow2',n:'師徒制度',e:'Mentoring',c:500,d:'資深員工帶新人，學得更快。',de:'Seniors mentor newcomers, who learn faster.',fx:['成長 +25%','Growth +25%']},
-  {k:'grow3',n:'職人傳承',e:'Master craft',c:2600,d:'把多年心得傳授給每一位員工。',de:'Years of know-how are passed on to every worker.',fx:['成長 +50%','Growth +50%']}]},
+  {k:'grow1',n:'員工餐',e:'Staff meals',c:350,d:'一起吃飯，一起討論工作，員工進步更快。',de:'Eating together and talking shop helps staff improve faster.',fx:['成長 +10%','Growth +10%']},
+  {k:'grow2',n:'師徒制度',e:'Mentoring',c:1800,d:'資深員工帶新人，學得更快。',de:'Seniors mentor newcomers, who learn faster.',fx:['成長 +25%','Growth +25%']},
+  {k:'grow3',n:'職人傳承',e:'Master craft',c:6000,d:'把多年心得傳授給每一位員工。',de:'Years of know-how are passed on to every worker.',fx:['成長 +50%','Growth +50%']}]},
  {b:'tidy',n:'清潔管理',e:'Cleanliness',ic:'🧹',s:[
-  {k:'tidy1',n:'清潔守則',e:'Cleaning rules',c:80,d:'清潔員按守則工作，走得更快。',de:'Cleaners follow a routine and move faster.',fx:['清潔員 +20%','Cleaners +20%']},
-  {k:'tidy2',n:'每日大掃除',e:'Daily deep clean',c:400,d:'每天徹底清潔，洗手間要更久才會變髒。',de:'A thorough clean every day; toilets take longer to get dirty.',fx:['洗手間更耐用','Toilets stay clean longer']},
-  {k:'tidy3',n:'一塵不染',e:'Spotless',c:2000,d:'店內一塵不染，客人亦不好意思亂拋垃圾。',de:'The shop is so spotless that guests drop less litter.',fx:['垃圾減半','Half the litter']}]}];
+  {k:'tidy1',n:'清潔守則',e:'Cleaning rules',c:300,d:'清潔員按守則工作，走得更快。',de:'Cleaners follow a routine and move faster.',fx:['清潔員 +20%','Cleaners +20%']},
+  {k:'tidy2',n:'每日大掃除',e:'Daily deep clean',c:1500,d:'每天徹底清潔，洗手間要更久才會變髒。',de:'A thorough clean every day; toilets take longer to get dirty.',fx:['洗手間更耐用','Toilets stay clean longer']},
+  {k:'tidy3',n:'一塵不染',e:'Spotless',c:5000,d:'店內一塵不染，客人亦不好意思亂拋垃圾。',de:'The shop is so spotless that guests drop less litter.',fx:['垃圾減半','Half the litter']}]}];
 const tk=k=>has('t_'+k),
  treeTip=()=>tk('tip3')?.2:tk('tip2')?.05:tk('tip1')?.01:0,
  treeRun=()=>1+(tk('run2')?.2:tk('run1')?.1:0),
@@ -572,16 +572,16 @@ const WALLS={shabby:{n:'殘舊灰牆',cost:0,ap:0,ms:0},wood:{n:'木牆',cost:15
 const RES=[
  {k:'d_kappa',n:'青瓜卷食譜',c:1},{k:'i_table',n:'二人枱',c:10},
  {k:'d_salmon',n:'三文魚壽司',c:20,req:'d_kappa'},{k:'i_bonsai',n:'盆栽',c:25},
- {k:'flyer',n:'派傳單',c:40,d:'客人 +25%'},
+
  {k:'d_maguro',n:'吞拿魚壽司',c:60,req:'d_salmon'},{k:'i_bamboo',n:'竹盆栽',c:70,req:'i_bonsai'},
  {k:'rice',n:'秘製醋飯',c:120,d:'所有壽司質素 +5'},{k:'d_ebi',n:'甜蝦壽司',c:150,req:'d_maguro'},
  {k:'i_booth',n:'卡位',c:180,req:'i_table'},{k:'i_cat',n:'招財貓',c:220},
  {k:'knife',n:'名匠刀具',c:280,d:'製作壽司速度 +20%'},{k:'d_unagi',n:'鰻魚壽司',c:350,req:'d_ebi'},{k:'i_screen',n:'屏風',c:400,req:'i_bamboo'},
 
- {k:'sns',n:'社交媒體宣傳',c:700,req:'flyer',d:'客人 +40%'},{k:'i_aquarium',n:'水族箱',c:900,req:'i_bonsai'},
+ {k:'i_aquarium',n:'水族箱',c:900,req:'i_bonsai'},
  {k:'d_uni',n:'海膽軍艦',c:1100,req:'d_unagi'},{k:'i_stonelamp',n:'石燈籠',c:1300,req:'i_screen'},{k:'ice',n:'急凍保鮮',c:1500,req:'knife',d:'製作壽司速度 +25%'},
  {k:'d_otoro',n:'大拖羅',c:2000,req:'d_uni'},{k:'i_koi',n:'錦鯉池',c:2300,req:'i_aquarium'},
- {k:'tv',n:'電視廣告',c:3200,req:'sns',d:'客人 +60%'},{k:'d_dragon',n:'龍卷',c:4000,req:'d_otoro'},
+ {k:'d_dragon',n:'龍卷',c:4000,req:'d_otoro'},
  {k:'master',n:'職人之道',c:5500,req:'rice',d:'所有壽司質素 +12'},{k:'d_omakase',n:'廚師發辦',c:8000,req:'d_dragon'},
 ];
 // every dish is learned in the Lab, and only once its ingredients are in stock
@@ -992,17 +992,17 @@ const chefCap=()=>Math.max(1,kCounters().length);
 const itemOk=k=>{const d=ITEM[k];return S.shop>=d.ms&&(BASE_ITEMS.includes(k)||S.unAll||has('i_'+k))};
 // the roadside stall gets extra guests at the start, so the first minutes are not a wait; it fades with every extension and is gone after the fifth
 const earlyFlow=()=>S.shop?1:1+.8*(1-(S.ext||0)/5);
-const spawnMult=()=>(1+(has('flyer')?.25:0)+(has('sns')?.4:0)+(has('tv')?.6:0))*(1+S.plates*.05)*(1+adFx('g'));
+const spawnMult=()=>1.25*(1+S.plates*.05)*(1+adFx('g'));// advertising now lives only in the Ads tab (timed campaigns)
 // ---- ad campaigns: bought in the Ads tab, each runs for some days; g = more guests, s = happier guests (tastings), f = more fame per guest (press) ----
 const ADS=[
- {k:'flyer',n:'派傳單',e:'Hand out flyers',c:300,dy:2,g:.2,req:'flyer',d:'請人在街口派傳單，附近的人會多來一點。',de:'Someone hands out flyers at the corner. A few more locals drop by.'},
- {k:'sample',n:'派試食',e:'Free tastings',c:800,dy:3,g:.15,s:5,req:'flyer',d:'在門口請路人試食。客人會多一點，亦會更喜歡你的壽司。',de:'Passers-by get a free bite at the door. More guests come, and they like your sushi more.'},
- {k:'paper',n:'報紙廣告',e:'Newspaper ad',c:1800,dy:5,g:.3,req:'flyer',ms:1,d:'在本地報紙刊登廣告，全區的人都會看到。',de:'An ad in the local paper. The whole district sees it.'},
- {k:'post',n:'社交媒體貼文',e:'Social media post',c:2500,dy:4,g:.4,req:'sns',d:'請人拍照寫貼文，年輕人會一傳十、十傳百。',de:'Photos and a post online. Young people share it with their friends.'},
- {k:'press',n:'請記者訪問',e:'Press interview',c:6000,dy:6,g:.2,f:.5,req:'sns',ms:2,d:'邀請記者來店採訪。客人會多一點，每位客人帶來的人氣亦更多。',de:'A reporter comes to write about the shop. More guests come, and each one brings more fame.'},
- {k:'board',n:'大型廣告牌',e:'Big billboard',c:15000,dy:10,g:.6,req:'tv',d:'在大街租一塊大型廣告牌，整整一個月都有人看到。',de:'A huge billboard on the main road. People see it for a whole month.'}];
+ {k:'flyer',n:'派傳單',e:'Hand out flyers',c:300,dy:2,g:.2,ic:'flyer',d:'請人在街口派傳單，附近的人會多來一點。',de:'Someone hands out flyers at the corner. A few more locals drop by.'},
+ {k:'sample',n:'派試食',e:'Free tastings',c:800,dy:3,g:.15,s:5,d:'在門口請路人試食。客人會多一點，亦會更喜歡你的壽司。',de:'Passers-by get a free bite at the door. More guests come, and they like your sushi more.'},
+ {k:'paper',n:'報紙廣告',e:'Newspaper ad',c:1800,dy:5,g:.3,ms:1,d:'在本地報紙刊登廣告，全區的人都會看到。',de:'An ad in the local paper. The whole district sees it.'},
+ {k:'post',n:'社交媒體貼文',e:'Social media post',c:2500,dy:4,g:.4,ms:1,ic:'sns',d:'請人拍照寫貼文，年輕人會一傳十、十傳百。',de:'Photos and a post online. Young people share it with their friends.'},
+ {k:'press',n:'請記者訪問',e:'Press interview',c:6000,dy:6,g:.2,f:.5,ms:2,d:'邀請記者來店採訪。客人會多一點，每位客人帶來的人氣亦更多。',de:'A reporter comes to write about the shop. More guests come, and each one brings more fame.'},
+ {k:'board',n:'大型廣告牌',e:'Big billboard',c:15000,dy:10,g:.6,ms:3,d:'在大街租一塊大型廣告牌，整整一個月都有人看到。',de:'A huge billboard on the main road. People see it for a whole month.'}];
 const adCost=a=>Math.round(a.c*[1,1.6,2.6,4,6][Math.min(4,S.shop)]/10)*10,
- adOn=k=>!!(S.ads&&S.ads[k]>gDay()),adOk=a=>has(a.req)&&S.shop>=(a.ms||0),
+ adOn=k=>!!(S.ads&&S.ads[k]>gDay()),adOk=a=>S.shop>=(a.ms||0),
  adFx=f=>ADS.reduce((s,a)=>s+(adOn(a.k)?(a[f]||0):0),0),
  adEnd=k=>{const e=S.ads[k]-1;return T(`${Math.floor((e-1)/MDAYS)%12+1}月${(e-1)%MDAYS+1}日`,`${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][Math.floor((e-1)/MDAYS)%12]} ${(e-1)%MDAYS+1}`)};
 function adBuy(k){const a=ADS.find(x=>x.k===k);if(!a||!adOk(a)||adOn(k))return;const c=adCost(a);if(S.money<c)return;S.money-=c;S.ads=S.ads||{};S.ads[k]=gDay()+a.dy;
@@ -1426,16 +1426,16 @@ function migrate2(){if(S.trash&&S.trash.length){const old=S.trash.slice(0,TRASH_
   const D=DOOR(),fs=flood(floorSet(),D.x,D.y);for(const i of S.items)if(isKC(i.k)&&!okWay(i,fs,S.items)){const o=rot(i);i.r=[1,0,2,3].find(r=>okWay({...i,r},fs,S.items.filter(q=>q!==i)))??o}}
  for(const s of S.staff.concat(S.cands)){if(!s.ab)continue;if(!s.pt)s.pt=s.owner?{cook:150,serve:140,speed:140,clean:120,mgmt:150}:mkPot(s.ab,20,60);ABK.forEach(k=>s.pt[k]=Math.max(s.pt[k],Math.ceil(s.ab[k]||0)))}}
 // ---- tabs open one by one as the shop grows; someone comes to tell you ----
-const TABOK={ad:()=>has('flyer'),mkt:()=>true,deco:()=>S.shop>=1||(S.ext||0)>=1||S.items.filter(i=>!ITEM[i.k].wall).length>=9||(S.store||[]).length>0,goal:()=>(S.hist||[]).length>=1,ach:()=>(S.hist||[]).length>=1,fr:()=>(S.shop>=4&&(S.ext||0)>=4)||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
+const TABOK={ad:()=>(S.hist||[]).length>=1,mkt:()=>true,deco:()=>S.shop>=1||(S.ext||0)>=1||S.items.filter(i=>!ITEM[i.k].wall).length>=9||(S.store||[]).length>0,goal:()=>(S.hist||[]).length>=1,ach:()=>(S.hist||[]).length>=1,fr:()=>(S.shop>=4&&(S.ext||0)>=4)||S.plates>0||S.fr>0,reg:()=>REG.some(r=>regSt(r).u)};
 function applyTabs(){let ch=0;document.querySelectorAll('#tabs button').forEach(b=>{const h=!S.tabs[b.dataset.t];if(b.hidden!==h){b.hidden=h;ch=1}});return ch}
 // the accountant only explains the first month report once; after that the report just pops up
 function checkTabs(){if(S.tut<99)return;let n=0;for(const k in TABOK)if(!S.tabs[k]&&TABOK[k]()){S.tabs[k]=1;n=1;if(k==='ach'||k==='goal'&&S.acc)continue;if(k==='goal')S.acc=1;tabNews(k)}if(applyTabs()||n)fitView()}
 function tabNews(k){const tn=T(...EN_TXT.tabs[k]),M={
  mkt:[who('supplier',{n:T('菜攤婆婆','Grandma from the veg stall'),l:{body:'#8a6a9a',pants:'#4a3a3a',hair:'#c8c8c8',hs:4,skirt:1}}),T('年輕人，你的小攤生意不錯啊！我在附近開菜攤，青瓜很新鮮。想合作的話，就到「市場」找我吧。','Young one, your stall is doing well! I run the veg stall nearby, and my cucumbers are lovely and fresh. Come and find me at the "Market" if you want to work together.')],
  deco:[who('builder'),T('老闆，想重新擺放傢俬，就到「裝修」用「佈置模式」吧！時間會暫停，客人和員工都不會阻住你，排好再按「儲存」。收起的傢俬亦在那裏的倉庫。','Boss, to rearrange your furniture, use "Layout mode" in "Decor"! Time stops and nobody gets in your way; press "Save" when you are done. Stored furniture is kept there too.')],
- goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支和營業額排名都放在「營運」頁，成就就在旁邊的「成就」頁。另外，「研究」的「營運」可以學習宣傳和廚藝技術。','Boss, your first month of accounts is ready. Monthly accounts and the sales ranking are in "Biz", and your achievements are in "Awards". Also, "Business" in the "Lab" teaches advertising and kitchen skills.')],
+ goal:[who('accountant'),T('老闆，第一個月的帳目已經整理好了。每月收支和營業額排名都放在「營運」頁，成就就在旁邊的「成就」頁。另外，「研究」的「營運」有員工技能樹和廚藝技術。','Boss, your first month of accounts is ready. Monthly accounts and the sales ranking are in "Biz", and your achievements are in "Awards". Also, "Business" in the "Lab" has the staff skill tree and kitchen skills.')],
  fr:[who('consultant'),T('恭喜！由一個路邊小攤，做到全城最大的壽司店，你做到了！不過，故事還未完結。只要有一位能幹的店長，就可以開設連鎖分店，詳情請看「連鎖」頁。','Congratulations! From a roadside stall to the biggest sushi house in town: you made it! But the story is not over. With a capable manager you can open branches. See "Chain" for details.')],
- ad:[who('helper'),T('老闆，學會宣傳之後，可以在新的「廣告」頁安排宣傳活動：派傳單、派試食、登報紙、發社交媒體貼文、請記者訪問，甚至租大型廣告牌。每個活動都會維持一段日子，期間客人會多一點。','Boss, now that we know about promotion, you can run campaigns in the new "Ads" tab: flyers, free tastings, newspaper ads, social media posts, press interviews, even a big billboard. Each one lasts a while and brings in more guests.')],
+ ad:[who('helper'),T('老闆，店舖開張滿一個月了！可以在新的「廣告」頁安排宣傳活動：派傳單、派試食、登報紙、發社交媒體貼文、請記者訪問，甚至租大型廣告牌。每個活動都會維持一段日子，期間客人會多一點。','Boss, the shop has been open a whole month! You can now run campaigns in the new "Ads" tab: flyers, free tastings, newspaper ads, social media posts, press interviews, even a big billboard. Each one lasts a while and brings in more guests.')],
  reg:[who('helper'),T('老闆，我們終於有第一位熟客了！熟客的資料我都記在「熟客」頁。','Boss, we finally have our first regular! I have written everything about them in "Regulars".')]}[k];
  celebrate('',T(`新分頁：${tn}`,`New tab: ${tn}`),M[1],null,M[0])}
 // ---- people who bring the news: every message is said by someone ----
@@ -1569,7 +1569,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v157';
+const GAMEV='v158';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3685,15 +3685,16 @@ function render(){
  if(tab==='res'){
   h+=`<div class="ds">${T('每賣出一件壽司 +1 研究點。','Each sushi sold gives +1 research point.')}</div>`;
   const RL=rcats();if(!RL.some(c=>c[0]===rcat))rcat='dish';
-  h+=`<div class="rcats" style="grid-template-columns:repeat(${RL.length},minmax(0,1fr))">${RL.map(c=>`<button class="rcatb ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${c[3]}<span>${T(c[1],c[2])}</span></button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):rcat==='drink'?T('茶和汽水只需要一部「飲品雪櫃」。酒類要在「飲品櫃檯」調製，並需要飲品員。','Tea and soda only need a "Drinks Fridge". Alcohol is made at a "Drinks Counter" by drinks staff.'):rcat==='build'?T('學習後就可以在「建設」購買。擴建越多，可以學習的傢俬越多。','Once learned, you can buy it in "Shop". The more you extend, the more furniture you can learn.'):T('員工名額、宣傳和廚藝技術。','Staff slots, advertising and kitchen skills.')}</div>`;
-  if(rcat==='biz')h+=treeHtml()+(pmOpen()?pmHtml():'')+`<h3>${T('學習','Research')}</h3>`;
+  h+=`<div class="rcats" style="grid-template-columns:repeat(${RL.length},minmax(0,1fr))">${RL.map(c=>`<button class="rcatb ${rcat===c[0]?'on':''}" data-act="rcat" data-k="${c[0]}">${c[3]}<span>${T(c[1],c[2])}</span></button>`).join('')}</div><div class="ds">${rcat==='dish'?T('學會新壽司後會加入餐牌。部分壽司需要先在「市場」買到食材。','New sushi goes on the menu once learned. Some need ingredients from "Market" first.'):rcat==='drink'?T('茶和汽水只需要一部「飲品雪櫃」。酒類要在「飲品櫃檯」調製，並需要飲品員。','Tea and soda only need a "Drinks Fridge". Alcohol is made at a "Drinks Counter" by drinks staff.'):rcat==='build'?T('學習後就可以在「建設」購買。擴建越多，可以學習的傢俬越多。','Once learned, you can buy it in "Shop". The more you extend, the more furniture you can learn.'):T('員工技能樹、員工名額和廚藝技術。','The staff skill tree, staff slots and kitchen skills.')}</div>`;
+  if(rcat==='biz')h+=treeHtml()+`<h3>${T('學習','Research')}</h3>`;
   for(const r of RES){if(resCat(r)!==rcat||(isDk(r.k.slice(2))&&!dkOpen()))continue;if(!resDone(r)&&((r.ms!=null&&r.ms>S.shop+1)||(r.ext&&r.req&&!has(r.req))))continue;const done=resDone(r),ok=resOk(r),rq=r.req&&RES.find(x=>x.k===r.req),dish=r.k.startsWith('d_'),ing=resIngOk(r.k);
    h+=`<div class="row ${(ok&&ing)||done?'':'lock'}">${rcat==='biz'?`<div class="supic rico">${RICO[r.k.startsWith('slot')?'slot':r.k]||''}</div>`:`<canvas width="96" height="96" data-${dish?'dish':rcat==='drink'?'drink':'item'}="${r.k.slice(2)}"></canvas>`}<div><div class="nm">${NM(r)}</div><div class="ds">${DS(r)}</div>${!ok&&!done?resWhy(r):''}${dish&&!done?`<div class="ds">${dishIng(r.k.slice(2)).map(i=>ingChip(i,1)).join('')}${ing?'':`<span class="unl">🔒 ${T('缺少食材：','Missing: ')}${dishIng(r.k.slice(2)).filter(i=>!haveIng(i)).map(i=>{const s=SUP.find(s=>s.ings.includes(i));return ingName(i)+T(`（${s.n}）`,` (${s.e})`)}).join(T('、',', '))}${T('，到「市場」與供應商合作後解鎖',' — sign them at "Market" to unlock')}</span>`}</div>`:''}</div>${done?`<span class="done">${T('完成','Done')}</span>`:ok&&ing?`<button class="btn alt" data-act="res" data-k="${r.k}" data-rp="${resC(r)}">${IC.bulb}${resC(r)}</button>`:`<span class="ds">${!ing?T('缺少食材','Need items'):''}</span>`}</div>`}
  }
  if(tab==='ad'){
   h+=`<div class="ds">${T('每個宣傳活動都會維持一段日子，期間客人會多一點。不同的活動可以同時進行，效果會疊加；同一個活動要等它結束才可以再做。店舖越大，宣傳費亦越高。','Each campaign runs for a number of days and brings in more guests. Different campaigns can run at once and add up; the same one can only be run again once it ends. Bigger shops pay more for promotion.')}</div>`;
   for(const a of ADS){if(!adOk(a))continue;const on=adOn(a.k),c=adCost(a),fx=[a.g?T(`客人 +${Math.round(a.g*100)}%`,`guests +${Math.round(a.g*100)}%`):'',a.s?T('客人更滿意','happier guests'):'',a.f?T('人氣增加更多','more fame'):''].filter(Boolean).join(T('｜',' · '));
-   h+=`<div class="row ${on?'adon':''}"><div class="supic rico">${RICO['ad_'+a.k]||RICO[a.req]||''}</div><div><div class="nm">${NM(a)}</div><div class="ds">${DS(a)}</div><div class="ds"><b>${fx}</b>${T(`｜維持 ${a.dy} 日`,` · lasts ${a.dy} days`)}</div>${on?`<div class="ds adst">${T(`宣傳中，到 ${adEnd(a.k)} 結束`,`Running until ${adEnd(a.k)}`)}</div>`:''}</div>${on?`<span class="done">${T('進行中','Running')}</span>`:btn('ad',`¥${fmt(c)}`,c,`data-k="${a.k}"`)}</div>`}}
+   h+=`<div class="row ${on?'adon':''}"><div class="supic rico">${RICO['ad_'+a.k]||RICO[a.ic]||''}</div><div><div class="nm">${NM(a)}</div><div class="ds">${DS(a)}</div><div class="ds"><b>${fx}</b>${T(`｜維持 ${a.dy} 日`,` · lasts ${a.dy} days`)}</div>${on?`<div class="ds adst">${T(`宣傳中，到 ${adEnd(a.k)} 結束`,`Running until ${adEnd(a.k)}`)}</div>`:''}</div>${on?`<span class="done">${T('進行中','Running')}</span>`:btn('ad',`¥${fmt(c)}`,c,`data-k="${a.k}"`)}</div>`}
+  if(pmOpen())h+=pmHtml()}
  else if(tab==='reg')h+=codexHtml();
  else if(tab==='goal'){
   h+=`<div class="rcats gc">${GCAT.map(c=>`<button class="rcatb ${gcat===c[0]?'on':''}" data-act="gcat" data-k="${c[0]}">${c[3]}<span>${T(c[1],c[2])}</span></button>`).join('')}</div>`;
@@ -3858,10 +3859,9 @@ const GUIDES=[
   {t:TG('在「研究」的「飲品」學習綠茶。','Learn Green Tea in "Lab", under "Drinks".'),lb:['學習','Learn'],sel:['[data-act="res"][data-k="b_tea"]','[data-act="rcat"][data-k="drink"]',TT('res')],ok:()=>has('b_tea')},
   {t:TG('到「建設」的「廚房」買一部飲品雪櫃，放在員工走得到的地方。','In "Shop", under "Kitchen", buy a drinks fridge and place it where staff can reach it.'),lb:['飲品雪櫃','Drinks fridge'],sel:['[data-act="place"][data-k="dfridge"]','[data-act="bcat"][data-k="kit"]',TT('build')],ok:()=>S.items.some(i=>i.k==='dfridge')},
   {t:TG('做得好！客人想喝飲品時，員工會去拿給他。記住，開始賣飲品之後，沒有飲品喝的客人會有點失望。','Well done! When a guest is thirsty, staff will fetch a drink. Mind you, once you sell drinks, guests who cannot get one will be a little let down.'),btn:GOT,end:1}]},
- {k:'pmo',ok:()=>pmOpen()&&!!S.fg.drink&&!S.pmo,s:[
+ {k:'pmo',ok:()=>pmOpen()&&!!S.fg.drink&&!S.pmo&&!!S.tabs.ad,s:[
   {t:TG('老闆，店舖有點名氣了，可以考慮花錢舉辦宣傳活動，讓更多人認識我們！','Boss, the shop is making a name for itself. We could pay for an event so that more people get to know us!'),btn:TEACH},
-  {t:TG('先到「研究」。','First, go to "Lab".'),lb:['點擊「研究」','Tap "Lab"'],sel:[TT('res')],ok:()=>shOpen('res')},
-  {t:TG('點擊「營運」。','Tap "Business".'),lb:['營運','Business'],sel:['[data-act="rcat"][data-k="biz"]'],ok:()=>rcat==='biz'&&shOpen('res')},
+  {t:TG('先到「廣告」。','First, go to "Ads".'),lb:['點擊「廣告」','Tap "Ads"'],sel:[TT('ad')],ok:()=>shOpen('ad')},
   {t:TG('在這裏選擇活動，再選一款招牌壽司。壽司做得越好，反應自然越熱烈；當造的食材也很受歡迎。','Choose an event here, then a star sushi. The better you make it, the warmer the response, and people love what is in season.'),sel:['[data-act="pmo"]'],btn:GOT,end:1}]}];
 const G_AT={};for(const g of GUIDES){g.a=TUT.length;TUT.push(...g.s);g.b=TUT.length;G_AT[g.k]=g}
 function guideCheck(){if(!S||S.tut!==99||!S.sname||$('#modal').classList.contains('on')||$('#aucFx'))return;S.fg=S.fg||{};
@@ -3933,7 +3933,7 @@ const HELP=[
   ['🐟','食材與新菜式','Ingredients and new dishes',['每款壽司需要指定食材，缺少食材時，「研究」會寫明欠缺甚麼和由哪個供應商提供。','集齊食材後，用研究點學習，新壽司就會加入餐牌。'],['Each sushi needs certain ingredients. "Lab" shows what is missing and which supplier has it.','With all ingredients, spend research points to learn it and it joins the menu.']],
   ['🍣','研究：食物','Lab: food',['「研究」一開始有「食物」和「建設」，「飲品」和「營運」會隨店舖發展逐步開放。「食物」學習新壽司，每款都要先集齊所需食材。'],['"Lab" starts with "Food" and "Build"; "Drinks" and "Business" open as the shop grows. "Food" teaches new sushi; each one needs its ingredients first.']],
   ['🔨','研究：建設','Lab: build',['「建設」解鎖新傢俬。學習後就可以在「建設」頁購買。','每件傢俬都有對應的研究，次序由便宜到昂貴；擴建越多，可以研究的款式越多。'],['"Build" unlocks new furniture, which you can then buy in "Shop".','Every piece of furniture has its own research, from cheap to expensive. The more you extend, the more kinds you can research.']],
-  ['💡','研究：營運','Lab: business',['「營運」包括員工名額、傳單、社交媒體和電視廣告，以及令壽司更好吃、製作更快的廚藝技術。'],['"Business" holds staff slots, flyers, social media and TV ads, plus kitchen skills that make sushi better and faster.']]]],
+  ['💡','研究：營運','Lab: business',['「營運」包括員工技能樹、員工名額，以及令壽司更好吃、製作更快的廚藝技術。宣傳和廣告在「廣告」頁。'],['"Business" holds the staff skill tree, staff slots, and kitchen skills that make sushi better and faster. Advertising is in the "Ads" tab.']]]],
  ['員工','Staff',[
   ['🔪','員工職位','Roles',['開業時只有你一個人，另有一個員工名額。廚師做壽司，侍應送餐，清潔員清理垃圾和洗手間，飲品員在飲品櫃檯調製飲品。','每位廚師需要一張廚師枱。擴建 5 次後需要一位清潔員（設有清潔專位），擴建 10 次後可以聘請飲品員（設有飲品專位）。','轉職時，如果該職位已經有人，可以與對方交換職位。'],['You start alone, with one staff slot. Chefs make sushi, waiters serve, cleaners pick up scraps and clean the toilets, and drinks staff make drinks at the drinks counter.','Every chef needs a chef counter. From 5 extensions you need a cleaner (there is a cleaner slot), and from 10 you can hire drinks staff (there is a drinks slot).','When changing jobs, if someone already does that job, you can swap the two of them.']],
   ['⭐','等級與員工卡','Grades and staff cards',['每位員工有五項能力：廚藝、服務、速度、清潔和管理。','員工分為 E、D、C、B、A、S、SS 七個等級。等級越高，能力和潛能越高，月薪亦越貴；越高級的人才越難遇上。','員工越做越好，月薪亦會上升；月薪每比入職時高一截，就會晉升職位等級，由見習一路升到傳奇。','點擊員工頭像可以打開員工卡，查看性別、年齡、志願、簡介、對你的印象和現在的心情，亦可以隨時改名。'],['Each staff member has five abilities: cooking, service, speed, cleaning and management.','Staff are graded E, D, C, B, A, S or SS. Higher grades start stronger, can grow further and cost more, and the best are hard to come by.','As staff improve their wage rises, and every so often that earns them a promotion, from trainee all the way to legendary.','Tap a portrait to open the staff card: gender, age, aspiration, a short bio, what they think of you and their mood. You can rename them any time.']],
