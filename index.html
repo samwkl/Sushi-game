@@ -1576,7 +1576,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v161';
+const GAMEV='v162';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4570,15 +4570,8 @@ function applyLang(){
 }
 $('#pixBtn').onclick=()=>{S.pix=S.pix?0:1;setPix();save()};
 
-function offline(){
- const el=Math.min((Date.now()-S.saved)/1000,28800);
- if(el>60&&S.rate>0){const g=S.rate*el*.3;S.money+=g;S.runEarned+=g;S.life.earned+=g;
-  modal(T(`<h2>歡迎回來！</h2><p>你離開了 ${el>=3600?(el/3600).toFixed(1)+' 小時':Math.round(el/60)+' 分鐘'}，徒弟替你看店，賺了 <b>¥${fmt(g)}</b>。</p><p class="ds">最多計算 8 小時。</p>`,
-   `<h2>Welcome back!</h2><p>You were away for ${el>=3600?(el/3600).toFixed(1)+' hours':Math.round(el/60)+' minutes'}. Your apprentice minded the shop and earned <b>¥${fmt(g)}</b>.</p><p class="ds">Counts up to 8 hours.</p>`))}
- S.saved=Date.now();
-}
 let last=performance.now();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else{offline();last=performance.now()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save();else last=performance.now()});
 // ---- background music: a soft koto-like melody over a warm pad, made live with Web Audio (no files) ----
 // it starts on the first tap (browsers only allow sound after one) and can be switched off or made quieter in Settings
 const BGM=(()=>{let ac=null,out=null,dly=null,timer=0,t0=0,step=0,on=false,last=-1,phr=0;
@@ -4629,7 +4622,7 @@ const nameSelf=()=>{const o=S.staff.find(s=>s.owner);modal(`<h2 style="text-alig
  [{t:T('下一頁','Next'),fn:()=>{const v=$('#rnIn').value.replace(/[<>&"'`\\]/g,'').trim().slice(0,EN()?20:12);if(!v||!o){nameSelf();return}o.cn=v;save();render();welcome()}},{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();save();nameSelf()}}])};
 const masterHello=()=>modal(`${spkBlock({n:T(...MENTOR.n),l:MENTOR.l})}<p class="bub">${T('年輕人，看你一臉疑惑的樣子。我在這條街做了五十年壽司，就讓我來教你怎樣經營吧！<br><br>不過開店之前，先為你的店舖起一個名字。','Young one, you look rather lost. I have made sushi on this street for fifty years, so let me teach you how to run a shop!<br><br>But before you open, give your shop a name.')}</p>`,
  [{t:T('好，為店舖命名','OK, name my shop'),fn:()=>renameShop(1)}]);
-if(!S.seen){S.seen=1;nameSelf()}else{offline();if(!S.sname){const o=S.staff.find(s=>s.owner);if(o&&!o.cn)nameSelf();else renameShop(1)}}
+if(!S.seen){S.seen=1;nameSelf()}else{if(!S.sname){const o=S.staff.find(s=>s.owner);if(o&&!o.cn)nameSelf();else renameShop(1)}}
 log(DISH.some(d=>S.dl[d.k])?T('今天開業，加油！','Open for business. Good luck!'):T('請先到「研究」學習製作玉子壽司！','First, learn Tamago Nigiri in "Lab"!'));
 // ---- hidden test panel (only with ?test=1) ----
 function testPanel(){const B=(k,zh,en)=>`<button class="btn alt" data-tst="${k}">${T(zh,en)}</button>`,G=a=>`<div class="tgrid">${a.join('')}</div>`;
@@ -4710,7 +4703,7 @@ setTimeout(async()=>{try{
  const snap=await Promise.race([doc.get(),new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),10000))]);
  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache){saveSt(T('⚠️ 未能讀取雲端存檔，暫時存於本機','⚠️ Could not read the cloud save. Saving on this device for now.'));return}
  if(snap.exists){const d=snap.data();let cs=null;try{cs=JSON.parse(d.json)}catch(e){}
-  if(cs&&cs.v===2&&(d.ts||0)>localTs){const fo=!cs.fg;S=Object.assign(fresh(),{lang:'zh'},cs);if(fo)S.fgInit=1;migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();offline();save();render();if(!S.sname)renameShop(1);log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
+  if(cs&&cs.v===2&&(d.ts||0)>localTs){const fo=!cs.fg;S=Object.assign(fresh(),{lang:'zh'},cs);if(fo)S.fgInit=1;migrateSup();migrateStaff();migrate2();applyTabs();for(const k in S.dl)S.dl[k]=Math.min(20,S.dl[k]);$('#modal').classList.remove('on');setPix();resetRuntime();applyLang();save();render();if(!S.sname)renameShop(1);log(T('已載入你的雲端存檔','Loaded your cloud save'))}}
  cdoc=doc;await cloudSave();if(!cLast)saveSt('☁️ 雲端存檔已開');
 }catch(e){saveSt(T('⚠️ 雲端存檔無法使用（','⚠️ Cloud save unavailable (')+String(e&&e.message||e).slice(0,40)+T('）',')'))}},0);render();requestAnimationFrame(frame);
 }
