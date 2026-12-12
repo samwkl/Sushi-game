@@ -1502,7 +1502,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v151';
+const GAMEV='v152';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4413,7 +4413,9 @@ function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k
  const c=moving||(lastPut&&S.items.includes(lastPut)?lastPut:{x:(COLS()-1)/2,y:(ROWS()-1)/2});let b=null,bd=1e9;
  for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++){const d=Math.hypot(x-c.x,y-c.y);if(d<bd&&canPlace(x,y,moving)){b={x,y};bd=d}}
  hover=b}
-function turnPlan(){const kc=isKC(placing||moving.k);if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
+// while placing, "Turn" turns the piece just put down (until a new square is chosen); the next piece then keeps that direction
+function turnPlan(){const kc=isKC(placing||moving.k);
+ if(placing&&!kc&&!hover&&!wallHover&&lastPut&&S.items.includes(lastPut)&&lastPut.k===placing&&ROTATES[placing]){rotateSel(lastPut);placeRot=rot(lastPut);placeMsg='';save();render();return}if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
 function putMoved(p){if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
  moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();auraPop(sel);save();render()}
 function putNew(p){const d=ITEM[placing];if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
