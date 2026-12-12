@@ -1576,7 +1576,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v162';
+const GAMEV='v163';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1703,7 +1703,7 @@ function spawn(opt={}){
   toast('⭐',T('包場貴賓到店','The VIP has arrived'),T(`老闆你好，${r.n}已經到了。今天全店只招待${r.n}一位，就拜託各位了！`,`Hello! ${r.ne} has arrived. The whole shop is theirs today, so please look after them!`),'',who('agent',{n:T(`${r.n}的經理人`,`${r.ne}'s manager`)}))}
  else if(regPend&&!c.critic){const r=pickReg();if(r){regPend=false;regArrive(c,r)}}
  if(c.reg==null&&!c.critic)gstName(c);
- occ[s.id]=c;cust.push(c);return c;
+ occ[s.id]=c;cust.push(c);S.monthVis=(S.monthVis||0)+1;return c;
 }
 // ---- every guest can be tapped: who they are, how they feel, and what they think of the shop ----
 const GN_ZH='子晴,家朗,思穎,俊希,凱晴,梓軒,雅琪,浩賢,心怡,卓謙,樂瑤,志朗,穎彤,天佑,詩雅,健朗,欣妍,國樑,美琪,嘉俊,曉彤,永康,佩珊,澤宇'.split(','),
@@ -2581,7 +2581,7 @@ function bookNow(){const r=Math.round,sv=S.monthServed||0,inc=Math.floor(S.month
   pow:[{k:'base',v:POWER[S.shop]},...Object.entries(it).filter(([k])=>pwrOf(k)).map(([k,n])=>({k,n,p:pwrOf(k),v:n*pwrOf(k)})).sort((a,b)=>b.v-a.v)],
   wat:[{k:'base',v:WATER[S.shop]},...(sv?[{k:'use',n:sv,v:r(WATER[S.shop]+sv*.5)-WATER[S.shop]}]:[])]};
  const tt={};for(const k in bd)tt[k]=bd[k].reduce((a,e)=>a+e.v,0);
- return{y:S.year,m:S.month,inc,div,dn:(S.branches||[]).length,sv,cost:Object.values(tt).reduce((a,b)=>a+b,0),tt,bd}}
+ return{y:S.year,m:S.month,vis:S.monthVis||0,inc,div,dn:(S.branches||[]).length,sv,cost:Object.values(tt).reduce((a,b)=>a+b,0),tt,bd}}
 const BK_N={sal:['員工薪金','Staff wages'],ing:['食材','Groceries'],rent:['舖租','Rent'],pow:['電費','Electricity'],wat:['水費及煤氣','Water and gas']};
 const bkMon=h=>T(`${h.m}月`,EN_TXT.mon[h.m-1]);
 const bkSaved=h=>h.bd?h.bd.ing.reduce((a,e)=>a+Math.max(0,e.o-e.v),0):0;
@@ -2612,7 +2612,7 @@ const bkOpen={};
 document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.bk;if(k)bkOpen[k]=e.target.open},true);
 function bookTable(h,pop){const net=h.inc+(h.div||0)-h.cost,n={sal:h.bd&&T(`（${h.bd.sal.length} 人）`,` (${h.bd.sal.length})`),ing:T(`（${h.sv} 份）`,` (${h.sv} servings)`)},sv=bkSaved(h);
  const row=(a,v,c,i='')=>`<div class="bk">${i}<span>${a}</span><span class="${c||(v<0?'cost':'inc')}">${v<0?'−':'+'}¥${fmt(Math.abs(v))}</span></div>`;
- return`<div class="bkt">${row(`<b>${T('本月收入','Income this month')}</b>`,h.inc,'',BK_I.inc)}${h.div?row(T(`分店分紅（${h.dn} 間）`,`Branch dividends (${h.dn})`),h.div,'',BK_I.base):''}
+ return`<div class="bkt">${h.vis!=null?`<div class="bk">${BK_I.use}<span>${T('本月到訪客人','Guests this month')}</span><span>${T(`${fmt(h.vis)} 位`,fmt(h.vis))}</span></div>`:''}${row(`<b>${T('本月收入','Income this month')}</b>`,h.inc,'',BK_I.inc)}${h.div?row(T(`分店分紅（${h.dn} 間）`,`Branch dividends (${h.dn})`),h.div,'',BK_I.base):''}
  ${h.bd?Object.keys(BK_N).map(k=>`<details ${pop?'':`data-bk="${k}" ${bkOpen[k]?'open':''}`}><summary class="bk">${bkCat(k)}<span>${T(...BK_N[k])}${n[k]||''}</span><span class="cost">−¥${fmt(h.tt[k])}</span></summary><div class="bls">${bkLines(k,h)}</div></details>`).join(''):row(T('總開支','Total costs'),-h.cost,'',BK_I.base)}
  ${row(`<b>${T('本月盈虧','Profit this month')}</b>`,net,'',bkCat('rep'))}</div>${sv>0?`<div class="ds">${T('講價為你節省了食材費','Bargaining saved on groceries:')} <b class="inc">¥${fmt(sv)}</b></div>`:''}`}
 function endMonth(){
@@ -2625,7 +2625,7 @@ function endMonth(){
   ${salesChart(1)}
   <p>${T(`已從戶口扣除 ¥${fmt(total)}。戶口結餘：¥${fmt(S.money)}`,`¥${fmt(total)} was paid from your account. Balance: ¥${fmt(S.money)}`)}</p>
   ${S.money<0?`<p style="color:#c0392b"><b>${T('戶口透支！請盡快賺回資金。','Your account is overdrawn! Earn it back fast.')}</b></p>`:''}`);
- paintIcons();S.monthRev=0;S.monthIng=0;S.monthServed=0;S.ingM={};gm=0;chainMonth();
+ paintIcons();S.monthRev=0;S.monthIng=0;S.monthServed=0;S.monthVis=0;S.ingM={};gm=0;chainMonth();
 }
 function endYear(){
  const y=S.year,rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(y-1)})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
