@@ -1502,13 +1502,13 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v149';
+const GAMEV='v150';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
  // a "Cancel" choice becomes the close cross in the top-right corner
  const isX=b=>b.t===T('取消','Cancel'),xi=btns.findIndex(isX);
- $('#mbox').innerHTML=(xi>=0?`<button class="x xcl" data-m="${xi}" aria-label="${T('關閉','Close')}">${XSVG}</button>`:'')+deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide||isX(b)?'':`<button class="btn ${i||b.ghost?'ghost':''} ${b.cls||''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
+ $('#mbox').innerHTML=(xi>=0?`<button class="x xcl" data-m="${xi}" aria-label="${T('關閉','Close')}">${XSVG}</button>`:'')+deco(html)+'<div class="acts" style="margin-top:14px">'+btns.map((b,i)=>b.hide||isX(b)?'':`<button class="btn ${(i||b.ghost)&&!b.solid?'ghost':''} ${b.cls||''}" data-m="${i}">${emo(b.t)}</button>`).join('')+'</div>';
  $('#mbox').querySelectorAll('canvas[data-spk]').forEach(paintSpk);
  $('#modal').classList.add('on');
  $('#mbox').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#modal').classList.remove('on');const f=btns[+b.dataset.m].fn;if(f)f();if(!$('#modal').classList.contains('on')&&mq.length){const [h,bs]=mq.shift();modal(h,bs)}};
@@ -3849,10 +3849,10 @@ const HPAGES=HELP.flatMap(c=>c[2].map(p=>({c,p})));
 const HPO=()=>HPAGES.filter(x=>x.c[0]!=='連鎖分店'||S.tabs.fr);// the chapter on branches waits for the Chain tab
 function helpBox(i){
  if(i==null||i<0){const H=HPO(),toc=HELP.filter(c=>H.some(x=>x.c===c)).map(c=>`<h3>${T(c[0],c[1])}</h3><div class="htoc">${c[2].filter(p=>H.some(x=>x.p===p)).map(p=>{const n=H.findIndex(x=>x.p===p);return`<button data-help="${n}">${p[0]} ${T(p[1],p[2])}</button>`}).join('')}</div>`).join('');
-  modal(`<div class="help"><h2>${T('遊戲方式','How to play')}</h2><p class="ds">${T(`共 ${HPO().length} 頁，點擊標題閱讀。`,`${HPO().length} pages. Tap a title to read it.`)}</p>${toc}</div>`,[{t:T('從第一頁開始','Start from page 1'),fn:()=>helpBox(0)},{t:T('關閉','Close')}])}
+  modal(`<div class="help"><h2>${T('遊戲方式','How to play')}</h2><p class="ds">${T(`共 ${HPO().length} 頁，點擊標題閱讀。`,`${HPO().length} pages. Tap a title to read it.`)}</p>${toc}</div>`,[{t:T('從第一頁開始','Start from page 1'),fn:()=>helpBox(0)},{t:T('取消','Cancel')}])}
  else{const {c,p}=HPO()[i],ps=T(p[3],p[4]).map(x=>`<p>${x}</p>`).join('');
   modal(`<div class="help"><div class="ds">${T(c[0],c[1])}｜${T(`第 ${i+1}／${HPO().length} 頁`,`Page ${i+1}/${HPO().length}`)}</div><h2><span class="hic">${p[0]}</span>${T(p[1],p[2])}</h2>${ps}</div>`,
-   (i<HPO().length-1?[{t:T('下一頁','Next'),fn:()=>helpBox(i+1)}]:[]).concat(i?[{t:T('上一頁','Back'),fn:()=>helpBox(i-1)}]:[],[{t:T('目錄','Contents'),fn:()=>helpBox(-1)},{t:T('關閉','Close')}]))}
+   (i<HPO().length-1?[{t:T('下一頁','Next'),fn:()=>helpBox(i+1)}]:[]).concat(i?[{t:T('上一頁','Back'),solid:1,fn:()=>helpBox(i-1)}]:[],[{t:T('目錄','Contents'),fn:()=>helpBox(-1)},{t:T('取消','Cancel')}]))}
  document.querySelectorAll('#mbox [data-help]').forEach(b=>b.onclick=e=>{e.stopPropagation();$('#modal').classList.remove('on');helpBox(+b.dataset.help)})}
 // shop name: asked for before the first day, changeable any time from the top-left name or the Shop tab
 const SNAME=[['鮨・一番','Sushi Ichiban'],['海風壽司','Sea Breeze Sushi'],['匠心鮨屋','Artisan Sushi'],['小町壽司','Komachi Sushi'],['金波鮨','Golden Wave'],['晨曦壽司','Daybreak Sushi'],['雪見鮨','Snow View Sushi'],['福來壽司','Lucky Sushi']];
