@@ -460,7 +460,29 @@ const BK=k=>ITEM[k]&&ITEM[k].v||k;
 // build tab groups
 // drinks: b = where it comes from (f: the drinks fridge, guests help themselves; c: the drinks counter, made by drinks staff), rc = research cost
 const DRINK=[{k:'tea',n:'綠茶',e:'Green Tea',p:30,c:'#9ccc65',b:'f',rc:5,ms:0},{k:'oolong',n:'烏龍茶',e:'Oolong Tea',p:38,c:'#b5702c',b:'f',rc:25,ms:0},{k:'soda',n:'波子汽水',e:'Marble Soda',p:48,c:'#6ec6ee',b:'f',rc:60,ms:0},{k:'yuzu',n:'柚子蜜',e:'Honey Yuzu',p:70,c:'#f6d04d',b:'f',rc:180,ms:1},
- {k:'beer',n:'生啤酒',e:'Draft Beer',p:90,c:'#f2b632',b:'c',rc:200,ms:2},{k:'sake',n:'清酒',e:'Sake',p:160,c:'#eef3f6',b:'c',rc:500,ms:2},{k:'ume',n:'梅酒',e:'Plum Wine',p:220,c:'#c8553d',b:'c',rc:900,ms:2},{k:'sakura',n:'櫻花雞尾酒',e:'Sakura Cocktail',p:320,c:'#f49ab8',b:'c',rc:1600,ms:3}];
+ {k:'beer',n:'生啤酒',e:'Draft Beer',p:90,c:'#f2b632',b:'c',rc:200,ms:2},{k:'sake',n:'清酒',e:'Sake',p:160,c:'#eef3f6',b:'c',rc:500,ms:2},{k:'ume',n:'梅酒',e:'Plum Wine',p:220,c:'#c8553d',b:'c',rc:900,ms:2},{k:'sakura',n:'櫻花雞尾酒',e:'Sakura Cocktail',p:320,c:'#f49ab8',b:'c',rc:1600,ms:3},
+ // more drinks, opened bit by bit as the shop grows; sh = how the cup or bottle is drawn, c2 = a second colour
+ {k:'hojicha',n:'焙茶',e:'Roasted Hojicha',p:34,c:'#a0672c',b:'f',rc:40,ms:0,sh:'cup',c2:'#e9dcc8'},
+ {k:'barley',n:'冰麥茶',e:'Iced Barley Tea',p:32,c:'#c98a3a',b:'f',rc:50,ms:0,sh:'glass'},
+ {k:'lactic',n:'乳酸梳打',e:'Cultured Milk Soda',p:46,c:'#f4f1e6',b:'f',rc:90,ms:0,sh:'bottle',c2:'#3a7fd0'},
+ {k:'peach',n:'白桃汽水',e:'White Peach Soda',p:55,c:'#f7c7b3',b:'f',rc:120,ms:0,sh:'can',c2:'#ffffff'},
+ {k:'genmai',n:'玄米茶',e:'Genmaicha',p:42,c:'#b9b26a',b:'f',rc:220,ms:1,sh:'cup',c2:'#f1e6c9'},
+ {k:'apple',n:'青森蘋果汁',e:'Apple Juice',p:60,c:'#f0c050',b:'f',rc:260,ms:1,sh:'bottle',c2:'#d23a3a'},
+ {k:'matcha',n:'抹茶鮮奶',e:'Matcha Milk',p:78,c:'#86b04f',b:'f',rc:300,ms:1,sh:'glass',c2:'#f6f1e2'},
+ {k:'melon',n:'蜜瓜梳打',e:'Melon Soda',p:75,c:'#5fd36a',b:'f',rc:350,ms:1,sh:'glass',c2:'#d83c4a'},
+ {k:'coffee',n:'冰黑咖啡',e:'Iced Black Coffee',p:68,c:'#4a3020',b:'f',rc:400,ms:1,sh:'can',c2:'#c9a36a'},
+ {k:'highball',n:'威士忌梳打',e:'Whisky Highball',p:130,c:'#e2b04a',b:'c',rc:700,ms:2,sh:'glass',c2:'#f6e7b0'},
+ {k:'ysour',n:'柚子沙瓦',e:'Yuzu Sour',p:120,c:'#f3dc6a',b:'c',rc:800,ms:2,sh:'glass',c2:'#7fb84a'},
+ {k:'shochu',n:'芋燒酎',e:'Sweet Potato Shochu',p:150,c:'#efe6d6',b:'c',rc:1000,ms:2,sh:'tumbler'},
+ {k:'kan',n:'熱燗',e:'Warm Sake',p:180,c:'#f3e9d0',b:'c',rc:1100,ms:2,sh:'tok',c2:'#8a5a3a'},
+ {k:'pear',n:'梨子酒',e:'Pear Wine',p:140,c:'#e8e08a',b:'c',rc:1200,ms:2,sh:'wine'},
+ {k:'grape',n:'巨峰沙瓦',e:'Kyoho Grape Sour',p:260,c:'#7a3e8f',b:'c',rc:2200,ms:3,sh:'glass',c2:'#4f2a5f'},
+ {k:'daigin',n:'純米大吟釀',e:'Junmai Daiginjo',p:380,c:'#f2f6f8',b:'c',rc:2400,ms:3,sh:'tok',c2:'#2a4f8f'},
+ {k:'mcock',n:'抹茶雞尾酒',e:'Matcha Cocktail',p:340,c:'#7fae4a',b:'c',rc:2600,ms:3,sh:'coupe',c2:'#f6f1e2'},
+ {k:'yshu',n:'柚子酒',e:'Yuzu Liqueur',p:300,c:'#f2c43a',b:'c',rc:2800,ms:3,sh:'wine'},
+ {k:'spark',n:'氣泡清酒',e:'Sparkling Sake',p:450,c:'#eef6f2',b:'c',rc:4500,ms:4,sh:'coupe',c2:'#e9c46a'},
+ {k:'koshu',n:'十年古酒',e:'Ten-year Aged Sake',p:600,c:'#d9a441',b:'c',rc:6000,ms:4,sh:'tok',c2:'#5a2a1a'}];
+DRINK.sort((a,b)=>a.ms-b.ms||a.rc-b.rc);
 const BCAT=[['store','倉庫','Storage'],['kit','廚房','Kitchen'],['seat','枱凳','Seating'],['hyg','衛生','Hygiene'],['deco','裝飾','Decor'],['wall','牆上裝飾','Wall decor'],['part','假牆','Partitions']];
 const catOf=k=>{const d=ITEM[k];return d.cat||(d.seats?'seat':d.fac?'hyg':d.wall?'wall':BK(k)==='part'?'part':'deco')};
 const looCap=t=>ITEM[t.k].cap||20;
@@ -1480,7 +1502,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v148';
+const GAMEV='v149';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1569,7 +1591,17 @@ function drinkPic(g,x,y,d,s=1){g.save();g.translate(x,y);g.scale(s,s);const k=d.
  else if(k==='beer'){rr(g,3,-8,3.6,5.5,1.6,'rgba(0,0,0,0)',1.2);rr(g,-4.2,-10,8,10,1.2,d.c,.9);rr(g,-4.8,-12.5,9.2,3.6,1.8,'#fffdf5',.8);line(g,[[-1.5,-7],[-1.5,-2]],'#ffe08a',1)}
  else if(k==='sake'){rr(g,-5.5,-8,5.5,8,2,'#f4f7f9',.9);rr(g,-4,-11.5,2.6,4,.8,'#f4f7f9',.8);line(g,[[-5,-4],[-.6,-4]],'#3b6fb6',1.2);poly(g,[[1,-4],[6,-4],[5.2,0],[1.8,0]],'#f4f7f9',.8)}
  else if(k==='ume'){poly(g,[[-4,-10],[4,-10],[3.6,0],[-3.6,0]],d.c,.9);rr(g,-2.8,-8.5,2.8,2.8,.6,'rgba(255,255,255,.65)');ell(g,1.4,-3,1.7,1.7,'#7f9a3a',.5)}
- else{poly(g,[[-6,-13],[6,-13],[0,-6]],d.c,.9);line(g,[[0,-6],[0,-.6]],OL,1);line(g,[[-3,-.4],[3,-.4]],OL,1.2);ell(g,3.6,-13.5,1.9,1.9,'#ffd9e4',.6)}
+ else if(d.sh==='cup'){poly(g,[[-4.5,-8],[4.5,-8],[3.4,0],[-3.4,0]],d.c2||'#efe6d6',.9);ell(g,0,-8,4.5,1.6,d.c,.7);ell(g,0,-.2,3.4,.9,shade(d.c2||'#efe6d6',-.15),.5)}
+ else if(d.sh==='glass'){poly(g,[[-4,-13],[4,-13],[3.3,0],[-3.3,0]],'rgba(225,240,248,.55)',.9);poly(g,[[-3.8,-10.5],[3.8,-10.5],[3.3,-.6],[-3.3,-.6]],d.c);rr(g,-2.6,-9.5,2.4,2.4,.5,'rgba(255,255,255,.7)');rr(g,.4,-7,2.2,2.2,.5,'rgba(255,255,255,.55)');
+  if(d.c2){ell(g,0,-11.2,3.6,1.6,d.c2,.5)}if(d.k==='melon'){ell(g,2.3,-12.6,1.6,1.6,d.c2,.5);line(g,[[-1,-15],[-.4,-11]],'#fff',1)}line(g,[[2.5,-16],[1.2,-9]],'#f6f6f6',1)}
+ else if(d.sh==='bottle'){rr(g,-3.4,-10,6.8,10,2,d.c,.9);rr(g,-1.6,-14,3.2,4.4,.8,d.c,.8);rr(g,-1.9,-15.4,3.8,1.8,.6,d.c2||'#555',.6);rr(g,-3.4,-7,6.8,3.6,0,d.c2||'#fff')}
+ else if(d.sh==='can'){rr(g,-3.4,-11,6.8,11,1.5,d.c,.9);rr(g,-3.4,-7.5,6.8,3.4,0,d.c2||'#fff');ell(g,0,-11,3.4,1,'#c8ccd0',.6)}
+ else if(d.sh==='tumbler'){poly(g,[[-4.6,-8],[4.6,-8],[4,0],[-4,0]],'rgba(225,240,248,.55)',.9);poly(g,[[-4.3,-5.8],[4.3,-5.8],[4,-.5],[-4,-.5]],d.c);rr(g,-2.8,-6.4,3,3,.6,'rgba(255,255,255,.8)',.4);rr(g,.6,-5,2.6,2.6,.6,'rgba(255,255,255,.7)',.4)}
+ else if(d.sh==='tok'){rr(g,-5.5,-8,5.5,8,2,d.c,.9);rr(g,-4,-11.5,2.6,4,.8,d.c,.8);line(g,[[-5,-4],[-.6,-4]],d.c2||'#3b6fb6',1.2);poly(g,[[1,-3.6],[5.6,-3.6],[4.9,0],[1.7,0]],d.c,.8);ell(g,3.3,-3.6,2.3,.7,shade(d.c,-.1))}
+ else if(d.sh==='wine'){g.beginPath();g.moveTo(-4,-13);g.lineTo(4,-13);g.quadraticCurveTo(4.4,-6.5,0,-6);g.quadraticCurveTo(-4.4,-6.5,-4,-13);g.closePath();g.fillStyle='rgba(225,240,248,.55)';g.fill();
+  g.beginPath();g.moveTo(-3.8,-10.4);g.lineTo(3.8,-10.4);g.quadraticCurveTo(3.9,-6.6,0,-6.3);g.quadraticCurveTo(-3.9,-6.6,-3.8,-10.4);g.closePath();g.fillStyle=d.c;g.fill();g.beginPath();g.moveTo(-4,-13);g.lineTo(4,-13);g.quadraticCurveTo(4.4,-6.5,0,-6);g.quadraticCurveTo(-4.4,-6.5,-4,-13);g.lineWidth=.9;g.strokeStyle=OL;g.stroke();
+  line(g,[[0,-6],[0,-.6]],OL,1);line(g,[[-3,-.4],[3,-.4]],OL,1.2)}
+ else{poly(g,[[-6,-13],[6,-13],[0,-6]],d.c,.9);line(g,[[0,-6],[0,-.6]],OL,1);line(g,[[-3,-.4],[3,-.4]],OL,1.2);ell(g,3.6,-13.5,1.9,1.9,d.sh==='coupe'?(d.c2||'#ffd9e4'):'#ffd9e4',.6);if(d.k==='spark')for(let i=0;i<3;i++)ell(g,-2+i*2,-10.5+i%2,.7,.7,'#fff')}
  g.restore()}
 // waiters rest by the left wall; if furniture stands there (or seals it off), they use the nearest open square
 function waiterHome(w,i){const R=reachSet(),C=COLS(),k=reachK+i;if(w.hk===k)return;w.hk=k;const x=.5,y=2.5+i*.8;w.hx=x;w.hy=y;if(R.has(Math.floor(y)*C+Math.floor(x)))return;
@@ -2864,7 +2896,7 @@ function kitDraw(g,it){const {x,y}=it,k=BK(it.k),V=ITEM[it.k],r=rot(it),fr=r<2;
   const it=[['#3f7a4a',.14,.3],['#c8553d',.3,.26],['#eef3f6',.46,.3],['#f2b632',.62,.26]].map(([c,u,v])=>[c,Q(u,v,25.5)]).sort((a,b)=>a[1][1]-b[1][1]);
   for(const [c,p] of it){rr(g,p[0]-2.4,p[1]-11,4.8,11,1.4,c,.8);rr(g,p[0]-1.1,p[1]-15,2.2,4.4,.6,c,.7)}
   {const p=Q(.82,.4,25.5);poly(g,[[p[0]-3,p[1]],[p[0]+3,p[1]],[p[0]+3.6,p[1]-8],[p[0]-3.6,p[1]-8]],'#d9dde0',.9);rr(g,p[0]-2.2,p[1]-12,4.4,4,1.2,'#b8c0c6',.8)}
-  drinkPic(g,...Q(.4,.64,25.5),DRINK[7],.7);drinkPic(g,...Q(.66,.68,25.5),DRINK[5],.65)}
+  drinkPic(g,...Q(.4,.64,25.5),DRINK.find(d=>d.k==='sakura'),.7);drinkPic(g,...Q(.66,.68,25.5),DRINK.find(d=>d.k==='sake'),.65)}
  else if(k==='prep'){const c1=V.c1||'#c9a46e';B(0,.04,1,.26,0,22,c1,shade(c1,-.2),shade(c1,-.32),1);const q=Q(.5,.17),un=DISH.filter(d=>S.dl[d.k]);
   if(fr){const F=(u,z)=>Q(u,.3,z);line(g,[F(.04,14),F(.96,14)],'rgba(0,0,0,.28)',1);line(g,[F(.5,2),F(.5,20)],'rgba(0,0,0,.28)',1);for(const u of [.25,.75])line(g,[F(u-.07,17),F(u+.07,17)],'rgba(0,0,0,.45)',1.6)}
   rr(g,q[0]-8,q[1]-26,16,6,2,'#c8a06a',.8);if(un.length)sushi(g,q[0],q[1]-27,un[Math.abs(x)%un.length],.4)}
