@@ -903,18 +903,21 @@ const blockedT=(x,y)=>S.items.some(i=>!ITEM[i.k].wall&&covers(i,x,y));
 // seats take more than one square: a single is a seat and its little table, a double (and a booth) is seat, table, seat.
 // (x,y) is the seat for a single and the table for a double, so turning a piece swings it around the square that was tapped
 const DV4=[[1,0],[0,1],[-1,0],[0,-1]];
-const seatKind=k=>{if(!ITEM[k]||!ITEM[k].seats)return 0;const K=BK(k);return K==='pstool'||K==='chair'?1:2};
+const seatKind=k=>{if(!ITEM[k]||!ITEM[k].seats)return 0;const K=BK(k);return K==='pstool'||K==='chair'?1:K==='booth'?3:2};
 const axisY=i=>BK(i.k)==='booth'?!(rot(i)%2):!!(rot(i)%2);
 function cellsOf(i){const n=seatKind(i.k);if(!n)return[[i.x,i.y]];
  if(n===1){const f=DV4[rot(i)];return[[i.x,i.y],[i.x+f[0],i.y+f[1]]]}
+ if(n===3)return[[i.x,i.y],[i.x+1,i.y],[i.x,i.y+1],[i.x+1,i.y+1]];// a booth is a 2×2 block, (x,y) its far corner
  const dx=axisY(i)?0:1,dy=1-dx;return[[i.x,i.y],[i.x-dx,i.y-dy],[i.x+dx,i.y+dy]]}
 const covers=(i,x,y)=>i.x===x&&i.y===y||cellsOf(i).some(c=>c[0]===x&&c[1]===y);
 const seatCells=i=>seatDefs(i).map(d=>[Math.floor(i.x+d.dx),Math.floor(i.y+d.dy)]);
 // one-off: seats placed before they grew. Turn them where that helps; the ones with no room go to storage
-function seatFit(){if(S.m165)return;S.m165=1;const L=S.items.filter(i=>seatKind(i.k));if(!L.length)return;
+function seatFit(){if(S.m166)return;S.m166=1;const L=S.items.filter(i=>seatKind(i.k));if(!L.length)return;
  S.items=S.items.filter(i=>!seatKind(i.k));let n=0;
  for(const it of L){const r0=rot(it),N=ROTATES[it.k]||1;let ok=false;
-  for(let k=0;k<N&&!ok;k++){const r=(r0+k)%N;if(canPlace(it.x,it.y,null,it.k,r)){it.r=r;S.items.push(it);ok=true}}
+  // a booth may also slide up or left, as long as it still covers the square it stood on
+  const ax=it.x,ay=it.y,at=seatKind(it.k)===3?[[0,0],[1,0],[0,1],[1,1]]:[[0,0]];
+  for(const [ox,oy] of at)for(let k=0;k<N&&!ok;k++){const r=(r0+k)%N;if(canPlace(ax-ox,ay-oy,null,it.k,r)){it.x=ax-ox;it.y=ay-oy;it.r=r;S.items.push(it);ok=true}}
   if(!ok){const e={...it};delete e.x;delete e.y;delete e.id;(S.store=S.store||[]).push(e);n++}}
  if(n)setTimeout(()=>toast('⚠️',T('枱凳變大了','Seats take more room now'),T(`老闆，枱凳現在連枱一起佔地方，有 ${n} 件放不下，已經搬到倉庫。`,`Boss, seats now come with their tables. ${n} did not fit and went to storage.`),''),800)}
 // the squares people can walk to from a starting square, given a set of blocked squares
@@ -1578,8 +1581,8 @@ const totalAp=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats?0:decorAp(i)*(locDeco
 function seatDefs(it){const K=BK(it.k),z=K==='chair'?(ITEM[it.k].hi?22:15):K==='booth'?10:4;
  if(K==='pstool'||K==='chair')return[{dx:.5,dy:.5,f:rot(it),z}];
  if(!seatKind(it.k))return[];
- const ay=axisY(it),ws=K==='booth'?[.3,.7]:[.5],L=[];
- for(const [a,f] of [[-.4,ay?1:0],[1.4,ay?3:2]])for(const w of ws)L.push(ay?{dx:w,dy:a,f,z}:{dx:a,dy:w,f,z});
+ const ay=axisY(it),ws=K==='booth'?[.5,1.5]:[.5],ends=K==='booth'?[.35,1.65]:[-.4,1.4],L=[];
+ for(const [a,f] of [[ends[0],ay?1:0],[ends[1],ay?3:2]])for(const w of ws)L.push(ay?{dx:w,dy:a,f,z}:{dx:a,dy:w,f,z});
  return L}
 // height of the table in front of each kind of seat
 const tblH=k=>{const K=BK(k);return K==='chair'?(ITEM[k].hi?29:22):K==='booth'?15:K==='table'?14:13};
@@ -1603,14 +1606,16 @@ function seatParts(g,it,add){const {x,y}=it,K=BK(it.k),V=ITEM[it.k],l=Math.min(5
   if(K==='chair')chair(sx,sy,r,d);else add(d-.02,()=>cushion(sx,sy,.5));
   const tx=sx+F[0]*.88,ty=sy+F[1]*.88;add(x+y+1+F[0]+F[1],()=>table(tx,ty,.52,.52));return}
  const ay=axisY(it),cx=x+.5,cy=y+.5;
- add(x+y+1,()=>{table(cx,cy,ay?.56:.7,ay?.7:.56);things(cx,cy)});
+ // booth: two long benches facing each other across a long table, two guests a side
  if(K==='booth'){const red=pad,dk=shade(pad,-.35);
-  for(const [a,front] of [[-.4,0],[1.4,1]]){const at=front?1.52:-.52,back=front?at+.19:at-.19,d=x+y+(front?1.5:-.7);
-   const slab=(p,w,z,c)=>ay?box(g,x+.04,y+p-w/2,.92,w,0,z,c):box(g,x+p-w/2,y+.04,w,.92,0,z,c);
-   const bp=front?at+.13:at-.13,ep=front?at+.3:at-.3;
-   if(!front)add(d,()=>{slab(ep,.08,30,dk);slab(at+.06,.36,10,red)});
-   else{add(d,()=>slab(at-.04,.36,10,red));add(d+.9,()=>slab(ep-.06,.08,18,dk))}}
+  add(x+y+2,()=>{table(x+1,y+1,ay?1.5:.6,ay?.6:1.5);things(x+1,y+1)});
+  for(const s of seatDefs(it)){const u=ay?s.dy:s.dx,w=ay?s.dx:s.dy,front=u>1,d=x+s.dx+y+s.dy;
+   // (u across the booth, along its length)
+   const slab=(p,wd,z,c)=>{const q=w<1?.06:1,len=.94;ay?box(g,x+q,y+p-wd/2,len,wd,0,z,c):box(g,x+p-wd/2,y+q,wd,len,0,z,c)};
+   if(!front){add(d-.4,()=>slab(.06,.1,30,dk));add(d-.05,()=>slab(.34,.42,10,red))}
+   else{add(d-.05,()=>slab(1.66,.42,10,red));add(d+.4,()=>slab(1.94,.1,18,dk))}}
   return}
+ add(x+y+1,()=>{table(cx,cy,ay?.56:.7,ay?.7:.56);things(cx,cy)});
  for(const s of seatDefs(it)){const px=x+s.dx,py=y+s.dy,q=K==='stool'?.46:.4;add(px+py-.02,()=>cushion(px,py,q))}}
 const useSeats=()=>seats().filter(s=>canReach(Math.floor(s.x),Math.floor(s.y)));
 const seats=()=>S.items.filter(i=>ITEM[i.k].seats).flatMap(i=>seatDefs(i).map((d,n)=>({id:i.id+':'+n,it:i,x:i.x+d.dx,y:i.y+d.dy,f:d.f,z:d.z})));
@@ -1624,7 +1629,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v165';
+const GAMEV='v166';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -3394,8 +3399,8 @@ function draw(){
    if(tags)nameTag(g,q.x,q.y-80-(cooking?8:0),sName(a.s))}});
   if(a.st==='cook')parts.push({d:(a.H?a.H.kd:Math.floor(a.x)+1)+1.03,f:()=>cookOverlay(g,a)});}
  for(const o of ready)if(!o.c.gone)parts.push({d:(o.kd??Math.floor(o.x)+1)+1.01,f:()=>{const q=P(o.x,o.y??1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6);if(primeD(o.d))primeSpark(g,q.x,q.y-29,12)}});
- for(const c of cust){if(c.st==='eat'){const it=c.seat.it,F=DV4[c.seat.f],px=c.seat.x+F[0]*.72,py=c.seat.y+F[1]*.72,hh=tblH(it.k),left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
-  parts.push({d:Math.floor(px)+Math.floor(py)+1.01,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9)}})}
+ for(const c of cust){if(c.st==='eat'){const it=c.seat.it,F=DV4[c.seat.f],px=c.seat.x+F[0]*(seatKind(it.k)===3?.66:.72),py=c.seat.y+F[1]*(seatKind(it.k)===3?.66:.72),hh=tblH(it.k),left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
+  parts.push({d:seatKind(it.k)===3?it.x+it.y+2.01:Math.floor(px)+Math.floor(py)+1.01,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9)}})}
   if(c.st==='inLoo'){parts.push({d:c.x+c.y+.02,f:()=>looPerson(g,c)});continue}
   const seated=['wait','eat','dWait','drink'].includes(c.st);
 
@@ -3615,7 +3620,7 @@ function paintIcons(){
   if(c.dataset.drink){g.setTransform(2,0,0,2,0,0);drinkPic(g,24,40,DRINK.find(d=>d.k===c.dataset.drink),2.2);return}
   if(c.dataset.floor){g.setTransform(1.3,0,0,1.3,0,0);withOrigin(37,20,()=>{for(let y=0;y<2;y++)for(let x=0;x<2;x++)floorTile(g,x-.5,y-.5,c.dataset.floor)});return}
   if(c.dataset.wall){g.setTransform(2,0,0,2*48/WALL,0,0);wallPaint(g,c.dataset.wall,48,0);return}
-  if(c.dataset.item&&seatKind(c.dataset.item)){const it={k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},L=cellsOf(it),mx=L.reduce((a,q)=>a+q[0],0)/L.length+.5,my=L.reduce((a,q)=>a+q[1],0)/L.length+.5,sc=L.length>2?.82:1;
+  if(c.dataset.item&&seatKind(c.dataset.item)){const it={k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},L=cellsOf(it),mx=L.reduce((a,q)=>a+q[0],0)/L.length+.5,my=L.reduce((a,q)=>a+q[1],0)/L.length+.5,sc=L.length>3?.68:L.length>2?.82:1;
    g.setTransform(sc,0,0,sc,48,62);withOrigin(0,0,()=>{const m=P(mx,my);withOrigin(-m.x,-m.y,()=>itemParts(g,it,0).sort((a,b)=>a.d-b.d).forEach(p=>p.f()))});return}
   const s=.62;g.setTransform(2*s,0,0,2*s,0,0);
   if(c.dataset.item&&ITEM[c.dataset.item].wall){withOrigin(22,72,()=>{const a=P(0,0),b=P(1,0);poly(g,[[a.x,a.y],[b.x,b.y],[b.x,b.y-76],[a.x,a.y-76]],'#a87a52');itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).forEach(p=>p.f())});return}
