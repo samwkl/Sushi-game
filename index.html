@@ -849,7 +849,7 @@ const SKIN=['#f7d4ae','#f1c08f','#e2a97a','#c98d5e'];
 
 const fresh=(keep={})=>({v:2,m118:1,fg:{s125:1},shop:0,money:800+(keep.plates||0)*1000,fame:0,rp:0,day:1,month:1,year:1,t:0,runEarned:0,yearRev:0,monthRev:0,
  res:{},dl:{},nid:10,ext:0,trash:[],hist:[],newsCd:0,sup:{grocer:1},supSeen:{grocer:1,veg:1},mktIdx:1,
- items:[{id:1,k:'pstool',x:2,y:3,l:1,r:1},{id:2,k:'pstool',x:3,y:3,l:1,r:1},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:2,y:0,l:1,r:1}],
+ items:[{id:1,k:'pstool',x:2,y:3,l:1,r:3},{id:2,k:'pstool',x:3,y:3,l:1,r:3},{id:3,k:'kcounter',x:0,y:1,l:1,r:1},{id:4,k:'freezer',x:2,y:0,l:1,r:1}],
  staff:[{id:5,r:'chef',n:'你（店主）',l:1,c:0,owner:1,ab:{cook:25,serve:20,speed:20,clean:15,mgmt:20},pt:{cook:150,serve:140,speed:140,clean:120,mgmt:150}}],cands:[],doorX:1,clean:100,branches:keep.branches||[],
  floor:'concrete',wall:'shabby',ownF:{concrete:1},ownW:{shabby:1},
  plates:keep.plates||0,fr:keep.fr||0,ach:keep.ach||{},reg:keep.reg||{},life:keep.life||{served:0,earned:0},rate:0,trend:0,ev:null,speed:1,saved:Date.now(),seen:keep.seen||0,acc:keep.acc||0,pix:keep.pix||0,tabs:keep.tabs||{build:1,menu:1,mkt:1,res:1,staff:1},sname:'',
@@ -876,7 +876,7 @@ const mIdx=()=>(S.year-1)*12+S.month;
 // one long run of extensions on the same site: every fifth one also lifts the shop to the next rank
 const extN=()=>S.shop*5+(S.ext||0),EXTMAX=(SHOP.length-1)*5+4;
 // each extension also needs: fame, 2 months since the last building work, guests served since then, and a well-used floor
-function extReq(i){const x=extInfo(i),gone=mIdx()-(S.extAt??-99),sv=S.life.served-(S.extSv??0),needSv=[40,90,150,220][i-1]*(S.shop+1),seat=useSeats().length,needSeat=Math.ceil(COLS()*DEP()*.2);
+function extReq(i){const x=extInfo(i),gone=mIdx()-(S.extAt??-99),sv=S.life.served-(S.extSv??0),needSv=[40,90,150,220][i-1]*(S.shop+1),seat=useSeats().length,needSeat=Math.ceil(COLS()*DEP()*.12);
  return[{ok:S.fame>=x.fame,t:T(`人氣達到 ${x.fame}（現在 ${Math.floor(S.fame)}）`,`Fame ${x.fame} (now ${Math.floor(S.fame)})`)},
   {ok:gone>=2,t:T(`距離上次工程最少 2 個月（${gone>=2?'已足夠':`還差 ${2-gone} 個月`}）`,`At least 2 months since the last works (${gone>=2?'done':`${2-gone} more`})`)},
   {ok:sv>=needSv,t:T(`上次工程後招待 ${needSv} 位客人（現在 ${Math.min(sv,needSv)}）`,`Serve ${needSv} guests since the last works (now ${Math.min(sv,needSv)})`)},
@@ -899,18 +899,35 @@ function rotateDoor(){const C=COLS(),R=ROWS(),D=DOOR(),cand=[];
  if(D.s===0){S.doorSide=1;S.doorY=f[1]}else{S.doorSide=0;S.doorX=f[0]}doorChanged()}
 // ---- path finding: people walk around partition walls (8-way grid search + straight-line smoothing) ----
 // everything that stands on the floor, seats included, blocks its square
-const blockedT=(x,y)=>S.items.some(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
+const blockedT=(x,y)=>S.items.some(i=>!ITEM[i.k].wall&&covers(i,x,y));
+// seats take more than one square: a single is a seat and its little table, a double (and a booth) is seat, table, seat.
+// (x,y) is the seat for a single and the table for a double, so turning a piece swings it around the square that was tapped
+const DV4=[[1,0],[0,1],[-1,0],[0,-1]];
+const seatKind=k=>{if(!ITEM[k]||!ITEM[k].seats)return 0;const K=BK(k);return K==='pstool'||K==='chair'?1:2};
+const axisY=i=>BK(i.k)==='booth'?!(rot(i)%2):!!(rot(i)%2);
+function cellsOf(i){const n=seatKind(i.k);if(!n)return[[i.x,i.y]];
+ if(n===1){const f=DV4[rot(i)];return[[i.x,i.y],[i.x+f[0],i.y+f[1]]]}
+ const dx=axisY(i)?0:1,dy=1-dx;return[[i.x,i.y],[i.x-dx,i.y-dy],[i.x+dx,i.y+dy]]}
+const covers=(i,x,y)=>i.x===x&&i.y===y||cellsOf(i).some(c=>c[0]===x&&c[1]===y);
+const seatCells=i=>seatDefs(i).map(d=>[Math.floor(i.x+d.dx),Math.floor(i.y+d.dy)]);
+// one-off: seats placed before they grew. Turn them where that helps; the ones with no room go to storage
+function seatFit(){if(S.m165)return;S.m165=1;const L=S.items.filter(i=>seatKind(i.k));if(!L.length)return;
+ S.items=S.items.filter(i=>!seatKind(i.k));let n=0;
+ for(const it of L){const r0=rot(it),N=ROTATES[it.k]||1;let ok=false;
+  for(let k=0;k<N&&!ok;k++){const r=(r0+k)%N;if(canPlace(it.x,it.y,null,it.k,r)){it.r=r;S.items.push(it);ok=true}}
+  if(!ok){const e={...it};delete e.x;delete e.y;delete e.id;(S.store=S.store||[]).push(e);n++}}
+ if(n)setTimeout(()=>toast('⚠️',T('枱凳變大了','Seats take more room now'),T(`老闆，枱凳現在連枱一起佔地方，有 ${n} 件放不下，已經搬到倉庫。`,`Boss, seats now come with their tables. ${n} did not fit and went to storage.`),''),800)}
 // the squares people can walk to from a starting square, given a set of blocked squares
 function flood(bl,sx,sy){const C=COLS(),R=ROWS(),seen=new Set(),q=[];if(!bl.has(sy*C+sx)){seen.add(sy*C+sx);q.push([sx,sy])}
  while(q.length){const [x,y]=q.pop();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy,k=ny*C+nx;if(nx<0||nx>=C||ny<0||ny>=R||seen.has(k)||bl.has(k))continue;seen.add(k);q.push([nx,ny])}}
  return seen}
 const nearSet=(s,x,y)=>{const C=COLS();return DIR8.some(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&nx<C&&ny>=0&&ny<ROWS()&&s.has(ny*C+nx)})};
-const floorSet=skip=>new Set(S.items.filter(i=>i!==skip&&!ITEM[i.k].wall).map(i=>i.y*COLS()+i.x));
+const floorSet=skip=>new Set(S.items.filter(i=>i!==skip&&!ITEM[i.k].wall).flatMap(i=>cellsOf(i).map(([x,y])=>y*COLS()+x)));
 // what would nobody be able to walk to any more if this piece stood at (x,y)? (remembered until the furniture changes)
 let planK='',planM=null;
-function seals(x,y,key,mv,rr=isKC(key)?placeRot:isSink(key)?(mv?rot(mv):placeRot):0){reachSet();const C=COLS(),pk=reachK+'/'+key+'/'+(mv?mv.id:'');if(pk!==planK){planK=pk;planM=new Map()}
+function seals(x,y,key,mv,rr=isKC(key)?placeRot:isSink(key)||seatKind(key)?(mv?rot(mv):placeRot):0){reachSet();const C=COLS(),pk=reachK+'/'+key+'/'+(mv?mv.id:'');if(pk!==planK){planK=pk;planM=new Map()}
  const id=y*C+x,mk=id+'.'+rr;if(planM.has(mk))return planM.get(mk);
- const D=DOOR(),b=floorSet(mv);b.add(id);const s=flood(b,D.x,D.y),L=S.items.filter(i=>i!==mv),me={k:key,x,y,r:rr,id:Infinity},r=L.filter(i=>needsWay(i)&&!okWay(i,s,L)&&itemOK(i));
+ const D=DOOR(),b=floorSet(mv),me={k:key,x,y,r:rr,id:Infinity};for(const [a,q] of cellsOf(me))b.add(q*C+a);const s=flood(b,D.x,D.y),L=S.items.filter(i=>i!==mv),r=L.filter(i=>needsWay(i)&&!okWay(i,s,L)&&itemOK(i));
  if(needsWay(me)&&!okWay(me,s,L)&&(isKC(key)||isSink(key)||!mv||itemOK(mv)))r.push(me);
  planM.set(mk,r);return r}
 // why a square cannot be the door (null when it can): furniture on it, a chef's standing place, or a way that would be cut off
@@ -919,7 +936,7 @@ function doorWhy(x,y){reachSet();if(doorK!==reachK){doorK=reachK;doorM=new Map()
  let r=null;const it=itemAt(x,y),ch=S.items.find(i=>{if(!isKC(i.k))return false;const [a,b]=standOf(i);return a===x&&b===y});
  if(it)r={k:'item',b:[it]};else if(ch)r={k:'chef',b:[ch]};
  else{const s=flood(floorSet(),x,y),ok=i=>okWay(i,s,S.items,{x,y}),W=S.items.filter(needsWay),cut=W.filter(i=>!ok(i)&&itemOK(i));
-  if(cut.length)r={k:'cut',b:cut};else if(W.length&&!W.some(ok))r={k:'shut',b:S.items.filter(i=>!ITEM[i.k].wall&&Math.abs(i.x-x)+Math.abs(i.y-y)===1)}}
+  if(cut.length)r={k:'cut',b:cut};else if(W.length&&!W.some(ok))r={k:'shut',b:S.items.filter(i=>!ITEM[i.k].wall&&cellsOf(i).some(([a,q])=>Math.abs(a-x)+Math.abs(q-y)===1))}}
  doorM.set(id,r);return r}
 const doorEdge=(x,y)=>(y===ROWS()-1&&x>=0&&x<COLS())||(x===COLS()-1&&y>=0&&y<ROWS());
 // tell the player why the tapped square was refused, and flash the furniture involved
@@ -934,6 +951,7 @@ const isKC=k=>BK(k)==='kcounter',standOf=i=>{const f=DV[rot(i)];return[i.x-f[0],
 // a hand sink is used from its front: that square has to be open
 const isSink=k=>ITEM[k].fac==='sink',frontOf=i=>{const f=DV[rot(i)];return[i.x+f[0],i.y+f[1]]};
 function okWay(i,s,L,D=DOOR()){if(isSink(i.k)){const [x,y]=frontOf(i);return x>=0&&y>=0&&x<COLS()&&y<ROWS()&&s.has(y*COLS()+x)}
+ if(seatKind(i.k))return seatCells(i).every(([x,y])=>nearSet(s,x,y));
  if(!isKC(i.k))return nearSet(s,i.x,i.y);
  const [x,y]=standOf(i);if(x<0||y<0||x>=COLS()||y>=ROWS()||!s.has(y*COLS()+x)||(x===D.x&&y===D.y))return false;
  return!L.some(o=>{if(o===i||!isKC(o.k)||o.id>=i.id)return false;const [a,b]=standOf(o);return a===x&&b===y})}
@@ -959,9 +977,10 @@ const needsWay=i=>!!(ITEM[i.k].seats||ITEM[i.k].fac||['kcounter','dfridge','dcou
 // the furniture that seals an item off: search outwards from it; pieces that also touch the open floor come first, as moving one of those opens the way
 function blockers(it){const C=COLS(),R=ROWS(),D=DOOR(),dr=itemAt(D.x,D.y);if(dr)return[dr];let sx=it.x,sy=it.y;
  if(isKC(it.k)||isSink(it.k)){[sx,sy]=isSink(it.k)?frontOf(it):standOf(it);if(sx<0||sy<0||sx>=C||sy>=R||reachS.has(sy*C+sx))return[];const o=itemAt(sx,sy);if(o)return[o]}
+ if(seatKind(it.k))[sx,sy]=seatCells(it).find(([a,b])=>!reachOK(a,b))||[sx,sy];
  const seen=new Set([sy*C+sx]),q=[[sx,sy]],hit=new Set();
  while(q.length){const [x,y]=q.shift();for(const [dx,dy] of DIR8){const nx=x+dx,ny=y+dy,k=ny*C+nx;if(nx<0||nx>=C||ny<0||ny>=R||seen.has(k))continue;seen.add(k);if(blockedT(nx,ny))hit.add(k);else q.push([nx,ny])}}
- const L=S.items.filter(i=>i!==it&&!ITEM[i.k].wall&&hit.has(i.y*C+i.x)),edge=L.filter(i=>reachOK(i.x,i.y));return edge.length?edge:L}
+ const L=S.items.filter(i=>i!==it&&!ITEM[i.k].wall&&cellsOf(i).some(([a,b])=>hit.has(b*C+a))),edge=L.filter(i=>cellsOf(i).some(([a,b])=>reachOK(a,b)));return edge.length?edge:L}
 // a seat or toilet is usable if a walkable tile from the door touches it
 function reachOK(x,y){return nearSet(reachS,x,y)}
 const canReach=(x,y)=>(reachSet(),reachOK(x,y));
@@ -1393,7 +1412,7 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${moodBoost(s)>1?T('，幹勁十足，工作表現更好',', fired up and working better'):''}${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
-function migrate2(){if(S.trash&&S.trash.length){const old=S.trash.slice(0,TRASH_MAX);S.trash=[];for(const t of old){if(!blockedT(Math.floor(t.x),Math.floor(t.y)))S.trash.push(t);else{const p=trashSpot(t.x,t.y);if(p)S.trash.push({...t,...p})}}}regMig();
+function migrate2(){if(S.trash&&S.trash.length){const old=S.trash.slice(0,TRASH_MAX);S.trash=[];for(const t of old){if(!blockedT(Math.floor(t.x),Math.floor(t.y)))S.trash.push(t);else{const p=trashSpot(t.x,t.y);if(p)S.trash.push({...t,...p})}}}regMig();seatFit();
  // v127: take the v126 origins out of the quotes again (a signed price only ever goes down)
  if(!ORG_ON)for(const k in S.dlr||{}){const L=S.dlr[k],s=SUP.find(s=>s.k===k);if(!L.some(d=>d.o!=null))continue;if(!(S.sup&&S.sup[k])||!s){delete S.dlr[k];continue}
   for(const d of L){const O=ORG[orgI(s)],m=O&&d.o!=null?Math.max(1,ORGT[O[d.o%O.length].t].q):1;for(const f of ['q','q0','fl','oq','sq'])if(d[f])d[f]/=m;delete d.o}}
@@ -1481,7 +1500,7 @@ function migrateStaff(){S.cands=S.cands||[];if(S.clean==null)S.clean=100;S.branc
  for(const s of S.staff)if(s.ab&&s.ab.mgmt==null){s.ab.mgmt=Math.round((s.ab.bar||10)*.8)+(s.owner?15:0);delete s.ab.bar}
  for(const s of S.cands)if(s.ab&&s.ab.mgmt==null){s.ab.mgmt=Math.round((s.ab.bar||10)*.8);delete s.ab.bar}
  for(const s of S.staff)if(!s.ab){const b=15+((s.l||1)-1)*8;s.ab=s.owner?{cook:25+b-15,serve:20,speed:20,clean:15,mgmt:20}:{cook:s.r==='chef'?b:10,serve:s.r==='waiter'?b:12,speed:Math.round(b*.8),clean:10,mgmt:8}}}
-const itemAt=(x,y)=>S.items.find(i=>i.x===x&&i.y===y&&!ITEM[i.k].wall);
+const itemAt=(x,y)=>S.items.find(i=>!ITEM[i.k].wall&&covers(i,x,y));
 const wallAt=(x,y)=>S.items.find(i=>i.x===x&&i.y===y&&ITEM[i.k].wall);
 const facs=f=>S.items.filter(i=>ITEM[i.k].fac===f),facsR=f=>facs(f).filter(itemOK);
 const looWalled=t=>S.items.some(o=>BK(o.k)==='part'&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1);
@@ -1551,20 +1570,49 @@ const decoAp=()=>FLOORS[S.floor].ap+WALLS[S.wall].ap+SH().ap;
 const decorAp=i=>(ITEM[i.k].ap||0)*(1+.5*(i.l-1));
 // right-wall decor (y=0) counts as standing at the first dining row
 const effP=o=>ITEM[o.k].wall&&o.y===0?{x:o.x,y:2}:o;
-const near=it=>S.items.filter(o=>{if(o===it||ITEM[o.k].seats)return false;const e=effP(o);return Math.abs(e.x-it.x)<=1&&Math.abs(e.y-it.y)<=1});
-const seatNear=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+S.items.reduce((a,o)=>a+(o!==it&&!ITEM[o.k].wall&&inAura(o,it.x,it.y)?nearMood(o):0),0);
+const near=it=>S.items.filter(o=>{if(o===it||ITEM[o.k].seats)return false;const e=effP(o);return cellsOf(it).some(([x,y])=>Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1)});
+const seatNear=it=>near(it).reduce((a,o)=>a+decorAp(o),0)+S.items.reduce((a,o)=>a+(o!==it&&!ITEM[o.k].wall&&cellsOf(it).some(([x,y])=>inAura(o,x,y))?nearMood(o):0),0);
 const seatAp=it=>seatNear(it)+decoAp()/6;
 const seatTip=it=>near(it).reduce((a,o)=>a+(ITEM[o.k].tip||0)*(1+.2*(o.l-1)),0);
 const totalAp=()=>S.items.reduce((a,i)=>a+(ITEM[i.k].seats?0:decorAp(i)*(locDeco(i.k)?1.35:1)),0)+decoAp()+(locDeco(S.floor)?FLOORS[S.floor].ap*.35:0)+(locDeco(S.wall)?WALLS[S.wall].ap*.35:0);
-function seatDefs(it){const r=rot(it)%2,K=BK(it.k);
- if(K==='pstool')return[{dx:.5,dy:.5,f:rot(it),z:4}];
- if(K==='chair')return[{dx:.5,dy:.5,f:rot(it),z:ITEM[it.k].hi?22:15}];
- if(K==='stool')return rot(it)%2?[{dx:.28,dy:.5,f:rot(it),z:4},{dx:.72,dy:.5,f:rot(it),z:4}]:[{dx:.5,dy:.28,f:rot(it),z:4},{dx:.5,dy:.72,f:rot(it),z:4}];
- if(K==='table')return r?[{dx:.5,dy:.15,f:1,z:4},{dx:.5,dy:.85,f:3,z:4}]:[{dx:.15,dy:.5,f:0,z:4},{dx:.85,dy:.5,f:2,z:4}];
- if(K==='booth')return r?[{dx:.2,dy:.3,f:0,z:10},{dx:.2,dy:.7,f:0,z:10},{dx:.8,dy:.3,f:2,z:10},{dx:.8,dy:.7,f:2,z:10}]:[{dx:.3,dy:.2,f:1,z:10},{dx:.7,dy:.2,f:1,z:10},{dx:.3,dy:.8,f:3,z:10},{dx:.7,dy:.8,f:3,z:10}];
- return[];
-}
-const useSeats=()=>seats().filter(s=>canReach(s.it.x,s.it.y));
+function seatDefs(it){const K=BK(it.k),z=K==='chair'?(ITEM[it.k].hi?22:15):K==='booth'?10:4;
+ if(K==='pstool'||K==='chair')return[{dx:.5,dy:.5,f:rot(it),z}];
+ if(!seatKind(it.k))return[];
+ const ay=axisY(it),ws=K==='booth'?[.3,.7]:[.5],L=[];
+ for(const [a,f] of [[-.4,ay?1:0],[1.4,ay?3:2]])for(const w of ws)L.push(ay?{dx:w,dy:a,f,z}:{dx:a,dy:w,f,z});
+ return L}
+// height of the table in front of each kind of seat
+const tblH=k=>{const K=BK(k);return K==='chair'?(ITEM[k].hi?29:22):K==='booth'?15:K==='table'?14:13};
+function seatParts(g,it,add){const {x,y}=it,K=BK(it.k),V=ITEM[it.k],l=Math.min(5,it.l||1),r=rot(it),pad=V.pad||TIER.pad[l-1],
+  tb=V.tb||(K==='table'||K==='booth'?TIER.table[l-1]:TIER.wood[l-1]),h=tblH(it.k);
+ const shad=(px,py,rx,ry)=>{const q=P(px,py);ell(g,q.x,q.y,rx,ry,'rgba(0,0,0,.16)')};
+ const table=(cx,cy,w,d)=>{shad(cx,cy,(w+d)*17,(w+d)*8);
+  if(h<=15)box(g,cx-w/2+.04,cy-d/2+.04,w-.08,d-.08,0,h-3,shade(tb,-.15));
+  else for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const q=P(cx+a*(w/2-.05),cy+b*(d/2-.05));seg(g,[[q.x,q.y],[q.x,q.y-h+2]],shade(tb,-.25),2.2)}
+  box(g,cx-w/2,cy-d/2,w,d,h-3,3,tb,1)};
+ const cushion=(cx,cy,w)=>{shad(cx,cy,w*32,w*15);const x0=cx-w/2,y0=cy-w/2;box(g,x0,y0,w,w,0,4,pad,1);const m=P(cx,cy);ell(g,m.x,m.y-4.5,2.2,1.1,shade(pad,-.35));
+  for(const [a,b] of [[0,0],[w,0],[0,w],[w,w]]){const q=P(x0+a,y0+b);ell(g,q.x,q.y-4,1.3,1,'#e8c25a')}};
+ const chair=(cx,cy,f,d)=>{const hh=V.hi?20:13,w=.38,x0=cx-w/2,y0=cy-w/2,wd=V.tb||TIER.wood[l-1];
+  if(V.back){const e=[[[x0,y0],[x0,y0+w]],[[x0,y0],[x0+w,y0]],[[x0+w,y0],[x0+w,y0+w]],[[x0,y0+w],[x0+w,y0+w]]][f],Q=(p,z)=>{const q=P(p[0],p[1]);return[q.x,q.y-z]};
+   add(f<2?d-.3:d+.2,()=>{const A=e[0],B=e[1];seg(g,[Q(A,hh),Q(A,hh+22)],shade(wd,-.2),2.4);seg(g,[Q(B,hh),Q(B,hh+22)],shade(wd,-.2),2.4);poly(g,[Q(A,hh+10),Q(B,hh+10),Q(B,hh+22),Q(A,hh+22)],pad,1.1)})}
+  add(d-.02,()=>{shad(cx,cy,13,6);for(const [a,b] of [[.03,.03],[w-.03,.03],[.03,w-.03],[w-.03,w-.03]]){const q=P(x0+a,y0+b);seg(g,[[q.x,q.y],[q.x,q.y-hh]],shade(wd,-.25),2.2)}
+   if(V.hi){const a1=P(x0+.03,y0+w-.03),a2=P(x0+w-.03,y0+w-.03);line(g,[[a1.x,a1.y-7],[a2.x,a2.y-7]],shade(wd,-.25),1.6)}
+   box(g,x0,y0,w,w,hh,3,wd,1);box(g,x0+.04,y0+.04,w-.08,w-.08,hh+3,2.5,pad,.8)})};
+ const things=(cx,cy)=>{const t1=P(cx-.1,cy-.1),t2=P(cx+.08,cy+.08);cyl(g,t1.x,t1.y,3,h,4,'#7a9a4a','#e8e2d0',.8);rr(g,t2.x-2,t2.y-h-8,4,8,1.5,'#2a1d14',.8);rr(g,t2.x-1,t2.y-h-10,2,2.5,1,'#c64545')};
+ if(seatKind(it.k)===1){const F=DV4[r],sx=x+.5,sy=y+.5,d=sx+sy;
+  if(K==='chair')chair(sx,sy,r,d);else add(d-.02,()=>cushion(sx,sy,.5));
+  const tx=sx+F[0]*.88,ty=sy+F[1]*.88;add(x+y+1+F[0]+F[1],()=>table(tx,ty,.52,.52));return}
+ const ay=axisY(it),cx=x+.5,cy=y+.5;
+ add(x+y+1,()=>{table(cx,cy,ay?.56:.7,ay?.7:.56);things(cx,cy)});
+ if(K==='booth'){const red=pad,dk=shade(pad,-.35);
+  for(const [a,front] of [[-.4,0],[1.4,1]]){const at=front?1.52:-.52,back=front?at+.19:at-.19,d=x+y+(front?1.5:-.7);
+   const slab=(p,w,z,c)=>ay?box(g,x+.04,y+p-w/2,.92,w,0,z,c):box(g,x+p-w/2,y+.04,w,.92,0,z,c);
+   const bp=front?at+.13:at-.13,ep=front?at+.3:at-.3;
+   if(!front)add(d,()=>{slab(ep,.08,30,dk);slab(at+.06,.36,10,red)});
+   else{add(d,()=>slab(at-.04,.36,10,red));add(d+.9,()=>slab(ep-.06,.08,18,dk))}}
+  return}
+ for(const s of seatDefs(it)){const px=x+s.dx,py=y+s.dy,q=K==='stool'?.46:.4;add(px+py-.02,()=>cushion(px,py,q))}}
+const useSeats=()=>seats().filter(s=>canReach(Math.floor(s.x),Math.floor(s.y)));
 const seats=()=>S.items.filter(i=>ITEM[i.k].seats).flatMap(i=>seatDefs(i).map((d,n)=>({id:i.id+':'+n,it:i,x:i.x+d.dx,y:i.y+d.dy,f:d.f,z:d.z})));
 const busy=it=>!!ITEM[it.k].seats&&Object.keys(occ).some(id=>id.split(':')[0]==it.id);
 // guests expect more from a famous shop, but past 900 fame the bar rises only half as fast, so the last stretch keeps moving
@@ -1576,7 +1624,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v164';
+const GAMEV='v165';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2925,7 +2973,7 @@ function seatBack(g,it){
  if(wd)line(g,[L(.06,z+h+1),L(.94,z+h+1)],'rgba(255,255,255,.35)',1);
 }
 // how many facings each item has (round decor has none)
-const ROTATES={dfridge:4,dcounter:4,kcounter:4,freezer:4,fridge:4,prep:4,cabinet:4,ksink:4,stove:4,stool:4,pstool:4,table:2,booth:2,cat:2,screen:2,aquarium:2,toilet:4,sink:4,part:2,chair:4};
+const ROTATES={dfridge:4,dcounter:4,kcounter:4,freezer:4,fridge:4,prep:4,cabinet:4,ksink:4,stove:4,stool:2,pstool:4,table:2,booth:2,cat:2,screen:2,aquarium:2,toilet:4,sink:4,part:2,chair:4};
 // upgrade looks, Lv1..Lv5: seat fabric, wood and plastic colours; decor gets a nicer mat; Lv5 sparkles
 const TIER={pad:['#b23a3a','#3b5b8f','#2f7a55','#7a3d8a','#d4a537'],wood:['#c8743e','#b8673a','#8a4f2a','#5b3420','#2a1d14'],
  table:['#9b6338','#a8703f','#7a4a28','#5b3420','#2a1d14'],plastic:['#e04545','#f08a3c','#2a9d8f','#3b5b8f','#d4a537'],
@@ -3082,40 +3130,12 @@ function itemParts(g,it,tm){
  if(V.kz!=null){add(b,()=>kitDraw(g,it));if(l>=5)add(b+.03,()=>sparkle(g,c,tm,x*3+y));return out}
  if(l>1&&!V.seats)add(b-.6,()=>decoMat(g,it,l));
  if(l>=5)add(b+.03,()=>sparkle(g,c,tm,x*3+y));
+ if(V.seats){seatParts(g,it,add);return out}
  const shadow=(rx=22,ry=10)=>ell(g,c.x,c.y,rx,ry,'rgba(0,0,0,.16)');
- if(SEATBACK[k])add(r<2?b-.3:b+.2,()=>seatBack(g,it));
- if(k==='pstool'||k==='stool')add(b-.02,()=>{// zabuton floor cushions: one, or two side by side
-  const cs=k==='pstool'?[[.5,.5,.5]]:seatDefs(it).map(s=>[s.dx,s.dy,.38]);shadow(k==='pstool'?16:20,k==='pstool'?7:9);
-  for(const [dx,dy,w] of cs.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1]))){const x0=x+dx-w/2,y0=y+dy-w/2;
-   box(g,x0,y0,w,w,0,4,pad,1);const m=P(x+dx,y+dy);ell(g,m.x,m.y-4.5,2.2,1.1,shade(pad,-.35));
-   for(const [ix,iy] of [[0,0],[w,0],[0,w],[w,w]]){const q=P(x0+ix,y0+iy);ell(g,q.x,q.y-4,1.3,1,'#e8c25a')}
-   g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;const a1=P(x0+w*.15,y0+w*.15),a2=P(x0+w*.85,y0+w*.15);g.beginPath();g.moveTo(a1.x,a1.y-4.2);g.lineTo(a2.x,a2.y-4.2);g.stroke()}}); else if(k==='crate')add(b,()=>{shadow(16,8);box(g,x+.22,y+.22,.56,.56,0,18,'#b08850');const A=P(x+.22,y+.78),B=P(x+.78,y+.78);for(const z of [6,12])line(g,[[A.x,A.y-z],[B.x,B.y-z]],'rgba(60,35,10,.5)',1);line(g,[[A.x,A.y-2],[B.x,B.y-16]],'rgba(60,35,10,.5)',1.4);
+ if(k==='crate')add(b,()=>{shadow(16,8);box(g,x+.22,y+.22,.56,.56,0,18,'#b08850');const A=P(x+.22,y+.78),B=P(x+.78,y+.78);for(const z of [6,12])line(g,[[A.x,A.y-z],[B.x,B.y-z]],'rgba(60,35,10,.5)',1);line(g,[[A.x,A.y-2],[B.x,B.y-16]],'rgba(60,35,10,.5)',1.4);
   const t=P(x+.5,y+.5);ell(g,t.x-4,t.y-19,3,1.5,'#7a9a4a');ell(g,t.x+3,t.y-20,2.5,1.3,'#e04545')});
- else if(k==='chair'){const hh=V.hi?20:13,w=.38,x0=x+.5-w/2,y0=y+.5-w/2,tb=V.tb||wood,pd=V.pad||pad;
-  if(V.back){const e=[[[x0,y0],[x0,y0+w]],[[x0,y0],[x0+w,y0]],[[x0+w,y0],[x0+w,y0+w]],[[x0,y0+w],[x0+w,y0+w]]][r],Q=(p,h)=>{const q=P(p[0],p[1]);return[q.x,q.y-h]};
-   add(r<2?b-.3:b+.2,()=>{const A=e[0],B=e[1];seg(g,[Q(A,hh),Q(A,hh+22)],shade(tb,-.2),2.4);seg(g,[Q(B,hh),Q(B,hh+22)],shade(tb,-.2),2.4);poly(g,[Q(A,hh+10),Q(B,hh+10),Q(B,hh+22),Q(A,hh+22)],pd,1.1)})}
-  add(b-.02,()=>{shadow(13,6);for(const [ix,iy] of [[.03,.03],[w-.03,.03],[.03,w-.03],[w-.03,w-.03]]){const q=P(x0+ix,y0+iy);seg(g,[[q.x,q.y],[q.x,q.y-hh]],shade(tb,-.25),2.2)}
-   if(V.hi){const a1=P(x0+.03,y0+w-.03),a2=P(x0+w-.03,y0+w-.03);line(g,[[a1.x,a1.y-7],[a2.x,a2.y-7]],shade(tb,-.25),1.6)}
-   box(g,x0,y0,w,w,hh,3,tb,1);box(g,x0+.04,y0+.04,w-.08,w-.08,hh+3,2.5,pd,.8)})}
  else if(k==='barrel')add(b,()=>{shadow(14,7);cyl(g,c.x,c.y,10,0,26,'#e8d6a8',V.c1,1.2);for(const z of [6,20]){g.beginPath();g.ellipse(c.x,c.y-z,10,5,0,0,Math.PI);g.strokeStyle='#5b3a1e';g.lineWidth=2;g.stroke()}
   rr(g,c.x-5,c.y-19,10,9,1.5,'#f6efdc',.8);g.fillStyle='#c62828';g.font='900 7px "Noto Sans HK",sans-serif';g.textAlign='center';g.fillText('酒',c.x,c.y-12)});
- else if(k==='table'){
-  const cu=ax?[[x+.3,y+.03,.4,.24],[x+.3,y+.73,.4,.24]]:[[x+.03,y+.3,.24,.4],[x+.73,y+.3,.24,.4]];
-  const cush=q=>()=>{box(g,q[0],q[1],q[2],q[3],0,4,pad);const m=P(q[0]+q[2]/2,q[1]+q[3]/2);ell(g,m.x,m.y-4,4,2,shade(pad,.18))};
-  add(b-.37,cush(cu[0]));add(b+.33,cush(cu[1]));
-  add(b-.01,()=>{shadow(20,9);if(ax)box(g,x+.2,y+.32,.6,.36,0,14,tbw);else box(g,x+.32,y+.2,.36,.6,0,14,tbw);
-   const t1=P(x+.45,y+.42),t2=P(x+.58,y+.6),t3=P(x+.4,y+.62);cyl(g,t1.x,t1.y,3,14,4,'#7a9a4a','#e8e2d0',.8);rr(g,t2.x-2,t2.y-22,4,8,1.5,'#2a1d14',.8);rr(g,t2.x-1,t2.y-24,2,2.5,1,'#c64545');
-   line(g,[[t3.x-5,t3.y-15],[t3.x+3,t3.y-17]],'#c8743e',1);line(g,[[t3.x-5,t3.y-14],[t3.x+3,t3.y-16]],'#c8743e',1)});
- }
- else if(k==='booth'){
-  const red=pad,dk=shade(pad,-.35),tb=()=>{const m=P(x+.5,y+.5);rr(g,m.x-6,m.y-17,12,3,1,'#2a1d14');ell(g,m.x+7,m.y-16,2.5,1.3,'#7a9a4a',.6)};
-  if(!ax){add(b-.8,()=>{box(g,x+.04,y,.92,.07,0,30,dk);box(g,x+.04,y+.05,.92,.28,0,10,red)});
-   add(b-.02,()=>{box(g,x+.12,y+.4,.76,.2,0,15,tbw);tb()});
-   add(b+.05,()=>box(g,x+.04,y+.67,.92,.28,0,10,red));add(b+.9,()=>box(g,x+.04,y+.93,.92,.07,0,18,dk))}
-  else{add(b-.8,()=>{box(g,x,y+.04,.07,.92,0,30,dk);box(g,x+.05,y+.04,.28,.92,0,10,red)});
-   add(b-.02,()=>{box(g,x+.4,y+.12,.2,.76,0,15,tbw);tb()});
-   add(b+.05,()=>box(g,x+.67,y+.04,.28,.92,0,10,red));add(b+.9,()=>box(g,x+.93,y+.04,.07,.92,0,18,dk))}
- }
  else if(k==='toilet'){const F=[[1,0],[0,1],[-1,0],[0,-1]][r],tx=x+.5-F[0]*.28,ty=y+.5-F[1]*.28,bq=P(x+.5+F[0]*.1,y+.5+F[1]*.1),dirty=(it.uses||0)>=looCap(it),tc=V.c1||'#f4f6f7';
   add(b-.9,()=>looTile(g,it));
   add(b,()=>{shadow(16,7);kitDraw(g,it)});
@@ -3329,7 +3349,7 @@ function draw(){
  if(doorMove)for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(doorEdge(x,y)){const ok=!doorWhy(x,y);tilePath(g,x,y,.06);g.fillStyle=ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)';g.fill();if(!ok&&!itemAt(x,y)){const q=P(x+.5,y+.5);rr(g,q.x-9,q.y-2.5,18,5,2,'rgba(214,58,58,.75)')}}
  if(doorMove&&hover){const ok=doorOk(hover.x,hover.y);tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.45)':'rgba(230,70,60,.4)';g.fill()}
  if(doorMove||doorSel){const D=DOOR();tilePath(g,D.x,D.y,.04);g.setLineDash([6,4]);g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
- if(sel2){tilePath(g,sel2.x,sel2.y,.04);g.setLineDash([6,4]);g.lineDashOffset=-clock*20;g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
+ if(sel2)for(const [sx,sy] of seatKind(sel2.k)?cellsOf(sel2):[[sel2.x,sel2.y]]){tilePath(g,sx,sy,.04);g.setLineDash([6,4]);g.lineDashOffset=-clock*20;g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
  if(extFx&&clock>extFx.end)extFx=null;
  if(extFx){const C=COLS(),R=ROWS(),a=.25+.25*Math.sin(clock*6);g.fillStyle=`rgba(255,214,90,${a})`;g.strokeStyle='#ffd65a';g.lineWidth=2;
   if(extFx.row)for(let x=0;x<C;x++){tilePath(g,x,R-1,.04);g.fill();g.stroke()}else for(let y=2;y<R;y++){tilePath(g,C-1,y,.04);g.fill();g.stroke()}}
@@ -3355,8 +3375,9 @@ function draw(){
  // the square in front of a hand sink, where guests stand: blue when open, red when blocked
  {const it=!moving&&!placing&&sel&&isSink(sel.k)?sel:fcP&&hover&&inRoom(hover.x,hover.y)?{k:fcP,x:hover.x,y:hover.y,r:placing?placeRot:rot(moving)}:null;
   if(it){const [fx,fy]=frontOf(it),ok=it===sel?itemOK(it):canPlace(it.x,it.y,moving);if(inRoom(fx,fy)){tilePath(g,fx,fy,.12);g.fillStyle=ok?'rgba(90,180,240,.45)':'rgba(230,50,40,.45)';g.fill();g.strokeStyle=ok?'#3fa3d8':'#e0322a';g.lineWidth=2;g.stroke()}}}
- if(!wkP&&!kcP&&(placing||moving)&&hover){const ok=canPlace(hover.x,hover.y,moving);if(inRoom(hover.x,hover.y)){tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
-  if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,pv:1,r:placing?placeRot:rot(moving)},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
+ if(!wkP&&!kcP&&(placing||moving)&&hover){const hk=placing||moving.k,r0=placing?placeRot:rot(moving),hr=seatKind(hk)?seatSide(hover.x,hover.y,moving,hk,r0):r0,ok=canPlace(hover.x,hover.y,moving,hk,hr);
+  for(const [hx,hy] of cellsOf({k:hk,x:hover.x,y:hover.y,r:hr}))if(inRoom(hx,hy)){tilePath(g,hx,hy,.03);g.fillStyle=ok?'rgba(80,220,120,.4)':'rgba(230,70,60,.4)';g.fill()}
+  if(ok)itemParts(g,{k:placing||moving.k,x:hover.x,y:hover.y,l:1,pv:1,r:hr},clock).forEach(p=>parts.push({d:p.d,f:()=>{g.globalAlpha=.65;p.f();g.globalAlpha=1}}))}
  for(const it of S.items)if(it!==moving)parts.push(...itemParts(g,it,clock));
  // no-entry sign over furniture that nobody can walk to
  // a selected boxed-in item: tint the furniture around it red, so you can see what is in the way
@@ -3373,13 +3394,13 @@ function draw(){
    if(tags)nameTag(g,q.x,q.y-80-(cooking?8:0),sName(a.s))}});
   if(a.st==='cook')parts.push({d:(a.H?a.H.kd:Math.floor(a.x)+1)+1.03,f:()=>cookOverlay(g,a)});}
  for(const o of ready)if(!o.c.gone)parts.push({d:(o.kd??Math.floor(o.x)+1)+1.01,f:()=>{const q=P(o.x,o.y??1.66);ell(g,q.x,q.y-24,11,5,'#fff',1);sushi(g,q.x,q.y-27,o.d,.6);if(primeD(o.d))primeSpark(g,q.x,q.y-29,12)}});
- for(const c of cust){if(c.st==='eat'&&TBL[c.seat.it.k]!=null){const it=c.seat.it,F=[[1,0],[0,1],[-1,0],[0,-1]][c.seat.f],px=c.seat.x+F[0]*.24,py=c.seat.y+F[1]*.24,hh=TBL[it.k],left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
-  parts.push({d:it.x+it.y+1-.005,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9)}})}
+ for(const c of cust){if(c.st==='eat'){const it=c.seat.it,F=DV4[c.seat.f],px=c.seat.x+F[0]*.72,py=c.seat.y+F[1]*.72,hh=tblH(it.k),left=Math.ceil(c.eatT/c.eatMax*3),d=c.dish;
+  parts.push({d:Math.floor(px)+Math.floor(py)+1.01,f:()=>{const m=P(px,py);ell(g,m.x,m.y-hh,6.5,3,'#fff',1);for(let i=0;i<left;i++)sushi(g,m.x-3.5+i*3.4,m.y-hh-1.5,d,.24);if(primeD(d))primeSpark(g,m.x,m.y-hh-3,9)}})}
   if(c.st==='inLoo'){parts.push({d:c.x+c.y+.02,f:()=>looPerson(g,c)});continue}
   const seated=['wait','eat','dWait','drink'].includes(c.st);
 
   parts.push({d:c.x+c.y+.005,f:()=>{const q=P(c.x,c.y),zz=seated?c.seat.z:0,gl=c.reg!=null&&(c.star||regSt(REG[c.reg]).u);if(gl)regGlow(g,q.x,q.y-zz,c);
-  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated&&TBL[c.seat.it.k]!=null,moving:!seated&&c.st!=='wash',carry:c.st==='wash',ph:clock*12,sip:c.st==='drink'&&c.dk?{up:Math.max(0,Math.sin(c.dt*2.6)),d:c.dk}:null,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c);if(c.st==='eat'&&TBL[c.seat.it.k]==null&&primeD(c.dish))primeSpark(g,q.x,q.y-zz-22,12)}})}
+  person(g,q.x,q.y-zz,{...c.look,dir:seated?c.seat.f:c.dir,sit:seated,low:zz<8,z:zz,tbl:seated,moving:!seated&&c.st!=='wash',carry:c.st==='wash',ph:clock*12,sip:c.st==='drink'&&c.dk?{up:Math.max(0,Math.sin(c.dt*2.6)),d:c.dk}:null,eat:c.st==='eat'?{p:1-c.eatT/c.eatMax,dish:c.dish,seed:c.seed}:null});if(gl)regStar(g,q.x,q.y-zz,c);}})}
  for(const w of waiters)parts.push({d:w.x+w.y+.005,f:()=>{const q=P(w.x,w.y),cr=w.o&&w.st==='go',mv=w.path.length>0;
   person(g,q.x,q.y,{...staffLook(w.s),eye:EYES[(w.s.c+4)%6],dir:w.dir,moving:mv,ph:clock*12,carry:cr||dkCarry(w)});if(dkCarry(w))dkHand(g,w,q);
   if(cr){const fx=(w.dir===1||w.dir===2)?-13:13;// one plate, or a long tray with everything for this trip side by side
@@ -3431,22 +3452,21 @@ function cookOverlay(g,a){
  if(pr<.5){line(g,[[hk.x,hk.y],[hk.x+5,hk.y-2]],'#3a2416',2.6);line(g,[[hk.x-1,hk.y+1],[hk.x-11,hk.y+5.5]],'#d8dde2',2.2)}
  g.lineCap='butt';ell(g,ho.x,ho.y,2.6,2.4,'#f7d4ae',1);ell(g,hk.x,hk.y,2.6,2.4,'#f7d4ae',1);
 }
-const TBL={table:14,booth:15};
-for(const k in ITEM){const v=ITEM[k].v;if(v){if(ROTATES[v])ROTATES[k]=ROTATES[v];if(TBL[v]!=null)TBL[k]=TBL[v]}}
+for(const k in ITEM){const v=ITEM[k].v;if(v&&ROTATES[v])ROTATES[k]=ROTATES[v]}
 // the piece whose range is shown: the one in hand (preview, pointer, or the one just put down), else the selected one
 function auraItem(){const k=placing||(moving&&moving.k);if(!k)return sel;
  const at=isKC(k)?ghost:ITEM[k].wall?wallHover:hover&&inRoom(hover.x,hover.y)?hover:null;if(at)return{id:moving?moving.id:Infinity,k,x:at.x,y:at.y,l:moving?moving.l:takeOut?takeOut.l:1,r:isKC(k)?placeRot:moving?rot(moving):placeRot};
  return moving||(lastPut&&S.items.includes(lastPut)?lastPut:null)}
 // where the chefs (for kitchen equipment) or the seats (for decor and the rest) are that this kind of piece works on
 function auraTargets(k,mv){if(AURA[k])return S.items.filter(i=>isKC(i.k)&&i!==mv).map(standOf);
- const d=ITEM[k];return d.ap&&!d.seats&&!isKC(k)?S.items.filter(i=>ITEM[i.k].seats&&i!==mv).map(i=>[i.x,i.y]):[]}
+ const d=ITEM[k];return d.ap&&!d.seats&&!isKC(k)?S.items.filter(i=>ITEM[i.k].seats&&i!==mv).flatMap(cellsOf):[]}
 function auraTag(g,x,y,t,bad){g.font='900 8px "Noto Sans HK",sans-serif';const w=g.measureText(t).width+10;rr(g,x-w/2,y-9,w,13,6,bad?'#c8402a':'#2f7a3e',1);g.fillStyle='#fff';g.textAlign='center';g.fillText(t,x,y+.8)}
 // labels over everything in range: what it gets from this piece
 function auraTags(g,parts,it){const put=(x,y,z,t,bad)=>parts.push({d:2e6,f:()=>{const q=P(x,y);auraTag(g,q.x,q.y-z,t,bad)}});
  if(AURA[it.k]){for(const c of S.items)if(isKC(c.k)&&c!==moving){const [x,y]=standOf(c);if(inAura(it,x,y))put(x+.5,y+.5,66,auTxt(auraOf(it)))}return}
  // a counter also shows what its chef gets from the equipment around
  if(isKC(it.k)){const [x,y]=standOf(it);for(const o of S.items)if(AURA[o.k]&&inAura(o,x,y))put(o.x+.5,o.y+.5,BK(o.k)==='fridge'?66:44,auTxt(auraOf(o)))}
- const d=ITEM[it.k],m=(d.seats?0:decorAp({k:it.k,l:it.l||1}))+nearMood(it);if(m)for(const o of S.items)if(ITEM[o.k].seats&&o.id!==it.id&&o!==moving&&inAura(it,o.x,o.y))put(o.x+.5,o.y+.5,30,T('氣氛 ','Mood ')+sg(m),m<0)}
+ const d=ITEM[it.k],m=(d.seats?0:decorAp({k:it.k,l:it.l||1}))+nearMood(it);if(m)for(const o of S.items)if(ITEM[o.k].seats&&o.id!==it.id&&o!==moving&&cellsOf(o).some(([a,b])=>inAura(it,a,b)))put(o.x+.5,o.y+.5,30,T('氣氛 ','Mood ')+sg(m),m<0)}
 // a see-through chef on the standing place of a counter, so you can see which way it faces; red when nobody can stand there
 function ghostChef(g,parts,it,ok){const [x,y]=standOf(it),f=DV[rot(it)],px=it.x+.5-f[0]*.65,py=it.y+.5-f[1]*.65,q=P(px,py);
  if(inRoom(x,y)){tilePath(g,x,y,.08);g.fillStyle=ok?'rgba(80,220,120,.45)':'rgba(230,70,60,.5)';g.fill();g.lineWidth=2;g.strokeStyle=ok?'#2fa35a':'#d63a3a';g.setLineDash([5,4]);g.stroke();g.setLineDash([])}
@@ -3501,7 +3521,8 @@ function whyNot(x,y,mv){const key=(mv&&mv.k)||placing,D=DOOR();placeMsg='';if(!k
   else if(isSink(key)&&turnOK(x,y,key,mv))placeMsg=T('洗手盆正面被擋住，客人洗不到手。請按「轉向」，讓正面對着空地。','Something is in front of the sink, so guests cannot wash their hands. Tap "Turn" so it faces an open square.');
   else placeMsg=T('不能放在這裏：沒有人走得進去。','Not here: nobody could walk up to it.')}
  if(placeMsg)render()}
-function canPlace(x,y,mv,kk){const key=kk||(mv&&mv.k)||placing;
+function canPlace(x,y,mv,kk,r){const key=kk||(mv&&mv.k)||placing;
+ if(key&&seatKind(key)){const r0=r??(mv?rot(mv):placeRot),D=DOOR();return cellsOf({k:key,x,y,r:r0}).every(([a,b])=>{const o=itemAt(a,b);return inRoom(a,b)&&!(a===D.x&&b===D.y)&&(!o||o===mv)})&&!seals(x,y,key,mv,r0).length}
  // every floor square takes furniture (chef counters included) and every wall square takes wall decor
  if(key&&ITEM[key].wall){const w=wallAt(x,y);return((x===0&&y>=0&&y<ROWS())||(y===0&&x>=0&&x<COLS()))&&(!w||w===mv)}
  const it=itemAt(x,y),D=DOOR();return inRoom(x,y)&&!(x===D.x&&y===D.y)&&(!it||it===mv)&&!(key&&seals(x,y,key,mv).length)}
@@ -3594,6 +3615,8 @@ function paintIcons(){
   if(c.dataset.drink){g.setTransform(2,0,0,2,0,0);drinkPic(g,24,40,DRINK.find(d=>d.k===c.dataset.drink),2.2);return}
   if(c.dataset.floor){g.setTransform(1.3,0,0,1.3,0,0);withOrigin(37,20,()=>{for(let y=0;y<2;y++)for(let x=0;x<2;x++)floorTile(g,x-.5,y-.5,c.dataset.floor)});return}
   if(c.dataset.wall){g.setTransform(2,0,0,2*48/WALL,0,0);wallPaint(g,c.dataset.wall,48,0);return}
+  if(c.dataset.item&&seatKind(c.dataset.item)){const it={k:c.dataset.item,x:0,y:0,l:1,r:+(c.dataset.r||1)},L=cellsOf(it),mx=L.reduce((a,q)=>a+q[0],0)/L.length+.5,my=L.reduce((a,q)=>a+q[1],0)/L.length+.5,sc=L.length>2?.82:1;
+   g.setTransform(sc,0,0,sc,48,62);withOrigin(0,0,()=>{const m=P(mx,my);withOrigin(-m.x,-m.y,()=>itemParts(g,it,0).sort((a,b)=>a.d-b.d).forEach(p=>p.f()))});return}
   const s=.62;g.setTransform(2*s,0,0,2*s,0,0);
   if(c.dataset.item&&ITEM[c.dataset.item].wall){withOrigin(22,72,()=>{const a=P(0,0),b=P(1,0);poly(g,[[a.x,a.y],[b.x,b.y],[b.x,b.y-76],[a.x,a.y-76]],'#a87a52');itemParts(g,{k:c.dataset.item,x:0,y:0,l:1,r:1},0).forEach(p=>p.f())});return}
   withOrigin(38.7,c.dataset.item&&BK(c.dataset.item)==='part'?42:32,()=>{
@@ -3621,7 +3644,7 @@ function render(){
   <div class="acts">${layM?'':sel.l<5?btn('up',T('升級 ¥','Upgrade ¥')+fmt(itemCost(sel)),itemCost(sel)):`<span class="done">${T('已滿級','Max level')}</span>`}${ROTATES[sel.k]?btn('rot',R,null,'','alt'):''}${btn('mv',b?bz:T('移位','Move'),null,b?'disabled':'','alt')}${b?'':btn('stoIn',T('放入倉庫','Store'),null,'','alt')}${layM?'':btn('sell',b?bz:T('賣出 +¥','Sell +¥')+fmt(d.cost/2),null,b?'disabled':'','ghost')}${btn('desel',T('完成','Done'),null,'','ghost')}</div></div>`}
  if(layM&&!moving&&!sel&&!placing&&!doorSel)card+=`<div class="card layc"><div class="nm">${T('佈置模式','Layout mode')}</div><div class="ds">${T('時間已暫停。點擊傢俬可以移位、轉向或放入倉庫；點擊下面的圖示取出倉庫的傢俬。','Time is paused and nobody is in the shop. Tap furniture to move, turn or store it; tap a picture below to take something out of storage.')}</div>${(S.store||[]).length?`<div class="stog lays">${stoBtns()}</div>`:''}${reachBad?`<div class="ds" style="color:#e0322a;font-weight:900">⚠️ ${T(`有 ${reachBad} 件傢俬被圍住，走不進去。`,`${reachBad} pieces are boxed in.`)}</div>`:''}<div class="acts">${btn('laySave',T('儲存','Save'))}${btn('layX',T('取消','Cancel'),null,'','ghost')}</div></div>`;
  const SKTIP=()=>(placeN?T(`已放置 ${placeN} 件。`,`${placeN} placed. `):'')+T('客人要站在正面洗手。點擊淺綠色的格子放置；黃色格子要先按「轉向」才可以用。','Guests wash from the front. Tap a light green square; yellow squares work once you tap "Turn".');
- if(placing)card+=`<div class="card">${ROTATES[placing]&&!isKC(placing)?`<canvas class="rpv" width="96" height="96" data-item="${placing}" data-r="${placeRot}"></canvas>`:''}<div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():isSink(placing)?SKTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):(ROTATES[placing]?T('半透明的是預覽，按「轉向」可以換方向。','The see-through piece is a preview; tap "Turn" to turn it. '):'')+T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
+ if(placing)card+=`<div class="card">${ROTATES[placing]&&!isKC(placing)?`<canvas class="rpv" width="96" height="96" data-item="${placing}" data-r="${placeRot}"></canvas>`:''}${seatKind(placing)?`<div class="ds">${T(`連枱一起佔 ${seatKind(placing)+1} 格`,`Takes ${seatKind(placing)+1} squares with its table`)}</div>`:''}<div class="nm">${takeOut?`${T('從倉庫取出：','From storage: ')}${NM(ITEM[placing])} Lv${takeOut.l}　x${outN()}`:`${T('放置中：','Placing: ')}${NM(ITEM[placing])}　¥${fmt(ITEM[placing].cost)}`}</div><div class="ds">${isKC(placing)?KCTIP():isSink(placing)?SKTIP():placeN?T(`已放置 ${placeN} 件，可以繼續放置，完成後按「完成」。`,`${placeN} placed. Keep going, or tap "Done" when finished.`):ITEM[placing].wall?T('點擊牆壁放置，可以連續放置多件。','Tap a wall square. You can place several in a row.'):(ROTATES[placing]?T('半透明的是預覽，按「轉向」可以換方向。','The see-through piece is a preview; tap "Turn" to turn it. '):'')+T('點擊淺綠色的格子放置，可以連續放置多件。紅色格子要留空，讓人走路。','Tap a light green square. You can place several in a row. Red squares must stay clear so people can walk.')}</div><div class="ds"><b>${auraTxt({k:placing,l:takeOut?takeOut.l:1})}</b>${auraTargets(placing).length&&!ITEM[placing].wall?T(`（有金點的格子會影響到${AURA[placing]?'廚師':'座位'}）`,` (gold dots: squares that reach a ${AURA[placing]?'chef':'seat'})`):''}</div>${placeMsg?`<div class="ds" style="color:#e0322a;font-weight:900">${placeMsg}</div>`:''}<div class="acts">${isKC(placing)?btn('put',T('放在這裏','Put here'),null,ghost&&canPlace(ghost.x,ghost.y)?'':'disabled'):''}${placeN?btn('cancel',T('完成','Done'),null,'',isKC(placing)?'ghost':''):''}${ROTATES[placing]?btn('rotP',R,null,'','alt'):''}${takeOut?btn('stoSell',T('賣出一件 +¥','Sell one +¥')+fmt(ITEM[placing].cost/2),null,'','ghost'):''}<button class="x xcl" data-act="cancel" aria-label="${T('關閉','Close')}">${XSVG}</button></div></div>`;
  if(tab==='build'){
   const nx=SHOP[S.shop+1],sz=`${COLS()}×${DEP()}`,e=S.ext||0;
   h+=`<div class="card shop"><div class="nm">${T(`「${shopN()}」（${sz}）`,`${shopN()} (${sz})`)}<button class="pen" data-act="rnShop" aria-label="${T('改店名','Rename shop')}">✏️</button></div><div class="ds">${T('每月租金','Monthly rent')} <span class="cost">¥${fmt(rentNow())}</span></div>`;
@@ -3755,7 +3778,11 @@ function hud(){
 }
 const nextRot=(k,r)=>(r+1)%(ROTATES[k]||1);
 // turn an item; guests already sitting on it turn with it
-function rotateSel(it){if(!ROTATES[it.k])return;it.r=nextRot(it.k,rot(it));if(isKC(it.k)){syncStaff();reroute()}
+// a seat on the floor only turns to a side where its table still fits
+function seatTurn(it){const N=ROTATES[it.k]||1;for(let k=1;k<N;k++){const r=(rot(it)+k)%N;if(canPlace(it.x,it.y,it,it.k,r))return r}return rot(it)}
+// for a seat: does any side fit here? Keeps the current one when it does
+function seatSide(x,y,mv,k,r0){const N=ROTATES[k]||1;for(let i=0;i<N;i++){const r=(r0+i)%N;if(canPlace(x,y,mv,k,r))return r}return r0}
+function rotateSel(it){if(!ROTATES[it.k])return;it.r=seatKind(it.k)&&S.items.includes(it)?seatTurn(it):nextRot(it.k,rot(it));if(isKC(it.k)){syncStaff();reroute()}
  for(const c of cust)if(c.seat&&c.seat.it===it&&!c.gone){const d=seatDefs(it)[+c.seat.id.split(':')[1]];if(!d)continue;
   Object.assign(c.seat,{x:it.x+d.dx,y:it.y+d.dy,f:d.f,z:d.z});if(['wait','eat','dWait','drink'].includes(c.st)){c.x=c.seat.x;c.y=c.seat.y}else if(c.st==='in'&&c.path.length)c.path[c.path.length-1]={x:c.seat.x,y:c.seat.y}}
  save();render()}
@@ -4515,9 +4542,9 @@ function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k
 // while placing, "Turn" turns the piece just put down (until a new square is chosen); the next piece then keeps that direction
 function turnPlan(){const kc=isKC(placing||moving.k);
  if(placing&&!kc&&turnLast&&lastPut&&S.items.includes(lastPut)&&ROTATES[lastPut.k]){rotateSel(lastPut);placeRot=rot(lastPut);hover=null;wallHover=null;placeMsg='';auraPop(lastPut);syncStaff();reroute();save();render();return}if(placing||kc)placeRot=kc?(placeRot+1)%4:nextRot(placing,placeRot);else moving.r=nextRot(moving.k,rot(moving));if(kc)ghostCheck();else{sampleSpot();render()}}
-function putMoved(p){if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
+function putMoved(p){if(seatKind(moving.k))moving.r=seatSide(p.x,p.y,moving,moving.k,rot(moving));if(!canPlace(p.x,p.y,moving)){whyNot(p.x,p.y,moving);return}
  moving.x=p.x;moving.y=p.y;if(isKC(moving.k))moving.r=placeRot;sel=moving;moving=null;ghost=null;placeMsg='';syncStaff();reroute();auraPop(sel);save();render()}
-function putNew(p){const d=ITEM[placing];if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
+function putNew(p){const d=ITEM[placing];if(seatKind(placing))placeRot=seatSide(p.x,p.y,null,placing,placeRot);if(!canPlace(p.x,p.y,null,placing)){whyNot(p.x,p.y);return}
  if(takeOut){const e=stoPile(takeOut.k,takeOut.l)[0];if(!e){placing=null;render();return}
   S.store.splice(S.store.indexOf(e),1);S.items.push({...e,id:S.nid++,x:p.x,y:p.y,r:placeRot})}
  else{if(S.money<d.cost)return;S.money-=d.cost;S.items.push({id:S.nid++,k:placing,x:p.x,y:p.y,l:1,r:placeRot})}placeN++;placeMsg='';hover=null;wallHover=null;ghost=null;lastPut=S.items[S.items.length-1];turnLast=1;syncStaff();reroute();auraPop(lastPut);
