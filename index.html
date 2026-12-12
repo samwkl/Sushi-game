@@ -707,7 +707,8 @@ const negOf=i=>{const s=SUP.find(s=>s.ings.includes(i));return s&&negS(s)?s:null
 const dealRef=d=>d?Math.max(d.q,d.sq??d.oq??d.q0??d.q):1;
 const ingBox=i=>2.5*Math.min(...DISH.filter(d=>dishIng(d.k).includes(i)).map(d=>d.p));
 function bookIng(k,n,b,c,o){const M=S.ingM=S.ingM||{},e=M[k]=M[k]||{n:0,b:0,c:0,o:0};e.n+=n;e.b+=b;e.c+=c;e.o+=o;S.monthIng=(S.monthIng||0)+c;if(o>c)S.life.saved=(S.life.saved||0)+o-c}
-function bookDish(d){const B=d.p*.25,I=dishIng(d.k);if(!I.length){bookIng('_',1,0,B,B);return}
+// food is about a third of the menu price: a higher-level dish uses more and better fish, so it needs more boxes per plate
+function bookDish(d){const B=price(d,S.dl[d.k]||1)*.35,I=dishIng(d.k);if(!I.length){bookIng('_',1,0,B,B);return}
  const w=i=>negOf(i)?4:1,W=I.reduce((a,i)=>a+w(i),0);for(const i of I){const s=negOf(i),D=s&&S.dlr&&S.dlr[s.k]&&S.dlr[s.k][(S.supD||{})[s.k]],q=D?D.q:1,v=B*w(i)/W;bookIng(i,1,v/ingBox(i),v*q,v*dealRef(D))}}
 // shown as the price of one box (10 servings)
 const boxP=(s,q,i=s.ings[0])=>Math.max(1,Math.round(q*ingBox(i)));
@@ -727,7 +728,7 @@ const EN_TXT={
  item:{pstool:['Floor Cushion','1 seat. Guests kneel on it. Can be turned.'],stool:['Cushions for Two','2 seats: two cushions side by side. Can be turned.'],table:['Table for Two','2 seats, comfier for guests.'],booth:['Booth','4 seats, high satisfaction.'],crate:['Wooden Crate','A salvaged crate. Works as decor.'],lantern:['Red Lantern','Nearby seats + mood'],bonsai:['Bonsai','Nearby seats ++ mood'],bamboo:['Bamboo Pot','Calm bamboo'],cat:['Lucky Cat','Nearby guests pay 15% more'],screen:['Folding Screen','Can be turned'],aquarium:['Aquarium','Can be turned. Draws guests in.'],stonelamp:['Stone Lantern','A Japanese stone lamp'],koi:['Koi Pond','Koi swimming around']},
  floor:{concrete:'Concrete',wood:'Wood Floor',tatami:'Tatami',stone:'Flagstone',ebony:'Ebony'},
  wall:{shabby:'Shabby Plaster',wood:'Wood Wall',shoji:'Shoji Lattice',indigo:'Indigo Waves',gold:'Gold Leaf'},
- res:{d_kappa:['Cucumber Roll Recipe'],flyer:['Hand Out Flyers','Guests +25%'],kit1:['Kitchen Expansion I','Chef counter limit +1'],kit2:['Kitchen Expansion II','Chef counter limit +1'],kit3:['Kitchen Expansion III','Chef counter limit +1'],rice:['Secret Sushi Rice','All sushi quality +5'],knife:['Master Knives','Sushi speed +20%'],sns:['Social Media Ads','Guests +40%'],ice:['Flash Freezing','Sushi speed +25%'],tv:['TV Commercials','Guests +60%'],master:['Way of the Master','All sushi quality +12']},
+ res:{d_kappa:['Cucumber Roll Recipe'],kit1:['Kitchen Expansion I','Chef counter limit +1'],kit2:['Kitchen Expansion II','Chef counter limit +1'],kit3:['Kitchen Expansion III','Chef counter limit +1'],rice:['Secret Sushi Rice','All sushi quality +5'],knife:['Master Knives','Sushi speed +20%'],ice:['Flash Freezing','Sushi speed +25%'],master:['Way of the Master','All sushi quality +12']},
  ach:{s10:['First Regulars','Serve 10 guests'],s100:['Local Favourite','Serve 100 guests'],s1k:['Endless Queue','Serve 1,000 guests'],s10k:['Legendary Shop','Serve 10,000 guests'],m10k:['First Pot of Gold','Earn ¥10K in total'],m100k:['Booming Business','Earn ¥100K in total'],m1m:['Millionaire','Earn ¥1M in total'],m100m:['Sushi Empire','Earn ¥100M in total'],f100:['Getting Known','Reach 100 fame'],f1k:['Talk of the Town','Reach 1,000 fame'],f5k:['Star of Food','Reach 5,000 fame'],sh1:['Goodbye Stall','Reach 5 extensions'],sh2:['Growing Fast','Reach 10 extensions'],sh4:['Known Far and Wide','Reach 20 extensions'],l10:['Practice Makes Perfect','Any sushi to Lv10'],l25:['Pure Mastery','Any sushi to Lv20 (max)'],l50:['God of Sushi','Every sushi to Lv20 (max)'],st6:['Big Family','Have 6 staff at once'],deco:['Interior Designer','Use a floor and wall other than wood'],all:['Full Menu','Unlock every sushi'],fr1:['First Branch','Open your first branch']},
  rival:['Sushi Taisho','Kaisen Maru','Uogashi','Kaiten Ichiban'],
  names:['Ben Harding','Amy Foster','Jack Winslow','Katie Walsh','David Porter','Grace Ellis','Ryan Bramwell','Lily Marsh','Tom Barlow','Megan Reed','Ethan Brooks','Alice Dawson','Sam Griffin','Chloe Webb','Peter Lawson','Hannah Doyle','Luke Palmer','Sarah Quinn'],
@@ -1569,7 +1570,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v158';
+const GAMEV='v159';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -2546,7 +2547,7 @@ function newDay(){
   toast('',T('今日消息','Today'),say[1],'',who(say[0],e==='market'?{n:T('魚市場職員','Fish market staff')}:null));if(e==='tv')S.fame+=30;if(e==='critic')critic=true}
 }
 // monthly bills by shop level: rent, electricity, water and gas
-const RENT=[200,800,3200,14000,42000],POWER=[50,200,500,1200,2500],WATER=[30,150,350,800,1600];
+const RENT=[200,1600,6000,20000,50000],POWER=[50,200,500,1200,2500],WATER=[30,150,350,800,1600];
 // one bill over the months; the month in progress is drawn lighter
 function costChart(k,B){const L=B.filter(h=>h.tt).slice(-10);if(L.length<2)return'';const W=300,H=100,mx=Math.max(1,...L.map(h=>h.tt[k])),gw=W/10;
  return`<div class="chart"><div class="ds"><b>${T('每月走勢','Month by month')}</b></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${T('每月支出圖表','Monthly cost chart')}"><line x1="0" y1="${H-16}" x2="${W}" y2="${H-16}" stroke="currentColor" opacity=".25"/>${L.map((h,i)=>{const v=h.tt[k]/mx*(H-34),x=i*gw+gw*.2;return`<rect x="${x}" y="${H-16-v}" width="${gw*.6}" height="${v}" rx="2" fill="#e0554a" opacity="${h===B[B.length-1]?.45:1}"/><text x="${x+gw*.3}" y="${H-20-v}" font-size="8" text-anchor="middle" fill="currentColor">${h.tt[k]>=10000?(h.tt[k]/1000).toFixed(0)+'k':h.tt[k]}</text><text x="${x+gw*.3}" y="${H-3}" font-size="10" text-anchor="middle" fill="currentColor" opacity=".7">${h.m}${T('月','')}</text>`}).join('')}</svg></div>`}
@@ -2622,7 +2623,7 @@ function endMonth(){
 }
 function endYear(){
  const y=S.year,rows=RIVALS.map((r,i)=>({n:rivalN(i),v:r[1]*2.2**(y-1)})).concat({n:T('你的店舖','Your shop'),v:S.yearRev,me:1}).sort((a,b)=>b.v-a.v);
- const rank=rows.findIndex(r=>r.me)+1,rew=[0,[.25,80],[.15,40],[.08,20]][rank]||[0,5];
+ const rank=rows.findIndex(r=>r.me)+1,rew=[0,[.08,80],[.05,40],[.03,20]][rank]||[0,5];
  const m=Math.round(S.yearRev*rew[0]),rp=Math.round(rew[1]*y);S.money+=m;S.rp+=rp;
  const tbl=`<table>${rows.map((r,i)=>`<tr class="${r.me?'me':''}"><td>${i+1}. ${r.n}</td><td class="n">¥${fmt(r.v)}</td></tr>`).join('')}</table>`;
  modal(T(`<h2>第${y}年 壽司店排名</h2><p>你今年排第 <b>${rank}</b> 名！${rank===1?'全城第一，非常厲害！':rank<=3?'登上頒獎台！':'明年再努力！'}</p>${tbl}<p>獎勵：¥${fmt(m)}、研究點 ${rp}</p><p class="ds">對手每年都會變強。</p>`,
