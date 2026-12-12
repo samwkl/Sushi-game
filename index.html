@@ -83,6 +83,14 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cx.u{box-shadow:0 0 0 2px #e8b84a inset;background:rgba(232,184,74,.1)}
 .cx.l canvas{filter:brightness(0) opacity(.45)}
 .gcard .pfr b{display:block}.gcard .pfr .ds{display:block;margin:2px 0 6px}.gbar{height:10px;border-radius:5px;background:light-dark(#00000018,#ffffff18);overflow:hidden}.gbar i{display:block;height:100%;border-radius:5px;transition:width .5s,background .5s}.gst{display:flex;justify-content:center;gap:4px;margin:6px 0}.gst .ic{width:26px;height:26px}.gst .off{filter:grayscale(1);opacity:.35}.gcard .bub{margin:6px 0 0;text-align:left}
+.setg{background:light-dark(#00000008,#ffffff0a);border-radius:14px;padding:4px 12px;margin:10px 0}.seth{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding:8px 0 2px}
+.setr,.setb{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-top:1px solid var(--line);font-size:16px}.seth+.setr,.seth+.setb{border-top:0}.setr.dim{opacity:.45}
+.setb{width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;color:inherit;font:inherit;font-size:16px;text-align:left;min-height:48px;box-shadow:none}.setb em{font-style:normal;font-size:22px;opacity:.5}.setb.danger{color:var(--salmon)}
+.sw{width:52px;height:30px;border-radius:15px;border:0;padding:0;background:light-dark(#cfc3b0,#4a4036);position:relative;flex:none;transition:background .2s;box-shadow:none;min-height:0}.sw i{position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:left .2s}.sw.on{background:var(--ok)}.sw.on i{left:25px}
+.setv{display:flex;align-items:center;gap:8px;flex:1;max-width:220px}.setv .vic{opacity:.6;font-size:14px}.setv b{min-width:28px;text-align:right;font-size:14px}
+.setv input[type=range]{flex:1;accent-color:var(--salmon);height:28px;margin:0}
+.seg{display:flex;background:light-dark(#00000012,#ffffff12);border-radius:10px;padding:3px}.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:14px;min-height:0;box-shadow:none;color:inherit}.seg button.on{background:var(--salmon);color:#fff}
+.setn{font-size:13px;color:var(--muted);padding:6px 0 10px;border-top:1px solid var(--line)}.setver{text-align:center;font-size:12px;color:var(--muted);margin:6px 0 0}
 .flow{font-size:10px;margin-left:5px;opacity:.85;font-weight:700}.prof{text-align:center}.prof canvas{width:96px;height:96px}.prof h2{margin:4px 0 8px}.pfr{text-align:left;font-size:15px;line-height:1.5;padding:7px 0;border-top:1px solid light-dark(#0000001a,#ffffff1a);overflow-wrap:anywhere}.pfr>b:first-child{font-weight:900}.pfr .pg{margin-left:0}body:has(#modal.on) #tutArw{visibility:hidden}.cx[data-act]{cursor:pointer}
 .cx .nm{font-size:13px;overflow-wrap:anywhere}.cx .ds{font-size:11px;line-height:1.35;overflow-wrap:anywhere}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}.tgrid .btn{font-size:13px;padding:9px 6px;min-width:0}
@@ -1472,7 +1480,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v145';
+const GAMEV='v146';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -4313,9 +4321,33 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const p=local(e);zoomAt(p.x,p
 $('#zin').onclick=()=>{zoomAt(W/2,H/2,1.35);bgTimer=performance.now()+250};
 $('#zout').onclick=()=>{zoomAt(W/2,H/2,1/1.35)};
 $('#zfit').onclick=()=>fitCam();
-$('#zset').onclick=()=>modal(T('<h2>設定</h2><p class="ds">雙指放大縮小，拖動畫面查看不同位置。</p>','<h2>Settings</h2><p class="ds">Pinch to zoom, drag to look around.</p>')+`<p class="ds">${T('版本','Version')} ${GAMEV}</p>`,[{t:EN()?'中文':'English',fn:()=>{S.lang=EN()?'zh':'en';applyLang();log(T('已切換為中文','Language: English'));save()}},{t:T('立即儲存','Save now'),fn:()=>{save();log(T('已儲存進度','Progress saved'))}},{t:T('音樂：','Music: ')+((S.mus??1)?T('開','on'):T('關','off')),fn:()=>{S.mus=(S.mus??1)?0:1;BGM.set();save();setTimeout(()=>$('#zset').click(),0)}},
-{t:T('音量：','Volume: ')+T(...[['低','low'],['中','medium'],['高','high']][(S.vol??2)-1]),fn:()=>{S.vol=(S.vol??2)%3+1;BGM.set();save();setTimeout(()=>$('#zset').click(),0)}},
-{t:T('像素風：','Pixel style: ')+(S.pix?T('關','off'):T('開','on')),fn:()=>$('#pixBtn').click()},{t:T('遊戲方式','How to play'),fn:()=>helpBox(-1)},{t:TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode'),fn:()=>{save();location.href=TEST?'./':'test-mode.html'}},{t:T('重新開始','Restart'),fn:()=>setTimeout(()=>$('#reset').click(),0)},{t:T('關閉','Close')}]);
+// ---- settings: grouped rows with switches, a volume slider and a language choice ----
+function openSet(){const on=v=>v?' on':'',mus=S.mus??1,vol=S.volP??[35,65,100][(S.vol??2)-1];
+ const sw=(id,v)=>`<button class="sw${on(v)}" id="${id}" role="switch" aria-checked="${!!v}"><i></i></button>`;
+ modal(`<h2>${T('設定','Settings')}</h2>
+ <div class="setg"><div class="seth">${T('聲音','Sound')}</div>
+  <div class="setr"><span>${T('背景音樂','Background music')}</span>${sw('sMus',mus)}</div>
+  <div class="setr ${mus?'':'dim'}" id="sVolR"><span>${T('音量','Volume')}</span><div class="setv"><svg class="vic" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path d="M13 7.5a3.5 3.5 0 0 1 0 5M15 5a7 7 0 0 1 0 10" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><input type="range" id="sVol" min="0" max="100" step="5" value="${vol}" ${mus?'':'disabled'}><b id="sVolN">${vol}</b></div></div></div>
+ <div class="setg"><div class="seth">${T('顯示','Display')}</div>
+  <div class="setr"><span>${T('語言','Language')}</span><div class="seg"><button class="${EN()?'':'on'}" data-lang="zh">中文</button><button class="${EN()?'on':''}" data-lang="en">English</button></div></div>
+  <div class="setr"><span>${T('像素風格','Pixel style')}</span>${sw('sPix',S.pix)}</div>
+  <div class="setn">${T('雙指放大縮小，拖動畫面查看不同位置。','Pinch to zoom, drag to look around.')}</div></div>
+ <div class="setg"><div class="seth">${T('遊戲','Game')}</div>
+  <button class="setb" id="sHelp"><span>${T('遊戲方式','How to play')}</span><em>›</em></button>
+  <button class="setb" id="sSave"><span>${T('立即儲存','Save now')}</span><em>›</em></button>
+  <button class="setb" id="sTest"><span>${TEST?T('返回正式版','Back to the real game'):T('測試模式','Test mode')}</span><em>›</em></button>
+  <button class="setb danger" id="sReset"><span>${T('重新開始','Restart')}</span><em>›</em></button></div>
+ <p class="setver">${T('版本','Version')} ${GAMEV}</p>`,[{t:T('完成','Done')}]);
+ const M=$('#mbox'),close=()=>$('#modal').classList.remove('on');
+ $('#sMus').onclick=e=>{S.mus=(S.mus??1)?0:1;e.currentTarget.classList.toggle('on',!!S.mus);e.currentTarget.setAttribute('aria-checked',!!S.mus);$('#sVolR').classList.toggle('dim',!S.mus);$('#sVol').disabled=!S.mus;BGM.set();save()};
+ $('#sVol').oninput=e=>{S.volP=+e.target.value;$('#sVolN').textContent=S.volP;BGM.set()};$('#sVol').onchange=()=>save();
+ $('#sPix').onclick=e=>{$('#pixBtn').click();e.currentTarget.classList.toggle('on',!!S.pix)};
+ M.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{if((b.dataset.lang==='en')!==EN()){S.lang=b.dataset.lang;applyLang();save();openSet()}});
+ $('#sHelp').onclick=()=>{close();helpBox(-1)};
+ $('#sSave').onclick=e=>{save();log(T('已儲存進度','Progress saved'));const s=e.currentTarget.querySelector('em');s.textContent='✓';setTimeout(()=>s.textContent='›',1500)};
+ $('#sTest').onclick=()=>{save();location.href=TEST?'./':'test-mode.html'};
+ $('#sReset').onclick=()=>{close();setTimeout(()=>$('#reset').click(),0)}}
+$('#zset').onclick=openSet;
 // turn whatever is being placed or moved
 // on a touch screen nothing hovers, so show the piece see-through on a free square: that way turning it can be seen before it is put down
 function sampleSpot(){const k=placing||(moving&&moving.k);if(!k||isKC(k)||ITEM[k].wall||!ROTATES[k]||(hover&&canPlace(hover.x,hover.y,moving)))return;
@@ -4392,8 +4424,7 @@ const BGM=(()=>{let ac=null,out=null,dly=null,timer=0,t0=0,step=0,on=false,last=
  const BPM=96,E8=60/BPM/2,hz=m=>440*Math.pow(2,(m-69)/12),
   SC=[62,64,67,69,71,74,76,79,81,83,86],// D major pentatonic, D4 to D6
   CH=[[50,57,64,69],[47,54,62,66],[43,50,59,66],[45,52,57,64]],// D add9, B minor 7, G major 7, A sus
-  VOL=[0,.05,.09,.14],
-  lvl=()=>VOL[S.vol??2]*((S.mus??1)?1:0);
+  lvl=()=>.16*(S.volP??[35,65,100][(S.vol??2)-1])/100*((S.mus??1)?1:0);
  function init(){if(ac)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();out=ac.createGain();out.gain.value=0;
   const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;out.connect(lp);lp.connect(ac.destination);
   // a soft echo makes the plucks ring like a small wooden room
