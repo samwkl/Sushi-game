@@ -1290,7 +1290,7 @@ function staffCard(s){if(!s)return;const P0=s.pi!=null?staffPool()[s.pi]:null,md
    +row(T('現在狀態','Mood now'),`<b style="color:${md[2]}">${L(md)}</b>${moodBoost(s)>1?T('，幹勁十足，工作表現更好',', fired up and working better'):''}${s.snk?T('，而且很想偷吃壽司',', and eyeing the sushi'):''}`);
  modal(`<div class="prof">${spkCv(staffLook(s))}<h2>${sName(s)}</h2>${body}</div>`,[{t:T('改名','Rename'),fn:()=>renameStaff(s)},{t:T('關閉','Close'),ghost:1}]);paintIcons()}
 // runs after every const exists (unlike migrateStaff, which runs while the save loads)
-function migrate2(){regMig();
+function migrate2(){if(S.trash&&S.trash.length){const old=S.trash.slice(0,TRASH_MAX);S.trash=[];for(const t of old){if(!blockedT(Math.floor(t.x),Math.floor(t.y)))S.trash.push(t);else{const p=trashSpot(t.x,t.y);if(p)S.trash.push({...t,...p})}}}regMig();
  // v127: take the v126 origins out of the quotes again (a signed price only ever goes down)
  if(!ORG_ON)for(const k in S.dlr||{}){const L=S.dlr[k],s=SUP.find(s=>s.k===k);if(!L.some(d=>d.o!=null))continue;if(!(S.sup&&S.sup[k])||!s){delete S.dlr[k];continue}
   for(const d of L){const O=ORG[orgI(s)],m=O&&d.o!=null?Math.max(1,ORGT[O[d.o%O.length].t].q):1;for(const f of ['q','q0','fl','oq','sq'])if(d[f])d[f]/=m;delete d.o}}
@@ -1472,7 +1472,7 @@ function deco(s){s=String(s).replace(/¥/g,IC.coin).replace(/人氣(?!名店)/g,
 function log(m){logs.unshift(m);logs=logs.slice(0,4);$('#log').innerHTML=deco(m)}
 // pop-ups wait in line if one is already open (e.g. month report then year ranking)
 const mq=[];
-const GAMEV='v140';
+const GAMEV='v141';
 const XSVG='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function modal(html,btns=[{t:T('確定','OK')}]){
  if($('#modal').classList.contains('on')){mq.push([html,btns]);return}
@@ -1609,14 +1609,26 @@ function gstMood(c){const w=c.wait||0,dn=c.dish?NM(c.dish):'',s=gstSat(c);
  if(['toLoo','inLoo','toSink','wash'].includes(c.st))return[T('去了洗手間','Gone to the toilet'),.6];
  return s>=75?[T('吃飽了，心滿意足地離開','Leaving full and happy'),s/100]:s>=45?[T('正在離開','On the way out'),s/100]:[T('帶着不滿離開','Leaving unhappy'),s/100]}
 // what they would say about the shop: the strongest point, or what bothers them most
-function gstSay(c){const it=c.seat.it,s=gstSat(c),tr=(S.trash||[]).length,w=c.waitDone??c.wait??0,d=c.dish;
- if(c.st==='wait'&&w>=20)return T('上菜太慢了，肚子都餓扁了……','The food takes forever. I am starving…');
- if(tr>=3)return T('地上有點髒，希望可以打掃一下。','The floor is a bit dirty. Could someone sweep up?');
- if((ITEM[it.k].cm||0)<0&&s<75)return T('座位有點簡陋，坐久了腰有點痛。','The seat is rather basic. My back aches after a while.');
- if(seatAp(it)<3&&s<75)return T('店裏有點單調，可以多放些裝飾。','The place feels a bit plain. Some decorations would help.');
- if(s>=85)return d&&S.dl[d.k]>=10?T(`這裏的${NM(d)}做得非常出色！`,`The ${NM(d)} here is outstanding!`):T('環境舒適，服務周到，一定會再來！','Comfortable and well looked after. I will be back!');
- if(s>=60)return T('不錯的小店，價錢也合理。','A nice little shop at a fair price.');
- return T('普普通通，未有甚麼驚喜。','Ordinary. Nothing special yet.')}
+// what they would say about the shop: the strongest point or what bothers them most, in a voice that stays the same for each guest
+const GSAY={
+ slow:[['上菜太慢了，肚子都餓扁了……','The food takes forever. I am starving…'],['廚房是在等魚游回來嗎？','Is the kitchen waiting for the fish to swim back?'],['我的茶已經喝了三杯，壽司還未出現。','Three cups of tea so far, and still no sushi.'],['看着別人吃，自己卻還在等，真難受。','Watching everyone else eat while I wait is torture.'],['再等下去，我要開始數天花板的裂紋了。','Any longer and I will start counting the cracks in the ceiling.'],['肚子的叫聲，連隔壁的客人都聽到了。','My stomach is growling loud enough for the next table to hear.']],
+ dirty:[['地上有點髒，希望可以打掃一下。','The floor is a bit dirty. Could someone sweep up?'],['差點踩到別人掉下的薑片。','I nearly stepped on someone\'s dropped ginger.'],['壽司很乾淨，可惜地板不是。','The sushi is spotless. The floor, sadly, is not.'],['掃一掃地，這裏會更舒服。','A quick sweep would make this place much nicer.'],['地上的紙巾好像比客人還多。','There seem to be more napkins on the floor than guests.'],['我把袋子抱在腿上，不敢放在地上。','I am keeping my bag on my lap. I would not put it on that floor.']],
+ seat:[['座位有點簡陋，坐久了腰有點痛。','The seat is rather basic. My back aches after a while.'],['坐墊薄得像紙，膝頭有點抗議。','The cushion is paper-thin and my knees are complaining.'],['食物不錯，就是坐得不太舒服。','Good food, but not a comfortable seat.'],['換一張好點的座位，我會坐久一點。','With a better seat I would stay longer.'],['坐了十分鐘，腳已經麻了。','Ten minutes in and my legs have gone numb.'],['這張凳好像比我還要老。','I think this stool is older than I am.']],
+ plain:[['店裏有點單調，可以多放些裝飾。','The place feels a bit plain. Some decorations would help.'],['牆壁空空的，好像還沒搬完家。','The walls are so bare it feels like you are still moving in.'],['多放一盆植物，感覺會溫暖很多。','One more plant would make it feel much warmer.'],['味道有心思，裝潢卻還未追上。','The flavours show care. The décor has not caught up yet.'],['這裏適合吃飯，但不太適合拍照。','Good for eating, not so good for photos.'],['如果有點音樂或燈籠就好了。','Some music or a lantern or two would be lovely.']],
+ star:[['這裏的{d}做得非常出色！','The {d} here is outstanding!'],['{d}入口即化，我要記住這個味道。','The {d} melts in the mouth. I want to remember this taste.'],['為了這碟{d}，下星期我還會再來。','I will be back next week just for this {d}.'],['師傅的{d}，比我在大店吃過的還要好。','This {d} beats the ones I have had in big famous places.'],['吃一口{d}，整天的疲勞都不見了。','One bite of the {d} and the whole day\'s tiredness is gone.'],['我要拍下這碟{d}，傳給所有朋友看。','I have to photograph this {d} and send it to all my friends.'],['{d}的米飯溫度剛好，非常講究。','The rice in the {d} is just the right temperature. Very precise.'],['沒想到在這裏能吃到這樣的{d}。','I never expected {d} this good here.']],
+ great:[['環境舒適，服務周到，一定會再來！','Comfortable and well looked after. I will be back!'],['這是我今個月最開心的一餐。','The happiest meal I have had all month.'],['連侍應的笑容都很有誠意。','Even the staff\'s smiles feel genuine.'],['我會把這裏推介給所有朋友。','I am recommending this place to all my friends.'],['每一樣都剛剛好，挑不出毛病。','Everything is just right. I cannot find a fault.'],['坐在這裏，時間好像慢了下來。','Sitting here, time seems to slow down.'],['物有所值，甚至超值！','Worth every yen, and then some!'],['這間店值得更多人知道。','More people deserve to know about this place.']],
+ good:[['不錯的小店，價錢也合理。','A nice little shop at a fair price.'],['味道穩定，下次還會來。','Reliable flavours. I will come again.'],['氣氛輕鬆，很適合一個人吃飯。','Relaxed and easy, perfect for dining alone.'],['魚很新鮮，飯可以再暖一點。','The fish is fresh. The rice could be a little warmer.'],['比我想像中好，有驚喜。','Better than I expected. A nice surprise.'],['價錢公道，份量也足夠。','Fair prices and good portions.'],['店不大，但很有心思。','Small, but you can tell they care.'],['午飯來這裏，是個不錯的選擇。','A good pick for lunch.'],['再多一點特色，就會很出色。','A little more character and it would be excellent.'],['看得出師傅很認真。','You can tell the chef takes this seriously.']],
+ meh:[['普普通通，未有甚麼驚喜。','Ordinary. Nothing special yet.'],['吃得飽，但記不住味道。','I am full, but I will not remember the taste.'],['還可以，不過附近選擇也很多。','It is fine, but there are lots of choices nearby.'],['有點失望，期待下次會更好。','A bit disappointing. Hoping for better next time.'],['價錢不貴，味道也不太特別。','Not expensive, and not very memorable either.'],['看得出在努力，但還差一點火候。','They are trying, but it is not quite there yet.'],['可能是我今天胃口不好吧。','Maybe I am just not that hungry today.'],['這碟壽司，好像少了一點靈魂。','This sushi seems to be missing a little soul.']],
+ first:[['第一次來，看看有甚麼好吃。','First time here. Let us see what is good.'],['朋友說這裏不錯，所以來試試。','A friend said this place was good, so here I am.'],['門口的招牌吸引了我進來。','The sign outside pulled me in.'],['聞到醋飯的香味，忍不住走了進來。','I smelled the sushi rice and could not resist.']]};
+function gstSay(c){const it=c.seat.it,s=gstSat(c),w=c.waitDone??c.wait??0,d=c.dish,near=(S.trash||[]).filter(t=>Math.hypot(t.x-c.x,t.y-c.y)<3.5).length,
+ say=(k,o)=>{const L=GSAY[k],p=L[Math.floor(c.seed*9973)%L.length];return T(p[0],p[1]).replace(/\{d\}/g,o||'')};
+ if(c.st==='in')return say('first');
+ if(c.st==='wait'&&w>=20)return say('slow');
+ if(near>=2||(S.trash||[]).length>=6)return say('dirty');
+ if((ITEM[it.k].cm||0)<0&&s<75)return say('seat');
+ if(seatAp(it)<3&&s<75)return say('plain');
+ if(s>=85)return d&&S.dl[d.k]>=10&&c.seed<.6?say('star',NM(d)):say('great');
+ return say(s>=60?'good':'meh')}
 const gBar=(v,col)=>`<div class="gbar"><i style="width:${Math.round(clamp(v,0,1)*100)}%;background:${col}"></i></div>`;
 function guestCard(c){if(c.reg==null&&!c.critic&&!c.nm)gstName(c);const R=c.reg!=null?REG[c.reg]:null,st=R&&regSt(R),s=gstSat(c),[md,mv]=gstMood(c),n=Math.max(1,Math.min(5,Math.round(s/20))),col=v=>v>=.65?'#3a9a4a':v>=.4?'#e0932a':'#d8443a';
  const nm=R?regName(R):c.critic?T('神秘食客','A mysterious diner'):T(...c.nm),job=R?(st.u||st.seen?regJob(R):''):c.critic?T('看起來很留意每一個細節','Seems to notice every detail'):T(...c.job);
@@ -2219,11 +2231,16 @@ function mealEnd(c){
   if(!ts.length){c.lpen=15;complain(c,T('這裏竟然沒有洗手間！','There is no toilet here!'),.3,'noloo');leave(c);return}
   const t=ts.sort((a,b)=>(a.uses||0)-(b.uses||0))[0];if(occ[c.seat.id]===c)delete occ[c.seat.id];c.looIt=t;c.st='toLoo';c.path=route(c.x,c.y,t.x+.5,t.y+.5);return}
  leave(c)}
-function addTrash(x,y){S.trash=S.trash||[];if(S.trash.length>=15)return;const tx=clamp(x+(Math.random()-.5)*.8,.2,COLS()-.2),ty=clamp(y+(Math.random()-.5)*.8,2.2,ROWS()-.2);S.trash.push({id:S.nid++,x:tx,y:ty,k:Math.floor(Math.random()*5)})}
+// a little litter, on the nearest open floor square (not under furniture) so it is easy to tap
+const TRASH_MAX=6;
+function trashSpot(x,y){const C=COLS(),R=ROWS(),D=DOOR(),fx=Math.floor(x),fy=Math.floor(y),L=[];
+ for(let yy=0;yy<R;yy++)for(let xx=0;xx<C;xx++){if(blockedT(xx,yy)||(xx===D.x&&yy===D.y)||(S.trash||[]).some(t=>Math.floor(t.x)===xx&&Math.floor(t.y)===yy))continue;const d=Math.abs(xx-fx)+Math.abs(yy-fy);if(d<=3)L.push([d+Math.random()*.9,xx,yy])}
+ if(!L.length)return null;L.sort((a,b)=>a[0]-b[0]);const [,bx,by]=L[0];return{x:bx+.5+(Math.random()-.5)*.24,y:by+.5+(Math.random()-.5)*.24}}
+function addTrash(x,y){S.trash=S.trash||[];if(S.trash.length>=TRASH_MAX)return;const p=trashSpot(x,y);if(!p)return;S.trash.push({id:S.nid++,x:p.x,y:p.y,k:Math.floor(Math.random()*5)})}
 function pickTrash(t){S.trash=S.trash.filter(o=>o!==t);S.money+=8;floats.push({x:t.x,y:t.y,z:4,txt:'+8',col:'#8ee07a',t:1.2,coin:1});save()}
 const cleanPct=()=>Math.max(0,100-(S.trash||[]).length*7);
 function leave(c,angry){
- const di=doorIn();c.st='out';c.gone=true;if(occ[c.seat.id]===c)delete occ[c.seat.id];if(Math.random()<.25)addTrash(c.x,c.y);c.path=route(c.x,c.y,di.x,di.y).concat(doorOut());
+ const di=doorIn();c.st='out';c.gone=true;if(occ[c.seat.id]===c)delete occ[c.seat.id];if(Math.random()<.12)addTrash(c.x,c.y);c.path=route(c.x,c.y,di.x,di.y).concat(doorOut());
  if(c.lpen)S.fame=Math.max(0,S.fame-c.lpen*.1);
  orders=orders.filter(o=>o.c!==c);dord=dord.filter(o=>o.c!==c);dup=dup.filter(o=>o.c!==c);
  if(angry){S.fame=Math.max(0,S.fame-1.3);if(Math.random()<.35)review(false,null,'slow');floats.push({x:c.x,y:c.y,z:c.seat.z,txt:T('等太久了！','Too slow!'),col:'#ff8f80',t:1.4});if(c.critic){S.fame=Math.max(0,S.fame-25);log(T('食評家等得不耐煩而離開，人氣 -25','The critic got fed up and left. Fame -25'))}}
@@ -2325,7 +2342,7 @@ const HAPS=[
  {k:'dash',t:['有人吃霸王餐','Dine and dash'],run:()=>({w:hapCrew(),b:T('老闆！剛才那十幾個人點了滿桌最貴的壽司，說要出去抽口煙，結果一個接一個全部跑掉了！我追了三條街都追不到……','Boss! That big group ordered a whole table of our priciest sushi, said they were popping out for air, and one by one they all ran off! I chased them for three streets…'),f:[T('沒有收到這一餐的錢','That meal was never paid for'),hapLoss(.1)]})},
  {k:'road',t:['門外掘路','Roadworks outside'],run:()=>{hapSet(4,.6,['門外掘路中','Roadworks outside']);return{w:{n:T('工程人員','Road worker'),l:{body:'#f28c2a',pants:'#3a4a5a',hair:'#2b2118',hs:0,hat:{t:'H',c:'#f2c12e'}}},b:T('不好意思，我們要緊急維修地底的電纜，門口這段路會封四天。噪音和灰塵難免會有一點，請多多包涵！','Sorry, we have to repair an underground cable urgently. This stretch of road will be closed for four days. There will be some noise and dust, so please bear with us!'),f:[T('未來 4 日，客人會減少','Fewer guests for 4 days')]}}},
  {k:'storm',t:['颱風來襲','Typhoon'],run:()=>{const f=hapLoss(.08);hapClear(['快回家！','Get home!']);hapSet(1,0,['颱風來襲，休息一天','Typhoon: closed today'],{v:'storm'});return{w:who('community'),b:T('各位街坊請注意，颱風正在迫近，風勢非常猛烈！請大家立即回家。老闆，你的招牌剛剛被吹飛了，人沒事就好！','Attention everyone, a typhoon is closing in and the wind is fierce! Please go home at once. Boss, your sign just blew away, but at least nobody is hurt!'),f:[DAYOFF(),f]}}},
- {k:'drunk',t:['醉漢鬧事','A drunken brawl'],run:()=>{hapClear(['快走！','Let us go!']);for(let i=0;i<8;i++){const p=hapTile();S.trash=S.trash||[];if(S.trash.length<15)S.trash.push({id:S.nid++,x:p.x,y:p.y,k:i%5})}return{w:hapCrew(),b:T('老闆，有個醉漢闖進來，硬說我們的芥末在瞪他！他把碟子全部掃到地上，客人都被嚇跑了。警察已經把他帶走了……','Boss, a drunk burst in and insisted our wasabi was staring at him! He swept all the plates onto the floor and scared everyone away. The police have taken him…'),f:[T('所有客人離開，沒有付錢','Every guest left without paying'),T('地上一片狼藉，需要清理','The floor is a mess and needs cleaning'),hapLoss(.05)]}}},
+ {k:'drunk',t:['醉漢鬧事','A drunken brawl'],run:()=>{hapClear(['快走！','Let us go!']);for(let i=0;i<5;i++){const p=hapTile();S.trash=S.trash||[];if(S.trash.length<8)S.trash.push({id:S.nid++,x:p.x+(Math.random()-.5)*.24,y:p.y+(Math.random()-.5)*.24,k:i%5})}return{w:hapCrew(),b:T('老闆，有個醉漢闖進來，硬說我們的芥末在瞪他！他把碟子全部掃到地上，客人都被嚇跑了。警察已經把他帶走了……','Boss, a drunk burst in and insisted our wasabi was staring at him! He swept all the plates onto the floor and scared everyone away. The police have taken him…'),f:[T('所有客人離開，沒有付錢','Every guest left without paying'),T('地上一片狼藉，需要清理','The floor is a mess and needs cleaning'),hapLoss(.05)]}}},
 ];
 let hapW=0;
 // ---- promotions: from the tenth extension on, money can be turned into fame. Pick one, pick the star dish, and hear how it went a few days later ----
@@ -3156,12 +3173,12 @@ function draw(){
  const auIt=auraItem();if(auIt&&!ITEM[auIt.k].seats){const e=effP(auIt),x0=Math.max(0,e.x-1),y0=Math.max(0,e.y-1),x1=Math.min(COLS(),e.x+2),y1=Math.min(ROWS(),e.y+2),a=P(x0,y0),b2=P(x1,y0),c2=P(x1,y1),d2=P(x0,y1);
   poly(g,[[a.x,a.y],[b2.x,b2.y],[c2.x,c2.y],[d2.x,d2.y]],'rgba(255,214,90,.26)');g.setLineDash([5,4]);g.strokeStyle='#e0a020';g.lineWidth=2;g.stroke();g.setLineDash([])}
  // food scraps on the floor: dropped sashimi, shiso leaf, chopsticks, rice, lemon slice
- if(S.trash)for(const t of S.trash){const p=P(t.x,t.y),k=t.k%5;ell(g,p.x,p.y+1,5,2,'rgba(0,0,0,.16)');
+ if(S.trash)for(const t0 of S.trash){const k=t0.k%5,q=P(t0.x,t0.y),p={x:0,y:0};g.save();g.translate(q.x,q.y);g.scale(2.3,2.3);const t=t0;ell(g,p.x,p.y+1,5,2,'rgba(0,0,0,.16)');
   if(k===0){g.save();g.translate(p.x,p.y-1.5);g.rotate(-.3);rr(g,-5,-2.2,10,4.4,2,'#f58b5e',.8);line(g,[[-2,-2],[-3,2]],'#fff',.8);line(g,[[1.5,-2],[.5,2]],'#fff',.8);g.restore()}
   else if(k===1){g.save();g.translate(p.x,p.y-1);g.rotate(.4);ell(g,0,0,5.5,2.8,'#4f9a3a',.8);line(g,[[-5,0],[5,0]],'#2f6a22',.7);g.restore()}
   else if(k===2){line(g,[[p.x-7,p.y+1],[p.x+6,p.y-3]],'#c8a06a',1.6);line(g,[[p.x-6,p.y+3],[p.x+7,p.y-1]],'#b08850',1.6)}
   else if(k===3){for(let i=0;i<6;i++)ell(g,p.x+Math.cos(i*2.3)*3.5,p.y-1+Math.sin(i*1.7)*1.8,1.4,.9,'#fbfaf3',.5)}
-  else{ell(g,p.x,p.y-1,4.5,2.4,'#f2d43a',.8);ell(g,p.x,p.y-1,3,1.5,'#fbeea0');line(g,[[p.x-3,p.y-1],[p.x+3,p.y-1]],'#f2d43a',.6)}}
+  else{ell(g,p.x,p.y-1,4.5,2.4,'#f2d43a',.8);ell(g,p.x,p.y-1,3,1.5,'#fbeea0');line(g,[[p.x-3,p.y-1],[p.x+3,p.y-1]],'#f2d43a',.6)}g.restore()}
  if(doorMove)for(let y=0;y<ROWS();y++)for(let x=0;x<COLS();x++)if(doorEdge(x,y)){const ok=!doorWhy(x,y);tilePath(g,x,y,.06);g.fillStyle=ok?'rgba(80,220,120,.35)':'rgba(230,70,60,.35)';g.fill();if(!ok&&!itemAt(x,y)){const q=P(x+.5,y+.5);rr(g,q.x-9,q.y-2.5,18,5,2,'rgba(214,58,58,.75)')}}
  if(doorMove&&hover){const ok=doorOk(hover.x,hover.y);tilePath(g,hover.x,hover.y,.03);g.fillStyle=ok?'rgba(80,220,120,.45)':'rgba(230,70,60,.4)';g.fill()}
  if(doorMove||doorSel){const D=DOOR();tilePath(g,D.x,D.y,.04);g.setLineDash([6,4]);g.strokeStyle='#ffe08a';g.lineWidth=2.5;g.stroke();g.setLineDash([])}
@@ -4314,8 +4331,8 @@ function clickAt(p,wh){
  hover=p;wallHover=wh||null;
  if(doorMove){if(doorOk(p.x,p.y)){setDoor(p.x,p.y);reroute();doorMove=false;doorSel=false;doorMsg='';save();render()}else doorSay(p.x,p.y);return}
  // the player can pick up food scraps by tapping them
+ if(!placing&&!moving&&p.fx!=null){const t=(S.trash||[]).map(t=>[t,Math.hypot(t.x-p.fx,t.y-p.fy)]).filter(a=>a[1]<.7).sort((a,b)=>a[1]-b[1])[0];if(t){pickTrash(t[0]);return}}
  if(!placing&&!moving&&p.fx!=null){const c=custAt(p.fx,p.fy);if(c){sel=null;guestCard(c);return}}
- if(!placing&&!moving&&p.fx!=null){const t=(S.trash||[]).find(t=>Math.hypot(t.x-p.fx,t.y-p.fy)<.45);if(t){pickTrash(t);return}}
  {const D=DOOR();if(!placing&&!moving&&p.x===D.x&&p.y===D.y&&!itemAt(p.x,p.y)){doorSel=true;sel=null;$('#sheet').classList.remove('on');render();return}}
  doorSel=false;
  if((placing&&ITEM[placing].wall)||(moving&&ITEM[moving.k].wall)){if(!wh)return;p={x:wh.x,y:wh.y}}
